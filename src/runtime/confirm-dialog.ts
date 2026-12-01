@@ -1,0 +1,93 @@
+import {Dialog} from "siyuan";
+
+export interface ConfirmDialogOptions {
+    title?: string;
+    confirmText?: string;
+    cancelText?: string;
+    danger?: boolean;
+}
+
+export function openAsyncConfirmDialog(message: string, options: ConfirmDialogOptions = {}): Promise<boolean> {
+    if (typeof Dialog !== "function" || typeof document === "undefined") {
+        if (typeof confirm === "function") return Promise.resolve(Boolean(confirm(message)));
+        return Promise.resolve(false);
+    }
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    return new Promise((resolve) => {
+        let settled = false;
+        const finish = (accepted: boolean) => {
+            if (settled) return;
+            settled = true;
+            resolve(accepted);
+        };
+        const dialog = new Dialog({
+            title: options.title || "确认操作",
+            content: '<div class="sw-dialog-confirm" style="padding:16px;display:flex;flex-direction:column;gap:14px;"><p class="sw-dialog-confirm__msg" style="margin:0;line-height:1.55;white-space:pre-line;"></p><div class="sw-dialog-confirm__actions" style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;"><button type="button" class="b3-button b3-button--cancel"></button><button type="button" class="b3-button b3-button--text"></button></div></div>',
+            width: "min(420px, 92vw)",
+            destroyCallback: () => {
+                finish(false);
+                if (opener && opener.isConnected && typeof opener.focus === "function") {
+                    try { opener.focus({preventScroll: true}); } catch (_) { opener.focus(); }
+                }
+            },
+        });
+        dialog.element.classList?.add?.("sw-dialog-host");
+        const msgEl = dialog.element.querySelector<HTMLElement>(".sw-dialog-confirm__msg");
+        if (msgEl) msgEl.textContent = message;
+        const btns = dialog.element.querySelectorAll<HTMLButtonElement>(".sw-dialog-confirm__actions button");
+        const cancelBtn = btns[0];
+        const okBtn = btns[1];
+        if (cancelBtn) cancelBtn.textContent = options.cancelText || "取消";
+        if (okBtn) {
+            okBtn.textContent = options.confirmText || "确定";
+            if (options.danger) okBtn.style.color = "var(--b3-card-error-color, #d93025)";
+        }
+        let scrimDown = false;
+        dialog.element.addEventListener("pointerdown", (e) => {
+            const target = e.target as HTMLElement | null;
+            scrimDown = target === dialog.element || Boolean(target?.classList?.contains("b3-dialog__scrim"));
+        });
+        dialog.element.addEventListener("click", (e) => {
+            const target = e.target as HTMLElement | null;
+            const upOnScrim = target === dialog.element || Boolean(target?.classList?.contains("b3-dialog__scrim"));
+            const startedOnScrim = scrimDown;
+            scrimDown = false;
+            if (startedOnScrim && upOnScrim) {
+                finish(false);
+                dialog.destroy();
+            }
+        });
+        dialog.element.addEventListener("keydown", (e: KeyboardEvent) => {
+            if (e.isComposing || e.keyCode === 229) return;
+            if (e.key === "Escape") {
+                e.preventDefault();
+                e.stopPropagation();
+                finish(false);
+                dialog.destroy();
+            }
+        }, true);
+        cancelBtn?.addEventListener("click", () => {
+            finish(false);
+            dialog.destroy();
+        });
+        okBtn?.addEventListener("click", () => {
+            finish(true);
+            dialog.destroy();
+        });
+        okBtn?.focus({preventScroll: true});
+    });
+}
+
+export function confirmWithDialog(
+    message: string,
+    onConfirmed: () => void,
+    options: ConfirmDialogOptions = {},
+): void {
+    if (typeof Dialog !== "function" || typeof document === "undefined") {
+        if (typeof confirm === "function" && confirm(message)) onConfirmed();
+        return;
+    }
+    void openAsyncConfirmDialog(message, options).then((accepted) => {
+        if (accepted) onConfirmed();
+    });
+}
