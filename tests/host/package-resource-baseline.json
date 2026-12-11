@@ -1,0 +1,24 @@
+{
+ "version": 1,
+ "entries": {
+  "docs/agent-document-context-m2.md": 1109,
+  "docs/architecture.svg": 1890,
+  "docs/interface-map.svg": 1778,
+  "i18n/en.json": 24718,
+  "i18n/zh-CN.json": 27317,
+  "icon.png": 61493,
+  "index.css": 59560,
+  "index.js": 331474,
+  "lv-kit-ai-hub.js": 22751,
+  "lv-kit-ba-store.js": 36363,
+  "lv-kit-compass.js": 88139,
+  "lv-kit-reconcile.js": 26983,
+  "lv-kit-vault.js": 11886,
+  "lv-sponsor-card.png": 43985,
+  "plugin.json": 804,
+  "preview.png": 296042,
+  "README.en-US.md": 6851,
+  "README.md": 9664,
+  "snippet-studio.js": 77628
+ }
+}
