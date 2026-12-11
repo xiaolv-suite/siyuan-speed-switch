@@ -22,30 +22,30 @@ const changelogZh = fs.readFileSync(path.join(ROOT, "docs", "CHANGELOG.md"), "ut
 const changelogEn = fs.readFileSync(path.join(ROOT, "docs", "CHANGELOG.en-US.md"), "utf8");
 const roadmap = fs.readFileSync(path.join(ROOT, "ROADMAP.md"), "utf8");
 
-test("T-7813: package.json、plugin.json 与代码常量 PLUGIN_VERSION 四处精确对齐为 2026.12.12", () => {
-    assert.equal(pkg.version, "2026.12.12", "package.json 版本号必须为 2026.12.12");
-    assert.equal(plugin.version, "2026.12.12", "plugin.json 版本号必须为 2026.12.12");
-    assert.equal(constantsMod.PLUGIN_VERSION, "2026.12.12", "代码常量 PLUGIN_VERSION 必须为 2026.12.12");
+test("T-7813: package.json、plugin.json 与代码常量 PLUGIN_VERSION 四处精确对齐为 2026.12.13", () => {
+    assert.equal(pkg.version, "2026.12.13", "package.json 版本号必须为 2026.12.13");
+    assert.equal(plugin.version, "2026.12.13", "plugin.json 版本号必须为 2026.12.13");
+    assert.equal(constantsMod.PLUGIN_VERSION, "2026.12.13", "代码常量 PLUGIN_VERSION 必须为 2026.12.13");
     assert.equal(pkg.version, plugin.version, "清单版本元数据必须 100% 对齐");
     assert.equal(pkg.version, constantsMod.PLUGIN_VERSION, "清单版本与代码常量必须 100% 对齐");
 });
 
-test("T-7814: 中英文 README 徽标、标题、安装方式、折叠历史日志与底部声明精确对齐 2026.12.12", () => {
+test("T-7814: 中英文 README 徽标、标题、安装方式、折叠历史日志与底部声明精确对齐 2026.12.13", () => {
     // 中文 README 对齐
-    assert.match(readmeZh, /badge\/version-2026\.12\.12-blue/, "中文 README 徽标必须为 2026.12.12");
-    assert.match(readmeZh, /最近正式版：v2026\.12\.12（2026-12-11）/, "中文 README 最近正式版必须为 v2026.12.12");
-    assert.match(readmeZh, /## 本次更新（v2026\.12\.12 · 2026-12-11）/, "中文 README 更新章节必须为 v2026.12.12");
+    assert.match(readmeZh, /badge\/version-2026\.12\.13-blue/, "中文 README 徽标必须为 2026.12.13");
+    assert.match(readmeZh, /最近正式版：v2026\.12\.13（2026-12-11）/, "中文 README 最近正式版必须为 v2026.12.13");
+    assert.match(readmeZh, /## 本次更新（v2026\.12\.13 · 2026-12-11）/, "中文 README 更新章节必须为 v2026.12.13");
     assert.match(readmeZh, /<details>\s*<summary>展开查看历史版本更新摘要/, "中文 README 历史版本必须使用 <details> 折叠收起");
     assert.match(readmeZh, /## 📦 安装方式/, "中文 README 必须包含安装方式章节");
-    assert.match(readmeZh, /当前版本为 `v2026\.12\.12`/, "中文 README 底部版本声明必须为 v2026.12.12");
+    assert.match(readmeZh, /当前版本为 `v2026\.12\.13`/, "中文 README 底部版本声明必须为 v2026.12.13");
 
     // 英文 README 对齐
-    assert.match(readmeEn, /badge\/version-2026\.12\.12-blue/, "英文 README 徽标必须为 2026.12.12");
-    assert.match(readmeEn, /Latest stable release: v2026\.12\.12 \(2026-12-11\)/, "英文 README 最近正式版必须为 v2026.12.12");
-    assert.match(readmeEn, /## What's New In v2026\.12\.12 \(2026-12-11\)/, "英文 README 更新章节必须为 v2026.12.12");
+    assert.match(readmeEn, /badge\/version-2026\.12\.13-blue/, "英文 README 徽标必须为 2026.12.13");
+    assert.match(readmeEn, /Latest stable release: v2026\.12\.13 \(2026-12-11\)/, "英文 README 最近正式版必须为 v2026.12.13");
+    assert.match(readmeEn, /## What's New In v2026\.12\.13 \(2026-12-11\)/, "英文 README 更新章节必须为 v2026.12.13");
     assert.match(readmeEn, /<details>\s*<summary>View Previous Release Highlights/, "英文 README 历史版本必须使用 <details> 折叠收起");
     assert.match(readmeEn, /## 📦 Installation/, "英文 README 必须包含安装方式章节");
-    assert.match(readmeEn, /The current version is `v2026\.12\.12`/, "英文 README 底部版本声明必须为 v2026.12.12");
+    assert.match(readmeEn, /The current version is `v2026\.12\.13`/, "英文 README 底部版本声明必须为 v2026.12.13");
 });
 
 test("T-7814: 中英文 CHANGELOG 固化独立的 v2026.12.11 章节并优先于 v2026.12.5", () => {
@@ -64,8 +64,8 @@ test("T-7814: 中英文 CHANGELOG 固化独立的 v2026.12.11 章节并优先于
     assert.ok(enPosCur < enPosPrev, "v2026.12.11 章节必须排在 v2026.12.5 之前");
 });
 
-test("T-7814: ROADMAP.md 基线版本精确结转为 v2026.12.12", () => {
-    assert.match(roadmap, /> 基线：`v2026\.12\.12` 已就绪/);
+test("T-7814: ROADMAP.md 基线版本精确结转为 v2026.12.13", () => {
+    assert.match(roadmap, /> 基线：`v2026\.12\.13` 已就绪/);
     assert.match(roadmap, /最后更新：2026-12-11/);
 });
 

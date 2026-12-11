@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.12** ｜ 最近正式版：v2026.12.12（2026-12-11） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.13** ｜ 最近正式版：v2026.12.13（2026-12-11） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.12-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.13-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,8 +25,9 @@
 
 ---
 
-## 本次更新（v2026.12.12 · 2026-12-11）
+## 本次更新（v2026.12.13 · 2026-12-11）
 
+- **统一版本 2026.12.13**：全生态 8 款插件同步升版；本仓无功能改动，完整承接 `2026.12.12` 的 AI 等待与失败收口、发送按钮禁用原因可见与 lv-kit 协议 v2。
 - **未配置 AI 不再「AI 待命」**：等待改为 30 秒空闲超时（收到任意流式事件即重置，长回答不再被固定总超时误杀）；宿主返回 200 但业务失败（未配置/未启用）立即收口成「AI 不可用」，不再一直等到超时。
 - **发送按钮禁用有原因**：按钮被禁用时直接说明原因（例如尚未勾选同意），不再看起来像 AI 一直在等待。
 - **提示文案改写**：「AI 不可用」「AI 空闲超时」中英文案统一，失败后可直接重试。
@@ -213,10 +214,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.12`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.13`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.12`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.13`

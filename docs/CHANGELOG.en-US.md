@@ -5,6 +5,12 @@
 
 ## Changelog (full history)
 
+### v2026.12.13 (2026-12-11)
+
+> Continuing the unified `YYYY.M.N` calendar versioning across all 8 Xiaolv ecosystem plugins (`2026.12.13`, a version-only release with no feature changes in this repository).
+
+- **Unified version**: all 8 repositories share this version; this repository has no feature changes and fully carries over the 2026.12.12 work (AI wait/failure handling, a visible reason when the send button is disabled, aligned copy, and lv-kit protocol v2).
+
 ### v2026.12.12 (2026-12-11)
 
 > Continuing the unified `YYYY.M.N` calendar versioning across all 8 Xiaolv ecosystem plugins (`2026.12.12`, covering AI wait/failure handling and a visible reason when the send button is disabled).
