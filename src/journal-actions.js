@@ -55,7 +55,10 @@ function parseJournalRows(value) {
 
 /**
  * Structured create result used by write-capable callers.
- * @param {{notebook: string, fetchImpl?: typeof fetch, logger?: {warn?: (...args: unknown[]) => void}, timeoutMs?: number, signal?: AbortSignal, requestJson?: (endpoint: string, body: Record<string, unknown>, options: {dedupe?: boolean, latestKey?: string, signal?: AbortSignal, timeoutMs?: number}) => Promise<unknown>, withDailyNoteLock?: Function, findOrCreateTodayDailyNoteDocId?: Function, fallbackPost?: Function}} options
+ * `assertNotebookWritable` is an optional fail-closed admission hook: when it
+ * resolves `{ok:false}` the journal write is rejected before any kernel
+ * createDailyNote request (SiYuan 3.9 encrypted notebooks).
+ * @param {{notebook: string, fetchImpl?: typeof fetch, logger?: {warn?: (...args: unknown[]) => void}, timeoutMs?: number, signal?: AbortSignal, requestJson?: (endpoint: string, body: Record<string, unknown>, options: {dedupe?: boolean, latestKey?: string, signal?: AbortSignal, timeoutMs?: number}) => Promise<unknown>, withDailyNoteLock?: Function, findOrCreateTodayDailyNoteDocId?: Function, fallbackPost?: Function, assertNotebookWritable?: (notebookID: string) => Promise<{ok: boolean, message?: string}>}} options
  */
 async function ensureTodayJournalOutcome({
     notebook,
@@ -67,10 +70,29 @@ async function ensureTodayJournalOutcome({
     withDailyNoteLock,
     findOrCreateTodayDailyNoteDocId,
     fallbackPost,
+    assertNotebookWritable,
 } = {}) {
     const trimmedNb = typeof notebook === "string" ? notebook.trim() : "";
     if (!trimmedNb || typeof fetchImpl !== "function") {
         return {ok: false, error: {kind: "invalid_input"}, attempts: 0, outcome: "failed"};
+    }
+    // 3.9 加密本 fail-closed：明确命中加密本时一个写端点都不发（读失败沿用 gate 的 fail-open）。
+    if (typeof assertNotebookWritable === "function") {
+        let verdict = null;
+        try {
+            verdict = await assertNotebookWritable(trimmedNb);
+        } catch (error) {
+            logger?.warn?.("journal notebook guard failed open", error);
+        }
+        if (verdict && verdict.ok === false) {
+            logger?.warn?.("journal notebook write blocked", verdict.message);
+            return {
+                ok: false,
+                error: {kind: "encrypted_notebook", message: verdict.message},
+                attempts: 0,
+                outcome: "failed",
+            };
+        }
     }
     const runSingleCreate = async () => {
         const body = {notebook: trimmedNb};
@@ -161,11 +183,11 @@ async function runJournalRequest({endpoint, body, fetchImpl, requestJson: shared
 
 /**
  * Create or reuse today's journal document in a notebook.
- * @param {{notebook: string, fetchImpl?: Function, logger?: {warn?: (...args: unknown[]) => void}}}
+ * @param {{notebook: string, fetchImpl?: Function, logger?: {warn?: (...args: unknown[]) => void}, assertNotebookWritable?: (notebookID: string) => Promise<{ok: boolean, message?: string}>}}
  * @returns {Promise<string|null>}
  */
-async function ensureTodayJournal({notebook, fetchImpl = globalThis.fetch, logger, requestJson, withDailyNoteLock, findOrCreateTodayDailyNoteDocId, fallbackPost}) {
-    const result = await ensureTodayJournalOutcome({notebook, fetchImpl, logger, requestJson, withDailyNoteLock, findOrCreateTodayDailyNoteDocId, fallbackPost});
+async function ensureTodayJournal({notebook, fetchImpl = globalThis.fetch, logger, requestJson, withDailyNoteLock, findOrCreateTodayDailyNoteDocId, fallbackPost, assertNotebookWritable}) {
+    const result = await ensureTodayJournalOutcome({notebook, fetchImpl, logger, requestJson, withDailyNoteLock, findOrCreateTodayDailyNoteDocId, fallbackPost, assertNotebookWritable});
     return result.ok ? result.id : null;
 }
 

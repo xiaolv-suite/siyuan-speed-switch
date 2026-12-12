@@ -19,6 +19,7 @@ import {SYNC_WATCHDOG_MS, SIDEBAR_DEFAULT_WIDTH_PX, SIDEBAR_DOCK_TYPE, DEFAULT_H
 import {CARD_ICON_SPRITE, type IDockHandlerSelf, type ISpeedSwitchHost, type PlatformSurfaceContext} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
 import {setActivePluginInstance, getActivePluginInstance} from "./runtime-notice";
+import {assertBlocksWritableForHost, assertNotebookWritableForHost} from "./capture-journal-host";
 import {rejectRetiredHomeModule} from "../home-module-surface";
 
 declare let __webpack_public_path__: string;
@@ -461,6 +462,9 @@ export class LifecycleCommandsRuntime {
                 if (!row) return {error: "task not found"};
                 const newMarkdown = flipTaskMarkdown(String(row.markdown || ""), done);
                 if (!newMarkdown) return {error: "not a task block"};
+                // 3.9 加密本 fail-closed：块落在加密本（含已解锁）时不发写端点。
+                const guard = await assertBlocksWritableForHost(this, [id], "由 Agent 切换任务勾选状态");
+                if (!guard.ok) return {error: guard.message};
                 const updateJson = await this.fetchKernelJson("/api/block/updateBlock", {
                     dataType: "markdown", data: this.clampTaskWritePayload(newMarkdown), id,
                 });
@@ -484,6 +488,9 @@ export class LifecycleCommandsRuntime {
                     ? notebooks.find((nb) => nb.id === rawNotebook)
                     : notebooks.find((nb) => nb.name === rawNotebook);
                 if (!target) return {error: "unknown notebook"};
+                // 3.9 加密本 fail-closed：创建文档也是写入，命中加密本（含已解锁）时 0 写。
+                const guard = await assertNotebookWritableForHost(this, target.id, "由 Agent 创建文档");
+                if (!guard.ok) return {error: guard.message};
                 const createJson = await this.fetchKernelJson("/api/filetree/createDocWithMd", {
                     notebook: target.id, path: `/${title}`, markdown,
                 });
@@ -514,8 +521,13 @@ export class LifecycleCommandsRuntime {
                 if (!content) return {error: "invalid content"};
                 const notebook = normalizeAgentNotebookId(this.getSettings().journalNotebook);
                 if (!notebook) return {error: "journal notebook not configured"};
+                // 3.9 加密本 fail-closed：先守住目标笔记本（含已解锁），再守住落地文档块。
+                const notebookGuard = await assertNotebookWritableForHost(this, notebook, "由 Agent 写入今日日记");
+                if (!notebookGuard.ok) return {error: notebookGuard.message};
                 const docId = await this.ensureTodayJournal(notebook);
                 if (!docId) return {error: "journal unavailable"};
+                const blockGuard = await assertBlocksWritableForHost(this, [docId], "由 Agent 写入今日日记");
+                if (!blockGuard.ok) return {error: blockGuard.message};
                 const zone = await ensureXiaolvDiaryZone(docId);
                 const lifeLogAttrs = buildXiaolvLifeLogAttrs({
                     type: "代理日记",

@@ -1,8 +1,8 @@
 // T-7396 Webpack 压缩参数调优与发布包体预算余量契约测试
 // 门禁自查（docs/gate-audit-checklist.md）：
-//   1. 验证 webpack.config.js 配置 Terser passes: 3 与 pure_getters: true；
-//   2. 验证 package.zip 严格低于 660 KiB (675840 字节) 门限且余量 >= 4000 字节；
-//   3. 验证 dist/index.js 严格低于 1240 KiB 自律线；
+//   1. 验证 webpack.config.js 配置 Terser passes: 2 与 pure_getters: true；
+//   2. 验证 package.zip 不超过 ADR 0573 现行预算 1360 KiB (1392640 字节) 且余量 >= 2000 字节；
+//   3. 验证 dist/index.js 不超过 ADR 0573 现行预算 2295 KiB (2350080 字节)，压缩入口上限 705 KiB；
 //   4. 负向验证在文件末尾独立执行。
 
 const test = require("node:test");

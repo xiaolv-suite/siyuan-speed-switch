@@ -23,6 +23,8 @@ export class KernelHostRuntime {
         // v0.18 路径筛选（T-103）：只读列目录，用于搜索筛选选择路径前缀。
         // 真实宿主证据见 docs/path-filter-host-evidence.md（D-365）。
         "/api/filetree/listDocsByPath",
+        // 3.9 加密本准入（WO-08）：只读笔记本清单，含 encrypted/unlocked/state。
+        "/api/notebook/lsNotebooks",
         // v3.8.x 内核数据组件群（T-6321~T-6325）：全部只读端点。
         "/api/filetree/getPinnedDocs",
         "/api/inbox/getShorthands",
@@ -55,6 +57,7 @@ export class KernelHostRuntime {
         "/api/filetree/searchDocs", "/api/search/semanticSearchBlock", "/api/search/fullTextSearchBlock",
         "/api/outline/getDocOutline", "/api/riff/getNotebookRiffDueCards",
         "/api/filetree/listDocsByPath", "/api/filetree/getPinnedDocs",
+        "/api/notebook/lsNotebooks",
         "/api/inbox/getShorthands", "/api/block/getRecentUpdatedBlocks",
         "/api/asset/getMissingAssets", "/api/ref/getBacklink2",
         "/api/storage/getRecentDocs", "/api/storage/getCriteria",
@@ -182,6 +185,9 @@ export class KernelHostRuntime {
                         break;
                     case "/api/filetree/listDocsByPath":
                         response = await fetch("/api/filetree/listDocsByPath", init);
+                        break;
+                    case "/api/notebook/lsNotebooks":
+                        response = await fetch("/api/notebook/lsNotebooks", init);
                         break;
                     case "/api/filetree/getPinnedDocs":
                         response = await fetch("/api/filetree/getPinnedDocs", init);

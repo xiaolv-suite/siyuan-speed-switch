@@ -15,7 +15,7 @@ import {createRequestService} from "./request-service";
 import {createDocSearchState} from "./doc-search-state";
 import {docPreviewClearCache} from "./doc-search-ui";
 import {createPlatformSurfaceAdapter} from "./platform-surface-model";
-import {registerReadOnlyAgentCapabilities, registerAgentActionCapability, normalizeAgentNotebookId} from "./agent-capabilities";
+import {registerReadOnlyAgentCapabilities, registerAgentActionCapability} from "./agent-capabilities";
 import {WORKSPACE_PLAN_SPEC, WORKSPACE_EXECUTE_SPEC, buildWorkspacePlan, validateWorkspacePlan, isWorkspacePlanExpired, runWorkspacePlan} from "./agent-workspace-plan";
 import {createWorkspaceHostHandlers} from "./agent-workspace-registry";
 import {createWorkspaceActionExecutor} from "./agent-workspace-actions";
@@ -26,8 +26,7 @@ import {unbindTrustedBridgeCaller} from "./api/ecosystem-bridge-kit";
 import {BLOCK_ID_RE, DOCUMENT_SETS_KEY, PERSISTENT_TIER2_KEYS, SETTINGS_KEY} from "./constants";
 import type {ISpeedSwitchHost, ISwSettings, PlatformSurface, PlatformSurfaceContext} from "./runtime/plugin-types";
 import {initRuntimeState} from "./runtime/runtime-state";
-import {bindRuntimeDomains} from "./runtime/runtime-binder";
-import {RUNTIME_DOMAINS} from "./runtime/runtime-domains";
+import {bindRuntimeDomains, RUNTIME_DOMAINS} from "./runtime/runtime-domains";
 import {showMessage, getActivePluginInstance, setActivePluginInstance} from "./runtime/runtime-notice";
 import {LifecycleCommandsRuntime} from "./runtime/lifecycle-commands";
 import {StorageSyncRuntime} from "./runtime/storage-sync";
@@ -35,6 +34,7 @@ import {SettingsHostRuntime} from "./runtime/settings-host";
 import {PlatformSurfaceRuntime} from "./runtime/platform-surface-host";
 import {SwitcherDialogRuntime} from "./runtime/switcher-dialog";
 import {MobileSwitcherRuntime} from "./runtime/mobile-switcher-host";
+import {createWorkspacePlanWriteHandlers} from "./runtime/capture-journal-host";
 
 const scopedLvShowMessage = createScopedShowMessage("小驴雷切");
 export {mountPlatformChrome, resolvePlatformSurfaceLabels, PLATFORM_SURFACES} from "./runtime/platform-chrome";
@@ -332,49 +332,9 @@ export class SpeedSwitchPlugin extends Plugin {
                         },
                         openDocument: (rootId: string) => this.isMobile ? this.mobileOpenDoc(rootId) : openDocumentOnDesktop({rootId, app: this.app, openTab, logger}),
                     },
-                    write: {
-                        readTask: async (id: string) => {
-                            const json = await this.fetchKernelJson("/api/query/sql", {
-                                stmt: `SELECT markdown, content FROM blocks WHERE id='${id.replace(/'/g, "''")}' AND type IN ('i','p')`,
-                            });
-                            return (json?.data || [])[0];
-                        },
-                        updateBlock: async (id: string, markdown: string) => {
-                            const json = await this.fetchKernelJson("/api/block/updateBlock", {
-                                dataType: "markdown", data: this.clampTaskWritePayload(markdown), id,
-                            });
-                            return !!json && json.code === 0;
-                        },
-                        createDocument: async (payload: {notebook: string; title: string; markdown: string}) => {
-                            const cleanTitle = sanitizeFileNameSegment(String(payload.title || ""), "", 128).replace(/^\.+/, "").trim();
-                            if (!cleanTitle) return {docId: ""};
-                            const notebooks = await this.loadNotebooks();
-                            const target = normalizeAgentNotebookId(payload.notebook)
-                                ? notebooks.find((nb: any) => nb.id === payload.notebook)
-                                : notebooks.find((nb: any) => nb.name === payload.notebook);
-                            if (!target) return {docId: ""};
-                            const created = await this.fetchKernelJson("/api/filetree/createDocWithMd", {
-                                notebook: target.id, path: `/${cleanTitle}`, markdown: payload.markdown,
-                            });
-                            if (!created || created.code !== 0) return {docId: ""};
-                            if (typeof created.data === "string" && BLOCK_ID_RE.test(created.data)) return {docId: created.data};
-                            const locate = await this.fetchKernelJson("/api/query/sql", {
-                                stmt: `SELECT id FROM blocks WHERE box='${target.id}' AND type='d' AND content='${cleanTitle.split("'").join("''")}' ORDER BY created DESC LIMIT 1`,
-                            });
-                            return {docId: (locate?.data || [])[0]?.id || ""};
-                        },
-                        ensureJournal: (notebook: string) => this.ensureTodayJournal(notebook),
-                        appendBlock: async (docId: string, content: string) => {
-                            const zone = await ensureXiaolvDiaryZone(docId);
-                            const attrs = buildXiaolvLifeLogAttrs({type: "工作区计划", source: "雷切", module: "workspace-plan", body: content});
-                            const json = await this.fetchKernelJson("/api/block/insertBlock", {
-                                previousID: zone.anchorBlockId, parentID: docId, dataType: "markdown",
-                                data: attachXiaolvLifeLogIal(content, attrs),
-                            });
-                            return !!json && json.code === 0;
-                        },
-                        notebook: normalizeAgentNotebookId(this.getSettings().journalNotebook),
-                    },
+                    write: createWorkspacePlanWriteHandlers(this, {
+                        ensureXiaolvDiaryZone, attachXiaolvLifeLogIal, buildXiaolvLifeLogAttrs, sanitizeFileNameSegment, BLOCK_ID_RE,
+                    }),
                 });
                 const receipt = await runWorkspacePlan(plan, {approved: true, runStep: createWorkspaceActionExecutor(handlers)});
                 return {structuredContent: receipt, result: JSON.stringify(receipt)};

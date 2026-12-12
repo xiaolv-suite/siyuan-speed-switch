@@ -1,5 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const Module = require("node:module");
+require("./ts-register.cjs");
 const ts = require("typescript");
 const Ajv = require("ajv");
 const {readSourceFile} = require("./source-scan.cjs");
@@ -12,6 +14,31 @@ const {openDocumentOnDesktop} = require("../src/document-actions.js");
 const {attachXiaolvLifeLogIal} = require("../src/journal-actions.js");
 const {buildXiaolvLifeLogAttrs, sanitizeFileNameSegment} = require("../src/libs/lv-notice-kit.ts");
 const BLOCK_ID_RE = /^\d{14}-[0-9a-z]+$/i;
+
+// createWorkspacePlanWriteHandlers 现由 capture-journal-host 导出；该模块依赖 siyuan 宿主 API，测试环境用最小桩加载。
+let createWorkspacePlanWriteHandlers;
+const originalLoad = Module._load;
+try {
+    Module._load = function (request, parent, isMain) {
+        if (request === "siyuan") {
+            return {
+                Plugin: class {},
+                Dialog: class {},
+                Menu: class {},
+                showMessage: () => {},
+                fetchSyncPost: async () => ({}),
+                getAllTabs: () => [],
+                getActiveTab: () => undefined,
+                openTab: async () => {},
+                getFrontend: () => "desktop",
+            };
+        }
+        return originalLoad.apply(this, arguments);
+    };
+    ({createWorkspacePlanWriteHandlers} = require("../src/runtime/capture-journal-host.ts"));
+} finally {
+    Module._load = originalLoad;
+}
 
 const source = readSourceFile("src/index.ts");
 const sourceFile = ts.createSourceFile("index.ts", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -27,6 +54,7 @@ function mount(transform = (value) => value, overrides = {}) {
     const dependencies = {
         ...planApi, registerReadOnlyAgentCapabilities, registerAgentActionCapability,
         createWorkspaceHostHandlers, createWorkspaceActionExecutor,
+        createWorkspacePlanWriteHandlers,
         normalizeDocumentSets, normalizeAgentNotebookId, openDocumentOnDesktop,
         attachXiaolvLifeLogIal, buildXiaolvLifeLogAttrs, sanitizeFileNameSegment,
         ensureXiaolvDiaryZone: async (docId) => {
@@ -65,6 +93,13 @@ function mount(transform = (value) => value, overrides = {}) {
             if (path === "/api/block/appendBlock") calls.appended.push(args);
             if (path === "/api/block/insertBlock") calls.inserted.push(args);
             return {code: 0};
+        }),
+        // 3.9 加密本守卫：默认返回无加密标记的普通本清单；块→笔记本守卫在无加密本时不发 SQL。
+        fetchKernelJsonOutcome: overrides.fetchKernelJsonOutcome || (async (path) => {
+            if (path === "/api/notebook/lsNotebooks") {
+                return {ok: true, value: {code: 0, data: {notebooks: [{id: "20261018090000-notebox", name: "工作"}]}}};
+            }
+            return {ok: false, error: {kind: "blocked"}};
         }),
     });
     host.registerWorkspacePlanCapabilities({addAgentCapability: (definition) => {

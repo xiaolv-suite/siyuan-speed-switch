@@ -207,8 +207,10 @@ test("P1-4: lifecycle-commands create-document 经 sanitizeFileNameSegment 清�
     };
     const mountFn = new Function(
         "registerAgentActionCapability", "AGENT_CAPABILITY_SPECS", "normalizeAgentNotebookId", "sanitizeFileNameSegment", "logger",
+        "assertNotebookWritableForHost",
         compiled,
-    )(registerAgentActionCapability, AGENT_CAPABILITY_SPECS, normalizeAgentNotebookId, sanitizeFileNameSegment, {warn() {}});
+    )(registerAgentActionCapability, AGENT_CAPABILITY_SPECS, normalizeAgentNotebookId, sanitizeFileNameSegment, {warn() {}},
+        async () => ({ok: true, message: ""}));
     mountFn.call(host, host);
 
     const createHandler = registered.get("create-document").handler;

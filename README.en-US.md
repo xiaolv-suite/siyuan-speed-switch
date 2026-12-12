@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.13-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.14-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.13 (2026-12-11)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.14 (2026-12-11)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -28,7 +28,16 @@ When working with dozens of opened tabs and multiple projects in SiYuan Note, he
 
 ---
 
-## What's New In v2026.12.13 (2026-12-11)
+## What's New In v2026.12.14 (2026-12-11)
+
+- **3.9 encrypted-notebook source badges**: global document-search results that belong to an encrypted notebook (including an unlocked one) get a "🔒encrypted" badge; the notebook filter marks encrypted notebooks with a lock icon and explains when locked notebooks are excluded from the global search.
+- **Journal / quick-capture fail-closed**: creating or opening today's journal, quick-capture landing, and workspace-plan update/create/append all pass the unified encrypted-notebook admission; a confirmed encrypted notebook means no write endpoint is called and a readable reason is shown.
+- **Shared gate for notebook origin**: block-to-notebook lookups and notebook lists go through the lv-kit contract-A gate, while read failures stay fail-open so one failed read does not block normal notes.
+- **Budget docs aligned**: ROADMAP and the bundle-headroom contract now cite the current ADR 0573 budgets (2295 / 1360 / 705 KiB), removing the conflict with `release-readiness-metrics.cjs`.
+- **Mobile entry base fix**: the lv-kit `lv-notice-kit` root-cause fix for the mobile launchpad entry is synced into this repository (across all 8 plugins).
+- **Version and docs**: README / ROADMAP / bilingual CHANGELOG now cite `2026.12.14`.
+
+### v2026.12.13 Release Content
 
 - **Unified 2026.12.13**: all 8 plugins in the ecosystem share this version; this repository has no feature changes and fully carries over the 2026.12.12 work (AI wait/failure handling, a visible reason when the send button is disabled, and lv-kit protocol v2).
 - **No more "AI standing by" when AI is not configured**: waiting now uses a 30s idle timeout (any streaming event resets it, so long answers are no longer killed by a fixed total deadline), and a host response of HTTP 200 with a business failure ("not configured" / "not enabled") is reported as AI unavailable immediately instead of waiting for the timeout.
@@ -200,4 +209,4 @@ The project enforces strict local-first verification and a comprehensive Release
 - Host compatibility verification across desktop and mobile platforms (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published candidate builds must satisfy all offline gating tests and retain the previous rollback archive before sealing.
 
-> The current version is `v2026.12.13`
+> The current version is `v2026.12.14`

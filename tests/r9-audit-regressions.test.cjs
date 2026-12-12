@@ -280,8 +280,8 @@ test("P1-R9-SPEED-1c: AGENT_CAPABILITY_SPECS.updateTask SQL 兼容思源任务�
             return {code: 0};
         },
     };
-    const handler = new Function("normalizeAgentDocumentId", "flipTaskMarkdown", `${handlerJs}; return h;`)
-        .call(host, normalizeAgentDocumentId, flipTaskMarkdown);
+    const handler = new Function("normalizeAgentDocumentId", "flipTaskMarkdown", "assertBlocksWritableForHost", `${handlerJs}; return h;`)
+        .call(host, normalizeAgentDocumentId, flipTaskMarkdown, async () => ({ok: true, message: ""}));
     const res = await handler({id: "20261125120000-task001", done: true});
     assert.equal(res.structuredContent.ok, true);
     assert.equal(executedSqls.length, 1);

@@ -40,6 +40,9 @@ function escapeSqlLiteral(value) {
 /**
  * 构造用于块级深入检索的安全只读 SQL 语句。
  *
+ * 加密本来源标记不在此处选择 `box`：既有 SQL 契约测试（block/task 精确断言）
+ * 锁定列清单，来源标记由 doc-search-ui 渲染后用统一 gate 的块→笔记本查询补齐。
+ *
  * @param {string} needle 块搜索关键词
  * @param {object} [options] 包含 notebookId, limit 等
  * @returns {string} 安全的 SELECT SQL 语句

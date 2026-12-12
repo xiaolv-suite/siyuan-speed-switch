@@ -3,12 +3,95 @@ import {logger} from "../logger";
 import {openDocSearchResult} from "../doc-search-ui";
 import {createPlatformKbd, mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap, mountPlatformDialogMobileClose} from "../platform-dom";
 import {ensureTodayJournalOutcome as ensureTodayJournalOutcomeAction, findTodayJournalOutcome as findTodayJournalOutcomeAction, attachXiaolvLifeLogIal} from "../journal-actions";
-import {ensureXiaolvDiaryZone, buildXiaolvLifeLogAttrs, withDailyNoteLock, findTodayDailyNoteProbe, findOrCreateTodayDailyNoteDocId} from "../libs/lv-notice-kit";
+import {ensureXiaolvDiaryZone, buildXiaolvLifeLogAttrs, sanitizeFileNameSegment, withDailyNoteLock, findTodayDailyNoteProbe, findOrCreateTodayDailyNoteDocId, type EnsureXiaolvDiaryZoneResult, type XiaolvLifeLogEntry} from "../libs/lv-notice-kit";
+import {createEncryptedNotebookGate, createBlockNotebookLookup, formatEncryptedNotebookBlocked, type EncryptedNotebookGate, type NotebookAccessLike} from "../libs/lv-encrypted-notebook";
 import {sanitizeJournalAppend, normalizeAgentNotebookId} from "../agent-capabilities";
 import {MESSAGE_DEFAULT_MS, BLOCK_ID_RE} from "../constants";
 import {type JournalActionOutcome, type ISpeedSwitchHost} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
 import {openAsyncConfirmDialog} from "./confirm-dialog";
+
+interface NotebookGuardHost {
+    fetchKernelJsonOutcome(
+        url: string,
+        body: Record<string, unknown>,
+        options?: {signal?: AbortSignal; latestKey?: string; dedupe?: boolean},
+    ): Promise<{ok: boolean; value?: unknown; error?: {kind?: string}}>;
+}
+
+// 3.9 加密本 gate 按宿主实例缓存（与 doc-search-ui 的 docSearchNotebookGates 同构）。
+// 模块级单例会在插件热重载后永久闭包旧 host 与其陈旧缓存：旧 host 已销毁，新 host
+// 却继续读到旧笔记本清单，命中/放行都可能失真。WeakMap 让新 host 得到新 gate，
+// 旧 host 随引用消失被回收，闭包不再跨生命周期泄漏。
+const captureNotebookGates = new WeakMap<NotebookGuardHost, EncryptedNotebookGate>();
+
+/** 3.9 加密本 gate：lsNotebooks 与块→笔记本 SQL 均走宿主统一传输。 */
+function captureGateFor(host: NotebookGuardHost): EncryptedNotebookGate {
+    const existing = captureNotebookGates.get(host);
+    if (existing) return existing;
+    const lookup = createBlockNotebookLookup(async (stmt) => {
+        const outcome = await host.fetchKernelJsonOutcome("/api/query/sql", {stmt}, {dedupe: true});
+        if (!outcome.ok) throw new Error(outcome.error?.kind || "query_failed");
+        const value = outcome.value as {code?: number; data?: Array<{id?: string; box?: string}>} | undefined;
+        if (value && typeof value.code === "number" && value.code !== 0) throw new Error("query_failed");
+        return Array.isArray(value?.data) ? value.data : [];
+    });
+    const gate = createEncryptedNotebookGate({
+        // lsNotebooks 已纳入宿主 KERNEL_ENDPOINTS：统一传输负责 5s 超时、去重与只读单次重试。
+        listNotebooks: async () => {
+            const outcome = await host.fetchKernelJsonOutcome("/api/notebook/lsNotebooks", {}, {dedupe: true});
+            if (!outcome.ok) throw new Error(outcome.error?.kind || "notebooks_failed");
+            const value = outcome.value as {code?: number; data?: {notebooks?: unknown[]}} | undefined;
+            if (value && typeof value.code === "number" && value.code !== 0) throw new Error("notebooks_failed");
+            const notebooks = value?.data?.notebooks;
+            if (!Array.isArray(notebooks)) throw new Error("notebooks_invalid_response");
+            return notebooks as NotebookAccessLike[];
+        },
+        blockNotebooks: (blockIDs) => lookup.lookup(blockIDs),
+    });
+    captureNotebookGates.set(host, gate);
+    return gate;
+}
+
+/** 日记/快速记录目标笔记本写入准入：命中加密本即拒绝，读失败沿用 gate fail-open。 */
+export async function assertNotebookWritableForHost(
+    host: NotebookGuardHost,
+    notebookID: string,
+    action = "创建、写入日记与快速记录",
+): Promise<{ok: boolean; message: string}> {
+    const id = String(notebookID ?? "").trim();
+    if (!id) return {ok: true, message: ""};
+    const verdict = await captureGateFor(host).checkNotebook(id);
+    if (verdict.ok) return {ok: true, message: ""};
+    const names = verdict.names.filter(Boolean);
+    return {
+        ok: false,
+        message: formatEncryptedNotebookBlocked(names[0] || "", {
+            action,
+            extraCount: Math.max(0, names.length - 1),
+        }),
+    };
+}
+
+/** 块级写入准入（快速记录落地块、工作区计划 update/append）。 */
+export async function assertBlocksWritableForHost(
+    host: NotebookGuardHost,
+    blockIDs: readonly string[],
+    action = "写入快速记录 / 工作区计划",
+): Promise<{ok: boolean; message: string}> {
+    const ids = [...new Set((blockIDs || []).map((id) => String(id ?? "").trim()).filter((id) => BLOCK_ID_RE.test(id)))];
+    if (ids.length === 0) return {ok: true, message: ""};
+    const verdict = await captureGateFor(host).checkBlocks(ids);
+    if (verdict.ok) return {ok: true, message: ""};
+    const names = verdict.names.filter(Boolean);
+    return {
+        ok: false,
+        message: formatEncryptedNotebookBlocked(names[0] || "", {
+            action,
+            extraCount: Math.max(0, names.length - 1),
+        }),
+    };
+}
 
 export interface CaptureJournalRuntime extends Omit<ISpeedSwitchHost, "openQuickCapture" | "resolveActiveCaptureRoot" | "openJournal" | "ensureTodayJournal" | "findTodayJournal" | "ensureTodayJournalOutcome" | "findTodayJournalOutcome" | "promptJournalNotebook" | "buildJournalPromptHtml" | "createJournalSelect" | "populateJournalNotebookSelect" | "bindJournalPromptEvents" | "openTemplatePicker" | "resolveActiveHostEditor" | "insertHostTemplate"> {}
 export class CaptureJournalRuntime {
@@ -176,6 +259,12 @@ export class CaptureJournalRuntime {
                             showMessage(this.i18n.quickCaptureNoTarget, MESSAGE_DEFAULT_MS, "error");
                             return;
                         }
+                        // 3.9 加密本 fail-closed：目标文档位于加密本时先拒绝，绝不发写端点。
+                        const captureGuard = await assertBlocksWritableForHost(this, [capture.rootId]);
+                        if (!captureGuard.ok) {
+                            showMessage(captureGuard.message, MESSAGE_DEFAULT_MS, "error");
+                            return;
+                        }
                         const appendResult = await this.fetchKernelJsonOutcome("/api/block/appendBlock", {
                             dataType: "markdown", data: content, parentID: capture.rootId,
                         });
@@ -209,15 +298,25 @@ export class CaptureJournalRuntime {
                     }
                     const journalResult = await this.ensureTodayJournalOutcome(notebook);
                     if (journalResult.ok === false) {
-                        const message = journalResult.outcome === "unknown"
-                            ? this.i18n.journalResultUnknown
-                            : journalResult.error.kind === "unauthorized" || journalResult.error.kind === "forbidden"
-                                ? this.i18n.kernelPermissionDenied
-                                : this.i18n.quickCaptureFailed;
+                        const encryptedMessage = (journalResult.error as {kind?: string; message?: string}).kind === "encrypted_notebook"
+                            ? (journalResult.error as {message?: string}).message
+                            : "";
+                        const message = encryptedMessage
+                            || (journalResult.outcome === "unknown"
+                                ? this.i18n.journalResultUnknown
+                                : journalResult.error.kind === "unauthorized" || journalResult.error.kind === "forbidden"
+                                    ? this.i18n.kernelPermissionDenied
+                                    : this.i18n.quickCaptureFailed);
                         showMessage(message, MESSAGE_DEFAULT_MS, "error");
                         return;
                     }
                     const docId = journalResult.id;
+                    // 3.9 加密本 fail-closed：日记文档落到加密本时同样拒绝插入。
+                    const journalGuard = await assertBlocksWritableForHost(this, [docId]);
+                    if (!journalGuard.ok) {
+                        showMessage(journalGuard.message, MESSAGE_DEFAULT_MS, "error");
+                        return;
+                    }
                     const zone = await ensureXiaolvDiaryZone(docId);
                     const lifeLogAttrs = buildXiaolvLifeLogAttrs({
                         type: "闪念速记",
@@ -338,11 +437,15 @@ export class CaptureJournalRuntime {
             ? await this.findTodayJournalOutcome(notebook)
             : await this.ensureTodayJournalOutcome(notebook);
         if (result.ok === false) {
-            const message = result.outcome === "unknown"
-                ? this.i18n.journalResultUnknown
-                : result.error.kind === "unauthorized" || result.error.kind === "forbidden"
-                    ? this.i18n.kernelPermissionDenied
-                    : this.i18n.journalFailed;
+            const encryptedMessage = (result.error as {kind?: string; message?: string}).kind === "encrypted_notebook"
+                ? (result.error as {message?: string}).message
+                : "";
+            const message = encryptedMessage
+                || (result.outcome === "unknown"
+                    ? this.i18n.journalResultUnknown
+                    : result.error.kind === "unauthorized" || result.error.kind === "forbidden"
+                        ? this.i18n.kernelPermissionDenied
+                        : this.i18n.journalFailed);
             showMessage(message, MESSAGE_DEFAULT_MS, "error");
             return;
         }
@@ -378,6 +481,7 @@ export class CaptureJournalRuntime {
             withDailyNoteLock,
             findOrCreateTodayDailyNoteDocId,
             fallbackPost: (endpoint: string, payload: Record<string, unknown>) => fetchSyncPost(endpoint, payload),
+            assertNotebookWritable: (notebookID: string) => assertNotebookWritableForHost(this, notebookID),
         }) as Promise<JournalActionOutcome>;
     }
 
@@ -650,4 +754,93 @@ export class CaptureJournalRuntime {
         }
         this.openQuickCapture("", clean.slice(0, 500));
     }
+}
+
+/**
+ * 工作区计划的受守卫写动作（原独立 workspace-plan-guard 模块，合并入本文件以
+ * 避免新增生产图节点；保持导出名、行为与错误 reason 不变）。
+ *
+ * - 读取任务行仍走一条有界 SQL；
+ * - update / create / append 在发写端点前先过 3.9 加密本 fail-closed 守卫；
+ * - 命中加密本时抛 `reason: "encrypted_notebook"`，由计划执行器转为失败回执。
+ */
+export interface WorkspacePlanWriteDeps {
+    ensureXiaolvDiaryZone: (docId: string) => Promise<EnsureXiaolvDiaryZoneResult>;
+    attachXiaolvLifeLogIal: (markdown: string, attrs: Record<string, string>) => string;
+    buildXiaolvLifeLogAttrs: (entry: XiaolvLifeLogEntry) => Record<string, string>;
+    sanitizeFileNameSegment: (name: string, fallback?: string, maxLength?: number) => string;
+    BLOCK_ID_RE: RegExp;
+}
+
+export interface WorkspacePlanWriteHost {
+    fetchKernelJson(
+        url: string,
+        body: Record<string, unknown>,
+        options?: {signal?: AbortSignal},
+    ): Promise<any | null>;
+    fetchKernelJsonOutcome(
+        url: string,
+        body: Record<string, unknown>,
+        options?: {signal?: AbortSignal; latestKey?: string; dedupe?: boolean},
+    ): Promise<{ok: boolean; value?: unknown; error?: {kind?: string}}>;
+    loadNotebooks(): Promise<Array<{id: string; name: string}>>;
+    ensureTodayJournal(notebook: string): Promise<string | null>;
+    clampTaskWritePayload(markdown: string): string;
+    getSettings(): {journalNotebook?: string};
+}
+
+function rejectEncryptedWorkspaceWrite(verdict: {ok: boolean; message?: string}): never {
+    throw Object.assign(new Error(verdict.message || "encrypted_notebook"), {reason: "encrypted_notebook"});
+}
+
+export function createWorkspacePlanWriteHandlers(host: WorkspacePlanWriteHost, deps: WorkspacePlanWriteDeps) {
+    return {
+        readTask: async (id: string) => {
+            const json = await host.fetchKernelJson("/api/query/sql", {
+                stmt: `SELECT markdown, content FROM blocks WHERE id='${id.replace(/'/g, "''")}' AND type IN ('i','p')`,
+            });
+            return (json?.data || [])[0];
+        },
+        updateBlock: async (id: string, markdown: string) => {
+            const guard = await assertBlocksWritableForHost(host, [id]);
+            if (!guard.ok) rejectEncryptedWorkspaceWrite(guard);
+            const json = await host.fetchKernelJson("/api/block/updateBlock", {
+                dataType: "markdown", data: host.clampTaskWritePayload(markdown), id,
+            });
+            return !!json && json.code === 0;
+        },
+        createDocument: async (payload: {notebook: string; title: string; markdown: string}) => {
+            const cleanTitle = deps.sanitizeFileNameSegment(String(payload.title || ""), "", 128).replace(/^\.+/, "").trim();
+            if (!cleanTitle) return {docId: ""};
+            const notebooks = await host.loadNotebooks();
+            const target = normalizeAgentNotebookId(payload.notebook)
+                ? notebooks.find((nb) => nb.id === payload.notebook)
+                : notebooks.find((nb) => nb.name === payload.notebook);
+            if (!target) return {docId: ""};
+            const guard = await assertNotebookWritableForHost(host, target.id, "在工作区计划中创建文档");
+            if (!guard.ok) rejectEncryptedWorkspaceWrite(guard);
+            const created = await host.fetchKernelJson("/api/filetree/createDocWithMd", {
+                notebook: target.id, path: `/${cleanTitle}`, markdown: payload.markdown,
+            });
+            if (!created || created.code !== 0) return {docId: ""};
+            if (typeof created.data === "string" && deps.BLOCK_ID_RE.test(created.data)) return {docId: created.data};
+            const locate = await host.fetchKernelJson("/api/query/sql", {
+                stmt: `SELECT id FROM blocks WHERE box='${target.id}' AND type='d' AND content='${cleanTitle.split("'").join("''")}' ORDER BY created DESC LIMIT 1`,
+            });
+            return {docId: (locate?.data || [])[0]?.id || ""};
+        },
+        ensureJournal: (notebook: string) => host.ensureTodayJournal(notebook),
+        appendBlock: async (docId: string, content: string) => {
+            const guard = await assertBlocksWritableForHost(host, [docId], "在工作区计划中追加日记内容");
+            if (!guard.ok) rejectEncryptedWorkspaceWrite(guard);
+            const zone = await deps.ensureXiaolvDiaryZone(docId);
+            const attrs = deps.buildXiaolvLifeLogAttrs({type: "工作区计划", source: "雷切", module: "workspace-plan", body: content});
+            const json = await host.fetchKernelJson("/api/block/insertBlock", {
+                previousID: zone.anchorBlockId, parentID: docId, dataType: "markdown",
+                data: deps.attachXiaolvLifeLogIal(content, attrs),
+            });
+            return !!json && json.code === 0;
+        },
+        notebook: normalizeAgentNotebookId(host.getSettings().journalNotebook),
+    };
 }

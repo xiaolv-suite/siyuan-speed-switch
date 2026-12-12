@@ -4,6 +4,7 @@
 // 状态对象（sessions/filters/...）由 host.docSearchState 持有（R5a，D-381）。
 import {Dialog, Menu, getAllTabs, openTab} from "siyuan";
 import {showMessage, lvNotify, safeDocTitleFromHPath, showDocTreeNativeMenu} from "./libs/lv-notice-kit";
+import {createEncryptedNotebookGate, createBlockNotebookLookup, type EncryptedNotebookGate, type NotebookAccessLike} from "./libs/lv-encrypted-notebook";
 import {classifyClipboardError, copyTextViaExecCommand, resolveClipboardFailureMessage} from "./libs/clipboard";
 import {confirmWithDialog} from "./runtime/confirm-dialog";
 import type {IMenu} from "siyuan";
@@ -28,6 +29,104 @@ type DocSearchPathProbe = Awaited<ReturnType<typeof normalizePathFilterProbeOutc
 
 const docSearchSurfaceRequestIds = new WeakMap<HTMLElement, number>();
 let nextDocSearchSurfaceRequestId = 0;
+
+// ==================== 3.9 加密本来源标记 ====================
+// 只读标记，不改变任何检索/打开路径：命中加密本（含已解锁）的结果追加
+// 「🔒加密本」来源徽标；锁定的加密本不会出现在全库结果里，改由笔记本筛选菜单
+// 明确提示。统一判断交给 lv-encrypted-notebook 契约 A，3.8 无标记时 fail-open。
+const ENCRYPTED_NOTEBOOK_BADGE = "🔒加密本";
+const docSearchNotebookGates = new WeakMap<DocSearchUiHost, EncryptedNotebookGate>();
+
+function docSearchNotebookGate(host: DocSearchUiHost): EncryptedNotebookGate {
+    let gate = docSearchNotebookGates.get(host);
+    if (gate) return gate;
+    const lookup = createBlockNotebookLookup(async (stmt) => {
+        const outcome = await host.requestKernelJsonOutcome("/api/query/sql", {stmt}, {dedupe: true});
+        if (!outcome.ok) throw new Error(outcome.error?.kind || "query_failed");
+        const value = outcome.value as {code?: number; data?: Array<{id?: string; box?: string}>} | undefined;
+        if (value && typeof value.code === "number" && value.code !== 0) throw new Error("query_failed");
+        return Array.isArray(value?.data) ? value.data : [];
+    });
+    gate = createEncryptedNotebookGate({
+        // 3.9 加密本：lsNotebooks 已纳入宿主 KERNEL_ENDPOINTS，走统一传输（5s 超时/去重/单次重试）。
+        listNotebooks: async () => {
+            const outcome = await host.requestKernelJsonOutcome("/api/notebook/lsNotebooks", {}, {dedupe: true});
+            if (!outcome.ok) throw new Error(outcome.error?.kind || "notebooks_failed");
+            const value = outcome.value as {code?: number; data?: {notebooks?: unknown[]}} | undefined;
+            if (value && typeof value.code === "number" && value.code !== 0) throw new Error("notebooks_failed");
+            const notebooks = value?.data?.notebooks;
+            if (!Array.isArray(notebooks)) throw new Error("notebooks_invalid_response");
+            return notebooks as NotebookAccessLike[];
+        },
+        blockNotebooks: (blockIDs) => lookup.lookup(blockIDs),
+    });
+    docSearchNotebookGates.set(host, gate);
+    return gate;
+}
+
+/** 菜单标注不阻塞首个筛选菜单：最多等待 300ms，超时则用已缓存结果，后台继续预热。 */
+function settleWithin<T>(promise: Promise<T>, ms = 300): Promise<T | null> {
+    return new Promise((resolve) => {
+        let settled = false;
+        const timer = window.setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            resolve(null);
+        }, ms);
+        promise.then(
+            (value) => { if (settled) return; settled = true; window.clearTimeout(timer); resolve(value); },
+            () => { if (settled) return; settled = true; window.clearTimeout(timer); resolve(null); },
+        );
+    });
+}
+
+async function markEncryptedNotebookSources(host: DocSearchUiHost, grid: HTMLElement, docs: IDocSearchResult[]): Promise<void> {
+    if (typeof (host as {requestKernelJsonOutcome?: unknown}).requestKernelJsonOutcome !== "function") return;
+    const notebookIDs = new Set<string>();
+    const blockIDs = new Set<string>();
+    const docNotebook = new Map<string, string>();
+    const docBlock = new Map<string, string>();
+    for (const doc of docs) {
+        const key = resolveDocSearchResultId(doc);
+        if (!key) continue;
+        const notebookID = String(doc.notebookId || (doc as {box?: string}).box || "").trim();
+        if (notebookID) {
+            notebookIDs.add(notebookID);
+            docNotebook.set(key, notebookID);
+            continue;
+        }
+        const blockID = String(doc.blockId || doc.id || "").trim();
+        if (BLOCK_ID_RE.test(blockID)) {
+            blockIDs.add(blockID);
+            docBlock.set(key, blockID);
+        }
+    }
+    if (notebookIDs.size === 0 && blockIDs.size === 0) return;
+    const gate = docSearchNotebookGate(host);
+    const [notebookVerdict, blockVerdict] = await Promise.all([
+        notebookIDs.size > 0 ? gate.checkNotebooks([...notebookIDs]) : Promise.resolve(null),
+        blockIDs.size > 0 ? gate.checkBlocks([...blockIDs]) : Promise.resolve(null),
+    ]);
+    if (!grid.isConnected) return;
+    const encryptedNotebooks = new Set(notebookVerdict?.notebookIDs || []);
+    const encryptedBlocks = new Set(blockVerdict?.blockedBlockIDs || []);
+    grid.querySelectorAll<HTMLElement>(".sw__doc-item").forEach((item) => {
+        if (item.dataset.swEncryptedSource === "1") return;
+        const key = item.dataset.swDocKey || "";
+        const notebookID = docNotebook.get(key) || "";
+        const blockID = docBlock.get(key) || "";
+        if (!(notebookID && encryptedNotebooks.has(notebookID)) && !(blockID && encryptedBlocks.has(blockID))) return;
+        item.dataset.swEncryptedSource = "1";
+        const sourceElement = item.querySelector<HTMLElement>(".sw__doc-source");
+        if (sourceElement && !String(sourceElement.textContent || "").includes(ENCRYPTED_NOTEBOOK_BADGE)) {
+            sourceElement.textContent = `${sourceElement.textContent || ""}${sourceElement.textContent ? " · " : ""}${ENCRYPTED_NOTEBOOK_BADGE}`;
+        }
+        if (item.title && !item.title.includes(ENCRYPTED_NOTEBOOK_BADGE)) {
+            item.title = `${item.title} · ${ENCRYPTED_NOTEBOOK_BADGE}`;
+            item.setAttribute("aria-label", item.title);
+        }
+    });
+}
 
 function docSearchRequestScope(scrollElement: HTMLElement): string {
     let id = docSearchSurfaceRequestIds.get(scrollElement);
@@ -70,7 +169,7 @@ export interface DocSearchUiHost {
     loadDocHierarchyContext?: (options?: {rootId?: string; notebookId?: string; path?: string; title?: string; signal?: AbortSignal}) => Promise<HierarchySnapshot | null>;
     openHierarchyTargetDoc?: (target: {id: string; title?: string}, options?: {position?: "right" | "bottom"; replaceCurrent?: boolean; closeOverlay?: () => void}) => Promise<boolean>;
     /** Shared kernel transport; extracted UI must not create a second request policy. */
-    requestKernelJsonOutcome(url: string, body: Record<string, unknown>, options?: {signal?: AbortSignal; latestKey?: string}): Promise<{ok: boolean; value?: unknown; error?: {kind: string}}>;
+    requestKernelJsonOutcome(url: string, body: Record<string, unknown>, options?: {signal?: AbortSignal; latestKey?: string; dedupe?: boolean}): Promise<{ok: boolean; value?: unknown; error?: {kind: string}}>;
 }
 
 async function boundedSearchRequest(this: DocSearchUiHost, endpoint: string, body: Record<string, unknown>, signal: AbortSignal | undefined, latestKey: string) {
@@ -305,6 +404,23 @@ export function bindDocSearchFilter(this: DocSearchUiHost,
             ));
             updateButton();
 
+            // 3.9 加密本：可写/可检索的加密本在菜单内直接标源；锁定的加密本
+            // 被宿主 loadNotebooks 过滤掉，改以一条禁用提示说明其未参与检索。
+            let encryptedNotebooks = new Set<string>();
+            let lockedEncryptedCount = 0;
+            try {
+                const gate = docSearchNotebookGate(this);
+                const notebookIDs = notebooks.map((notebook) => notebook.id);
+                // 空清单也探测一次，确保「全部加密本都已锁定」的提示可见；超时走缓存。
+                const verdict = await settleWithin(gate.checkNotebooks(notebookIDs.length > 0 ? notebookIDs : ["__encrypted_notebook_probe__"]));
+                encryptedNotebooks = new Set(verdict?.notebookIDs || []);
+                lockedEncryptedCount = gate.encryptedNotebookIDs()
+                    .filter((id) => !notebooks.some((notebook) => notebook.id === id)).length;
+            } catch (_) {
+                encryptedNotebooks = new Set();
+                lockedEncryptedCount = 0;
+            }
+
             const current = this.docSearchState.filters.get(scrollElement) || {};
             const notebookSub: IMenu[] = [{
                 label: this.i18n.searchAllNotebooks,
@@ -315,8 +431,8 @@ export function bindDocSearchFilter(this: DocSearchUiHost,
             if (notebooks.length > 0) {
                 notebookSub.push({type: "separator"});
                 notebooks.forEach((notebook) => notebookSub.push({
-                    label: this.escapeAttr(notebook.name),
-                    icon: "iconFiles",
+                    label: `${this.escapeAttr(notebook.name)}${encryptedNotebooks.has(notebook.id) ? ` · ${ENCRYPTED_NOTEBOOK_BADGE}` : ""}`,
+                    icon: encryptedNotebooks.has(notebook.id) ? "iconLock" : "iconFiles",
                     checked: current.notebook === notebook.id,
                     click: () => commitFilters((next) => { next.notebook = notebook.id; delete next.paths; }),
                 }));
@@ -325,6 +441,14 @@ export function bindDocSearchFilter(this: DocSearchUiHost,
                 notebookSub.push({label: this.i18n.homeRetry, icon: "iconRefresh", click: () => button.click()});
             } else {
                 notebookSub.push({label: this.i18n.searchNoNotebooks, disabled: true});
+            }
+            if (lockedEncryptedCount > 0) {
+                notebookSub.push({type: "separator"});
+                notebookSub.push({
+                    label: `${lockedEncryptedCount} 个加密笔记本已锁定，未参与全库检索`,
+                    icon: "iconLock",
+                    disabled: true,
+                });
             }
             const selectedType = Object.keys(current.types || {}).find((key) => current.types?.[key]) || "";
             const selectedSubType = Object.keys(current.subTypes || {}).find((key) => current.subTypes?.[key]) || "";
@@ -713,7 +837,10 @@ export function getDocSearchFilterSummary(this: DocSearchUiHost, filters: IDocSe
         const notebookId = typeof filters.notebook === "string" ? filters.notebook.trim() : "";
         if (notebookId) {
             const notebookName = scrollElement ? this.docSearchState.notebookNames.get(scrollElement)?.get(notebookId) : "";
-            parts.push(`${this.i18n.searchFilterNotebook}: ${(notebookName || notebookId).slice(0, 32)}`);
+            const encryptedMark = docSearchNotebookGates.get(this)?.isEncryptedNotebookID(notebookId)
+                ? ` · ${ENCRYPTED_NOTEBOOK_BADGE}`
+                : "";
+            parts.push(`${this.i18n.searchFilterNotebook}: ${(notebookName || notebookId).slice(0, 32)}${encryptedMark}`);
         }
         const pathCount = filters.paths?.length || 0;
         if (pathCount > 0) parts.push(`${this.i18n.searchFilterPath}: ${pathCount}`);
@@ -1279,6 +1406,8 @@ export function renderDocResults(this: DocSearchUiHost,
             appendDocSearchHealthBadge.call(this, label, scrollElement);
         }
         box.appendChild(grid);
+        // 3.9 加密本来源标记：异步补徽标，不阻塞首屏渲染（读失败静默保持无标记）。
+        void markEncryptedNotebookSources(this, grid, plan.items.map((item) => item.doc)).catch((): undefined => undefined);
         // T-6839：常驻预览窗格随结果区重挂（桌面且容器足够宽时）
         mountDocPreviewPane.call(this, box, scrollElement);
         if (plan.hasMore) {

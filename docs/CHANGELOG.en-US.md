@@ -5,6 +5,17 @@
 
 ## Changelog (full history)
 
+### v2026.12.14 (2026-12-11)
+
+> Continuing the unified `YYYY.M.N` calendar versioning across all 8 Xiaolv ecosystem plugins (`2026.12.14`). This release completes the Raikiri Wave 1 work for 3.9 encrypted-notebook protection, journal/quick-capture fail-closed admission and budget-doc alignment.
+
+- **3.9 encrypted-notebook source badges**: global document-search results that belong to an encrypted notebook (including an unlocked one) get a "🔒encrypted" badge; the notebook filter marks encrypted notebooks with a lock icon and explains when locked notebooks are excluded from global search; block-to-notebook lookups use the shared gate, with read failures staying fail-open and unbadged.
+- **Journal / quick-capture fail-closed**: creating or opening today's journal, quick-capture landing, and workspace-plan update/create/append all pass encrypted-notebook admission; a confirmed encrypted notebook means no write endpoint is called and a readable reason is shown.
+- **Workspace-plan write guard**: updating a block, creating a document or appending journal content in an encrypted notebook is rejected with `reason: encrypted_notebook`, leaving no half-written state.
+- **Budget docs aligned**: ROADMAP and the bundle-headroom contract comments now cite the current ADR 0573 budgets (2295 / 1360 / 705 KiB), removing the conflict with `release-readiness-metrics.cjs`.
+- **Mobile entry base fix**: the lv-kit `lv-notice-kit` root-cause fix for the mobile launchpad entry is synced into this repository across all 8 plugins.
+- **Version and docs**: README / ROADMAP / bilingual CHANGELOG now cite `2026.12.14`; `docs/release-readiness.md` artifact sizes and SHA-256 remain to be filled after the WO-09 build.
+
 ### v2026.12.13 (2026-12-11)
 
 > Continuing the unified `YYYY.M.N` calendar versioning across all 8 Xiaolv ecosystem plugins (`2026.12.13`, a version-only release with no feature changes in this repository).
