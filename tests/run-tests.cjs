@@ -28,7 +28,7 @@ for (let i = 0; i < ordinaryFiles.length; i += CHUNK_SIZE) {
     const chunk = ordinaryFiles.slice(i, i + CHUNK_SIZE);
     const result = spawnSync(
         process.execPath,
-        ["--require", join(__dirname, "ts-register.cjs"), "--test", "--test-concurrency=" + concurrency, ...chunk],
+        ["--require", join(__dirname, "ts-register.cjs"), "--test", "--test-concurrency=" + concurrency, "--test-force-exit", ...chunk],
         {stdio: "inherit", cwd: rootDir},
     );
     if (result.error) {
@@ -43,7 +43,7 @@ for (let i = 0; i < ordinaryFiles.length; i += CHUNK_SIZE) {
 for (const file of standaloneFiles) {
     const result = spawnSync(
         process.execPath,
-        ["--require", join(__dirname, "ts-register.cjs"), "--test", file],
+        ["--require", join(__dirname, "ts-register.cjs"), "--test", "--test-force-exit", file],
         {stdio: "inherit", cwd: rootDir},
     );
     if (result.status !== 0) {
