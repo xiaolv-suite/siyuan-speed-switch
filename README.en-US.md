@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.14-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.17-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.14 (2026-12-11)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.17 (2026-12-17)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -28,7 +28,18 @@ When working with dozens of opened tabs and multiple projects in SiYuan Note, he
 
 ---
 
-## What's New In v2026.12.14 (2026-12-11)
+## What's New In v2026.12.17 (2026-12-17)
+
+> The unified 8-plugin stable release with a feature freeze: OPT-09 L0 hemostasis and module-graph cleanup, Wave 1b EN-wire, the OPT-11a mobile interaction polish and OPT-11b i18n compatibility. The production module graph is 144 (limit 144) and gzip is 355,668 B (limit 400,000).
+
+- **Module graph and base (OPT-09)**: eight domain re-export barrels and three dead files are retired, taking the production module graph from 154 to 143; the legacy persisted `secondPanel:"⌥⇧P"` is cleared so the hotkey returns to SiYuan's native command palette (history defaults only, never user overrides); unload now clears the 80ms thumbnail-cache debounce and pending write batches.
+- **L0 data hemostasis (OPT-09)**: SQL goes through one `sqlLiteral()` (single quotes doubled, NUL stripped) for box/content/id; the encrypted-notebook badge in global search gains a render-generation guard that drops stale in-flight responses; the Agent workspace-plan receipt gains a bounded `writeSummary` (how many steps, where, TTL, read-only) with a same-source log before execution.
+- **EN-wire (EN-01/04)**: registers the read-only `speed-switch.storage` health check (storage schema and document-set count); `lsNotebooks` encryption state is retained in `notebookAccessById`, and encrypted notebooks are disabled with a Chinese reason in the default-journal dropdown through the shared `annotateNotebookOptions`. EN-03 is intentionally left empty: the only bulk entry point is `lvSnapshotVault`'s own `importMerge`, and calling vault backup from inside the vault adapter is self-referential, which breaks the `snapshot-vault-wave2` contract in tests, so it stays unwired under the "do not break existing contracts" rule.
+- **Mobile interaction polish (OPT-11a)**: 20 `vh` values across 6 style files gain a `dvh` fallback (desktop unchanged); 390-wide primary touch targets reach 44×44 (setting rows 36/42 → 44); a new `isFramelessWindowHost()` capability check replaces 2 UA sniffs (3 call sites); 2 non-equivalent platform checks stay and are listed separately.
+- **i18n compatibility (OPT-11b)**: dist emits the four locales `zh-CN/zh_CN` and `en/en_US` (byte-identical aliases from a single source), `plugin.json` gains `zh_CN`/`en_US`/`en` keys, and the seal whitelist stays a strict 21 → 23.
+- **Gates**: `tsc` / `repro:audit` / `check:bundle` / the full test suite / `release:check` / `quality:audit` / `integration:audit` / `current-status:audit` / smokes all pass; module graph 144 and gzip 355,668 B.
+
+### v2026.12.14 Release Content
 
 - **3.9 encrypted-notebook source badges**: global document-search results that belong to an encrypted notebook (including an unlocked one) get a "🔒encrypted" badge; the notebook filter marks encrypted notebooks with a lock icon and explains when locked notebooks are excluded from the global search.
 - **Journal / quick-capture fail-closed**: creating or opening today's journal, quick-capture landing, and workspace-plan update/create/append all pass the unified encrypted-notebook admission; a confirmed encrypted notebook means no write endpoint is called and a readable reason is shown.
@@ -209,4 +220,4 @@ The project enforces strict local-first verification and a comprehensive Release
 - Host compatibility verification across desktop and mobile platforms (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published candidate builds must satisfy all offline gating tests and retain the previous rollback archive before sealing.
 
-> The current version is `v2026.12.14`
+> The current version is `v2026.12.17`

@@ -4,6 +4,18 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.17（2026-12-17）
+
+> 8 款插件统一晋级 `2026.12.17`，功能冻结。本版完成 OPT-09 L0 止血与模块图治理、Wave 1b EN-wire、OPT-11a 移动交互精修与 OPT-11b i18n 兼容；生产模块图 144（上限 144），gzip 355,668 B（上限 400,000）。
+
+- **模块图与底座（OPT-09）**：下线 8 个领域重导出桶（`core/bridge`、`core/disposer`、`core/storage`、`services/{actions,ball,navigation,search}`、`surfaces`）与 3 个死文件，入口/运行时直引实现模块；生产模块图 154 → 143，观测上限保持 144（一进一出）。清空旧版持久化的 `secondPanel:"⌥⇧P"`，热键位归还思源原生命令面板，不覆盖用户自绑；卸载清理 80ms 缩略图缓存防抖与待写批次。
+- **L0 数据止血（OPT-09）**：SQL 统一 `sqlLiteral()`（单引号翻倍、去 NUL），覆盖 box/content/id；全库检索加密本徽标加渲染代数守卫，旧一代在途回包整体丢弃；Agent 工作区计划回执新增有界 `writeSummary`（几步写/写到哪/TTL/只读），执行前落同源日志，摘要不含 markdown 与日记正文；iOS ≤640px 预览查找输入框补 16px 防聚焦缩放。
+- **EN-wire（EN-01/04）**：注册 `speed-switch.storage` 只读体检项，报存储 schema（stored/current/downgradeFrom）与文档集组数，纯计数、`safeForExport:true`；`lsNotebooks` 加密态三字段留档到 `notebookAccessById`，默认日记本下拉的加密本 disabled + 中文原因，走共享 `annotateNotebookOptions`，`{id,name}` 返回契约不变。
+- **EN-03 本版留空（记录理由）**：本仓唯一批量写入口是 `lvSnapshotVault` 自己的 `importMerge`（恢复向导），在 vault 适配器里回调 vault 备份属自引用，实测令 `tests/snapshot-vault-wave2.test.cjs` 的 Wave2 用例失败（`importMerge` 契约从 false 变 throw）；按「有就接、不破坏既有契约」原则留空，待新的批量入口再接。
+- **移动交互精修（OPT-11a）**：6 个样式文件 20 处 `vh` 后补 `dvh` 回退（含 `!important` 与 `min()/calc()` 内值，桌面不变）；390 宽主触控目标补齐 44×44（设置行 30/42 → 44，窄屏 36×36 → 44×44）；新增 `isFramelessWindowHost()` 只认无边框窗口按钮是否真在 DOM，删除 2 处 UA 嗅探（3 个调用点）；`isApplePlatform` 与 `checkIsMobileFrontend` 保留并单列（非等价）。
+- **i18n 兼容（OPT-11b）**：dist 同时产出 `zh-CN/zh_CN`、`en/en_US` 四份 locale（别名与本体 sha256 两两一致，源单一权威），`plugin.json` 补 `zh_CN`/`en_US`/`en` 语言键；封板白名单 21 → 23 条保持 `assert.equal` 严格相等。
+- **门禁**：`tsc` 0、`repro:audit`、`check:bundle`（355,668 B ≤ 400,000）、全量测试（16 分片）全绿、`release:check` / `quality:audit` / `integration:audit` / `current-status:audit` / 5 套冒烟全过；模块图 144。
+
 ### v2026.12.14（2026-12-11）
 
 > 承接 `v2026.12.13`，全生态 8 款插件统一晋级 `2026.12.14`。本版完成雷切 Wave 1 的 3.9 加密本保护、日记快速记录 fail-closed 与预算文档对齐。

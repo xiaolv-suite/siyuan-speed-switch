@@ -5,6 +5,18 @@
 
 ## Changelog (full history)
 
+### v2026.12.17 (2026-12-17)
+
+> The unified 8-plugin stable release (`2026.12.17`) with a feature freeze. This release completes OPT-09 L0 hemostasis and module-graph cleanup, Wave 1b EN-wire, the OPT-11a mobile interaction polish and OPT-11b i18n compatibility. The production module graph is 144 (limit 144) and gzip is 355,668 B (limit 400,000).
+
+- **Module graph and base (OPT-09)**: eight domain re-export barrels (`core/bridge`, `core/disposer`, `core/storage`, `services/{actions,ball,navigation,search}`, `surfaces`) and three dead files are retired so entry points import implementation modules directly; the production module graph drops from 154 to 143 while the observed limit stays 144 (one in, one out). The legacy persisted `secondPanel:"⌥⇧P"` is cleared so the hotkey returns to SiYuan's native command palette without overriding user bindings; unload clears the 80ms thumbnail-cache debounce and pending write batches.
+- **L0 data hemostasis (OPT-09)**: SQL goes through one `sqlLiteral()` (single quotes doubled, NUL stripped) for box/content/id; the encrypted-notebook badge in global search gains a render-generation guard that drops stale in-flight responses; the Agent workspace-plan receipt gains a bounded `writeSummary` (how many steps, where, TTL, read-only) with a same-source log before execution and no markdown or journal body; the iOS ≤640px preview-search input gains 16px to prevent focus zoom.
+- **EN-wire (EN-01/04)**: registers the read-only `speed-switch.storage` health check reporting the storage schema (stored/current/downgradeFrom) and document-set count as pure counts with `safeForExport:true`; `lsNotebooks` encryption state is retained in `notebookAccessById`, encrypted notebooks are disabled with a Chinese reason in the default-journal dropdown through the shared `annotateNotebookOptions`, and the `{id,name}` return contract is unchanged.
+- **EN-03 intentionally left empty (recorded)**: the only bulk write entry point is `lvSnapshotVault`'s own `importMerge` (restore wizard); calling vault backup from inside the vault adapter is self-referential and makes the Wave2 case in `tests/snapshot-vault-wave2.test.cjs` fail (`importMerge` flips from false to throw). It stays unwired under the "wire it only if it does not break existing contracts" rule until another bulk entry point appears.
+- **Mobile interaction polish (OPT-11a)**: 20 `vh` values across 6 style files gain a `dvh` fallback (including `!important` and values inside `min()/calc()`, desktop unchanged); 390-wide primary touch targets reach 44×44 (setting rows 30/42 → 44, the narrow 36×36 control → 44×44); a new `isFramelessWindowHost()` checks whether the frameless window buttons are really in the DOM, replacing 2 UA sniffs (3 call sites); `isApplePlatform` and `checkIsMobileFrontend` stay and are listed separately (not equivalent).
+- **i18n compatibility (OPT-11b)**: dist emits the four locales `zh-CN/zh_CN` and `en/en_US` (byte-identical aliases with matching sha256 from a single source), `plugin.json` gains `zh_CN`/`en_US`/`en` keys, and the seal whitelist goes from 21 to 23 entries while keeping `assert.equal` strict equality.
+- **Gates**: `tsc` 0, `repro:audit`, `check:bundle` (355,668 B ≤ 400,000), the full sharded test suite (16 shards), `release:check` / `quality:audit` / `integration:audit` / `current-status:audit` and 5 smoke suites all pass; module graph 144.
+
 ### v2026.12.14 (2026-12-11)
 
 > Continuing the unified `YYYY.M.N` calendar versioning across all 8 Xiaolv ecosystem plugins (`2026.12.14`). This release completes the Raikiri Wave 1 work for 3.9 encrypted-notebook protection, journal/quick-capture fail-closed admission and budget-doc alignment.
