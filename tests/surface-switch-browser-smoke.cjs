@@ -461,6 +461,10 @@ async function main() {
         await send("Emulation.setDeviceMetricsOverride", {width: 560, height: 820, deviceScaleFactor: 1, mobile: false});
         await delay(120);
         const clickSurfaceWithPointer = async (surface, label) => {
+            // case C 的 workbench 迁移提示胶囊是短暂浮层（pointer-events: auto），
+            // 在 560 窄屏会盖住第二行导航并吃掉真实坐标点击；先清掉测试现场的提示层。
+            await evalJs(`document.querySelectorAll('.lv-notice-capsule, .lv-capsule-host, .lv-notice-root, [class*="lv-notice"], [class*="lv-capsule"]').forEach((el) => el.remove())`);
+            await delay(80);
             const point = await evalJs(`(() => {
                 const headers = [...document.querySelectorAll('.sw-platform-header')]
                     .filter((el) => el.getBoundingClientRect().width > 0);
@@ -730,6 +734,8 @@ async function main() {
                     docItemsSample: docItems.slice(0, 3),
                     firstItemVisible,
                     fetchCallsCount: window.__fetchCalls.length,
+                    fetchUrls: window.__fetchCalls.map((c) => c.url),
+                    lastFetchBodyByUrl: Object.fromEntries(window.__fetchCalls.map((c) => [c.url, c.body])),
                     lastFetchUrl: lastFetch?.url,
                     lastFetchBody: lastFetch?.body,
                 });
@@ -748,20 +754,23 @@ async function main() {
                 assert.ok(searchState.docItemsSample.some((t) => t.includes("核心导学大纲")),
                     "Outline results must contain the fixture heading title");
                 assert.ok(searchState.firstItemVisible, "Outline result must be physically visible in viewport");
-                assert.equal(searchState.lastFetchUrl, "/api/outline/getDocOutline",
+                // 大纲查询后可能紧跟一次 lsNotebooks 刷新，不能假设大纲请求是“最后一次”网络调用。
+                assert.ok(searchState.fetchUrls.includes("/api/outline/getDocOutline"),
                     "Outline mode must query /api/outline/getDocOutline endpoint");
+                assert.ok(String(searchState.lastFetchBodyByUrl["/api/outline/getDocOutline"]?.id || "").length > 0,
+                    "Outline query must carry a doc id");
             } else if (expectedMode === "block") {
                 assert.ok(searchState.hasDocResults, "Block mode must mount doc-results container");
                 assert.ok(searchState.docItemsCount > 0, "Block mode must render block items from fixture");
                 assert.ok(searchState.docItemsSample.some((t) => t.includes("正文块搜索命中")),
                     "Block results must contain the fixture block content");
                 assert.ok(searchState.firstItemVisible, "Block result must be physically visible in viewport");
-                assert.equal(searchState.lastFetchUrl, "/api/query/sql",
+                assert.ok(searchState.fetchUrls.includes("/api/query/sql"),
                     "Block mode must query /api/query/sql endpoint");
-                assert.ok(String(searchState.lastFetchBody?.stmt || "").includes("LIKE '%正文%'"),
+                assert.ok(String(searchState.lastFetchBodyByUrl["/api/query/sql"]?.stmt || "").includes("LIKE '%正文%'"),
                     "Block search SQL must carry the stripped needle '正文'");
             } else if (expectedMode === "tag") {
-                assert.equal(searchState.lastFetchUrl, "/api/tag/getTag",
+                assert.ok(searchState.fetchUrls.includes("/api/tag/getTag"),
                     "Tag mode must query /api/tag/getTag endpoint");
                 assert.ok(searchState.hasDocResults, "Tag mode must mount doc-results container");
                 assert.ok(searchState.docItemsCount > 0, "Tag mode must render tag items from fixture");
@@ -786,9 +795,9 @@ async function main() {
                 assert.ok(searchState.docItemsSample.some((t) => t.includes("今日重要待办事项")),
                     "Task results must contain the fixture task content");
                 assert.ok(searchState.firstItemVisible, "Task result must be physically visible in viewport");
-                assert.equal(searchState.lastFetchUrl, "/api/query/sql",
+                assert.ok(searchState.fetchUrls.includes("/api/query/sql"),
                     "Task mode must query /api/query/sql endpoint");
-                assert.ok(String(searchState.lastFetchBody?.stmt || "").includes("subtype='t'"),
+                assert.ok(String(searchState.lastFetchBodyByUrl["/api/query/sql"]?.stmt || "").includes("subtype='t'"),
                     "Task search SQL must query subtype='t'");
             }
 
