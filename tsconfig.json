@@ -8,5 +8,10 @@
   },
   "include": [
     "src/**/*.ts"
+  ],
+  "exclude": [
+    "src/libs/core",
+    "src/libs/lv-en-wire.ts",
+    "src/libs/lv-safe-mode.ts"
   ]
 }
