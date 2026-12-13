@@ -94,7 +94,7 @@ test("T-7350: package.zip、dist/index.js 与 release-readiness.md 记录的散�
     const zipStat = fs.statSync(zipPath);
     const bundleStat = fs.statSync(bundlePath);
     const readinessContent = fs.readFileSync(readinessPath, "utf8");
-    console.log(`release-candidate artifacts: dist/index.js=${bundleStat.size} package.zip=${zipStat.size}`);
+    console.log(`release-candidate artifacts: dist/index.js=${bundleStat.size} package.zip=${zipStat.size} sha256=${calcSha256(zipPath)}`);
 
     // 1. 验证大小在门禁之内（ADR 0532：1296 KiB raw 与 688 KiB zip 门禁）
     assert.ok(zipStat.size <= metrics.ARCHIVE_BUDGET_BYTES, `package.zip 物理大小必须处于 ${metrics.ARCHIVE_BUDGET_BYTES} 门禁内（当前 ${zipStat.size}）`);
