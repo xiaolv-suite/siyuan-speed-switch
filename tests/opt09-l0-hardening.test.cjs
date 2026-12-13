@@ -1,0 +1,249 @@
+/**
+ * OPT-09（doc#161 v3 · Wave 1a）小驴雷切 L0 止血回归：
+ *
+ * A. 生产模块图 ≤144，且领域重导出垫片（8 个 index 桶 + 3 个只被桶暴露的死文件）已下线。
+ * B. 旧版持久化的 secondPanel:"⌥⇧P" 在 fixLegacyHotkey() 加载时被清空，热键位归还
+ *    思源原生命令面板；用户自绑的其他组合键不受影响。
+ * C. 移动端预览内查找输入框在小屏补 16px（防 iOS 聚焦自动放大）。
+ * D. Agent 写入口：执行回执携带写前摘要（有界、无正文），并能通过声明的 outputSchema。
+ * E. createDocument 的 SQL 回查对 box / content 统一做单引号转义。
+ * F. 侧栏卸载清理 80ms 缩略图缓存防抖定时器（PRO-243）。
+ * G. 文档结果加密本徽标带渲染代数守卫（旧一代在途回包不得给新一代条目挂标）。
+ */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const Module = require("node:module");
+
+require("./ts-register.cjs");
+
+const ROOT = path.resolve(__dirname, "..");
+const SRC = path.join(ROOT, "src");
+const readSource = (relative) => fs.readFileSync(path.join(ROOT, relative), "utf8");
+
+const originalLoad = Module._load;
+const siyuanStub = {
+    Plugin: class {},
+    Dialog: class {},
+    Menu: class {},
+    showMessage: () => {},
+    fetchSyncPost: async () => ({}),
+    getAllTabs: () => [],
+    getActiveTab: () => undefined,
+    openTab: async () => {},
+    getFrontend: () => "desktop",
+};
+let captured;
+try {
+    Module._load = function (request, parent, isMain) {
+        if (request === "siyuan") return siyuanStub;
+        return originalLoad.apply(this, arguments);
+    };
+    global.__LOG_ENABLED__ = false;
+    captured = {
+        planApi: require("../src/agent-workspace-plan.js"),
+        capture: require("../src/runtime/capture-journal-host.ts"),
+        settings: require("../src/runtime/settings-host.ts"),
+        sidebar: require("../src/runtime/protyle-sidebar-host.ts"),
+    };
+} finally {
+    Module._load = originalLoad;
+}
+
+// ---------- A. 生产模块图 ----------
+function resolveModule(fromFile, spec) {
+    const resolvedPath = path.resolve(path.dirname(fromFile), spec);
+    for (const ext of ["", ".ts", ".js", "/index.ts", "/index.js"]) {
+        const candidate = resolvedPath + ext;
+        if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+            return path.relative(SRC, candidate).replace(/\\/g, "/");
+        }
+    }
+    return null;
+}
+
+function collectProductionGraph() {
+    const seen = new Set();
+    const queue = ["index.ts"];
+    while (queue.length) {
+        const module = queue.shift();
+        if (seen.has(module)) continue;
+        seen.add(module);
+        const file = path.join(SRC, module);
+        if (!fs.existsSync(file)) continue;
+        const source = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+        const pattern = /(?:require\(|from\s+|import\(\s*(?:\/\*[\s\S]*?\*\/\s*)?)["'](\.\.?\/[^"']+)["']/g;
+        let match;
+        while ((match = pattern.exec(source))) {
+            const resolved = resolveModule(file, match[1]);
+            if (resolved && !seen.has(resolved)) queue.push(resolved);
+        }
+    }
+    return seen;
+}
+
+test("OPT-09 A: 生产模块图 ≤144，领域重导出垫片不再占名额", () => {
+    const graph = collectProductionGraph();
+    assert.ok(graph.size <= 144, `production graph grew to ${graph.size} modules; OPT-09 ceiling is 144`);
+    const retired = [
+        "core/bridge/index.ts",
+        "core/disposer/index.ts",
+        "core/storage/index.ts",
+        "core/storage/durable-json-io.ts",
+        "core/storage/storage-migration.ts",
+        "services/actions/index.ts",
+        "services/ball/index.ts",
+        "services/navigation/index.ts",
+        "services/search/index.ts",
+        "surfaces/index.ts",
+        "surfaces/types.ts",
+    ];
+    const survivors = retired.filter((file) => fs.existsSync(path.join(SRC, file)));
+    assert.deepEqual(survivors, [], `retired re-export shims must not come back: ${survivors.join(", ")}`);
+    // 入口只引具体实现模块；再出现 "from \"./core/bridge\"" 这类桶引用即视为垫片回潮。
+    const indexSource = readSource("src/index.ts");
+    assert.doesNotMatch(indexSource, /from "\.\/(core\/(bridge|disposer|storage)|services\/(actions|ball|navigation|search)|surfaces)"/,
+        "src/index.ts must import concrete domain modules instead of domain barrels");
+});
+
+// ---------- B. 遗留 secondPanel 快捷键 ----------
+test("OPT-09 B: 旧版 secondPanel:⌥⇧P 被清空且不覆盖用户自绑键", () => {
+    const pluginName = "siyuan-speed-switch";
+    const makeHost = () => Object.create(captured.settings.SettingsHostRuntime.prototype);
+    const installSiyuan = (custom) => {
+        global.window = {
+            siyuan: {config: {keymap: {plugin: {[pluginName]: {secondPanel: {custom}, switchTabs: {custom: "⇧⌥S"}}}}}},
+        };
+    };
+    try {
+        // 场景 1：旧版持久化的 ⌥⇧P 必须清空，同时旧 switchTabs 顺序仍迁移到 ⌥⇧S
+        installSiyuan("⌥⇧P");
+        const host = makeHost();
+        host.name = pluginName;
+        host.fixLegacyHotkey();
+        const keymap = global.window.siyuan.config.keymap.plugin[pluginName];
+        assert.equal(keymap.secondPanel.custom, "", "legacy secondPanel hotkey must be released to the command palette");
+        assert.equal(keymap.switchTabs.custom, "⌥⇧S", "legacy switchTabs order migration must stay intact");
+
+        // 场景 2：用户自绑的其他组合键保持不动
+        installSiyuan("⌥⇧Y");
+        const customHost = makeHost();
+        customHost.name = pluginName;
+        customHost.fixLegacyHotkey();
+        assert.equal(global.window.siyuan.config.keymap.plugin[pluginName].secondPanel.custom, "⌥⇧Y",
+            "non-legacy user bindings must be preserved");
+
+        // 场景 3：空/缺失配置不抛错
+        global.window = {siyuan: {}};
+        const bareHost = makeHost();
+        bareHost.name = pluginName;
+        assert.doesNotThrow(() => bareHost.fixLegacyHotkey());
+    } finally {
+        delete global.window;
+    }
+});
+
+// ---------- C. iOS 16px ----------
+test("OPT-09 C: 移动端预览查找输入框小屏补 16px 防 iOS 聚焦缩放", () => {
+    const sass = require("sass");
+    const css = sass.compile(path.join(SRC, "styles", "_03-switcher-mobile.scss"), {
+        style: "expanded",
+        loadPaths: [SRC, path.join(SRC, "styles")],
+    }).css;
+    const mobileBlock = /@media \(max-width: 640px\)\s*\{[\s\S]*?\.sw__doc-preview-find-input\s*\{[^}]*font-size:\s*16px/;
+    assert.match(css, mobileBlock, "the find input must get a scoped 16px rule under the 640px media query");
+    assert.match(css, /\.sw__doc-preview-find-input\s*\{[^}]*font-size:\s*var\(--sw-font-sm, 12px\)/,
+        "desktop keeps the compact 12px input");
+});
+
+// ---------- D. Agent 写前摘要回执 ----------
+test("OPT-09 D: 写前摘要回执有界、无正文且符合 outputSchema", () => {
+    const {buildWorkspacePlan, buildWorkspaceReceipt, WORKSPACE_PLAN_RECEIPT_SCHEMA} = captured.planApi;
+    const Ajv = require("ajv");
+    const plan = buildWorkspacePlan({steps: [
+        {action: "open-document", id: "20261018090000-openone"},
+        {action: "update-task-status", id: "20261018090004-taskrow", done: true},
+        {action: "create-document", notebook: "工作", title: "新文档", markdown: "# 机密正文不要外泄"},
+        {action: "append-to-journal", content: "日记正文也不要外泄"},
+    ]});
+    const receipt = buildWorkspaceReceipt(plan, [], Date.now(), "denied");
+    assert.equal(receipt.writeSummary.writeStepCount, 3);
+    assert.equal(receipt.writeSummary.readOnly, false);
+    assert.deepEqual(receipt.writeSummary.actions.map((item) => item.action),
+        ["update-task-status", "create-document", "append-to-journal"]);
+    assert.ok(receipt.writeSummary.digest.length <= captured.planApi.MAX_SUMMARY_CHARS);
+    // 摘要只带目标标识与长度，不得出现正文原文
+    const serialized = JSON.stringify(receipt.writeSummary);
+    assert.ok(!serialized.includes("机密正文"), "write summary must never echo create-document markdown");
+    assert.ok(!serialized.includes("日记正文"), "write summary must never echo journal content");
+    assert.match(serialized, /20261018090004-taskrow/, "task target id must stay auditable");
+    const validate = new Ajv().compile(WORKSPACE_PLAN_RECEIPT_SCHEMA);
+    assert.equal(validate(receipt), true, JSON.stringify(validate.errors));
+
+    // 纯只读计划：摘要标记 readOnly 且零写步骤
+    const readOnlyPlan = buildWorkspacePlan({steps: [{action: "open-document", id: "20261018090000-openone"}]});
+    const readOnlyReceipt = buildWorkspaceReceipt(readOnlyPlan, [], Date.now(), "completed");
+    assert.equal(readOnlyReceipt.writeSummary.readOnly, true);
+    assert.equal(readOnlyReceipt.writeSummary.writeStepCount, 0);
+    assert.equal(validate(readOnlyReceipt), true);
+});
+
+// ---------- E. SQL 转义 ----------
+test("OPT-09 E: createDocument 的 SQL 回查统一转义单引号", async () => {
+    const {createWorkspacePlanWriteHandlers} = captured.capture;
+    const statements = [];
+    const host = {
+        getSettings: () => ({journalNotebook: ""}),
+        loadNotebooks: async () => [{id: "20261018090000-notebox", name: "工作"}],
+        fetchKernelJson: async (endpoint, args) => {
+            if (endpoint === "/api/query/sql") {
+                statements.push(args.stmt);
+                return {code: 0, data: []};
+            }
+            if (endpoint === "/api/filetree/createDocWithMd") return {code: 0};
+            return {code: 0};
+        },
+        fetchKernelJsonOutcome: async (endpoint) => endpoint === "/api/notebook/lsNotebooks"
+            ? {ok: true, value: {code: 0, data: {notebooks: [{id: "20261018090000-notebox", name: "工作"}]}}}
+            : {ok: false, error: {kind: "blocked"}},
+        clampTaskWritePayload: (value) => value,
+    };
+    const handlers = createWorkspacePlanWriteHandlers(host, {
+        ensureXiaolvDiaryZone: async () => ({ok: true}),
+        attachXiaolvLifeLogIal: (value) => value,
+        buildXiaolvLifeLogAttrs: () => ({}),
+        sanitizeFileNameSegment: (value) => value,
+        BLOCK_ID_RE: /^\d{14}-[0-9a-z]+$/i,
+    });
+    await handlers.createDocument({notebook: "20261018090000-notebox", title: "O'Brien 的文档", markdown: "# x"});
+    const locate = statements.find((stmt) => stmt.includes("type='d'"));
+    assert.ok(locate, "the fallback locate query must run when the kernel returns no doc id");
+    assert.ok(locate.includes("content='O''Brien 的文档'"), `single quotes must be doubled: ${locate}`);
+    assert.ok(locate.includes("box='20261018090000-notebox'"), "box must be quoted through the same escaper");
+    assert.ok(!locate.includes("O'Brien 的文档"), "raw single quote must never reach the statement");
+});
+
+// ---------- F. 卸载清防抖定时器 ----------
+test("OPT-09 F: 侧栏缩略图缓存防抖定时器随卸载清理", () => {
+    assert.equal(typeof captured.sidebar.clearThumbCacheDebounceTimers, "function");
+    assert.equal(typeof captured.sidebar.ProtyleSidebarRuntime.prototype.disposeThumbCacheDebounce, "function");
+    assert.doesNotThrow(() => captured.sidebar.clearThumbCacheDebounceTimers({}));
+    const sidebarSource = readSource("src/runtime/protyle-sidebar-host.ts");
+    assert.match(sidebarSource, /export function clearThumbCacheDebounceTimers\(host: object\): void \{[\s\S]*?pendingThumbCacheTimers\.delete\(host\);[\s\S]*?pendingThumbCacheWrites\.delete\(host\);[\s\S]*?\n\}/,
+        "the cleanup helper must clear both the timer handle and the pending batch");
+    const lifecycleSource = readSource("src/runtime/lifecycle-commands.ts");
+    assert.match(lifecycleSource, /thumbApiControllers\.clear\(\);[\s\S]{0,200}this\.disposeThumbCacheDebounce\(\);/,
+        "cleanupRuntimeOnUnload must dispose the thumb cache debounce timer");
+});
+
+// ---------- G. 加密本徽标代数守卫 ----------
+test("OPT-09 G: 加密本徽标带渲染代数守卫", () => {
+    const ui = readSource("src/doc-search-ui.ts");
+    assert.match(ui, /const docResultsRenderGenerations = new WeakMap<HTMLElement, number>\(\)/);
+    assert.match(ui, /const renderGeneration = \(docResultsRenderGenerations\.get\(scrollElement\) \|\| 0\) \+ 1;\s*\n\s*docResultsRenderGenerations\.set\(scrollElement, renderGeneration\);/,
+        "every results render must advance the generation");
+    assert.match(ui, /markEncryptedNotebookSources\(this, grid, plan\.items\.map\(\(item\) => item\.doc\), scrollElement, renderGeneration\)/,
+        "the async badge pass must carry its render generation");
+    assert.match(ui, /if \(!isCurrentRender\(\)\) return;/, "a stale badge pass must bail after awaiting the kernel");
+});

@@ -1,9 +1,9 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { createQuickActionService } = require("../src/services/actions");
-const { createHostBridge } = require("../src/core/bridge");
-const { createTieredStorageEngine } = require("../src/core/storage");
-const { createDisposerRegistry } = require("../src/core/disposer");
+const { createQuickActionService } = require("../src/services/actions/quick-action-service");
+const { createHostBridge } = require("../src/core/bridge/host-bridge");
+const { createTieredStorageEngine } = require("../src/core/storage/tiered-storage-engine");
+const { createDisposerRegistry } = require("../src/core/disposer/disposer-registry");
 
 function createMockDeps() {
     const mem = {};

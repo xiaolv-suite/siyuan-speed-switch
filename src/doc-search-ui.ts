@@ -30,6 +30,11 @@ type DocSearchPathProbe = Awaited<ReturnType<typeof normalizePathFilterProbeOutc
 const docSearchSurfaceRequestIds = new WeakMap<HTMLElement, number>();
 let nextDocSearchSurfaceRequestId = 0;
 
+// OPT-09：文档结果渲染代数（按 scrollElement 计）。加密本徽标是异步补写的，
+// 等待内核期间结果区可能已被下一次渲染整体重建；旧一代的回包只能落在旧 DOM 上，
+// 若不加守卫就会给新一代同名 docKey 的条目错挂「🔒加密本」。
+const docResultsRenderGenerations = new WeakMap<HTMLElement, number>();
+
 // ==================== 3.9 加密本来源标记 ====================
 // 只读标记，不改变任何检索/打开路径：命中加密本（含已解锁）的结果追加
 // 「🔒加密本」来源徽标；锁定的加密本不会出现在全库结果里，改由笔记本筛选菜单
@@ -80,8 +85,12 @@ function settleWithin<T>(promise: Promise<T>, ms = 300): Promise<T | null> {
     });
 }
 
-async function markEncryptedNotebookSources(host: DocSearchUiHost, grid: HTMLElement, docs: IDocSearchResult[]): Promise<void> {
+async function markEncryptedNotebookSources(host: DocSearchUiHost, grid: HTMLElement, docs: IDocSearchResult[], scrollElement?: HTMLElement, generation?: number): Promise<void> {
     if (typeof (host as {requestKernelJsonOutcome?: unknown}).requestKernelJsonOutcome !== "function") return;
+    const isCurrentRender = () => {
+        if (scrollElement === undefined || generation === undefined) return true;
+        return docResultsRenderGenerations.get(scrollElement) === generation;
+    };
     const notebookIDs = new Set<string>();
     const blockIDs = new Set<string>();
     const docNotebook = new Map<string, string>();
@@ -108,6 +117,8 @@ async function markEncryptedNotebookSources(host: DocSearchUiHost, grid: HTMLEle
         blockIDs.size > 0 ? gate.checkBlocks([...blockIDs]) : Promise.resolve(null),
     ]);
     if (!grid.isConnected) return;
+    // OPT-09：代数守卫——等待内核期间结果区已被重建时，旧一代回包整体丢弃。
+    if (!isCurrentRender()) return;
     const encryptedNotebooks = new Set(notebookVerdict?.notebookIDs || []);
     const encryptedBlocks = new Set(blockVerdict?.blockedBlockIDs || []);
     grid.querySelectorAll<HTMLElement>(".sw__doc-item").forEach((item) => {
@@ -1342,6 +1353,10 @@ export function renderDocResults(this: DocSearchUiHost,
         expandedCount = DOC_RESULT_LIMIT,
         onRetry?: () => void,
     ) {
+        // OPT-09：任何一次结果区重建（含 loading/empty）都推进渲染代数，
+        // 使上一代在途的加密本徽标回包自动失效。
+        const renderGeneration = (docResultsRenderGenerations.get(scrollElement) || 0) + 1;
+        docResultsRenderGenerations.set(scrollElement, renderGeneration);
         // T-6825（fzf --track 语义）：任何重建前先记录视口内首个文档条目。
         // loading 清空期间锚点暂存，结果回来后按同一条目恢复视口位置。
         const anchor = pickDocViewportAnchor(captureDocItemTops(scrollElement), scrollElement.clientHeight);
@@ -1407,7 +1422,7 @@ export function renderDocResults(this: DocSearchUiHost,
         }
         box.appendChild(grid);
         // 3.9 加密本来源标记：异步补徽标，不阻塞首屏渲染（读失败静默保持无标记）。
-        void markEncryptedNotebookSources(this, grid, plan.items.map((item) => item.doc)).catch((): undefined => undefined);
+        void markEncryptedNotebookSources(this, grid, plan.items.map((item) => item.doc), scrollElement, renderGeneration).catch((): undefined => undefined);
         // T-6839：常驻预览窗格随结果区重挂（桌面且容器足够宽时）
         mountDocPreviewPane.call(this, box, scrollElement);
         if (plan.hasMore) {

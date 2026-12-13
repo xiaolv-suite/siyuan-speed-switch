@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 
-const { createTieredStorageEngine, TieredStorageEngine } = require("../src/core/storage/index.js");
+const { createTieredStorageEngine, TieredStorageEngine } = require("../src/core/storage/tiered-storage-engine");
 
 test("TieredStorageEngine: Tier 1 get and set with default values", () => {
     const saved = new Map();

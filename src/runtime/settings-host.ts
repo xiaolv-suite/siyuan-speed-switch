@@ -19,6 +19,12 @@ import {showMessage} from "./runtime-notice";
 // 每次打开设置页使用独立 surface id：允许极端情况下多个设置弹窗共存时各自 pop，不互相误删。
 let settingsDialogSurfaceSeq = 0;
 
+// OPT-09：旧版把已退役的「聚合工作台」注册为 secondPanel 并持久化到宿主
+// `config.keymap.plugin[插件].secondPanel.custom`。工作台下线后该持久化项仍在，
+// 会在 Win/Linux 上劫持思源原生命令面板（general.commandPanel）的 ⌥⇧P 热键位；
+// 加载时只在值仍等于历史默认组合键时清空，用户自绑的其他组合键保持不变。
+const LEGACY_SECOND_PANEL_HOTKEYS = ["⌥⇧P", "⇧⌥P", "Alt+Shift+P", "alt+shift+p"];
+
 export interface SettingsHostRuntime extends Omit<ISpeedSwitchHost, "notifySettingsSaveState" | "fixLegacyHotkey" | "getSettings" | "computeSettings" | "updateSettings" | "getGistToken" | "saveGistToken" | "saveSnippetGistState" | "applySkin" | "applyDensity" | "clampNum" | "num" | "rangeNumber" | "select" | "switcher" | "settingGroupTitle" | "settingGroupCard" | "settingSegmented" | "settingItem" | "notebookSelect"> {}
 export class SettingsHostRuntime {
     // T-7003：保存状态广播（设置弹窗监听刷新回执；document 缺失时静默跳过）。
@@ -51,12 +57,21 @@ export class SettingsHostRuntime {
 
     // 旧版本默认快捷键 "⇧⌥S" 无法被思源热键匹配命中，且可能已持久化到快捷键配置中，
     // 加载时将其修正为可匹配的 "⌥⇧S"（组合键不变，仍是 Alt+Shift+S）
+    // OPT-09：同时清空旧版持久化的 secondPanel:"⌥⇧P"——工作台已退役，热键位归还
+    // 思源原生命令面板；只清历史默认值，不覆盖用户自绑键。
     private fixLegacyHotkey() {
         try {
             const siyuan = getSiyuan();
-            const keymapItem = siyuan?.config?.keymap?.plugin?.[this.name]?.switchTabs;
+            const pluginKeymap = siyuan?.config?.keymap?.plugin?.[this.name];
+            const keymapItem = pluginKeymap?.switchTabs;
             if (keymapItem && keymapItem.custom === LEGACY_HOTKEY) {
                 keymapItem.custom = DEFAULT_HOTKEY;
+            }
+            const secondPanelItem = pluginKeymap?.secondPanel;
+            const secondPanelCustom = typeof secondPanelItem?.custom === "string" ? secondPanelItem.custom.trim() : "";
+            if (secondPanelItem && secondPanelCustom && LEGACY_SECOND_PANEL_HOTKEYS.includes(secondPanelCustom)) {
+                secondPanelItem.custom = "";
+                logger.warn("cleared legacy secondPanel hotkey hijacking the command palette");
             }
         } catch (e) {
             // 配置不可用时忽略，默认值本身已是正确顺序

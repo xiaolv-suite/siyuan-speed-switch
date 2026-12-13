@@ -62,7 +62,7 @@ function mount(transform = (value) => value, overrides = {}) {
             return {ok: true, docId, zoneHeadingId: "20261018090003-zoneh4", anchorBlockId: "20261018090003-anchor", insertPosition: "after", created: false, folded: true, headingLevel: 4};
         },
         BLOCK_ID_RE,
-        DOCUMENT_SETS_KEY: "sets", getSiyuan: () => ({}), logger: {warn() {}},
+        DOCUMENT_SETS_KEY: "sets", getSiyuan: () => ({}), logger: {warn() {}, info() {}, debug() {}, error() {}},
         openTab: async ({doc}) => { calls.opened.push(doc.id); },
     };
     const compiled = ts.transpileModule(`class WorkspacePlanHost {${transform(registrarSource)}}\nreturn WorkspacePlanHost;`, {

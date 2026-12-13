@@ -90,7 +90,7 @@ test("P1-R9-SPEED-1a: -任务/-待办 与药丸转换不丢失 kernelQuery，同
         const {DocSearchHostRuntime} = require("../src/runtime/doc-search-host.ts");
         const {createDocSearchState} = require("../src/doc-search-state.ts");
         const {createSearchService} = require("../src/services/search/search-service.ts");
-        const {createDisposerRegistry} = require("../src/core/disposer");
+        const {createDisposerRegistry} = require("../src/core/disposer/disposer-registry");
         const {renderDocResults} = require("../src/doc-search-ui.ts");
         const searchService = createSearchService({
             bridge: {},
@@ -390,7 +390,7 @@ test("P1-R9-SPEED-2b: quick-actions-ui 与 favorites-host 3 处输入拦截 IME 
 test("P1-R9-SPEED-2c: restoreData 必须等待磁盘写盘完成再返回 true，写盘失败返回 false", async (t) => {
     withSiyuanStub(t);
     const {StorageSyncRuntime} = require("../src/runtime/storage-sync.ts");
-    const {createTieredStorageEngine} = require("../src/core/storage");
+    const {createTieredStorageEngine} = require("../src/core/storage/tiered-storage-engine");
     let writeResolved = false;
     let releaseWrite;
     const storage = createTieredStorageEngine({

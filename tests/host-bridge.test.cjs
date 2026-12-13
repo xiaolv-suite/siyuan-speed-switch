@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 
-const { createHostBridge, HostBridge } = require("../src/core/bridge");
+const { createHostBridge, HostBridge } = require("../src/core/bridge/host-bridge");
 
 test("HostBridge: basic lifecycle and default options", () => {
     const bridge = createHostBridge();

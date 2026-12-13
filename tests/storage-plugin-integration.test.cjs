@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 
-const { createTieredStorageEngine } = require("../src/core/storage/index.js");
+const { createTieredStorageEngine } = require("../src/core/storage/tiered-storage-engine");
 
 test("TieredStorageEngine integration: plugin.saveDataDebounced routes directly to storage engine", async () => {
     const saved = new Map();

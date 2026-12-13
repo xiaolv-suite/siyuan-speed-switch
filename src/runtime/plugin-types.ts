@@ -1,12 +1,13 @@
 import type {Plugin, Dialog, Menu, getAllTabs, TPluginDataChangeReason} from "siyuan";
 import type {LvVaultPluginAdapter} from "../libs/lv-notice-kit";
-import type {HostBridge} from "../core/bridge";
-import type {TieredStorageEngine} from "../core/storage";
-import type {DisposerRegistry} from "../core/disposer";
-import type {NavigationService} from "../services/navigation";
-import type {SearchService} from "../services/search";
-import type {QuickActionService} from "../services/actions";
-import type {FloatingBallService} from "../services/ball";
+// OPT-09：领域 index 桶已下线（模块图 ≤144），类型直接引具体实现模块。
+import type {HostBridge} from "../core/bridge/host-bridge";
+import type {TieredStorageEngine} from "../core/storage/tiered-storage-engine";
+import type {DisposerRegistry} from "../core/disposer/disposer-registry";
+import type {NavigationService} from "../services/navigation/navigation-service";
+import type {SearchService} from "../services/search/search-service";
+import type {QuickActionService} from "../services/actions/quick-action-service";
+import type {FloatingBallService} from "../services/ball/floating-ball-service";
 import type {ExternalCommandPolicy} from "../api/external-command-receiver";
 import type {createDurableJsonIO} from "../api/durable-json";
 import type {createRequestService} from "../request-service";
@@ -848,6 +849,8 @@ export interface ISpeedSwitchHost extends Plugin {
     measureStorageUsage(): Promise<Array<{key: string, bytes: number}>>;
     getStorageSchemaHealth(): {stored: number | null; current: number; downgradeFrom: number | null};
     clearThumbCache(): any;
+    // OPT-09：卸载时取消 80ms 缩略图缓存防抖写（PRO-243）。
+    disposeThumbCacheDebounce(): void;
     saveDataDebounced(key: string): any;
     queueSave(key: string, value: unknown): Promise<void>;
     notifySettingsSaveState(): any;

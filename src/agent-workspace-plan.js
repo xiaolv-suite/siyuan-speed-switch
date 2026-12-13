@@ -11,6 +11,11 @@ const WRITE_ACTIONS = Object.freeze(["update-task-status", "create-document", "a
 const RECEIPT_STATUSES = Object.freeze(["completed", "skipped", "failed", "cancelled"]);
 const PLAN_RESULT_STATUSES = Object.freeze(["completed", "partial", "failed", "cancelled", "denied", "expired"]);
 
+// OPT-09：写前摘要回执的有界口径——只描述"要写哪几步、写向什么目标、还剩多久"，
+// 不含正文/markdown 原文，长度全部封顶，可直接进确认卡与回执对账。
+const MAX_SUMMARY_CHARS = 240;
+const MAX_SUMMARY_TARGET_CHARS = 64;
+
 const WORKSPACE_PLAN_SPEC = Object.freeze({
     name: "workspace-plan",
     title: "小驴雷切工作区执行计划",
@@ -89,8 +94,36 @@ const WORKSPACE_PLAN_RECEIPT_SCHEMA = Object.freeze({
         failed: {type: "array", maxItems: MAX_PLAN_STEPS, items: {type: "object", properties: {index: {type: "integer", minimum: 0, maximum: MAX_PLAN_STEPS}, reason: {type: "string", maxLength: 32}}, required: ["index", "reason"], additionalProperties: false}},
         cancelled: {type: "array", maxItems: MAX_PLAN_STEPS, items: {type: "integer", minimum: 0, maximum: MAX_PLAN_STEPS}},
         receipt: {type: "string", maxLength: 64},
+        writeSummary: {
+            type: "object",
+            properties: {
+                planId: {type: "string", maxLength: 32},
+                stepCount: {type: "integer", minimum: 0, maximum: MAX_PLAN_STEPS},
+                writeStepCount: {type: "integer", minimum: 0, maximum: MAX_PLAN_STEPS},
+                requiresConfirmation: {type: "boolean"},
+                readOnly: {type: "boolean"},
+                expiresInMs: {type: "integer", minimum: 0},
+                actions: {
+                    type: "array",
+                    maxItems: MAX_PLAN_STEPS,
+                    items: {
+                        type: "object",
+                        properties: {
+                            index: {type: "integer", minimum: 0, maximum: MAX_PLAN_STEPS},
+                            action: {type: "string", enum: WRITE_ACTIONS},
+                            target: {type: "string", maxLength: MAX_SUMMARY_TARGET_CHARS},
+                        },
+                        required: ["index", "action", "target"],
+                        additionalProperties: false,
+                    },
+                },
+                digest: {type: "string", maxLength: MAX_SUMMARY_CHARS},
+            },
+            required: ["planId", "stepCount", "writeStepCount", "requiresConfirmation", "readOnly", "expiresInMs", "actions", "digest"],
+            additionalProperties: false,
+        },
     },
-    required: ["planId", "status", "completed", "skipped", "failed", "cancelled", "receipt"],
+    required: ["planId", "status", "completed", "skipped", "failed", "cancelled", "receipt", "writeSummary"],
     additionalProperties: false,
 });
 
@@ -193,7 +226,66 @@ function buildWorkspaceReceipt(plan, results, now = Date.now(), forcedStatus = "
     if (!forcedStatus && isWorkspacePlanExpired(plan, now)) status = "expired";
     else if (!forcedStatus && cancelled.length && !completed.length && !failed.length) status = "cancelled";
     else if (!forcedStatus && (failed.length || skipped.length || cancelled.length)) status = completed.length ? "partial" : "failed";
-    return {planId: typeof plan?.planId === "string" ? plan.planId.slice(0, 32) : "", status, completed, skipped, failed, cancelled, receipt: makeReceiptId(plan?.planId, now, status)};
+    return {
+        planId: typeof plan?.planId === "string" ? plan.planId.slice(0, 32) : "",
+        status,
+        completed,
+        skipped,
+        failed,
+        cancelled,
+        receipt: makeReceiptId(plan?.planId, now, status),
+        writeSummary: buildWorkspacePlanWriteSummary(plan, now),
+    };
+}
+
+// OPT-09：Agent 写入口的「执行前摘要」——纯函数、有界、无正文。
+// 供执行回执携带，让人与宿主在执行前就能看清：几步写、写到哪、TTL 还剩多久。
+function buildWorkspacePlanWriteSummary(plan, now = Date.now()) {
+    const steps = Array.isArray(plan?.steps) ? plan.steps.slice(0, MAX_PLAN_STEPS) : [];
+    const actions = [];
+    steps.forEach((step, index) => {
+        if (!step || step.requiresWrite !== true || !WRITE_ACTIONS.includes(step.action)) return;
+        actions.push({
+            index: Number.isInteger(step.index) ? step.index : index,
+            action: step.action,
+            target: summarizeWriteTarget(step),
+        });
+    });
+    const expiresAt = Math.floor(Number(plan?.expiresAt));
+    const nowMs = Math.floor(Number(now));
+    const expiresInMs = Number.isFinite(expiresAt) && Number.isFinite(nowMs) ? Math.max(0, expiresAt - nowMs) : 0;
+    let digest = actions.map((item) => `${item.index + 1}.${item.action}(${item.target})`).join("; ");
+    if (digest.length > MAX_SUMMARY_CHARS) digest = `${digest.slice(0, MAX_SUMMARY_CHARS - 1)}…`;
+    return {
+        planId: typeof plan?.planId === "string" ? plan.planId.slice(0, 32) : "",
+        stepCount: steps.length,
+        writeStepCount: actions.length,
+        requiresConfirmation: plan?.requiresConfirmation === true,
+        readOnly: actions.length === 0,
+        expiresInMs,
+        actions,
+        digest,
+    };
+}
+
+// 目标标签只保留可对账的标识与长度：任务=块 id+目标态、新建=笔记本/标题、日记=字符数。
+function summarizeWriteTarget(step) {
+    const clampTarget = (value) => String(value || "")
+        .replace(/[\u0000-\u001f\u007f]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, MAX_SUMMARY_TARGET_CHARS);
+    if (step.action === "update-task-status") {
+        const id = Array.isArray(step.ids) ? step.ids[0] : "";
+        return clampTarget(`${id || ""}${step.done === true ? " -> done" : " -> open"}`);
+    }
+    if (step.action === "create-document") {
+        return clampTarget(`${step.notebook || ""}/${step.title || ""} (#${String(step.markdown || "").length})`);
+    }
+    if (step.action === "append-to-journal") {
+        return clampTarget(`journal (#${String(step.content || "").length})`);
+    }
+    return "";
 }
 
 // 执行状态机只依赖注入的 runStep，不接触思源 API；宿主接入时可复用同一套取消/过期语义。
@@ -247,4 +339,4 @@ function makePlanId(createdAt, steps) {
     return `wp-${createdAt.toString(36)}-${hash.toString(36)}`.slice(0, 32);
 }
 
-module.exports = {MAX_PLAN_STEPS, MAX_PLAN_TTL_MS, PLAN_ACTIONS, WORKSPACE_PLAN_SPEC, WORKSPACE_EXECUTE_SPEC, WORKSPACE_PLAN_RECEIPT_SCHEMA, buildWorkspacePlan, isWorkspacePlanExpired, validateWorkspacePlan, buildWorkspaceReceipt, runWorkspacePlan};
+module.exports = {MAX_PLAN_STEPS, MAX_PLAN_TTL_MS, MAX_SUMMARY_CHARS, PLAN_ACTIONS, WORKSPACE_PLAN_SPEC, WORKSPACE_EXECUTE_SPEC, WORKSPACE_PLAN_RECEIPT_SCHEMA, buildWorkspacePlan, isWorkspacePlanExpired, validateWorkspacePlan, buildWorkspaceReceipt, buildWorkspacePlanWriteSummary, runWorkspacePlan};

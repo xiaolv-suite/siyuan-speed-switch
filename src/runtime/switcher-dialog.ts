@@ -1,6 +1,6 @@
 import {mountPlatformChrome} from "./platform-chrome";
 import {Dialog, getAllTabs, getActiveTab} from "siyuan";
-import {buildSwitcherHtml as buildSwitcherHtmlSurface} from "../surfaces";
+import {buildSwitcherHtml as buildSwitcherHtmlSurface} from "../surfaces/switcher/switcher-surface";
 import {lvEcosystem} from "../libs/lv-notice-kit";
 import {logger} from "../logger";
 import {clampOversizedIcons} from "../util";

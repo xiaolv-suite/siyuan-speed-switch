@@ -1,5 +1,5 @@
 import {createScopedShowMessage} from "../libs/lv-notice-kit";
-import type {HostBridge} from "../core/bridge";
+import type {HostBridge} from "../core/bridge/host-bridge";
 
 const scopedLvShowMessage = createScopedShowMessage("小驴雷切");
 

@@ -1,5 +1,5 @@
 import {Dialog, openTab} from "siyuan";
-import {buildMobileSwitcherHtml as buildMobileSwitcherHtmlSurface} from "../surfaces";
+import {buildMobileSwitcherHtml as buildMobileSwitcherHtmlSurface} from "../surfaces/mobile/mobile-switcher-surface";
 import {logger} from "../logger";
 import {groupFavoritesByGroup} from "../util";
 import {hasDocSearchFilter} from "../doc-search-ui";

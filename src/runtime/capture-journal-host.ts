@@ -11,6 +11,12 @@ import {type JournalActionOutcome, type ISpeedSwitchHost} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
 import {openAsyncConfirmDialog} from "./confirm-dialog";
 
+// OPT-09：SQL 字面量统一转义——单引号按 SQLite 规则翻倍，并丢弃 \u0000；
+// 目标 id / 标题都可能来自外部输入，任何一处漏转义都能被用来截断语句。
+function sqlLiteral(value: unknown): string {
+    return String(value ?? "").replace(/\u0000/g, "").replace(/'/g, "''");
+}
+
 interface NotebookGuardHost {
     fetchKernelJsonOutcome(
         url: string,
@@ -797,7 +803,7 @@ export function createWorkspacePlanWriteHandlers(host: WorkspacePlanWriteHost, d
     return {
         readTask: async (id: string) => {
             const json = await host.fetchKernelJson("/api/query/sql", {
-                stmt: `SELECT markdown, content FROM blocks WHERE id='${id.replace(/'/g, "''")}' AND type IN ('i','p')`,
+                stmt: `SELECT markdown, content FROM blocks WHERE id='${sqlLiteral(id)}' AND type IN ('i','p')`,
             });
             return (json?.data || [])[0];
         },
@@ -825,7 +831,7 @@ export function createWorkspacePlanWriteHandlers(host: WorkspacePlanWriteHost, d
             if (!created || created.code !== 0) return {docId: ""};
             if (typeof created.data === "string" && deps.BLOCK_ID_RE.test(created.data)) return {docId: created.data};
             const locate = await host.fetchKernelJson("/api/query/sql", {
-                stmt: `SELECT id FROM blocks WHERE box='${target.id}' AND type='d' AND content='${cleanTitle.split("'").join("''")}' ORDER BY created DESC LIMIT 1`,
+                stmt: `SELECT id FROM blocks WHERE box='${sqlLiteral(target.id)}' AND type='d' AND content='${sqlLiteral(cleanTitle)}' ORDER BY created DESC LIMIT 1`,
             });
             return {docId: (locate?.data || [])[0]?.id || ""};
         },

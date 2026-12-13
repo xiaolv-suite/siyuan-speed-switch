@@ -1,13 +1,14 @@
 // 小驴雷切插件入口（微内核架构 · S11 彻底解耦收敛 < 400 行）
 import {Plugin, Dialog, getAllTabs, openTab, type TPluginDataChangeReason} from "siyuan";
 import "./index.scss";
-import {createHostBridge, type HostBridge} from "./core/bridge";
-import {createTieredStorageEngine, type TieredStorageEngine} from "./core/storage";
-import {createDisposerRegistry, type DisposerRegistry} from "./core/disposer";
-import {createNavigationService, type NavigationService} from "./services/navigation";
-import {createSearchService, type SearchService} from "./services/search";
-import {createQuickActionService, type QuickActionService} from "./services/actions";
-import {createFloatingBallService, type FloatingBallService} from "./services/ball";
+// OPT-09：领域 index 桶已下线，入口直接引具体实现模块（生产模块图 154 → 143，上限 144）。
+import {createHostBridge, type HostBridge} from "./core/bridge/host-bridge";
+import {createTieredStorageEngine, type TieredStorageEngine} from "./core/storage/tiered-storage-engine";
+import {createDisposerRegistry, type DisposerRegistry} from "./core/disposer/disposer-registry";
+import {createNavigationService, type NavigationService} from "./services/navigation/navigation-service";
+import {createSearchService, type SearchService} from "./services/search/search-service";
+import {createQuickActionService, type QuickActionService} from "./services/actions/quick-action-service";
+import {createFloatingBallService, type FloatingBallService} from "./services/ball/floating-ball-service";
 import {showMessage as lvShowMessage, createScopedShowMessage, withDocLock, lvSnapshotVault, ensureXiaolvDiaryZone, buildXiaolvLifeLogAttrs, sanitizeFileNameSegment} from "./libs/lv-notice-kit";
 import {attachXiaolvLifeLogIal} from "./journal-actions";
 import {logger} from "./logger";
@@ -16,7 +17,7 @@ import {createDocSearchState} from "./doc-search-state";
 import {docPreviewClearCache} from "./doc-search-ui";
 import {createPlatformSurfaceAdapter} from "./platform-surface-model";
 import {registerReadOnlyAgentCapabilities, registerAgentActionCapability} from "./agent-capabilities";
-import {WORKSPACE_PLAN_SPEC, WORKSPACE_EXECUTE_SPEC, buildWorkspacePlan, validateWorkspacePlan, isWorkspacePlanExpired, runWorkspacePlan} from "./agent-workspace-plan";
+import {WORKSPACE_PLAN_SPEC, WORKSPACE_EXECUTE_SPEC, buildWorkspacePlan, buildWorkspacePlanWriteSummary, validateWorkspacePlan, isWorkspacePlanExpired, runWorkspacePlan} from "./agent-workspace-plan";
 import {createWorkspaceHostHandlers} from "./agent-workspace-registry";
 import {createWorkspaceActionExecutor} from "./agent-workspace-actions";
 import {normalizeDocumentSets} from "./document-sets";
@@ -336,6 +337,12 @@ export class SpeedSwitchPlugin extends Plugin {
                         ensureXiaolvDiaryZone, attachXiaolvLifeLogIal, buildXiaolvLifeLogAttrs, sanitizeFileNameSegment, BLOCK_ID_RE,
                     }),
                 });
+                // OPT-09：执行前先落一份有界写前摘要（几步写 / 写到哪 / TTL），
+                // 回执里的 writeSummary 与这条日志同源，便于确认卡与审计对账。
+                const writeSummary = buildWorkspacePlanWriteSummary(plan);
+                if (writeSummary.writeStepCount > 0) {
+                    logger.info(`agent write plan ${writeSummary.planId}: ${writeSummary.digest}`);
+                }
                 const receipt = await runWorkspacePlan(plan, {approved: true, runStep: createWorkspaceActionExecutor(handlers)});
                 return {structuredContent: receipt, result: JSON.stringify(receipt)};
             },

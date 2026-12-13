@@ -1,9 +1,10 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { createFloatingBallService, computeSnapEdge, computeYRatio } = require("../src/services/ball");
-const { createHostBridge } = require("../src/core/bridge");
-const { createTieredStorageEngine } = require("../src/core/storage");
-const { createDisposerRegistry } = require("../src/core/disposer");
+const { createFloatingBallService } = require("../src/services/ball/floating-ball-service");
+const { computeSnapEdge, computeYRatio } = require("../src/services/ball/ball-gesture-engine");
+const { createHostBridge } = require("../src/core/bridge/host-bridge");
+const { createTieredStorageEngine } = require("../src/core/storage/tiered-storage-engine");
+const { createDisposerRegistry } = require("../src/core/disposer/disposer-registry");
 const { normalizeSettings } = require("../src/settings-model");
 
 function createMockDeps() {

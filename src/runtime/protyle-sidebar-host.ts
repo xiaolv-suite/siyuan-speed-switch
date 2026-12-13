@@ -14,6 +14,17 @@ const thumbQueueCancels = new WeakMap<HTMLElement, () => void>();
 const sanitizedThumbCache = new Map<string, DocumentFragment>();
 const THUMB_FRAME_BUDGET_MS = 6;
 
+// OPT-09：卸载时清掉 80ms 缩略图缓存防抖定时器。定时器闭包持有宿主与待写批次，
+// 不清会让卸载后的宿主多活一拍，并在极晚回包时把批次写进已销毁实例。
+export function clearThumbCacheDebounceTimers(host: object): void {
+    const timer = pendingThumbCacheTimers.get(host);
+    if (timer !== undefined) {
+        try { window.clearTimeout(timer); } catch (_) { /* 宿主已无 window 时忽略 */ }
+        pendingThumbCacheTimers.delete(host);
+    }
+    pendingThumbCacheWrites.delete(host);
+}
+
 export interface ProtyleSidebarRuntime extends Omit<ISpeedSwitchHost, "renderDockList" | "createDockItem" | "activateDock" | "getDockPanels" | "getDockByType" | "getThumbCache" | "saveThumbCache" | "setThumbCache" | "pruneThumbCache" | "renderThumbItem" | "renderThumbnails" | "renderThumbBatch" | "sanitizeThumbHtml" | "applyThumbContent" | "flushPendingThumbScales" | "acquireThumbApi" | "releaseThumbApi" | "fillThumbByApi" | "cloneLimitedContent" | "getThumbSource" | "renderSidebarPanel" | "buildSidebarHtml" | "observeSidebarResize" | "collectDirtyIconRoots" | "flushDirtyIconRoots" | "observeSidebarIcons" | "bindSidebarToolbarEvents" | "scheduleSidebarRefresh" | "rescaleThumbs" | "refreshSidebar" | "refreshSidebarActive" | "toggleSidebar"> {}
 export class ProtyleSidebarRuntime {
     // 渲染左侧侧边栏面板列表（文档树/大纲/书签/反链/关系图等，含其他插件注册的面板）
@@ -210,6 +221,11 @@ export class ProtyleSidebarRuntime {
         if (dirty) {
             this.saveThumbCache(cache);
         }
+    }
+
+    // OPT-09：卸载清理缩略图缓存防抖定时器与待写批次（见 clearThumbCacheDebounceTimers）。
+    disposeThumbCacheDebounce() {
+        clearThumbCacheDebounceTimers(this);
     }
 
     // T-7004：清空缩略图缓存——只清 THUMB_CACHE_KEY（rootID → HTML 快照，可由

@@ -6,6 +6,29 @@
 
 ---
 
+### 未发版 · `stable/opt09-speedswitch`（OPT-09 · L0 止血，doc#161 v3 Wave 1a）
+
+> 零新功能：只做模块图减法、旧快捷键解绑、iOS 缩放、异步代数守卫、SQL 转义、卸载清理与 Agent 写前摘要回执。
+
+- **生产模块图 154 → 143（上限收紧到 144）**：下线 8 个领域重导出桶（`core/bridge`、`core/disposer`、`core/storage`、`services/{actions,ball,navigation,search}`、`surfaces`），入口与运行时改为直引具体实现模块；同时清理只被这些桶暴露的 3 个死文件（`core/storage/durable-json-io.ts`、`core/storage/storage-migration.ts`、`surfaces/types.ts`）。`production-graph-isolation` 观测上限按「先做减法」口径 154 → 144，下一个功能仍须一进一出。
+- **解除命令面板劫持**：旧版把已退役的「聚合工作台」注册为 `secondPanel:"⌥⇧P"` 并持久化到宿主 `config.keymap.plugin`；`fixLegacyHotkey()` 在加载时清空仍等于历史默认值的该项，热键位归还思源原生命令面板，用户自绑的其他组合键不受影响。
+- **iOS 聚焦缩放**：移动端预览内查找输入框在小屏（≤640px）补 16px，桌面仍保持 12px 紧凑视觉。
+- **加密本徽标渲染代数守卫**：文档结果每次重建推进渲染代数；异步补「🔒加密本」徽标的回包若晚于下一代渲染，整体丢弃，不再给新一代同 key 条目错挂标记。
+- **SQL 字面量统一转义**：`createDocument` 的标题回查把 `box` / `content` 都交给同一个 `sqlLiteral()`（单引号翻倍、去 NUL），任务读取同步换用。
+- **侧栏卸载清理防抖**：`onunload` 清掉 80ms 缩略图缓存防抖定时器与待写批次，避免晚回包写进已销毁实例。
+- **Agent 写前摘要回执**：`execute-workspace-plan` 的回执新增 `writeSummary`（几步写 / 写到哪 / TTL 剩余 / 是否只读），执行前先落一条同源日志；摘要只含目标标识与长度，绝不回显 markdown 与日记正文。
+
+### v2026.12.14（2026-12-11）
+
+> 承接 `v2026.12.13`，全生态 8 款插件统一晋级 `2026.12.14`。本版完成雷切 Wave 1 的 3.9 加密本保护、日记快速记录 fail-closed 与预算文档对齐。
+
+- **3.9 加密本来源标记**：全库文档搜索结果对命中加密本（含已解锁）的条目追加「🔒加密本」徽标；笔记本筛选菜单用锁定图标标出加密本，锁定的加密本不参与全库检索时给出明确提示；块→笔记本归属通过统一 gate 查询，读失败保持无标记的 fail-open。
+- **日记 / 快速记录 fail-closed**：今日日记创建、打开日记、快速记录落地、工作区计划 update/create/append 全部加加密本准入；明确命中加密本时一个写端点都不发，并给出可读原因。
+- **工作区计划写入守卫**：更新块、创建文档、追加日记内容命中加密本时以 `reason: encrypted_notebook` 拒绝，不留下半截写入。
+- **预算文档对齐**：ROADMAP 与构建余量契约注释统一到 ADR 0573 现行预算（2295 / 1360 / 705 KiB），消除与 `release-readiness-metrics.cjs` 的矛盾。
+- **移动入口底座修复**：lv-kit `lv-notice-kit` 移动入口根因修复随底座同步进入本仓（8 仓同修）。
+- **版本与文档**：README / ROADMAP / 双语 CHANGELOG 同步 `2026.12.14`；`docs/release-readiness.md` 的产物尺寸与 SHA-256 留待 WO-09 构建后回填。
+
 ### v2026.12.13（2026-12-11）
 
 > 承接 `v2026.12.12` 统一日历版本序列，全生态 8 款插件同步晋级 `2026.12.13`（统一版本号，本仓无功能改动）。

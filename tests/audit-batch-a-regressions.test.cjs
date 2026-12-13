@@ -7,10 +7,10 @@ const ts = require("typescript");
 const {readSourceFile} = require("./source-scan.cjs");
 const {listZipEntryNames, readZipEntry} = require("./host/lib/zip.cjs");
 const {normalizeSettings} = require("../src/settings-model");
-const {createFloatingBallService} = require("../src/services/ball");
-const {createHostBridge} = require("../src/core/bridge");
-const {createTieredStorageEngine} = require("../src/core/storage");
-const {createDisposerRegistry} = require("../src/core/disposer");
+const {createFloatingBallService} = require("../src/services/ball/floating-ball-service");
+const {createHostBridge} = require("../src/core/bridge/host-bridge");
+const {createTieredStorageEngine} = require("../src/core/storage/tiered-storage-engine");
+const {createDisposerRegistry} = require("../src/core/disposer/disposer-registry");
 const {MruTracker} = require("../src/services/navigation/mru-tracker");
 const {HISTORY_KEY, CLOSED_HISTORY_KEY} = require("../src/constants");
 

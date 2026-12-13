@@ -1610,6 +1610,12 @@
                         color: var(--sw-color-text);
                         font-size: var(--sw-font-sm, 12px);
 
+                        // OPT-09：移动端输入框 <16px 会在 iOS 聚焦时自动放大整页（防缩放）。
+                        // 仅小屏生效，桌面保持 12px 紧凑视觉。
+                        @media (max-width: 640px) {
+                            font-size: 16px;
+                        }
+
                         &:focus-visible {
                             outline: 2px solid var(--sw-color-accent);
                             outline-offset: 1px;

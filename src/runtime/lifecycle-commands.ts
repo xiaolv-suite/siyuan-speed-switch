@@ -1,6 +1,6 @@
 import * as siyuan from "siyuan";
 import {Dialog, getFrontend, getActiveTab, openTab, fetchSyncPost} from "siyuan";
-import {type DisposerRegistry} from "../core/disposer";
+import {type DisposerRegistry} from "../core/disposer/disposer-registry";
 import {runPluginCommand} from "../api/plugin-command";
 import {createExternalCommandReceiver, mountExternalCommandTransport, publishExternalReceipt, isExternalNavigationCommand, type ExternalCommandPolicy} from "../api/external-command-receiver";
 import {lvNotify, lvBackup, lvSnapshotVault, lvLaunchpad, lvOmnisearch, lvTicker, ensureXiaolvDiaryZone, buildXiaolvLifeLogAttrs, sanitizeFileNameSegment} from "../libs/lv-notice-kit";
@@ -592,6 +592,8 @@ export class LifecycleCommandsRuntime {
             try { controller.abort(); } catch (_) {}
         });
         this.thumbApiControllers.clear();
+        // OPT-09：卸载清 80ms 缩略图缓存防抖定时器（避免晚回包写入已销毁实例）。
+        this.disposeThumbCacheDebounce();
         // v0.17 阶段 1（D-220）：销毁 workspace 诊断运行时（registry/queue/coordinator）
         this.workspaceRuntimeDiagnostics?.dispose();
         this.workspaceRuntimeDiagnostics = null;

@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 
-const { createDisposerRegistry } = require("../src/core/disposer/index.js");
+const { createDisposerRegistry } = require("../src/core/disposer/disposer-registry");
 
 test("Plugin Disposer integration: LIFO cleanup and tree cascade for plugin lifecycle", () => {
     const disposer = createDisposerRegistry();

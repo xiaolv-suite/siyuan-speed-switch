@@ -1,7 +1,8 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 
-const { createDisposerRegistry, DisposerRegistry, toDisposable } = require("../src/core/disposer/index.js");
+const { createDisposerRegistry, DisposerRegistry } = require("../src/core/disposer/disposer-registry");
+const { toDisposable } = require("../src/core/disposer/disposable");
 
 test("DisposerRegistry: LIFO reverse order execution contract", () => {
     const registry = createDisposerRegistry();
