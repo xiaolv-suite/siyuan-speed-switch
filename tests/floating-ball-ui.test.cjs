@@ -20,8 +20,29 @@ new Function("require", "module", "exports", transpiled)((id) => id.startsWith("
     ? require(`../src/${id.slice(2)}`) : require(id), floatingBallModule, floatingBallModule.exports);
 const {createFloatingBallUi} = floatingBallModule.exports;
 
-function waitForMutation() {
-    return new Promise((resolve) => setTimeout(resolve, 12));
+/**
+ * 有界轮询：等某个条件成立，最多等 `timeoutMs`（每 `intervalMs` 检查一次）。
+ *
+ * 旧实现是固定 `setTimeout(12)`：CI 高负载时 MutationObserver 回调可能排在 12ms
+ * 之后，`body redraw should restore the same portal node` 偶发红。轮询只去掉
+ * 「对机器时序的假设」——条件满足立即返回，超时后也返回，让原断言自己判红，
+ * 断言强度不变。
+ */
+async function waitUntil(check, timeoutMs = 100, intervalMs = 5) {
+    const deadline = Date.now() + timeoutMs;
+    while (!check()) {
+        if (Date.now() >= deadline) return false;
+        await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    }
+    return true;
+}
+
+/**
+ * 负向等待：给「本不该发生」的副作用留观察窗口（destroy 后不得复活 portal）。
+ * 这里不能轮询正条件，只能等一个窗口；窗口越长越严，取 50ms。
+ */
+function waitForMutationSettle(ms = 50) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function pointerEvent(window, type, values = {}) {
@@ -61,7 +82,7 @@ test("floating ball mounts one portal per document surface and recovers after ho
     assert.equal(second.root.classList.contains("sw__fab"), true, "legacy FAB class remains available during migration");
 
     second.root.remove();
-    await waitForMutation();
+    await waitUntil(() => second.root.isConnected, 100, 5);
     assert.equal(second.root.isConnected, true, "body redraw should restore the same portal node");
     assert.equal(dom.window.document.querySelectorAll(".sw-fab-root[data-sw-floating-ball='mobile']").length, 1);
     second.controller.destroy();
@@ -191,7 +212,7 @@ test("suspend blocks activation and destroy releases observers and listeners", a
     assert.equal(root.isConnected, false);
     // A later body mutation must not resurrect a destroyed portal.
     dom.window.document.body.appendChild(dom.window.document.createElement("div"));
-    await waitForMutation();
+    await waitForMutationSettle();
     assert.equal(dom.window.document.querySelector(".sw-fab-root"), null);
     trigger.click();
     assert.equal(opened, 1, "destroy removes the trigger listener");
