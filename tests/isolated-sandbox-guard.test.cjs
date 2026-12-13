@@ -29,6 +29,13 @@ const {
 
 const tempDirs = [];
 
+// 进程归属探针仅在 win32 上受支持，其它平台产品侧 fail-closed；下面的用例用注入 deps 模拟 win32 语义，
+// 但 path.basename/path.resolve 仍按宿主平台解析。POSIX 宿主不把反斜杠当分隔符，Windows 风格内核路径
+// 会先命中 executable_mismatch，测不到 workspace/命令行判据，因此按宿主平台取等价的内核路径。
+const HOST_KERNEL_PATH = process.platform === "win32"
+    ? "D:\\RJ\\SiYuan\\resources\\kernel\\SiYuan-Kernel.exe"
+    : "/opt/siyuan/resources/kernel/SiYuan-Kernel.exe";
+
 function makeTempRoot(prefix = "swss-guard-test-") {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
     tempDirs.push(dir);
@@ -98,7 +105,7 @@ test("serve-isolated 负例：停机与复用先验全部归属，失败时绝�
     const ws = path.join(root, "preview-ws");
     const port = 43928;
     const pid = 61234;
-    const kernelPath = "D:\\RJ\\SiYuan\\resources\\kernel\\SiYuan-Kernel.exe";
+    const kernelPath = HOST_KERNEL_PATH;
     const createdAtMs = 1764000000000;
     seedServeWorkspace(ws, { port, pid, kernelPath, createdAtMs, managedRoots: [root] });
 
@@ -213,7 +220,7 @@ test("background-orchestrator 负例：陈旧 target.json、错工作区、PID �
 
     const port = 32501;
     const pid = 71234;
-    const kernelPath = "D:\\RJ\\SiYuan\\resources\\kernel\\SiYuan-Kernel.exe";
+    const kernelPath = HOST_KERNEL_PATH;
     const createdAtMs = 1764000000000;
 
     fs.writeFileSync(path.join(artifactDir, "target.json"), JSON.stringify({

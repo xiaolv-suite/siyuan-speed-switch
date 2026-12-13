@@ -10,6 +10,7 @@ const {readSourceText} = require("./source-scan.cjs");
 const sass = require("sass");
 const {chromium} = (() => {
     for (const candidate of [
+        "@playwright/test",
         path.join(__dirname, "..", "node_modules", "playwright"),
         path.resolve(__dirname, "..", "..", "小驴打卡", "node_modules", "playwright"),
         path.resolve(__dirname, "..", "..", "小驴闪卡", "node_modules", "playwright"),
