@@ -427,6 +427,7 @@
     flex-direction: column;
     gap: 10px;
     max-height: min(400px, 50vh);
+    max-height: min(400px, 50dvh);
     overflow-y: auto;
     overscroll-behavior: contain;
 }
@@ -551,6 +552,7 @@
     flex-direction: column;
     width: min(520px, 100%);
     max-height: min(620px, 82vh);
+    max-height: min(620px, 82dvh);
     padding: var(--sw-space-lg, 12px);
     box-sizing: border-box;
     border: 1px solid var(--sw-color-line);

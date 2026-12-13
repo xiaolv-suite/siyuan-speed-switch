@@ -5,7 +5,7 @@ import {normalizeRecycleStore} from "../snippet-recycle";
 import {normalizeSnippetGroupStore} from "../snippet-groups";
 import {normalizeSurfaceId, normalizeSurfaceContext, resolveSurfaceReturnTarget, encodeSurfaceFocusSource, filterSurfacesByVisibility} from "../platform-surface-model";
 import {openMobileSnippetToggleSheet} from "../mobile-snippet-toggles";
-import {mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap} from "../platform-dom";
+import {mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap, isFramelessWindowHost} from "../platform-dom";
 import {resolvePanelSize} from "../settings-model";
 import {SNIPPET_RECYCLE_KEY, SNIPPET_GROUPS_KEY, DEFAULT_HOTKEY, SECOND_PANEL_HOTKEY, PANEL_SCALE_DEFAULT, PANEL_SIZE_MIN_PX, StudioSizeMode, STUDIO_SIZE_MODES} from "../constants";
 import {getSiyuan} from "../types";
@@ -136,9 +136,8 @@ export class PlatformSurfaceRuntime {
         // 自适应/固定模式用 Dialog 内联尺寸，缩窗后保持打开时尺寸（与工作台语义一致）。
         if (studioMode === "fullscreen") {
             dialog.element.querySelector<HTMLElement>(".b3-dialog__container")?.classList.add("sw-dialog--fullscreen");
-            const isElectronFrameless = !this.isMobile && typeof document !== "undefined"
-                && (/Electron/i.test(navigator?.userAgent || "") || Boolean(document.querySelector("#minWindow, #maxWindow, #closeWindow, .toolbar__window")));
-            if (isElectronFrameless) {
+            // OPT-11a：去 UA 嗅探，改认「无边框窗口按钮是否在 DOM 里」这一能力事实。
+            if (!this.isMobile && isFramelessWindowHost()) {
                 dialog.element.querySelector<HTMLElement>(".b3-dialog__container")?.classList.add("sw-dialog--frameless-avoidance");
             }
         }

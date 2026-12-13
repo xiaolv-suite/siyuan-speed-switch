@@ -370,6 +370,24 @@ function mountPlatformDialogTitleWrap(dialogElement, titleText, badgeText, iconN
     return wrap;
 }
 
+/**
+ * OPT-11a：无边框 Electron 窗口的「窗口按钮避让」判定。
+ *
+ * 旧实现先嗅 UA（`/Electron/i.test(navigator.userAgent)`）再探 DOM；UA 是粗代理，
+ * 在思源移动端容器/浏览器里同样可能命中 "Electron" 字样，导致避让类被误加。
+ * 现在只认**能力事实**：思源无边框窗口自带的窗口按钮是否真的在 DOM 里
+ * （`#minWindow/#maxWindow/#closeWindow/.toolbar__window`）。按钮在 = 需要避让，
+ * 按钮不在 = 不需要，判定更准且与 UA 无关。
+ */
+function isFramelessWindowHost() {
+    if (typeof document === "undefined" || !document) return false;
+    try {
+        return Boolean(document.querySelector("#minWindow, #maxWindow, #closeWindow, .toolbar__window"));
+    } catch {
+        return false;
+    }
+}
+
 module.exports = {
     PLATFORM_STATUS_STATES,
     normalizePlatformStatusState,
@@ -381,4 +399,5 @@ module.exports = {
     mountPlatformDialogMobileClose,
     mountPlatformDialogTitleWrap,
     trapDialogFocus,
+    isFramelessWindowHost,
 };

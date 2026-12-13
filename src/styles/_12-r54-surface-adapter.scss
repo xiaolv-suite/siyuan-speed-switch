@@ -131,6 +131,7 @@
         align-self: stretch;
         height: 100cqh;
         max-height: min(100cqh, calc(100vh - 160px));
+        max-height: min(100cqh, calc(100dvh - 160px));
         grid-row: 1 / -1;
         overflow: hidden;
 
@@ -155,7 +156,9 @@
         top: 8px;
         align-self: start;
         height: min(calc(100cqh - 48px), calc(100vh - 160px));
+        height: min(calc(100cqh - 48px), calc(100dvh - 160px));
         max-height: min(calc(100cqh - 48px), calc(100vh - 160px));
+        max-height: min(calc(100cqh - 48px), calc(100dvh - 160px));
     }
 
     .sw__group-header { min-height: 40px; margin-bottom: 10px; }

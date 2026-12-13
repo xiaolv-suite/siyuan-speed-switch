@@ -6,7 +6,7 @@ import {logger} from "../logger";
 import {clampOversizedIcons} from "../util";
 import {bindDocSearchFilter, disposeDocSearchSession, hasDocSearchFilter} from "../doc-search-ui";
 import {encodeSurfaceFocusSource, resolveSurfaceFocusRestoreTarget} from "../platform-surface-model";
-import {mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap} from "../platform-dom";
+import {mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap, isFramelessWindowHost} from "../platform-dom";
 import {BACK_TOP_THRESHOLD_PX, TabGroupMode} from "../constants";
 import {formatShortcutForPlatform} from "../action-palette-model.js";
 import {type Tab, type PlatformSurface, type PlatformSurfaceContext, type SortBy, type IOverlayClose, type ISwSettings, type ISpeedSwitchHost} from "./plugin-types";
@@ -341,9 +341,8 @@ export class SwitcherDialogRuntime {
         if (fullscreen) {
             const swContainer = dialog.element.querySelector(".b3-dialog__container");
             swContainer?.classList.add("sw-dialog--fullscreen");
-            const isElectronFrameless = !this.isMobile && typeof document !== "undefined"
-                && (/Electron/i.test(navigator?.userAgent || "") || Boolean(document.querySelector("#minWindow, #maxWindow, #closeWindow, .toolbar__window")));
-            if (isElectronFrameless) {
+            // OPT-11a：去 UA 嗅探，改认「无边框窗口按钮是否在 DOM 里」这一能力事实。
+            if (!this.isMobile && isFramelessWindowHost()) {
                 swContainer?.classList.add("sw-dialog--frameless-avoidance");
             }
         }
@@ -463,8 +462,8 @@ export class SwitcherDialogRuntime {
                 container.style.height = "100dvh";
                 container.classList.add("sw-dialog--fullscreen");
                 swBody?.classList.add("sw--fullscreen");
-                const isElectronFrameless = !this.isMobile && typeof document !== "undefined"
-                    && (/Electron/i.test(navigator?.userAgent || "") || Boolean(document.querySelector("#minWindow, #maxWindow, #closeWindow, .toolbar__window")));
+                // OPT-11a：去 UA 嗅探，改认「无边框窗口按钮是否在 DOM 里」这一能力事实。
+                const isElectronFrameless = !this.isMobile && isFramelessWindowHost();
                 container.classList.toggle("sw-dialog--frameless-avoidance", isElectronFrameless);
                 swBody?.classList.toggle("sw-dialog--frameless-avoidance", isElectronFrameless);
                 fsBtn?.setAttribute("aria-label", this.i18n.exitFullscreen);

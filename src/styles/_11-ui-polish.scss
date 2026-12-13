@@ -1877,6 +1877,7 @@
     align-items: flex-start;
     justify-content: center;
     padding-top: clamp(48px, 12vh, 120px);
+    padding-top: clamp(48px, 12dvh, 120px);
     padding-inline: var(--sw-space-md, 8px);
     background-color: rgba(0, 0, 0, 0.45);
     backdrop-filter: var(--sw-blur-sm);
@@ -1896,6 +1897,7 @@
     width: 100%;
     max-width: 540px;
     max-height: min(520px, 75vh);
+    max-height: min(520px, 75dvh);
     background: var(--sw-card-float-bg, var(--sw-color-surface, #ffffff));
     color: var(--sw-color-text-subtle, #24292f);
     border: 1px solid color-mix(in srgb, var(--sw-color-accent) 22%, var(--sw-color-line));
@@ -2788,6 +2790,7 @@ mark.sw__search-mark,
 }
 
 .sw-activity-stream-dialog { padding: var(--sw-space-xl, 16px); max-height: 60vh; overflow-y: auto; }
+.sw-activity-stream-dialog { padding: var(--sw-space-xl, 16px); max-height: 60dvh; overflow-y: auto; }
 .sw-activity-stream-meta { margin-bottom: var(--sw-space-lg, 12px); display: flex; justify-content: space-between; align-items: center; }
 .sw-activity-stream-count { font-size: 13px; color: var(--sw-color-text-muted); }
 .sw-activity-stream-copy-btn { font-size: 12px; padding: var(--sw-space-xs, 4px) 10px; }

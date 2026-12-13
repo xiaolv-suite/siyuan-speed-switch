@@ -1089,6 +1089,7 @@
     &__picker-sheet--store {
         width: min(1440px, 96vw);
         height: min(900px, 94vh);
+        height: min(900px, 94dvh);
 
         .sw-studio__group-toolbar {
             display: none !important;
@@ -1329,10 +1330,12 @@
     max-width: 100vw;
     max-height: 100vh;
     max-height: 100dvh;
+    max-height: 100dvh;
 }
 .b3-dialog__container.sw-dialog--snippet-studio.sw-dialog--fullscreen {
     width: 100vw !important;
     height: 100vh !important;
+    height: 100dvh !important;
     height: 100dvh !important;
 }
 .sw-dialog--snippet-studio .b3-dialog__body { padding: 0; overflow: hidden; }
@@ -1482,6 +1485,7 @@
 @media (max-width: 900px) {
     .sw-studio__layout { display: block; flex: 1; overflow: auto; }
     .sw-studio__library { max-height: 42vh; min-height: 240px; border-right: 0; border-bottom: 1px solid var(--studio-line); }
+    .sw-studio__library { max-height: 42dvh; min-height: 240px; border-right: 0; border-bottom: 1px solid var(--studio-line); }
     .sw-studio__picker { position: fixed; }
     .sw-studio__main { grid-template-rows: 320px minmax(300px, auto); }
     .sw-studio__ai { border-left: 0; border-top: 1px solid var(--studio-line); overflow: visible; }
