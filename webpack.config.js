@@ -14,7 +14,22 @@ const pluginManifest = require("./plugin.json");
 // 纪元；其他插件作者的 zip 是真实构建时间）。改用提交时间后：同一提交的连续
 // 构建仍逐字节一致（可复现性保持），且安装文件的 mtime 足够新，同步会上传而
 // 非回滚。git 不可用时回退到 2026-01-01（仍远离纪元，防回归）。
+//
+// CI 修正：PR 的 merge commit、rebase/squash 后的 main 提交都会带来新的
+// committer time，直接取 HEAD 提交时间会让同一份源码在不同提交上构建出不同
+// zip 字节，已提交的 package.zip.sha256 必然失配。现在优先 SOURCE_DATE_EPOCH，
+// 其次按 CalVer 版本号（YYYY.M.D）取当天中午的固定时刻；安装 mtime 仍贴近发版日，
+// 非 CalVer 版本才回退到提交时间，保持旧行为。
 function resolveReleaseZipMtime() {
+    const envEpoch = Number.parseInt(process.env.SOURCE_DATE_EPOCH || "", 10);
+    if (Number.isFinite(envEpoch) && envEpoch > 0) {
+        return new Date(envEpoch * 1000);
+    }
+    const calver = /^(\d{4})\.(\d{1,2})\.(\d{1,2})(?:$|[.-])/.exec(String(pluginManifest.version || ""));
+    if (calver) {
+        // 中午 UTC：Unix 时间戳固定，常规时区里 DOS 日期也落在同一天。
+        return new Date(Date.UTC(Number(calver[1]), Number(calver[2]) - 1, Number(calver[3]), 12, 0, 0));
+    }
     try {
         const committedAtSeconds = Number.parseInt(
             require("child_process").execSync("git log -1 --format=%ct", {
