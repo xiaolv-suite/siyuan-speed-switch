@@ -18,7 +18,8 @@ test('GitHub release workflow has a safe tag/version preflight', () => {
     assert.match(preflight, /package\.json/);
     assert.match(preflight, /plugin\.json/);
     assert.match(workflow, /softprops\/action-gh-release/);
-    assert.match(workflow, /files:\s*package\.zip/);
+    assert.match(workflow, /files:[\s\S]{0,120}package\.zip/);
+    assert.match(workflow, /package\.zip\.sha256/);
 });
 
 test('local release metadata produces a v-prefixed tag candidate', () => {

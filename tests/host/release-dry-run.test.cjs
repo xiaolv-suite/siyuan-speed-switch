@@ -7,7 +7,8 @@ const root = path.resolve(__dirname, '..', '..');
 
 test('release dry-run contract names package.zip and generated notes', () => {
     const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'release.yml'), 'utf8');
-    assert.match(workflow, /files:\s*package\.zip/);
+    assert.match(workflow, /files:[\s\S]{0,120}package\.zip/);
+    assert.match(workflow, /package\.zip\.sha256/);
     assert.match(workflow, /generate_release_notes:\s*true/);
     assert.match(workflow, /tags:[\s\S]{0,40}["']?v\*["']?/);
 });
@@ -49,7 +50,25 @@ test('dry-run asset list remains bounded and explicit', () => {
     // 断言的全部输入都来自测试自身，从未读取 workflow（见 docs/host-gate-audit.md）。
     // 现改为从 release.yml 提取真实声明的上传资源。
     const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'release.yml'), 'utf8');
-    const declared = [...workflow.matchAll(/^\s{6,}files:\s*(.+)$/gm)].map((match) => match[1].trim());
+    const declared = [];
+    const lines = workflow.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+        const match = lines[i].match(/^\s{6,}files:\s*(.*)$/);
+        if (!match) continue;
+        const value = match[1].trim();
+        if (value === '|' || value === '>') {
+            let contentIndent = null;
+            for (let j = i + 1; j < lines.length; j++) {
+                if (/^\s*$/.test(lines[j])) continue;
+                const indent = lines[j].match(/^\s*/)[0].length;
+                if (contentIndent === null) contentIndent = indent;
+                if (indent < contentIndent) break;
+                declared.push(lines[j].trim());
+            }
+        } else {
+            declared.push(value);
+        }
+    }
     assert.ok(declared.length > 0, 'release workflow must declare the uploaded assets');
     const assets = declared.flatMap((entry) => entry.split(/\s+/).filter(Boolean));
     assert.ok(assets.length > 0 && assets.length <= 4,

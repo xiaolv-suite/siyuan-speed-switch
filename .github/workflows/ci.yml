@@ -57,6 +57,9 @@ jobs:
       - name: Reproducible build audit
         run: pnpm repro:audit
 
+      - name: Bundle size gate (index.js gzip budget + 2% ratchet)
+        run: pnpm run check:bundle
+
       - name: Unit tests
         run: pnpm test
 

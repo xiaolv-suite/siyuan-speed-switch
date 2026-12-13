@@ -57,6 +57,9 @@ jobs:
       - name: Complete local release gate
         run: pnpm verify:release
 
+      - name: Bundle size gate (index.js gzip budget + 2% ratchet)
+        run: pnpm run check:bundle
+
       # Archive checks run again on the clean-checkout artifact so release-only
       # size and manifest gates cannot silently skip.
       - name: Package integrity gate
@@ -73,5 +76,7 @@ jobs:
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: package.zip
+          files: |
+            package.zip
+            package.zip.sha256
           generate_release_notes: true
