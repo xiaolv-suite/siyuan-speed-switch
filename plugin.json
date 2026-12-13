@@ -48,7 +48,8 @@
       "lv-kit-reconcile.js",
       "lv-kit-vault.js",
       "lv-sponsor-card.png",
-      "snippet-studio.js"
+      "snippet-studio.js",
+      "lv-kit-compass-settings.js"
     ]
   },
   "keywords": [
