@@ -106,9 +106,9 @@ test("ARC-002: SpeedSwitchPlugin public API surface and lifecycle freeze", () =>
     }
 });
 
-test("ARC-003: IHostBridge interface contract definition in src/core/types/bridge.ts", () => {
-    const bridgeTypesPath = path.join(ROOT, "src/core/types/bridge.ts");
-    assert.ok(fs.existsSync(bridgeTypesPath), "src/core/types/bridge.ts must exist");
+test("ARC-003: IHostBridge interface contract definition in src/core/types/index.ts（EN-wire 合并后单文件）", () => {
+    const bridgeTypesPath = path.join(ROOT, "src/core/types/index.ts");
+    assert.ok(fs.existsSync(bridgeTypesPath), "src/core/types/index.ts must exist");
     const content = fs.readFileSync(bridgeTypesPath, "utf8");
 
     const requiredMethods = [
@@ -128,9 +128,9 @@ test("ARC-003: IHostBridge interface contract definition in src/core/types/bridg
     }
 });
 
-test("ARC-004: ITieredStorageEngine interface contract definition in src/core/types/storage.ts", () => {
-    const storageTypesPath = path.join(ROOT, "src/core/types/storage.ts");
-    assert.ok(fs.existsSync(storageTypesPath), "src/core/types/storage.ts must exist");
+test("ARC-004: ITieredStorageEngine interface contract definition in src/core/types/index.ts（EN-wire 合并后单文件）", () => {
+    const storageTypesPath = path.join(ROOT, "src/core/types/index.ts");
+    assert.ok(fs.existsSync(storageTypesPath), "src/core/types/index.ts must exist");
     const content = fs.readFileSync(storageTypesPath, "utf8");
 
     const requiredMethods = [
@@ -148,9 +148,9 @@ test("ARC-004: ITieredStorageEngine interface contract definition in src/core/ty
     }
 });
 
-test("ARC-005: IDisposable & IDisposableRegistry contract definition in src/core/types/disposer.ts", () => {
-    const disposerTypesPath = path.join(ROOT, "src/core/types/disposer.ts");
-    assert.ok(fs.existsSync(disposerTypesPath), "src/core/types/disposer.ts must exist");
+test("ARC-005: IDisposable & IDisposableRegistry contract definition in src/core/types/index.ts（EN-wire 合并后单文件）", () => {
+    const disposerTypesPath = path.join(ROOT, "src/core/types/index.ts");
+    assert.ok(fs.existsSync(disposerTypesPath), "src/core/types/index.ts must exist");
     const content = fs.readFileSync(disposerTypesPath, "utf8");
 
     const requiredMethods = [

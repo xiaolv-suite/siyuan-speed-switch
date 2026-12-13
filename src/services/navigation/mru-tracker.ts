@@ -6,8 +6,8 @@ import {
     CLOSED_HISTORY_KEY,
     PERSISTENT_TIER2_KEYS,
 } from "../../constants";
-import type { ITieredStorageEngine } from "../../core/types/storage";
-import type { IHostBridge } from "../../core/types/bridge";
+import type { ITieredStorageEngine } from "../../core/types";
+import type { IHostBridge } from "../../core/types";
 import type { IOpenHistoryItem, IClosedHistoryItem } from "./types";
 import { logger } from "../../logger";
 import { capMru, sanitizeOpenHistory } from "../../util";

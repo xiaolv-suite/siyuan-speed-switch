@@ -14,6 +14,7 @@ import {DIALOG_WIDTH_MIN_PX, DIALOG_WIDTH_MAX_PX, DIALOG_HEIGHT_MIN_PX, DIALOG_H
 import {getSiyuan} from "../types";
 import {type PlatformSurface, type PlatformSurfaceContext, SORT_BY_LIST, DEFAULT_SETTINGS, DOCK_DISPLAY_LIST, SIDEBAR_LAYOUT_LIST, type ISwSettings, type ISpeedSwitchHost} from "./plugin-types";
 import {lvSurfaceStack} from "../libs/lv-notice-kit";
+import {annotateNotebookOptions} from "../libs/lv-encrypted-notebook";
 import {showMessage} from "./runtime-notice";
 
 // 每次打开设置页使用独立 surface id：允许极端情况下多个设置弹窗共存时各自 pop，不互相误删。
@@ -434,7 +435,6 @@ export class SettingsHostRuntime {
         return item;
     }
 
-    // 默认日记笔记本下拉（异步填充已打开笔记本，当前值命中时回填选中）
     private notebookSelect(current: string, onPick: (id: string) => void): HTMLElement {
         const wrap = document.createElement("div");
         wrap.className = "sw-settings__journal-sel";
@@ -443,10 +443,24 @@ export class SettingsHostRuntime {
         sel.disabled = true; // 加载完成前禁用
         sel.appendChild(new Option(this.i18n.notebookLoading, ""));
         wrap.appendChild(sel);
+        // EN-wire（EN-04）：加密本（含已解锁/四态）在下拉里直接 disabled + 中文原因，
+        // 用户选本时就知道为什么不可写，而不是写完才被内核拦。
+        const fillOptions = (options: Array<{value: string, label: string, disabled: boolean, disabledReason: string}>): void => {
+            sel.innerHTML = "";
+            sel.appendChild(new Option(this.i18n.notebookPlaceholder, ""));
+            for (const nb of options) {
+                const opt = new Option(nb.disabled ? `${nb.label}（${nb.disabledReason}）` : nb.label, nb.value);
+                opt.title = nb.disabled ? nb.disabledReason : nb.label;
+                opt.disabled = nb.disabled;
+                sel.appendChild(opt);
+            }
+            sel.value = options.some((nb) => nb.value === current) ? current : "";
+            sel.disabled = false;
+        };
         // T-7185：失败可区分——内核读取失败展示失败回执 + 重试，不再与真空笔记本同形。
         this.loadNotebooksDetailed().then(({notebooks, failed}) => {
-            sel.innerHTML = "";
             if (failed) {
+                sel.innerHTML = "";
                 sel.appendChild(new Option(this.i18n.notebookLoadFailed, ""));
                 sel.disabled = true;
                 const retry = document.createElement("button");
@@ -459,29 +473,12 @@ export class SettingsHostRuntime {
                     sel.disabled = true;
                     sel.innerHTML = "";
                     sel.appendChild(new Option(this.i18n.notebookLoading, ""));
-                    this.loadNotebooks().then((retryNotebooks) => {
-                        sel.innerHTML = "";
-                        sel.appendChild(new Option(this.i18n.notebookPlaceholder, ""));
-                        retryNotebooks.forEach((nb) => {
-                            const opt = new Option(nb.name, nb.id);
-                            opt.title = nb.name;
-                            sel.appendChild(opt);
-                        });
-                        sel.value = retryNotebooks.some((nb) => nb.id === current) ? current : "";
-                        sel.disabled = false;
-                    });
+                    this.loadNotebooks().then((retryNotebooks) => fillOptions(this.annotateNotebooksForSelect(retryNotebooks, "设为默认日记本")));
                 });
                 wrap.appendChild(retry);
                 return;
             }
-            sel.appendChild(new Option(this.i18n.notebookPlaceholder, ""));
-            notebooks.forEach((nb) => {
-                const opt = new Option(nb.name, nb.id);
-                opt.title = nb.name;
-                sel.appendChild(opt);
-            });
-            sel.value = notebooks.some((nb) => nb.id === current) ? current : "";
-            sel.disabled = false;
+            fillOptions(this.annotateNotebooksForSelect(notebooks, "设为默认日记本"));
         });
         sel.addEventListener("change", () => onPick(sel.value));
         return wrap;

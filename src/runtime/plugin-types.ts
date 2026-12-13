@@ -887,6 +887,8 @@ export interface ISpeedSwitchHost extends Plugin {
     settingTitleSeq: number;
     settingItem(title: string, description: string | undefined, action: HTMLElement, column?: boolean): HTMLElement;
     loadNotebooksDetailed(): Promise<{notebooks: Array<{id: string, name: string}>, failed: boolean}>;
+    /** EN-wire（EN-04）：默认日记本下拉视图——加密本已按共享 annotateNotebookOptions 标 disabled。 */
+    annotateNotebooksForSelect(notebooks: Array<{id: string, name: string}>, action: string): Array<{value: string, label: string, disabled: boolean, disabledReason: string}>;
     loadNotebooks(): Promise<Array<{id: string, name: string}>>;
     notebookSelect(current: string, onPick: (id: string) => void): HTMLElement;
     openPlatformGuide(surface?: PlatformSurface): any;

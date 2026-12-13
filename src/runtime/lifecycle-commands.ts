@@ -15,12 +15,14 @@ import {getBridgeSafely, bindTrustedBridgeCaller, unbindTrustedBridgeCaller} fro
 import {FloatingBallPosition} from "../floating-ball-ui";
 import {AGENT_CAPABILITY_SPECS, flipTaskMarkdown, sanitizeJournalAppend, normalizeAgentDocumentId, normalizeAgentDocumentIds, normalizeAgentNotebookId, registerAgentActionCapability} from "../agent-capabilities";
 import {buildAgentReadOnlyAuditSnapshot, createAgentReadOnlyAuditHistory} from "../agent-readonly-audit";
-import {SYNC_WATCHDOG_MS, SIDEBAR_DEFAULT_WIDTH_PX, SIDEBAR_DOCK_TYPE, DEFAULT_HOTKEY, SECOND_PANEL_HOTKEY} from "../constants";
+import {SYNC_WATCHDOG_MS, SIDEBAR_DEFAULT_WIDTH_PX, SIDEBAR_DOCK_TYPE, DEFAULT_HOTKEY, SECOND_PANEL_HOTKEY, DOCUMENT_SETS_KEY} from "../constants";
+import {normalizeDocumentSets} from "../document-sets";
 import {CARD_ICON_SPRITE, type IDockHandlerSelf, type ISpeedSwitchHost, type PlatformSurfaceContext} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
 import {setActivePluginInstance, getActivePluginInstance} from "./runtime-notice";
 import {assertBlocksWritableForHost, assertNotebookWritableForHost} from "./capture-journal-host";
 import {rejectRetiredHomeModule} from "../home-module-surface";
+import {registerDoctorChecks} from "../libs/lv-en-wire";
 
 declare let __webpack_public_path__: string;
 
@@ -85,6 +87,28 @@ export class LifecycleCommandsRuntime {
 
         this.fixLegacyHotkey();
         await this.initPersistentData();
+        // EN-wire（EN-01）：注册本仓只读体检项——存储 schema 与文档集规模，
+        // 只报计数/状态，不含文档标题与正文，可安全导出。
+        registerDoctorChecks([{
+            id: "speed-switch.storage",
+            title: "雷切 · 存储与文档集",
+            run: () => {
+                try {
+                    const health = this.getStorageSchemaHealth();
+                    const sets = normalizeDocumentSets(this.data?.[DOCUMENT_SETS_KEY]).sets.length;
+                    const details = [
+                        `存储 schema：${health.stored ?? "未写入"}（当前 ${health.current}）`,
+                        `文档集：${sets} 组`,
+                    ];
+                    if (health.downgradeFrom !== null) {
+                        return {id: "speed-switch.storage", title: "雷切 · 存储与文档集", status: "warn", summary: `存储 schema 来自更高版本 ${health.downgradeFrom}，已降级读取`, details, safeForExport: true};
+                    }
+                    return {id: "speed-switch.storage", title: "雷切 · 存储与文档集", status: "ok", summary: "存储 schema 与文档集正常", details, safeForExport: true};
+                } catch {
+                    return undefined;
+                }
+            },
+        }]);
         const policyFile = await this.externalJsonIO.read<Partial<ExternalCommandPolicy>>("/data/storage/petal/siyuan-speed-switch/external-bridge-policy.json").catch((): {kind: "missing"} => ({kind: "missing"}));
         const externalPolicy = policyFile.kind === "present" ? policyFile.value : null;
         this.externalCommandPolicy = {enabled: externalPolicy?.enabled === true, allowNavigation: externalPolicy?.allowNavigation === true, allowWrites: externalPolicy?.allowWrites === true};

@@ -1,4 +1,4 @@
-import type { ITieredStorageEngine } from "../types/storage";
+import type { ITieredStorageEngine } from "../types";
 
 export interface IStorageDriver {
     loadData: (key: string) => Promise<any>;

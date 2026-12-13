@@ -1,4 +1,4 @@
-import type { IHostBridge, IKernelRequestOptions } from "../types/bridge";
+import type { IHostBridge, IKernelRequestOptions } from "../types";
 import { executeWithDocLock, displayNotice, dispatchEcosystemEvent, listenEcosystemEvent } from "./ecosystem-adapter";
 
 export interface IHostBridgeOptions {

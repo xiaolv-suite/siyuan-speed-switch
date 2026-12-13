@@ -2,6 +2,7 @@ import {logger} from "../logger";
 import {sanitizeDocIds, normalizeSqlResult} from "../util";
 import {buildRequestKey} from "../request-service";
 import {isLvSyncLockError} from "../libs/lv-notice-kit";
+import {annotateNotebookOptions} from "../libs/lv-encrypted-notebook";
 import {isSemanticEmbeddingConfigured} from "../search-model";
 import {UPDATED_CACHE_MS, NOTEBOOK_FETCH_TIMEOUT_MS, BLOCK_ID_RE} from "../constants";
 import {getSiyuan} from "../types";
@@ -270,6 +271,9 @@ export class KernelHostRuntime {
     // 拉取已打开的笔记本列表（id + name），用于默认日记笔记本下拉
     private notebooksInFlight: Promise<{notebooks: Array<{id: string, name: string}>, failed: boolean}> | null = null;
 
+    /** EN-wire（EN-04）：最近一次 lsNotebooks 的加密态三字段（id → 加密/已解锁/四态）。 */
+    private notebookAccessById = new Map<string, {encrypted?: boolean, unlocked?: boolean, state?: string}>();
+
     // T-7185：失败可区分的笔记本加载——failed=true 时调用方展示失败回执/重试，
     // 不再与「真空笔记本」同形；合并并发调用，避免弹窗打开期重复请求内核。
     async loadNotebooksDetailed(): Promise<{notebooks: Array<{id: string, name: string}>, failed: boolean}> {
@@ -296,7 +300,15 @@ export class KernelHostRuntime {
                 throw new Error(`lsNotebooks HTTP ${response.status}`);
             }
             const json = await response.json();
-            const notebooks = (json?.data?.notebooks ?? []) as Array<{id: string, name: string, closed?: number}>;
+            // EN-wire（EN-04）：加密态三字段单独留档（不改 T-7185 的 id/name 返回契约），
+            // 供默认日记本下拉用共享 annotateNotebookOptions 标灰加密本。
+            const notebooks = (json?.data?.notebooks ?? []) as Array<{id: string, name: string, closed?: number, encrypted?: boolean, unlocked?: boolean, state?: string}>;
+            const access = new Map<string, {encrypted?: boolean, unlocked?: boolean, state?: string}>();
+            for (const nb of notebooks) {
+                if (!nb?.id || nb.closed) continue;
+                access.set(nb.id, {encrypted: nb.encrypted === true, unlocked: nb.unlocked === true, state: typeof nb.state === "string" ? nb.state : undefined});
+            }
+            this.notebookAccessById = access;
             const result = notebooks
                 .filter((nb) => nb && nb.id && !nb.closed)
                 .map((nb) => ({id: nb.id, name: nb.name}));
@@ -318,6 +330,18 @@ export class KernelHostRuntime {
 
     private async loadNotebooks(): Promise<Array<{id: string, name: string}>> {
         return (await this.loadNotebooksDetailed()).notebooks;
+    }
+
+    /**
+     * EN-wire（EN-04）：把已加载的笔记本清单与留档的加密态合起来交给共享
+     * `annotateNotebookOptions`，加密本（含已解锁/四态）直接 `disabled` + 中文原因。
+     * 取不到加密态时按普通本处理（fail-open，不误伤 3.8 与旧内核）。
+     */
+    annotateNotebooksForSelect(notebooks: Array<{id: string, name: string}>, action: string): Array<{value: string, label: string, disabled: boolean, disabledReason: string}> {
+        return annotateNotebookOptions(
+            (Array.isArray(notebooks) ? notebooks : []).map((nb) => ({...nb, ...(this.notebookAccessById.get(nb.id) ?? {})})),
+            {action},
+        ).map((nb) => ({value: nb.value, label: nb.label, disabled: nb.disabled, disabledReason: nb.disabledReason}));
     }
 
     // 查询当前打开文档的更新时间（用于「最近编辑」排序），返回 rootID → updated 映射

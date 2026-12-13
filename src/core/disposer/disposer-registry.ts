@@ -1,4 +1,4 @@
-import type { IDisposable, IDisposableRegistry } from "../types/disposer";
+import type { IDisposable, IDisposableRegistry } from "../types";
 import { toDisposable } from "./disposable";
 
 export class DisposerRegistry implements IDisposableRegistry {

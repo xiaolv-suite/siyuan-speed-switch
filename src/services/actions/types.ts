@@ -1,6 +1,6 @@
-import type { IHostBridge } from "../../core/types/bridge";
-import type { ITieredStorageEngine } from "../../core/types/storage";
-import type { IDisposableRegistry, IDisposable } from "../../core/types/disposer";
+import type { IHostBridge } from "../../core/types";
+import type { ITieredStorageEngine } from "../../core/types";
+import type { IDisposableRegistry, IDisposable } from "../../core/types";
 
 export type QuickActionTarget = "desktop" | "sidebar" | "mobile";
 
