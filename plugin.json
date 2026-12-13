@@ -18,18 +18,25 @@
   ],
   "displayName": {
     "default": "Lv Speed Switch",
-    "zh-CN": "小驴雷切"
+    "zh-CN": "小驴雷切",
+    "zh_CN": "小驴雷切",
+    "en_US": "Lv Speed Switch",
+    "en": "Lv Speed Switch"
   },
   "description": {
     "default": "A local-first SiYuan navigation and work-context platform with a unified switcher, desktop snippet lab, and floating-ball actions.",
-    "zh-CN": "本地优先的思源导航与工作上下文平台，集成极速切换器、桌面片段实验室和全局智能悬浮球。"
+    "zh-CN": "本地优先的思源导航与工作上下文平台，集成极速切换器、桌面片段实验室和全局智能悬浮球。",
+    "zh_CN": "本地优先的思源导航与工作上下文平台，集成极速切换器、桌面片段实验室和全局智能悬浮球。",
+    "en_US": "A local-first SiYuan navigation and work-context platform with a unified switcher, desktop snippet lab, and floating-ball actions.",
+    "en": "A local-first SiYuan navigation and work-context platform with a unified switcher, desktop snippet lab, and floating-ball actions."
   },
   "readme": {
     "default": "README.md",
     "zh-CN": "README.md",
     "zh_CN": "README.md",
     "en-US": "README.en-US.md",
-    "en_US": "README.en-US.md"
+    "en_US": "README.en-US.md",
+    "en": "README.en-US.md"
   },
   "icon": "icon.png",
   "preview": "preview.png",

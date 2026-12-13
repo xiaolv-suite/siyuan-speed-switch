@@ -69,6 +69,10 @@ class CleanGeneratedChunksPlugin {
     }
 }
 
+// OPT-11b：locale 文件在归档里只保留 JSON.parse 得动的单行内容（源码保持可 diff）。
+// 本体与 zh_CN/en_US 别名共用这一个变换，保证同源同名不同名者逐字节相同。
+const minifyI18n = (content) => JSON.stringify(JSON.parse(content.toString("utf8")));
+
 const packageImagePatterns = [
     ["icon", "icon.png"],
     ["preview", "preview.png"],
@@ -121,7 +125,12 @@ module.exports = (env, argv) => {
                     // Ship locale files minified: sources stay pretty for diffs,
                     // the archive only needs JSON.parse-able content. This buys
                     // back real bytes against the 300 KiB hard cap.
-                    {from: "src/i18n/", to: "./i18n/", transform: (content) => JSON.stringify(JSON.parse(content.toString("utf8")))},
+                    {from: "src/i18n/", to: "./i18n/", transform: minifyI18n},
+                    // OPT-11b：思源各端读的 locale 名不一致（桌面 `zh-CN`、移动/集市
+                    // `zh_CN`、`en` / `en_US`）。别名由构建从同一份源生成，源单一权威，
+                    // 且走同一个 minify 变换 → 别名与本体逐字节相同（zip 内 sha 两两一致）。
+                    {from: "src/i18n/zh-CN.json", to: "./i18n/zh_CN.json", transform: minifyI18n},
+                    {from: "src/i18n/en.json", to: "./i18n/en_US.json", transform: minifyI18n},
                 ],
             }),
         );
