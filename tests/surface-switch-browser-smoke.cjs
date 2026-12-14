@@ -67,6 +67,8 @@ html, body {
 <script>window.__stubI18n = ${i18nJson};</script>
 <script>window.__bootLog = [];</script>
 <script>window.__fetchCalls = [];</script>
+<!-- LQ2: 本夹具不提供 lv-kit-compass chunk；预置协议桩，避免 chunk 加载失败提示顶替迁移提示。 -->
+<script>window.__LV_KIT_CHUNK_INSTANCES__ = {"lv-kit-compass": {protocol: 210, wireExternalModalHarmonizer: () => () => {}}};</script>
 <script src="./bundle.js"></script>
 <script>
 (async () => {
@@ -457,14 +459,94 @@ async function main() {
         await assertNoHorizontalOverflow("Touch 390");
         await captureHeader("topbar-touch.png");
 
+        // =========================================================================
+        // LQ2: 迁移提示真实存在时，窄屏第二行表面导航必须收到真实坐标点击。
+        // 不预先清理任何提示层；提示由产品自身布局避让，并可按 Esc 关闭。
+        // =========================================================================
+        const assertMigrationNoticeNavigation = async (width, height, {touch = false} = {}) => {
+            const label = `LQ2 ${width}px migration notice`;
+            await send("Emulation.setTouchEmulationEnabled", {enabled: touch, maxTouchPoints: touch ? 1 : undefined});
+            await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: false});
+            await delay(150);
+            await evalJs(`window.__plugin.snippetStudioDialog && window.__plugin.snippetStudioDialog.destroy(); window.__plugin.openPlatformSurface("switcher");`);
+            await delay(350);
+            // 用户实际路径：旧工作台入口触发迁移提示；现场不做任何清理。
+            await evalJs(`window.__plugin.openPlatformSurface("workbench", "switcher", {entry: "lq2-smoke"});`);
+            await delay(250);
+            const state = JSON.parse(await evalJs(`(() => {
+                const headers = [...document.querySelectorAll('.sw-platform-header')]
+                    .filter((el) => el.getBoundingClientRect().width > 0);
+                const header = headers.at(-1);
+                const brand = header?.querySelector('.sw-platform-header__brand');
+                const studioBtn = header ? [...header.querySelectorAll('.sw-platform-surface-nav__item')]
+                    .find((el) => el.dataset.surface === 'studio' && el.tagName === 'BUTTON') : null;
+                const notice = [...document.querySelectorAll('#lv-notice-host .lv-notice-capsule')]
+                    .find((el) => (el.textContent || '').includes('已回归极速切换器'));
+                const rect = (el) => { const r = el.getBoundingClientRect(); return {
+                    left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height}; };
+                const br = studioBtn ? studioBtn.getBoundingClientRect() : null;
+                const center = br ? {x: br.left + br.width / 2, y: br.top + br.height / 2} : null;
+                const hit = center ? document.elementFromPoint(center.x, center.y) : null;
+                return JSON.stringify({
+                    notice: notice ? rect(notice) : null,
+                    noticeText: notice ? notice.textContent : null,
+                    header: header ? rect(header) : null,
+                    brand: brand ? rect(brand) : null,
+                    studio: br ? rect(studioBtn) : null,
+                    center,
+                    hit: hit ? {tag: hit.tagName, cls: String(hit.className)} : null,
+                    hitInsideStudio: Boolean(hit && studioBtn && (hit === studioBtn || studioBtn.contains(hit))),
+                    dialogMarker: document.body.classList.contains('sw-platform-dialog-open'),
+                    docScroll: document.documentElement.scrollWidth,
+                    docClient: document.documentElement.clientWidth,
+                    bodyScroll: document.body.scrollWidth,
+                    bodyClient: document.body.clientWidth,
+                });
+            })()`));
+            assert.ok(state.notice, `${label}: migration notice capsule must be visible without pre-clearing`);
+            assert.ok(state.noticeText.includes('小驴罗盘'),
+                `${label}: visible notice must be the legacy-workbench migration capsule`);
+            assert.ok(state.header && state.brand && state.studio,
+                `${label}: switcher header, brand and studio entry must exist`);
+            assert.equal(state.dialogMarker, true,
+                `${label}: platform dialog body marker must scope the narrow notice dock`);
+            assert.ok(state.studio.top >= state.brand.bottom,
+                `${label}: studio entry must sit on the second navigation row (${JSON.stringify(state)})`);
+            const overlapsNav = state.notice.left < state.studio.right && state.notice.right > state.studio.left
+                && state.notice.top < state.studio.bottom && state.notice.bottom > state.studio.top;
+            assert.equal(overlapsNav, false,
+                `${label}: notice must not overlap the second-row navigation (${JSON.stringify(state)})`);
+            assert.equal(state.hitInsideStudio, true,
+                `${label}: topmost hit at the button center must be the real nav button (${JSON.stringify(state)})`);
+            await captureHeader(`lq2-notice-${width}-before.png`);
+            await send("Input.dispatchMouseEvent", {type: "mouseMoved", x: state.center.x, y: state.center.y});
+            await send("Input.dispatchMouseEvent", {type: "mousePressed", x: state.center.x, y: state.center.y, button: "left", clickCount: 1});
+            await send("Input.dispatchMouseEvent", {type: "mouseReleased", x: state.center.x, y: state.center.y, button: "left", clickCount: 1});
+            await delay(600);
+            assert.equal(await evalJs("Boolean(document.querySelector('.sw-platform-dialog--studio'))"), true,
+                `${label}: real coordinate click on the second-row studio entry must open studio`);
+            await assertNoHorizontalOverflow(label);
+            await captureHeader(`lq2-notice-${width}-after-click.png`);
+            // 提示可关闭：Esc 只收迁移提示，不关闭当前表面。
+            await send("Input.dispatchKeyEvent", {type: "rawKeyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27});
+            await send("Input.dispatchKeyEvent", {type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27});
+            await delay(300);
+            assert.equal(await evalJs("Boolean(document.querySelector('#lv-notice-host .lv-notice-capsule'))"), false,
+                `${label}: migration notice must be dismissible with Esc`);
+            assert.equal(await evalJs("Boolean(document.querySelector('.sw-platform-dialog--studio'))"), true,
+                `${label}: dismissing the notice must not close the active surface`);
+            console.log(`${label}: OK (notice ${JSON.stringify(state.notice)}, hit ${state.hit.tag}.${state.hit.cls})`);
+        };
+
+        await assertMigrationNoticeNavigation(560, 820);
+        await assertMigrationNoticeNavigation(390, 844, {touch: true});
+
         await send("Emulation.setTouchEmulationEnabled", {enabled: false});
         await send("Emulation.setDeviceMetricsOverride", {width: 560, height: 820, deviceScaleFactor: 1, mobile: false});
         await delay(120);
         const clickSurfaceWithPointer = async (surface, label) => {
-            // case C 的 workbench 迁移提示胶囊是短暂浮层（pointer-events: auto），
-            // 在 560 窄屏会盖住第二行导航并吃掉真实坐标点击；先清掉测试现场的提示层。
-            await evalJs(`document.querySelectorAll('.lv-notice-capsule, .lv-capsule-host, .lv-notice-root, [class*="lv-notice"], [class*="lv-capsule"]').forEach((el) => el.remove())`);
-            await delay(80);
+            // LQ2: 不再预先清理迁移提示层——窄屏布局必须保证提示存在时
+            // 第二行导航仍是真实可点目标（见下方 assertMigrationNoticeNavigation）。
             const point = await evalJs(`(() => {
                 const headers = [...document.querySelectorAll('.sw-platform-header')]
                     .filter((el) => el.getBoundingClientRect().width > 0);

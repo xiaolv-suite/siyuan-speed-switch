@@ -1,4 +1,4 @@
-import {mountPlatformChrome} from "./platform-chrome";
+import {holdPlatformSurfaceDialog, mountPlatformChrome} from "./platform-chrome";
 import {Dialog, getAllTabs, getActiveTab} from "siyuan";
 import {buildSwitcherHtml as buildSwitcherHtmlSurface} from "../surfaces/switcher/switcher-surface";
 import {lvEcosystem} from "../libs/lv-notice-kit";
@@ -68,6 +68,7 @@ export class SwitcherDialogRuntime {
     public createSwitcherDialog(settings: ISwSettings, fullscreen: boolean, release: {fn: () => void}, returnTo: PlatformSurface = "switcher", context: PlatformSurfaceContext | null = null): Dialog {
         const size = this.resolvePanelDialogSize(settings, fullscreen);
         const holder: {dialog: Dialog | null} = {dialog: null};
+        const releasePlatformDialog = holdPlatformSurfaceDialog();
         const dialog = new Dialog({
             title: this.i18n.dialogSwitcherTitle || "页签切换器",
             content: buildSwitcherHtmlSurface(fullscreen, this.i18n as any),
@@ -89,6 +90,7 @@ export class SwitcherDialogRuntime {
                         scrollTop: sceneScroll.scrollTop,
                     };
                 }
+                releasePlatformDialog();
                 release.fn();
             },
         });

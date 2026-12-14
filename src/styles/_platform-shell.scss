@@ -965,6 +965,19 @@ html.window-controls-overlay :is(.sw-platform-surface, .sw-studio, .sw-home, .sp
     .sw--sidebar > .sw-platform-chrome .sw-platform-surface-nav__label { font-size: var(--sw-font-xs, 11px); }
 }
 
+// LQ2（窄屏通知坞避让）：lv-notice-kit 在 ≤640px 把通知坞固定在顶部
+// （top: 48px + 8px），平台表面打开时正好压住第二行表面导航（实测 74–122px），
+// 真实坐标点击会被胶囊吃掉。平台表面对话框打开期间（body 标记由
+// runtime/platform-chrome.ts 的 holdPlatformSurfaceDialog 维护）改用桌面同款
+// 底部定位：导航/关闭/设置等常驻控件保持可点，提示仍然可见，并可按 Esc 或等待自动收纳。
+// 不依赖具体对话框高度，自适应/自定义尺寸的弹窗同样成立。
+@media (max-width: 640px) {
+    body.sw-platform-dialog-open #lv-notice-host {
+        top: auto;
+        bottom: max(38px, calc(var(--b3-toolbar-height, 0px) + 12px + env(safe-area-inset-bottom, 0px)));
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .sw-platform-shell *,
     .sw-platform-shell *::before,

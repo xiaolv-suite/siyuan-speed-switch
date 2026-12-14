@@ -8,6 +8,26 @@ import type {
 
 export const PLATFORM_SURFACES: readonly PlatformSurface[] = PLATFORM_SURFACE_IDS as readonly PlatformSurface[];
 
+// LQ2：平台表面对话框打开期间给 body 打标，供窄屏通知坞（lv-notice-kit 固定在
+// 顶部 56px）改用底部定位，避免迁移提示等浮层压住第二行表面导航并吃掉点击。
+// 用计数支持对话框叠加；返回幂等释放函数，接入各 Dialog 的 destroyCallback。
+let platformSurfaceDialogDepth = 0;
+
+export function holdPlatformSurfaceDialog(): () => void {
+    if (typeof document === "undefined" || !document.body || !document.body.classList) return () => undefined;
+    platformSurfaceDialogDepth += 1;
+    document.body.classList.add("sw-platform-dialog-open");
+    let released = false;
+    return () => {
+        if (released) return;
+        released = true;
+        platformSurfaceDialogDepth = Math.max(0, platformSurfaceDialogDepth - 1);
+        if (platformSurfaceDialogDepth === 0 && typeof document !== "undefined" && document.body) {
+            document.body.classList?.remove("sw-platform-dialog-open");
+        }
+    };
+}
+
 function normalizePlatformText(value: unknown, fallback: string): string {
     const normalized = typeof value === "string" ? value.trim() : "";
     return normalized || fallback;
