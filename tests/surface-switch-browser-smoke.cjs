@@ -23,7 +23,7 @@ const bundle = esbuild.buildSync({
 fs.writeFileSync(path.join(artifactDir, "bundle.js"), bundle);
 
 const i18nJson = fs.readFileSync(path.join(repo, "src", "i18n", "zh-CN.json"), "utf8");
-const pageHtml = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="./index.css">
+const pageHtml = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="./index.css">
 <!-- SiYuan 宿主全屏与弹窗标准尺寸契约（彻底杜绝外层 margin/尺寸溢出导致的整页横向滚动条） -->
 <style>
 html, body {
@@ -540,6 +540,109 @@ async function main() {
 
         await assertMigrationNoticeNavigation(560, 820);
         await assertMigrationNoticeNavigation(390, 844, {touch: true});
+
+        // 真手机形态：100vw×100dvh 的 mobile switcher 也必须在迁移提示存在时保留
+        // 第二行导航的真实点击（Gemini LQ2 复审 P1）。
+        const assertMobileSwitcherNoticeNavigation = async () => {
+            const label = "LQ2 390px real mobile switcher";
+            await send("Emulation.setTouchEmulationEnabled", {enabled: true, maxTouchPoints: 1});
+            await send("Emulation.setDeviceMetricsOverride", {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
+            await delay(150);
+            await evalJs(`window.__plugin.snippetStudioDialog && window.__plugin.snippetStudioDialog.destroy();
+                window.__plugin.platformSwitcherDialog && window.__plugin.platformSwitcherDialog.destroy();`);
+            await evalJs(`window.siyuan.mobile = {tabs: {state: {activeTabID: "mobile-tab-1", tabs: [{id: "mobile-tab-1", current: {rootID: "20261122120000-doc1", title: "测试大纲文档", notebookID: "20261122120000-nb1", path: "/测试/大纲"}}]}}};
+                window.__plugin.isMobile = true;
+                window.__plugin.showSwitcher();`);
+            await delay(900);
+            await evalJs(`window.__plugin.openPlatformSurface("workbench");`);
+            await delay(250);
+            const state = JSON.parse(await evalJs(`(() => {
+                const dialog = document.querySelector('.sw-mobile-switcher-dialog');
+                const container = dialog ? dialog.closest('.b3-dialog__container') : null;
+                const header = dialog ? dialog.querySelector('.sw-platform-header') : null;
+                const brand = header?.querySelector('.sw-platform-header__brand');
+                const nav = header?.querySelector('.sw-platform-surface-nav');
+                const current = nav?.querySelector('.sw-platform-surface-nav__item[aria-current="page"]');
+                const toolbar = dialog?.querySelector('.sw__mobile-toolbar');
+                const notice = [...document.querySelectorAll('#lv-notice-host .lv-notice-capsule')]
+                    .find((el) => (el.textContent || '').includes('已回归极速切换器'));
+                const rect = (el) => { const r = el.getBoundingClientRect(); return {
+                    left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height}; };
+                const cr = current ? current.getBoundingClientRect() : null;
+                const center = cr ? {x: cr.left + cr.width / 2, y: cr.top + cr.height / 2} : null;
+                const hit = center ? document.elementFromPoint(center.x, center.y) : null;
+                return JSON.stringify({
+                    viewport: {w: innerWidth, h: innerHeight},
+                    dialogExists: Boolean(dialog),
+                    container: container ? rect(container) : null,
+                    header: header ? rect(header) : null,
+                    brand: brand ? rect(brand) : null,
+                    nav: nav ? rect(nav) : null,
+                    toolbar: toolbar ? rect(toolbar) : null,
+                    current: cr ? rect(current) : null,
+                    center,
+                    hit: hit ? {tag: hit.tagName, cls: String(hit.className)} : null,
+                    hitInsideCurrent: Boolean(hit && current && (hit === current || current.contains(hit))),
+                    notice: notice ? rect(notice) : null,
+                    noticeText: notice ? notice.textContent : null,
+                    dialogMarker: document.body.classList.contains('sw-platform-dialog-open'),
+                    docScroll: document.documentElement.scrollWidth,
+                    docClient: document.documentElement.clientWidth,
+                    bodyScroll: document.body.scrollWidth,
+                    bodyClient: document.body.clientWidth,
+                });
+            })()`));
+            assert.equal(state.dialogExists, true, `${label}: real mobile switcher dialog must open (${JSON.stringify(state)})`);
+            assert.ok(state.container && Math.abs(state.container.width - 390) <= 1 && Math.abs(state.container.height - 844) <= 1,
+                `${label}: mobile switcher must cover 100vw x 100dvh (${JSON.stringify(state)})`);
+            assert.ok(state.notice, `${label}: migration notice must be visible without pre-clearing`);
+            assert.equal(state.dialogMarker, true,
+                `${label}: mobile dialog must set the platform dialog body marker`);
+            assert.ok(state.header && state.brand && state.nav && state.current && state.toolbar,
+                `${label}: mobile header, navigation and toolbar must exist`);
+            // 真手机 R54 适配把导航收进 40px 顶栏，第二行是搜索/排序工具条；
+            // 通知坞必须落在工具条下方，否则会盖住真实操作区。
+            assert.ok(state.notice.top >= state.header.bottom,
+                `${label}: notice must sit below the mobile header (${JSON.stringify(state)})`);
+            assert.ok(state.notice.top >= state.toolbar.bottom,
+                `${label}: notice must not cover the mobile second-row toolbar (${JSON.stringify(state)})`);
+            const overlapsNav = state.notice.left < state.nav.right && state.notice.right > state.nav.left
+                && state.notice.top < state.nav.bottom && state.notice.bottom > state.nav.top;
+            assert.equal(overlapsNav, false,
+                `${label}: notice must not overlap the mobile navigation (${JSON.stringify(state)})`);
+            assert.equal(state.hitInsideCurrent, true,
+                `${label}: topmost hit at the nav center must be the real nav button (${JSON.stringify(state)})`);
+            await captureHeader("lq2-notice-mobile-before.png");
+            await evalJs(`(() => {
+                window.__lq2MobileNavClicks = 0;
+                const b = document.querySelector('.sw-mobile-switcher-dialog .sw-platform-surface-nav__item[aria-current="page"]');
+                b.addEventListener('click', () => { window.__lq2MobileNavClicks += 1; }, {once: true});
+            })()`);
+            await send("Input.dispatchMouseEvent", {type: "mouseMoved", x: state.center.x, y: state.center.y});
+            await send("Input.dispatchMouseEvent", {type: "mousePressed", x: state.center.x, y: state.center.y, button: "left", clickCount: 1});
+            await send("Input.dispatchMouseEvent", {type: "mouseReleased", x: state.center.x, y: state.center.y, button: "left", clickCount: 1});
+            await delay(200);
+            assert.equal(await evalJs("window.__lq2MobileNavClicks"), 1,
+                `${label}: real coordinate click must reach the second-row nav button`);
+            await assertNoHorizontalOverflow(label);
+            await captureHeader("lq2-notice-mobile-after-click.png");
+            await send("Input.dispatchKeyEvent", {type: "rawKeyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27});
+            await send("Input.dispatchKeyEvent", {type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27});
+            await delay(300);
+            assert.equal(await evalJs("Boolean(document.querySelector('#lv-notice-host .lv-notice-capsule'))"), false,
+                `${label}: migration notice must be dismissible with Esc`);
+            assert.equal(await evalJs("Boolean(document.querySelector('.sw-mobile-switcher-dialog'))"), true,
+                `${label}: dismissing the notice must not close the mobile switcher`);
+            console.log(`${label}: OK (container ${JSON.stringify(state.container)}, notice ${JSON.stringify(state.notice)}, hit ${state.hit.tag}.${state.hit.cls})`);
+            // 还原桌面运行时，供后续 560 坐标点击用例使用。
+            await evalJs(`window.__plugin.mobileSwitcherDialog && window.__plugin.mobileSwitcherDialog.destroy();
+                window.__plugin.isMobile = false;
+                delete window.siyuan.mobile;
+                window.__plugin.openPlatformSurface("switcher");`);
+            await delay(400);
+        };
+
+        await assertMobileSwitcherNoticeNavigation();
 
         await send("Emulation.setTouchEmulationEnabled", {enabled: false});
         await send("Emulation.setDeviceMetricsOverride", {width: 560, height: 820, deviceScaleFactor: 1, mobile: false});

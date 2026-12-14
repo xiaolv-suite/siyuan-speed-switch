@@ -5,6 +5,7 @@ import {groupFavoritesByGroup} from "../util";
 import {hasDocSearchFilter} from "../doc-search-ui";
 import {openMobileSwitcherDialog, renderMobileList, openMobileGroupActions, registerMobileSheetCloser, showMobileDocTreeSheet} from "../mobile-switcher-ui";
 import {mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap} from "../platform-dom";
+import {holdPlatformSurfaceDialog} from "./platform-chrome";
 import {openDocumentOnMobile} from "../document-actions";
 import {FAB_HIDE_DELAY_MS, MOBILE_COLUMNS_DOUBLE, MOBILE_COLUMNS_AUTO, BLOCK_ID_RE} from "../constants";
 import {getSiyuan} from "../types";
@@ -91,6 +92,7 @@ export class MobileSwitcherRuntime {
     // 打开手机端切换器 Dialog：装配顶栏、列表、搜索、FAB 隐藏等
     public createMobileSwitcherDialog(release: {fn: () => void}): Dialog {
         const holder: {dialog: Dialog | null} = {dialog: null};
+        const releasePlatformDialog = holdPlatformSurfaceDialog();
         const dialog = new Dialog({
             title: this.i18n.dialogSwitcherTitle || "页签切换器",
             content: buildMobileSwitcherHtmlSurface(this.i18n as any),
@@ -99,6 +101,7 @@ export class MobileSwitcherRuntime {
             disableAnimation: true,
             destroyCallback: () => {
                 if (this.mobileSwitcherDialog === holder.dialog) this.mobileSwitcherDialog = null;
+                releasePlatformDialog();
                 release.fn();
             },
         });

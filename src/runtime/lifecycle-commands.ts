@@ -22,6 +22,7 @@ import {showMessage} from "./runtime-notice";
 import {setActivePluginInstance, getActivePluginInstance} from "./runtime-notice";
 import {assertBlocksWritableForHost, assertNotebookWritableForHost} from "./capture-journal-host";
 import {rejectRetiredHomeModule} from "../home-module-surface";
+import {resetPlatformSurfaceDialogHold} from "./platform-chrome";
 import {registerDoctorChecks} from "../libs/lv-en-wire";
 
 declare let __webpack_public_path__: string;
@@ -602,10 +603,8 @@ export class LifecycleCommandsRuntime {
         if (typeof document !== "undefined" && document.body) {
             delete document.body.dataset.swSkin;
         }
-        // LQ2：平台表面对话框若随卸载被拆除，兜底清掉窄屏通知坞避让标记
-        if (typeof document !== "undefined" && document.body) {
-            document.body.classList?.remove("sw-platform-dialog-open");
-        }
+        // LQ2：平台表面对话框若随卸载被拆除，兜底清掉窄屏通知坞避让标记并归零计数
+        resetPlatformSurfaceDialogHold();
         this.syncDepth = 0;
         this.syncRefreshPending = false;
         this.syncing = false;

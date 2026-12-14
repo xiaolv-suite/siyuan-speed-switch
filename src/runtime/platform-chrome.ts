@@ -28,6 +28,14 @@ export function holdPlatformSurfaceDialog(): () => void {
     };
 }
 
+/** 卸载兜底：弹窗可能未走 destroyCallback，计数与 body 标记一并归零。 */
+export function resetPlatformSurfaceDialogHold(): void {
+    platformSurfaceDialogDepth = 0;
+    if (typeof document !== "undefined" && document.body) {
+        document.body.classList?.remove("sw-platform-dialog-open");
+    }
+}
+
 function normalizePlatformText(value: unknown, fallback: string): string {
     const normalized = typeof value === "string" ? value.trim() : "";
     return normalized || fallback;
