@@ -6,17 +6,17 @@
 
 ---
 
-### 未发版 · `stable/opt09-speedswitch`（OPT-09 · L0 止血，doc#161 v3 Wave 1a）
+### v2026.12.17（2026-12-17）
 
-> 零新功能：只做模块图减法、旧快捷键解绑、iOS 缩放、异步代数守卫、SQL 转义、卸载清理与 Agent 写前摘要回执。
+> 8 款插件统一晋级 `2026.12.17`，功能冻结。本版完成 OPT-09 L0 止血与模块图治理、Wave 1b EN-wire、OPT-11a 移动交互精修与 OPT-11b i18n 兼容；生产模块图 144（上限 144），gzip 355,668 B（上限 400,000）。
 
-- **生产模块图 154 → 143（上限收紧到 144）**：下线 8 个领域重导出桶（`core/bridge`、`core/disposer`、`core/storage`、`services/{actions,ball,navigation,search}`、`surfaces`），入口与运行时改为直引具体实现模块；同时清理只被这些桶暴露的 3 个死文件（`core/storage/durable-json-io.ts`、`core/storage/storage-migration.ts`、`surfaces/types.ts`）。`production-graph-isolation` 观测上限按「先做减法」口径 154 → 144，下一个功能仍须一进一出。
-- **解除命令面板劫持**：旧版把已退役的「聚合工作台」注册为 `secondPanel:"⌥⇧P"` 并持久化到宿主 `config.keymap.plugin`；`fixLegacyHotkey()` 在加载时清空仍等于历史默认值的该项，热键位归还思源原生命令面板，用户自绑的其他组合键不受影响。
-- **iOS 聚焦缩放**：移动端预览内查找输入框在小屏（≤640px）补 16px，桌面仍保持 12px 紧凑视觉。
-- **加密本徽标渲染代数守卫**：文档结果每次重建推进渲染代数；异步补「🔒加密本」徽标的回包若晚于下一代渲染，整体丢弃，不再给新一代同 key 条目错挂标记。
-- **SQL 字面量统一转义**：`createDocument` 的标题回查把 `box` / `content` 都交给同一个 `sqlLiteral()`（单引号翻倍、去 NUL），任务读取同步换用。
-- **侧栏卸载清理防抖**：`onunload` 清掉 80ms 缩略图缓存防抖定时器与待写批次，避免晚回包写进已销毁实例。
-- **Agent 写前摘要回执**：`execute-workspace-plan` 的回执新增 `writeSummary`（几步写 / 写到哪 / TTL 剩余 / 是否只读），执行前先落一条同源日志；摘要只含目标标识与长度，绝不回显 markdown 与日记正文。
+- **模块图与底座（OPT-09）**：下线 8 个领域重导出桶（`core/bridge`、`core/disposer`、`core/storage`、`services/{actions,ball,navigation,search}`、`surfaces`）与 3 个死文件，入口/运行时直引实现模块；生产模块图 154 → 143，观测上限保持 144（一进一出）。清空旧版持久化的 `secondPanel:"⌥⇧P"`，热键位归还思源原生命令面板，不覆盖用户自绑；卸载清理 80ms 缩略图缓存防抖与待写批次。
+- **L0 数据止血（OPT-09）**：SQL 统一 `sqlLiteral()`（单引号翻倍、去 NUL），覆盖 box/content/id；全库检索加密本徽标加渲染代数守卫，旧一代在途回包整体丢弃；Agent 工作区计划回执新增有界 `writeSummary`（几步写/写到哪/TTL/只读），执行前落同源日志，摘要不含 markdown 与日记正文；iOS ≤640px 预览查找输入框补 16px 防聚焦缩放。
+- **EN-wire（EN-01/04）**：注册 `speed-switch.storage` 只读体检项，报存储 schema（stored/current/downgradeFrom）与文档集组数，纯计数、`safeForExport:true`；`lsNotebooks` 加密态三字段留档到 `notebookAccessById`，默认日记本下拉的加密本 disabled + 中文原因，走共享 `annotateNotebookOptions`，`{id,name}` 返回契约不变。
+- **EN-03 本版留空（记录理由）**：本仓唯一批量写入口是 `lvSnapshotVault` 自己的 `importMerge`（恢复向导），在 vault 适配器里回调 vault 备份属自引用，实测令 `tests/snapshot-vault-wave2.test.cjs` 的 Wave2 用例失败（`importMerge` 契约从 false 变 throw）；按「有就接、不破坏既有契约」原则留空，待新的批量入口再接。
+- **移动交互精修（OPT-11a）**：6 个样式文件 20 处 `vh` 后补 `dvh` 回退（含 `!important` 与 `min()/calc()` 内值，桌面不变）；390 宽主触控目标补齐 44×44（设置行 30/42 → 44，窄屏 36×36 → 44×44）；新增 `isFramelessWindowHost()` 只认无边框窗口按钮是否真在 DOM，删除 2 处 UA 嗅探（3 个调用点）；`isApplePlatform` 与 `checkIsMobileFrontend` 保留并单列（非等价）。
+- **i18n 兼容（OPT-11b）**：dist 同时产出 `zh-CN/zh_CN`、`en/en_US` 四份 locale（别名与本体 sha256 两两一致，源单一权威），`plugin.json` 补 `zh_CN`/`en_US`/`en` 语言键；封板白名单 21 → 23 条保持 `assert.equal` 严格相等。
+- **门禁**：`tsc` 0、`repro:audit`、`check:bundle`（355,668 B ≤ 400,000）、全量测试（16 分片）全绿、`release:check` / `quality:audit` / `integration:audit` / `current-status:audit` / 5 套冒烟全过；模块图 144。
 
 ### v2026.12.14（2026-12-11）
 
