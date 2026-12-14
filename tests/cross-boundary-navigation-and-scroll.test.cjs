@@ -62,8 +62,8 @@ test("T-7370: 结果行向上离开时平滑回焦至卡片末项或搜索框", 
 test("T-7370: 卡片末行向后键入 ArrowDown 平滑穿透聚焦至首条文档结果", () => {
     assert.match(
         indexTs,
-        /const firstDoc = scrollElement\.querySelector<HTMLElement>\("\.sw__doc-grid \.sw__doc-item:not\(\.fn__none\)"\);/,
-        "卡片末行 ArrowDown 必须查询首条未隐藏文档结果",
+        /const firstDoc = this\.docResultRows\(scrollElement\)\[0\];/,
+        "卡片末行 ArrowDown 必须取结果区首条未隐藏文档结果（LQ1：不落入统一/片段分区网格）",
     );
     assert.match(
         indexTs,

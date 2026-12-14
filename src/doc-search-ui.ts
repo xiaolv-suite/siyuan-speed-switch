@@ -936,6 +936,9 @@ export function disposeDocSearchSession(this: DocSearchUiHost, scrollElement: HT
         docPreviewPins.delete(scrollElement);
         docPreviewPinnedCurrent.delete(scrollElement);
         docPreviewLastItems.delete(scrollElement);
+        // LQ1：检索轮次标记随会话一起释放，重开同一容器从当前词重新计轮。
+        docPreviewQueryKeys.delete(scrollElement);
+        docPreviewQueryEpochs.delete(scrollElement);
         this.docSearchState.health.delete(scrollElement);
         delete scrollElement.dataset.swSearchState;
         delete scrollElement.dataset.swSearchReasons;
@@ -1473,6 +1476,8 @@ export function appendDocResultsLoadMore(this: DocSearchUiHost,
 
     // 复用现有 .sw__doc-results 容器；docs===null 时直接移除并返回 null
 export function ensureDocResultsBox(this: DocSearchUiHost, scrollElement: HTMLElement, docs: IDocSearchResult[] | null): HTMLElement | null {
+        // LQ1：结果容器重建前先让上一轮检索词的预览退场（同一检索词重绘不打断预览）。
+        syncDocPreviewQuery.call(this, scrollElement);
         // keepInFlight：结果区重建属同目标冗余取消，在途预览回包由 wantedRootId 校验收货
         cancelDocPreview(scrollElement, true);
         let box = scrollElement.querySelector<HTMLElement>(".sw__doc-results");
@@ -1528,6 +1533,9 @@ const docPreviewControllers = new WeakMap<HTMLElement, AbortController>();
 // T-7191：路径筛选在途请求控制器。
 const pathFilterControllers = new WeakMap<HTMLElement, AbortController>();
 const docPreviewGenerations = new WeakMap<HTMLElement, number>();
+// LQ1：预览也按「检索轮次」隔离——换词后旧正文与在途回包都不得留在新结果旁。
+const docPreviewQueryKeys = new WeakMap<HTMLElement, string>();
+const docPreviewQueryEpochs = new WeakMap<HTMLElement, number>();
 // T-6949：会话级固定预览。以 scrollElement 为键——界面会话销毁即随 WeakMap 释放；
 // 窄容器只隐藏窗格不销毁会话，同一会话恢复显示时固定对象仍在。
 const docPreviewPins = new WeakMap<HTMLElement, {rootId: string; title: string}>();
@@ -1636,12 +1644,14 @@ const docPreviewVerifyFreshness = (
     cached: IDocPreviewCacheEntry,
 ): void => {
     if (!cached.docUpdated) return;
+    const queryEpoch = docPreviewQueryEpochs.get(scrollElement) || 0;
     const verifyController = typeof AbortController === "function" ? new AbortController() : null;
     if (verifyController) docPreviewControllers.set(scrollElement, verifyController);
     void (async () => {
         try {
             const liveUpdated = await docPreviewFetchUpdated(host, rootId, verifyController?.signal);
             if (!pane.isConnected) return;
+            if ((docPreviewQueryEpochs.get(scrollElement) || 0) !== queryEpoch) return;
             const wantedItem = docPreviewLastItems.get(scrollElement);
             const wantedRootId = docPreviewPinnedCurrent.get(scrollElement)?.rootId
                 || (wantedItem ? String(wantedItem.dataset?.swDocKey || wantedItem.dataset?.rootId || "") : "");
@@ -1653,6 +1663,7 @@ const docPreviewVerifyFreshness = (
                 host.fetchKernelJson("/api/filetree/getDoc", {id: rootId, mode: 0, size: 12}, {signal: verifyController?.signal}),
             ].map((request: Promise<any>): Promise<any> => request.catch((): null => null)));
             if (!pane.isConnected) return;
+            if ((docPreviewQueryEpochs.get(scrollElement) || 0) !== queryEpoch) return;
             const latestItem = docPreviewLastItems.get(scrollElement);
             const latestWanted = docPreviewPinnedCurrent.get(scrollElement)?.rootId
                 || (latestItem ? String(latestItem.dataset?.swDocKey || latestItem.dataset?.rootId || "") : "");
@@ -2186,6 +2197,31 @@ export function cancelDocPreview(scrollElement: HTMLElement, keepInFlight = fals
         const generation = (docPreviewGenerations.get(scrollElement) || 0) + 1;
         docPreviewGenerations.set(scrollElement, generation);
         return generation;
+    }
+
+// LQ1：检索词切换＝新的结果轮次。旧查询的预览正文、跟随目标与在途回包都属于上一轮，
+// 必须随当前查询退场，否则新结果的角标/计数旁会继续挂着旧文档。
+// 用户显式固定的预览（docPreviewPins）是刻意冻结的对象，不随查询变化。
+export function syncDocPreviewQuery(this: DocSearchUiHost, scrollElement: HTMLElement): void {
+        const queryKey = String(scrollElement.dataset.swDocSearchQuery || "").trim().toLowerCase();
+        const previous = docPreviewQueryKeys.get(scrollElement);
+        if (previous === queryKey) return;
+        docPreviewQueryKeys.set(scrollElement, queryKey);
+        if (previous === undefined) return;
+        if (docPreviewPins.has(scrollElement)) {
+            syncDocPreviewPin.call(this, scrollElement);
+            return;
+        }
+        docPreviewQueryEpochs.set(scrollElement, (docPreviewQueryEpochs.get(scrollElement) || 0) + 1);
+        docPreviewLastItems.delete(scrollElement);
+        docPreviewPinnedCurrent.delete(scrollElement);
+        const pane = docPreviewPanes.get(scrollElement);
+        if (!pane?.isConnected) return;
+        cancelDocPreview(scrollElement);
+        delete pane.dataset.rootId;
+        pane.querySelector(".sw-platform-status")?.remove();
+        setDocPreviewHint.call(this, pane, this.i18n.docSearchPreviewEmpty);
+        syncDocPreviewPin.call(this, scrollElement);
     }
 
 function scheduleDocPreview(this: DocSearchUiHost, scrollElement: HTMLElement, item: HTMLElement, immediate = false, keepInFlight = false): void {
@@ -2773,6 +2809,7 @@ const docPreviewRenderContent = function(this: DocSearchUiHost, pane: HTMLElemen
 async function loadDocPreview(this: DocSearchUiHost, scrollElement: HTMLElement, rootId: string, generation: number, title: string): Promise<void> {
         const pane = docPreviewPanes.get(scrollElement);
         if (!pane || !pane.isConnected) return;
+        const queryEpoch = docPreviewQueryEpochs.get(scrollElement) || 0;
 
         // 1. 优先命中 LRU 内存缓存：0 延迟秒填，同时异步校验内核 updated 时间戳防陈旧缓存
         const cached = docPreviewGetCache(rootId);
@@ -2802,6 +2839,8 @@ async function loadDocPreview(this: DocSearchUiHost, scrollElement: HTMLElement,
             if (docPreviewControllers.get(scrollElement) === controller) docPreviewControllers.delete(scrollElement);
         }
         if (!pane.isConnected) return;
+        // LQ1：换词后旧查询的在途预览直接作废（同查询的冗余取消仍照常收货）。
+        if ((docPreviewQueryEpochs.get(scrollElement) || 0) !== queryEpoch) return;
         // 代际守卫精确化（用户实测"预览永远卡在加载中"根因）：
         // 列表异步富化（笔记本名回源/updatedMap 等）重跑 renderList 时会无条件
         // cancelDocPreview 抬升代际，却不附带新的预览调度——成功回包被此处旧校验
@@ -3039,7 +3078,7 @@ export function docSearchHitId(this: DocSearchUiHost, doc: IDocSearchResult, roo
     }
 
 export async function openDocSearchResult(this: DocSearchUiHost, rootId: string, hitId: string | null, position?: "right",
-        options?: {preview?: boolean}): Promise<void> {
+        options?: {preview?: boolean}): Promise<boolean> {
         const safeHitId = typeof hitId === "string" && BLOCK_ID_RE.test(hitId) && hitId !== rootId ? hitId : null;
         const isElementVisible = (node: HTMLElement | null): boolean => {
             if (!node) return false;
@@ -3115,7 +3154,7 @@ export async function openDocSearchResult(this: DocSearchUiHost, rootId: string,
                     scrollBlockIntoViewIfPresent(safeHitId);
                 }
             }
-            return;
+            return true;
         }
         if (this.isMobile) {
             // MobileTabs only accepts a root document ID. Resolve rootID when the search
@@ -3135,9 +3174,12 @@ export async function openDocSearchResult(this: DocSearchUiHost, rootId: string,
             const mobileHitId = safeHitId || (targetRoot !== rootId && BLOCK_ID_RE.test(rootId) ? rootId : null);
             const mobileOpened = await this.mobileOpenDoc(targetRoot);
             if (mobileOpened && mobileHitId) {
-                await focusBlockOnMobile(targetRoot, mobileHitId);
+                // 定位命中块属于锦上添花：失败不能把「已打开」误报成失败，否则会保留旧浮层。
+                try {
+                    await focusBlockOnMobile(targetRoot, mobileHitId);
+                } catch (_) {}
             }
-            return;
+            return mobileOpened;
         }
         const opened = await openDocumentOnDesktop({
             rootId,
@@ -3149,6 +3191,7 @@ export async function openDocSearchResult(this: DocSearchUiHost, rootId: string,
             ...(options?.preview ? {mode: "preview" as const} : {}),
         });
         if (!opened) showMessage(this.i18n.openDocFailed);
+        return opened;
     }
 
     // 单个文档搜索结果按钮（图标 + 标题 + 路径）；点击直开文档（手机端走 MobileTabs.open）
@@ -3406,7 +3449,29 @@ export function activateDocResultItem(this: DocSearchUiHost, item: HTMLElement |
             map.delete(oldest);
         }
     }
-    onClose();
-    void openDocSearchResult.call(this, id, item.dataset.swDocHit || null,
+    // LQ1：手机端打开失败必须保留检索面与当前查询/选中项，用户可原地重试。
+    // 桌面端维持原有的「先关浮层再 openTab」顺序（避免关闭时抢回宿主焦点）。
+    const startOpen = (): Promise<boolean> => openDocSearchResult.call(this, id, item.dataset.swDocHit || null,
         options.split ? "right" : undefined, {preview: Boolean(options.preview)});
+    if (!this.isMobile) {
+        onClose();
+        void startOpen();
+        return;
+    }
+    const restoreSelection = () => {
+        if (!item.isConnected) return;
+        try {
+            item.focus({preventScroll: true});
+        } catch (_) {
+            item.focus();
+        }
+        item.scrollIntoView?.({block: "nearest"});
+    };
+    void startOpen().then((opened) => {
+        if (opened) {
+            onClose();
+            return;
+        }
+        restoreSelection();
+    }).catch(restoreSelection);
 }

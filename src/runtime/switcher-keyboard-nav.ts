@@ -175,8 +175,10 @@ export class SwitcherKeyboardNavRuntime {
                 } else if (focusIndex + colCount < cards.length) {
                     next = focusIndex + colCount;
                 } else {
-                    const firstDoc = scrollElement.querySelector<HTMLElement>(".sw__doc-grid .sw__doc-item:not(.fn__none)");
-                    if (firstDoc && !firstDoc.closest(".fn__none")) {
+                    // LQ1：只跳到结果区自己的网格；统一分区/片段分区/层级网格也复用了
+                    // .sw__doc-grid，按整棵 surface 取首个 .sw__doc-item 会落到分区条目上。
+                    const firstDoc = this.docResultRows(scrollElement)[0];
+                    if (firstDoc) {
                         firstDoc.focus();
                         this.scrollIntoView(firstDoc, scrollElement);
                         return;
@@ -270,19 +272,27 @@ export class SwitcherKeyboardNavRuntime {
     private activateDocItemByDigit(scrollElement: HTMLElement, key: string, closeOverlay: IOverlayClose): boolean {
         const queryKey = String(scrollElement.dataset.swDocSearchQuery || "").trim().toLowerCase();
         if (!queryKey) return false;
-        const items = Array.from(scrollElement.querySelectorAll<HTMLElement>(".sw__doc-grid .sw__doc-item"))
-            .filter((element) => !element.closest(".fn__none"));
-        const item = items[Number(key) - 1];
+        // LQ1：1-9 只认结果区网格上带同一角标的行——统一分区、片段分区与层级脉络
+        // 也复用 .sw__doc-grid/.sw__doc-item，按 DOM 顺序取第 n 个会跳过角标点到别的分区。
+        const item = this.docResultRows(scrollElement).find((row) => row.dataset.swDigit === key);
         if (!item) return false;
         activateDocResultItem.call(this, item, closeOverlay, {query: queryKey});
         return true;
     }
 
-    // T-6838 结果行 ↑/↓ 行导航：在全库文档网格的可见行间移动焦点并滚动跟随；
+    // LQ1：结果区（含层级脉络行）自己的网格。角标由结果区渲染时按同一网格顺序写入，
+    // 因此「第 n 个角标」与「第 n 个快捷键」在这里天然同源。
+    private docResultRows(scrollElement: HTMLElement): HTMLElement[] {
+        const box = scrollElement.querySelector<HTMLElement>(".sw__doc-results");
+        if (!box || box.closest(".fn__none") || box.hidden) return [];
+        return Array.from(box.querySelectorAll<HTMLElement>(".sw__doc-grid .sw__doc-item"))
+            .filter((element) => !element.closest(".fn__none"));
+    }
+
+    // T-6838 结果行 ↑/↓ 行导航：在全库文档网格的可见行间移动焦点并滚动跟随
     // 焦点行不在网格内（工作台/统一分区行）返回 false，按键交还原生滚动
     private moveDocItemFocus(scrollElement: HTMLElement, current: HTMLElement, delta: number): boolean {
-        const items = Array.from(scrollElement.querySelectorAll<HTMLElement>(".sw__doc-grid .sw__doc-item"))
-            .filter((element) => !element.closest(".fn__none"));
+        const items = this.docResultRows(scrollElement);
         const at = items.indexOf(current);
         if (at < 0) return false;
         const targetIndex = at + delta;

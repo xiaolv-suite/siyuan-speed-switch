@@ -32,7 +32,7 @@ function fixture() {
     const opened = [];
     const api = new Function(
         "document", "buildNativeSearchTabConfig", "openTab", "logger", "showMessage", "createPlatformStatus",
-        "buildSearchHealthSnapshot", "cancelDocPreview",
+        "buildSearchHealthSnapshot", "cancelDocPreview", "syncDocPreviewQuery",
         `${compiled}\nreturn {appendDocResultsEmpty, appendDocSearchStatus, appendDocSearchHealthBadge, updateDocSearchHealth, ensureDocResultsBox};`,
     )(
         document,
@@ -42,6 +42,7 @@ function fixture() {
         () => undefined,
         createPlatformStatus,
         buildSearchHealthSnapshot,
+        () => undefined,
         () => undefined,
     );
     const scroll = document.getElementById("scroll");

@@ -153,10 +153,14 @@ test("T-7324: digit direct access stamps data-sw-digit 1-9 for visible cards and
     assert.match(index, /const digit = index < 9 \? String\(index \+ 1\) : "";/);
     assert.match(index, /if \(digit\) card\.dataset\.swDigit = digit;/);
 
-    // 2. 源码契约：按数字激活文档条目（activateDocItemByDigit）必须过滤隐藏项并限定合法序号
+    // 2. LQ1 源码契约：数字直达按「结果区网格 + 同一 data-sw-digit 角标」取行；
+    //    统一分区/片段分区/层级脉络也复用 .sw__doc-grid，不能按整棵 surface 的 DOM 序号取。
     assert.match(index, /activateDocItemByDigit\(scrollElement: HTMLElement, key: string, closeOverlay: IOverlayClose\)/);
-    assert.match(index, /const items = Array\.from\(scrollElement\.querySelectorAll<HTMLElement>\("\.sw__doc-grid \.sw__doc-item"\)\)\s*\.filter\(\(element\) => !element\.closest\("\.fn__none"\)\);/);
-    assert.match(index, /const item = items\[Number\(key\) - 1\];/);
+    assert.match(index, /const item = this\.docResultRows\(scrollElement\)\.find\(\(row\) => row\.dataset\.swDigit === key\);/);
+    assert.match(index, /const box = scrollElement\.querySelector<HTMLElement>\("\.sw__doc-results"\);/);
+    assert.match(index, /querySelectorAll<HTMLElement>\("\.sw__doc-grid \.sw__doc-item"\)\)\s*\.filter\(\(element\) => !element\.closest\("\.fn__none"\)\);/);
+    // 负向：不得再按整棵 surface 的第 n 个 .sw__doc-item 取目标（LQ1 错位根因）。
+    assert.doesNotMatch(index, /const items = Array\.from\(scrollElement\.querySelectorAll<HTMLElement>\("\.sw__doc-grid \.sw__doc-item"\)\)/);
 
     // 3. 负向探针 1: 若第 10 个及之后的项被错误赋予数字角标，必须触发断言失败
     assert.throws(() => {
