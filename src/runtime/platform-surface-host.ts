@@ -11,7 +11,7 @@ import {SNIPPET_RECYCLE_KEY, SNIPPET_GROUPS_KEY, DEFAULT_HOTKEY, SECOND_PANEL_HO
 import {getSiyuan} from "../types";
 import {type PlatformSurface, type PlatformSurfaceContext, type PlatformSurfaceLabels, type PlatformSurfaceChromeOptions, type SnippetStudioController, type ISwSettings, type ISpeedSwitchHost} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
-import {PLATFORM_SURFACES, mountPlatformChrome, mountPlatformChrome as mountPlatformChromeDom, resolvePlatformSurfaceLabels as resolvePlatformSurfaceLabelsHelper} from "./platform-chrome";
+import {PLATFORM_SURFACES, holdPlatformSurfaceDialog, mountPlatformChrome, mountPlatformChrome as mountPlatformChromeDom, resolvePlatformSurfaceLabels as resolvePlatformSurfaceLabelsHelper} from "./platform-chrome";
 
 export interface PlatformSurfaceRuntime extends Omit<ISpeedSwitchHost, "notePlatformSurface" | "platformSurfaceDisplayName" | "openPlatformFromBall" | "resolvePanelDialogSize" | "loadSnippetStudioModule"> {}
 export class PlatformSurfaceRuntime {
@@ -103,6 +103,7 @@ export class PlatformSurfaceRuntime {
         this.notePlatformSurface("studio", context);
         const holder: {dialog: Dialog | null; controller: SnippetStudioController | null} = {dialog: null, controller: null};
         const releaseFab = this.suspendFABForDialog();
+        const releasePlatformDialog = holdPlatformSurfaceDialog();
         // T-6986（D1 决断）：工作室尺寸模式 fullscreen/adaptive/custom——默认保持全屏
         // （ADR 0080 不回退）；adaptive/custom 沿用 resolvePanelSize 的最小尺寸与
         // 视口钳制语义（与工作台 openSecondPanel 同一管线），不再叠加全屏容器类。
@@ -126,6 +127,7 @@ export class PlatformSurfaceRuntime {
                 holder.controller?.dispose();
                 holder.controller = null;
                 if (this.snippetStudioDialog === holder.dialog) this.snippetStudioDialog = null;
+                releasePlatformDialog();
                 releaseFab();
             },
         });

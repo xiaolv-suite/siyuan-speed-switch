@@ -602,6 +602,10 @@ export class LifecycleCommandsRuntime {
         if (typeof document !== "undefined" && document.body) {
             delete document.body.dataset.swSkin;
         }
+        // LQ2：平台表面对话框若随卸载被拆除，兜底清掉窄屏通知坞避让标记
+        if (typeof document !== "undefined" && document.body) {
+            document.body.classList?.remove("sw-platform-dialog-open");
+        }
         this.syncDepth = 0;
         this.syncRefreshPending = false;
         this.syncing = false;
