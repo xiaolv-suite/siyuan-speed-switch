@@ -15,8 +15,8 @@ const {declaresIn} = require('./css-block-scan.cjs');
 const root = path.resolve(__dirname, '..');
 const css = readSourceText(path.join(root, 'src', 'styles', '_platform-shell.scss'));
 
-const wcoHeader = /^html\.window-controls-overlay :is\(\.sw-platform-surface, \.sw-studio, \.sw-home, \.speed-switch\) \.sw-platform-chrome \.sw-platform-header$/;
-const wcoRule = /padding-right:\s*max\(0px,\s*calc\(var\(--b3-window-controls-width,\s*0px\)\s*-\s*\(100vw\s*-\s*100%\)\s*\/\s*2\s*\+\s*var\(--sw-platform-space-4,\s*16px\)\)\)\s*!important/;
+const wcoHeader = /^html\.window-controls-overlay :is\(\.sw-platform-surface, \.sw-studio, \.sw-home, \.speed-switch\):not\(\.sw--sidebar\) \.sw-platform-chrome \.sw-platform-header$/;
+const wcoRule = /padding-right:\s*max\(var\(--sw-platform-space-4,\s*16px\),\s*calc\(var\(--b3-window-controls-width,\s*0px\)\s*-\s*\(100vw\s*-\s*100%\)\s*\/\s*2\s*\+\s*var\(--sw-platform-space-4,\s*16px\)\)\)\s*!important/;
 const wcoActionMarginReset = /margin-right:\s*0/;
 
 test('SP4: WCO header reserves the host window-controls width', () => {
@@ -35,6 +35,16 @@ test('SP4: WCO header reserves the host window-controls width', () => {
     const withoutWco = css.replaceAll('html.window-controls-overlay', 'html:not(.window-controls-overlay)');
     assert.equal(declaresIn(withoutWco, wcoHeader, wcoRule), false,
         '负向探针：去掉 WCO 能力判定后，安全区规则不得再命中平台顶栏');
+});
+
+test('SP4: WCO padding never drops below 16px and excludes the sidebar', () => {
+    // 宽屏默认弹窗/窄弹窗/自定义 900 居中弹窗的 (100vw - 100%) / 2 会大于安全区；
+    // 下限必须是 16px，否则 max(0px) 会把右内边距清零，关闭按钮贴边。
+    assert.match(css, /padding-right:\s*max\(var\(--sw-platform-space-4,\s*16px\),\s*calc\(/);
+    assert.doesNotMatch(css, /padding-right:\s*max\(0px,\s*calc\(var\(--b3-window-controls-width/);
+
+    // 侧栏在宿主顶栏下方，不与 WCO 重叠，必须排除并保留自身 10px 右内边距。
+    assert.match(css, /:is\([^)]*\):not\(\.sw--sidebar\)[^{]*\.sw-platform-header/);
 });
 
 test('SP4: WCO padding keeps the 44px touch target and compact overrides intact', () => {

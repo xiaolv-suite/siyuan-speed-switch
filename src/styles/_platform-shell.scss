@@ -276,10 +276,11 @@
 // 面板可能已铺满视口却未带 .sw-dialog--fullscreen（默认设置里 fullscreen 标志
 // 与 panelSizeMode 未同步），因此不能只按全屏类避让。安全区按「宿主控件宽度 −
 // 弹窗右侧留白 + 间距」动态计算：
-// 弹窗宽度以百分比参与，`(100vw - 100%) / 2` 正是居中弹窗的右留白；窄弹窗/侧栏
-// 该值为负，max(0px) 归零，不会无谓挤压。全屏时退化为控件宽度 + 16px。
-html.window-controls-overlay :is(.sw-platform-surface, .sw-studio, .sw-home, .speed-switch) .sw-platform-chrome .sw-platform-header {
-    padding-right: max(0px, calc(var(--b3-window-controls-width, 0px) - (100vw - 100%) / 2 + var(--sw-platform-space-4, 16px))) !important;
+// 弹窗宽度以百分比参与，`(100vw - 100%) / 2` 正是居中弹窗的右留白；窄弹窗该值为负，
+// 由 max(16px) 保底，不会把右内边距压成 0。侧栏位于宿主顶栏之下、不与 WCO 重叠，
+// 由 :not(.sw--sidebar) 排除并保留自身内边距。全屏时退化为控件宽度 + 16px。
+html.window-controls-overlay :is(.sw-platform-surface, .sw-studio, .sw-home, .speed-switch):not(.sw--sidebar) .sw-platform-chrome .sw-platform-header {
+    padding-right: max(var(--sw-platform-space-4, 16px), calc(var(--b3-window-controls-width, 0px) - (100vw - 100%) / 2 + var(--sw-platform-space-4, 16px))) !important;
 }
 
 :is(body.body--mobile, [data-is-mobile="true"]) :is(.speed-switch.sw--fullscreen, .sw-dialog--fullscreen, .b3-dialog__container.sw-dialog--fullscreen) .sw-platform-header__actions {
