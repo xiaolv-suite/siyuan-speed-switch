@@ -12,9 +12,13 @@
  *   4. 首实例优先（First-Instance-Wins）防重挂载与安全卸载解绑。
  */
 
+import {HOME_MODULE_RETIRED_CAPABILITY} from "../home-module-surface";
+
 export const RAIKIRI_BRIDGE_PROTOCOL = 1;
 export const RAIKIRI_BRIDGE_NAME = "siyuan-speed-switch" as const;
 
+// GH3：工作台表面退役后不再声明 registerHomeModule 能力，只声明退役标记。
+// 提供方（人脉、打卡等）应先协商能力再决定是否注册，而不是靠 catch 兜异常。
 export const RAIKIRI_CAPABILITIES = Object.freeze([
     "whenReady",
     "openSwitcher",
@@ -23,7 +27,7 @@ export const RAIKIRI_CAPABILITIES = Object.freeze([
     "getNavigationContext",
     "getWorkspaceStats",
     "searchDocuments",
-    "registerHomeModule",
+    HOME_MODULE_RETIRED_CAPABILITY,
     "openCommandPalette",
     "getEditorContext",
     "runCommand",
@@ -79,6 +83,7 @@ export interface RaikiriBridgeApi {
     readonly protocol: number;
     readonly protocolName: string;
     readonly capabilities: readonly string[];
+    hasCapability(name: string): boolean;
     whenReady(): boolean;
     openSwitcher(focusSearch?: boolean): ActionResult<boolean>;
     /** @deprecated Plan A 已移除第二面板 Bento 工作台，仅保留兼容重定向至小驴罗盘提示 */
@@ -234,6 +239,7 @@ export function mountRaikiriBridge(
         protocol: RAIKIRI_BRIDGE_PROTOCOL,
         protocolName: RAIKIRI_BRIDGE_NAME,
         capabilities: RAIKIRI_CAPABILITIES,
+        hasCapability: (name: string) => RAIKIRI_CAPABILITIES.includes(name),
         whenReady: () => true,
         openSwitcher: (focusSearch = true) => {
             try {

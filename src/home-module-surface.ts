@@ -4,11 +4,19 @@
 // 本插件不再存在能承载/渲染第三方组件的 home 表面。旧实现返回空函数会让
 // 提供方（如小驴人脉）误以为注册成功，属于静默空实现（跨插件走查 P1）。
 //
-// 这里改为**显式拒绝**：抛出带稳定 code / moduleId 的错误，让调用方的
+// GH3：对外桥不再声明 registerHomeModule 能力，改报 homeModule.retired，
+// 提供方先按能力协商再决定是否注册；本文件仍保留显式拒绝，供旧调用方在
+// 未协商时得到稳定的 HOME_SURFACE_RETIRED，而不是伪装成功。
+//
+// 这里保持**显式拒绝**：抛出带稳定 code / moduleId 的错误，让调用方的
 // registerRaikiriModuleSafely 捕获并输出警告，而不是假装成功。若未来恢复
 // home 表面或迁移到罗盘，应在此接入真实注册，而不是恢复空函数。
 
 export const HOME_MODULE_RETIRED_CODE = "HOME_SURFACE_RETIRED";
+/** 对外能力名：旧雷切在 capabilities 中声明它，表示可接收 Home Module 注册。 */
+export const HOME_MODULE_CAPABILITY = "registerHomeModule";
+/** 对外能力名：工作台退役标记；存在它时提供方不得调用 registerHomeModule。 */
+export const HOME_MODULE_RETIRED_CAPABILITY = "homeModule.retired";
 
 export interface HomeModuleRegistrationLike {
     moduleId?: unknown;
