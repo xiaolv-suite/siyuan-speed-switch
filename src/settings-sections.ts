@@ -74,7 +74,7 @@ function confirmSettingAction(message: string, onConfirmed: () => void, title = 
 }
 import {logger} from "./logger";
 import {DIALOG_WIDTH_MIN_PX, DIALOG_WIDTH_MAX_PX, DIALOG_HEIGHT_MIN_PX, DIALOG_HEIGHT_MAX_PX, PANEL_SCALE_MIN, PANEL_SCALE_MAX, THUMB_HEIGHT_MIN_PX, THUMB_HEIGHT_MAX_PX, MOBILE_THUMB_HEIGHT_MIN_PX, MOBILE_THUMB_HEIGHT_MAX_PX, MOBILE_COLUMNS_SINGLE, MOBILE_COLUMNS_DOUBLE, MOBILE_COLUMNS_AUTO, DOCUMENT_SETS_KEY, DOCUMENT_SET_IMPORT_MAX_BYTES, QUICK_ACTIONS_MAX, MRU_KEY, HISTORY_KEY, CLOSED_HISTORY_KEY, PINNED_KEY, FAV_KEY, FAV_GROUPS_KEY, SETTINGS_KEY, QUICK_ACTIONS_KEY, QUICK_ACTIONS_DEFAULTS_KEY, HOME_STATE_KEY, THUMB_CACHE_KEY, FAV_COLLAPSED_KEY, RELATED_SWR_KEY, RSS_READ_KEY, SCHEMA_VERSION_KEY, SNIPPET_RECYCLE_KEY, SNIPPET_GROUPS_KEY, DEFAULT_HOTKEY, SECOND_PANEL_HOTKEY} from "./constants";
-import {formatStorageBytes, buildStorageUsageSummary} from "./settings-model";
+import {formatStorageBytes, buildStorageUsageSummary, kernel38WriteBanner} from "./settings-model";
 import {diffConfigPackGroups, configPackBaselineSignature, normalizeConfigPackImport} from "./config-pack-model";
 import {createDocumentSet, upsertDocumentSet, removeDocumentSet, rollbackDocumentSet, mergeDocumentSets, normalizeDocumentSets, planDocumentSetRestore, summarizeDocumentSetRestore, runDocumentSetRestore, buildDocumentSetRestoreReport, documentSetRestoreReportToMarkdown, orderDocumentSetRestoreEntries, diffDocumentSetVersion} from "./document-sets";
 import {mountQuickActionPicker} from "./quick-actions-ui";
@@ -650,11 +650,22 @@ export function buildSettingsMobile(this: SettingsSectionsHost, s: ISwSettings):
     // ===== 设置页 · 日记：默认日记笔记本 =====
 export function buildSettingsJournal(this: SettingsSectionsHost, s: ISwSettings): HTMLElement {
         const wrapper = makeSettingEl("div");
+        const notebookItem = this.settingItem(this.i18n.journalNotebook, this.i18n.journalNotebookTip,
+            this.notebookSelect(s.journalNotebook, (id) => this.updateSettings({journalNotebook: id})));
+        // GH6：3.8 宿主不返回加密本字段，日记写入守卫按普通本放行；设置页如实提示能力受限。
+        const degraded38 = kernel38WriteBanner({action: this.i18n.journalNotebook}, this.i18n.degraded38Notice);
+        if (degraded38.show) {
+            const hint = document.createElement("div");
+            hint.className = "sw-settings__item-desc";
+            hint.dataset.swDegraded38 = "1";
+            hint.setAttribute("role", "status");
+            hint.textContent = degraded38.text;
+            notebookItem.querySelector(".sw-settings__item-main")?.appendChild(hint);
+        }
         wrapper.append(
             appendGroupResetButton.call(this, this.settingGroupTitle(this.i18n.settingsGroupJournal), "settingsGroupJournal"),
             this.settingGroupCard(
-                this.settingItem(this.i18n.journalNotebook, this.i18n.journalNotebookTip,
-                    this.notebookSelect(s.journalNotebook, (id) => this.updateSettings({journalNotebook: id}))),
+                notebookItem,
                 this.settingItem(this.i18n.journalAutoCreate, this.i18n.journalAutoCreateTip,
                     this.switcher(s.journalAutoCreate !== false, (value) => this.updateSettings({journalAutoCreate: value}))),
             ),

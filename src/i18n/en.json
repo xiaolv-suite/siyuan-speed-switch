@@ -274,6 +274,7 @@
   "secJournal": "Journal",
   "journalNotebook": "Default journal notebook",
   "journalNotebookTip": "The notebook where today's journal is created when the top-bar journal button is clicked; opens a picker on first use if unset",
+  "degraded38Notice": "SiYuan 3.8 does not report encrypted-notebook state: encrypted-write guards and read-only checks are unavailable. Upgrade to 3.9 or newer.",
   "journalAutoCreate": "Create a missing journal",
   "journalAutoCreateTip": "When off, open only an existing journal for today; do not create a document when none is found.",
   "journalChoose": "Choose default journal notebook",

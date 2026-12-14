@@ -3,6 +3,27 @@ const {normalizeModuleVisibility} = require("./platform-surface-model");
 
 const {normalizeFloatingBallConfig} = require("./floating-ball-model.js");
 
+const {getWorkspaceWriteBanner} = require("./libs/lv-encrypted-notebook");
+
+// GH6：3.8 内核的 lsNotebooks 不带 encrypted/unlocked/state，写入口按契约 A fail-open 放行，
+// 加密本识别与只读判断都不可用。只读宿主版本，不发起内核调用；3.9 及以上返回 false。
+function isKernel38Host() {
+    const host = globalThis || {};
+    const version = host.siyuan && host.siyuan.config && host.siyuan.config.system
+        ? host.siyuan.config.system.kernelVersion
+        : undefined;
+    return typeof version === "string" && /^3\.8(?:\.|$)/.test(version.trim());
+}
+
+// GH6：3.8 降级横幅。degradedText 由调用方从 i18n 取；只在「降级」是唯一原因时替换
+// 共享实现的中文兜底文案，其余原因原样返回，3.9 及以上不显示。
+function kernel38WriteBanner(input, degradedText) {
+    const banner = getWorkspaceWriteBanner({...input, degraded38: isKernel38Host()});
+    return banner.reasons.length === 1 && banner.reasons[0] === "degraded_3_8"
+        ? {...banner, text: degradedText}
+        : banner;
+}
+
 function normalizeSnippetGistUrl(value) {
     if (typeof value !== "string" || value.length > 256) return "";
     const match = value.trim().match(/^https:\/\/gist\.github\.com\/(?:([a-z0-9](?:[a-z0-9-]{0,38}))\/)?([a-f0-9]{8,64})\/?$/i);
@@ -309,4 +330,4 @@ function buildStorageUsageSummary(entries) {
     return {rows, total};
 }
 
-module.exports = {normalizeSettings, resolvePanelSize, formatStorageBytes, buildStorageUsageSummary, normalizeSkin, normalizeEssentials, normalizeSnippetGistSettings, redactSnippetGistSettings, normalizeSnippetGistUrl, SKIN_IDS};
+module.exports = {normalizeSettings, resolvePanelSize, formatStorageBytes, buildStorageUsageSummary, normalizeSkin, normalizeEssentials, normalizeSnippetGistSettings, redactSnippetGistSettings, normalizeSnippetGistUrl, SKIN_IDS, isKernel38Host, kernel38WriteBanner};
