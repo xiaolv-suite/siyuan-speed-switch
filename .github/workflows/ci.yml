@@ -9,6 +9,7 @@ on:
       - dev/thispc-1002
       - 'dev/**'
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -50,6 +51,13 @@ jobs:
           chmod +x "$wrapper_path"
           printf 'BROWSER_PATH=%s\n' "$wrapper_path" >> "$GITHUB_ENV"
 
+      # GH5：与发版任务安装同一套 CJK 字体，并记录实际命中与 390×844 截图。
+      - name: Install Noto CJK fonts (GH5 browser font parity)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+
+      - name: Record CJK font evidence (GH5)
+        run: node scripts/gh5-font-evidence.cjs
+
       # 类型错误先行：tsc 比构建快，失败时省去后续步骤
       - name: Type check
         run: pnpm exec tsc --noEmit
@@ -83,3 +91,18 @@ jobs:
 
       - name: Floating ball smoke
         run: pnpm test:smoke:floating-ball
+
+      # GH5：把发版任务里的移动布局用例提前到 CI，560/390 宽度在测试与发版环境同口径。
+      - name: Mobile toolbar layout smoke
+        run: pnpm test:smoke:layout
+
+      - name: Surface switch browser smoke (560/390 mobile layout)
+        run: pnpm test:smoke:surface-switch
+
+      - name: Upload CJK font evidence (GH5)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gh5-font-evidence
+          path: ${{ runner.temp }}/gh5-font-evidence
+          retention-days: 7
