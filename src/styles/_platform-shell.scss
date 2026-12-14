@@ -268,6 +268,20 @@
     margin-right: 140px;
 }
 
+// 思源 3.9（Electron Window Controls Overlay）：最小化/最大化/关闭由宿主绘制在页面之上，
+// 页面里不再有旧版 #minWindow/#maxWindow/#closeWindow DOM，固定 140px 的
+// .sw-dialog--frameless-avoidance 判定因此落空。`html.window-controls-overlay` 与
+// 思源公开的 --b3-window-controls-width 是唯一可靠的能力/宽度来源。
+//
+// 面板可能已铺满视口却未带 .sw-dialog--fullscreen（默认设置里 fullscreen 标志
+// 与 panelSizeMode 未同步），因此不能只按全屏类避让。安全区按「宿主控件宽度 −
+// 弹窗右侧留白 + 间距」动态计算：
+// 弹窗宽度以百分比参与，`(100vw - 100%) / 2` 正是居中弹窗的右留白；窄弹窗/侧栏
+// 该值为负，max(0px) 归零，不会无谓挤压。全屏时退化为控件宽度 + 16px。
+html.window-controls-overlay :is(.sw-platform-surface, .sw-studio, .sw-home, .speed-switch) .sw-platform-chrome .sw-platform-header {
+    padding-right: max(0px, calc(var(--b3-window-controls-width, 0px) - (100vw - 100%) / 2 + var(--sw-platform-space-4, 16px))) !important;
+}
+
 :is(body.body--mobile, [data-is-mobile="true"]) :is(.speed-switch.sw--fullscreen, .sw-dialog--fullscreen, .b3-dialog__container.sw-dialog--fullscreen) .sw-platform-header__actions {
     margin-right: 0;
 }

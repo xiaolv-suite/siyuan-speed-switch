@@ -378,6 +378,11 @@ function mountPlatformDialogTitleWrap(dialogElement, titleText, badgeText, iconN
  * 现在只认**能力事实**：思源无边框窗口自带的窗口按钮是否真的在 DOM 里
  * （`#minWindow/#maxWindow/#closeWindow/.toolbar__window`）。按钮在 = 需要避让，
  * 按钮不在 = 不需要，判定更准且与 UA 无关。
+ *
+ * 思源 3.9+ Windows 改用 Electron Window Controls Overlay，按钮由宿主原生绘制、
+ * 不再有上述 DOM；这类宿主由 `_platform-shell.scss` 的
+ * `html.window-controls-overlay` + `--b3-window-controls-width` 规则单独避让，
+ * 不要在这里补 DOM 选择器给 `.sw-dialog--frameless-avoidance` 叠加固定 140px。
  */
 function isFramelessWindowHost() {
     if (typeof document === "undefined" || !document) return false;
