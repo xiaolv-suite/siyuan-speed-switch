@@ -6,6 +6,20 @@
 
 ---
 
+### v2026.12.18（2026-12-15）
+
+> 承接 `v2026.12.17`，八仓统一 `2026.12.18`。本版完成顶栏关闭键安全区（SP4）、检索一致性/数字直达/手机保场（LQ1）、迁移提示下第二行导航（LQ2）、根更新日志归档（LQ3）、雷切退役接口能力协商（GH3）、中文字体门禁（GH5）、3.8 宿主提示（GH6 收尾）与 lv-kit 同步；LP5（低频工作台拆包）按裁决 blocked，不在本版。
+
+- **顶栏关闭键安全区（SP4）**：避让思源 3.9 WCO 窗口控件，右侧内边距下限 16px 并排除侧栏，消除顶栏关闭键重叠。
+- **检索一致性（LQ1）**：数字直达只在结果区网格按 `data-sw-digit` 取行（统一/片段/层级网格补齐 `.sw__doc-grid`，不再按整面 DOM 序号错位）；上下行导航与「末行→首条」循环收口到 `docResultRows`；换词即新预览轮次，旧查询在途回包按 epoch 丢弃且不清用户固定预览；手机打开失败保留浮层/查询/选中并回焦，成功才关闭、可原地重试，命中块定位失败不再误报已打开为失败。
+- **迁移提示下窄屏导航（LQ2）**：平台表面对话框打开期间以引用计数给 `body` 打 `sw-platform-dialog-open` 标记，`destroyCallback`/卸载兜底释放归零；≤640px 通知坞改回底部避让，560/390 下迁移提示可见且第二行表面导航可点，Esc 可关闭提示不误关表面；真手机切换器接入同一避让。
+- **根更新日志归档（LQ3）**：根 `CHANGELOG.md` 的 v2026.12.17 章节由「未发版」标题改为正式 `v2026.12.17（2026-12-17）`，补齐 EN-wire/OPT-11a/OPT-11b/门禁摘要，与 `docs/CHANGELOG.md` / `docs/CHANGELOG.en-US.md` 对齐；仅文档改动，不改已发布 tag/包。
+- **退役接口能力协商（GH3）**：`RAIKIRI_CAPABILITIES` 移除 `registerHomeModule`，改为 `homeModule.retired` 并新增 `hasCapability(name)`；`registerHomeModule` 保留显式 `HOME_SURFACE_RETIRED` 拒绝；提供方经共享 `registerRaikiriModuleSafely` 先协商再注册，旧雷切与未安装场景行为不变。
+- **中文字体门禁（GH5）**：CI 与发布工作流安装 Noto CJK 并运行 `scripts/gh5-font-evidence.cjs` 记录字体命中与 390×844 截图（首启样式 56px 复验）。
+- **3.8 宿主提示（GH6 收尾）**：设置→日记在 3.8 宿主显示「加密本写入拦截与只读判断不可用」提示（i18n 中英双语），3.9 及相邻版本不显示、行为不变。
+- **底座同步（lv-kit）**：同步 LP1 罗盘恢复预览锁定与 SHA-256/版本/代际校验、LP2 混装入口单可见、LP3 浮层一次退一层/IME/焦点归位/390 44px/Android 返回/确认窗可见与 `.lv-kit-dialog` 专属命名空间、LP4 分包故障隔离与单独重试/安全模式恢复幂等、GH6 Doctor 凭据整段脱敏与 `./lv-safe-mode` 测试反证；生产模块图保持 144。
+- **门禁**：`tsc` 0、`repro:audit`、`check:bundle`（357,837 B ≤ 400,000）、全量测试、`release:check` / `quality:audit` / `integration:audit` / `current-status:audit` 与各冒烟全过。
+
 ### v2026.12.17（2026-12-17）
 
 > 8 款插件统一晋级 `2026.12.17`，功能冻结。本版完成 OPT-09 L0 止血与模块图治理、Wave 1b EN-wire、OPT-11a 移动交互精修与 OPT-11b i18n 兼容；生产模块图 144（上限 144），gzip 355,668 B（上限 400,000）。

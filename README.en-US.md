@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.17-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.18-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.17 (2026-12-17)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.18 (2026-12-15)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -27,6 +27,19 @@ When working with dozens of opened tabs and multiple projects in SiYuan Note, he
 **Lv Speed Switch** is a **local-first unified switcher and work-context platform** for SiYuan Note ([Interface Map](docs/interface-map.svg) · [Architecture Diagram](docs/architecture.svg)). It connects **core productivity surfaces**—the Switcher (Surface 1), Snippet Studio, and an intelligent Floating Action Button (FAB)—so you can find, preview, switch, and restore your work context in under a second.
 
 ---
+
+## What's New In v2026.12.18 (2026-12-15)
+
+> Follows v2026.12.17 with the unified `2026.12.18` release across all 8 plugins. This release delivers the topbar close-button safe area (SP4), search consistency and mobile state retention (LQ1), second-row surface navigation with migration notices (LQ2), root changelog archiving (LQ3), retired-interface capability negotiation (GH3), the CJK font gate (GH5) and lv-kit sync. LP5 (low-frequency workbench chunk split) is blocked and not part of this release.
+
+- **Topbar close-button safe area (SP4)**: avoids the SiYuan 3.9 WCO window controls with a 16px minimum right inset excluding the sidebar, eliminating overlap with the topbar close button.
+- **Search consistency (LQ1)**: number shortcuts only pick rows by `data-sw-digit` inside the result grid (doc, snippet and hierarchy grids all carry `.sw__doc-grid`, no more whole-surface DOM indexing); up/down navigation and wrap-around use `docResultRows`; every query change starts a new preview epoch and stale responses are dropped without clearing user-pinned previews; on mobile, failed opens keep the overlay, query, selection and focus for in-place retry, close only on success, and a failed block locate no longer reports the document open as failed.
+- **Narrow-screen navigation under migration notices (LQ2)**: while a platform surface dialog is open, `body` carries a reference-counted `sw-platform-dialog-open` marker and the ≤640px notification dock switches back to bottom placement; at 560/390 the migration notice stays visible while the second-row surface navigation is clickable, Esc closes the notice without closing the surface, and the real mobile switcher participates with an unload-time counter reset.
+- **Root changelog archiving (LQ3)**: the root `CHANGELOG.md` v2026.12.17 heading is promoted from an unreleased title to the official `v2026.12.17（2026-12-17）`, matching `docs/CHANGELOG.md` / `docs/CHANGELOG.en-US.md`; documentation only, no change to already-published tags or packages.
+- **Retired-interface capability negotiation (GH3)**: `RAIKIRI_CAPABILITIES` drops `registerHomeModule` in favor of `homeModule.retired` and adds `hasCapability(name)`; `registerHomeModule` keeps its explicit `HOME_SURFACE_RETIRED` rejection; providers negotiate via shared `registerRaikiriModuleSafely` with idempotent registration per moduleId.
+- **CJK font gate (GH5) & 3.8 notice (GH6)**: CI and release install Noto CJK and run `scripts/gh5-font-evidence.cjs` to record font hits and 390×844 screenshots; Settings → Journal shows the encrypted-notebook limitation notice on 3.8 hosts while 3.9 hides it and behaves unchanged.
+- **Base kit (lv-kit) sync**: LP1 restore preview locking with SHA-256/version/generation checks, LP2 single visible mixed-install entry, LP3 layered dismiss/IME/focus restore/390 44px/Android back/confirm visibility with the dedicated `.lv-kit-dialog` namespace, LP4 chunk failure isolation and per-chunk retry with idempotent safe-mode recovery, GH6 Doctor credential redaction and `./lv-safe-mode` test counterproof; the production module graph stays at 144.
+- **Gates**: `tsc` / `repro:audit` / `check:bundle` (357,837 B ≤ 400,000) / full tests / `release:check` / `quality:audit` / `integration:audit` / `current-status:audit` / smokes all pass.
 
 ## What's New In v2026.12.17 (2026-12-17)
 
@@ -220,4 +233,4 @@ The project enforces strict local-first verification and a comprehensive Release
 - Host compatibility verification across desktop and mobile platforms (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published candidate builds must satisfy all offline gating tests and retain the previous rollback archive before sealing.
 
-> The current version is `v2026.12.17`
+> The current version is `v2026.12.18`

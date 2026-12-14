@@ -5,6 +5,20 @@
 
 ## Changelog (full history)
 
+### v2026.12.18 (2026-12-15)
+
+> Follows `v2026.12.17` with the unified `2026.12.18` release across all 8 plugins. This release delivers the topbar close-button safe area (SP4), search consistency/digit shortcuts/mobile state retention (LQ1), second-row surface navigation under migration notices (LQ2), root changelog archiving (LQ3), retired-interface capability negotiation (GH3), the CJK font gate (GH5), the 3.8 host notice (GH6 follow-up) and lv-kit sync. LP5 (low-frequency workbench chunk split) is blocked by ruling and is not part of this release.
+
+- **Topbar close-button safe area (SP4)**: avoids the SiYuan 3.9 WCO window controls with a 16px minimum right inset excluding the sidebar, eliminating overlap with the topbar close button.
+- **Search consistency (LQ1)**: digit shortcuts only pick rows by `data-sw-digit` inside the result grid (doc, snippet and hierarchy grids all carry `.sw__doc-grid`, no more whole-surface DOM indexing); up/down navigation and wrap-around use `docResultRows`; every query change starts a new preview epoch and stale responses are dropped without clearing user-pinned previews; on mobile, failed opens keep the overlay, query, selection and focus for in-place retry, close only on success, and a failed block locate no longer reports a successful document open as failed.
+- **Narrow-screen navigation under migration notices (LQ2)**: while a platform surface dialog is open, a reference-counted `sw-platform-dialog-open` marker is set on `body` and released on `destroyCallback`/unload; the ≤640px notification dock switches back to bottom placement so at 560/390 the migration notice stays visible while the second-row surface navigation is clickable, Esc closes the notice without closing the surface, and the real mobile switcher participates with an unload-time counter reset.
+- **Root changelog archiving (LQ3)**: the root `CHANGELOG.md` v2026.12.17 section is promoted from an unreleased title to the official `v2026.12.17（2026-12-17）` with EN-wire/OPT-11a/OPT-11b/gate summaries matching `docs/CHANGELOG.md` / `docs/CHANGELOG.en-US.md`; documentation only, no change to already-published tags or packages.
+- **Retired-interface capability negotiation (GH3)**: `RAIKIRI_CAPABILITIES` drops `registerHomeModule` in favor of `homeModule.retired` and adds `hasCapability(name)`; `registerHomeModule` keeps its explicit `HOME_SURFACE_RETIRED` rejection; providers negotiate via shared `registerRaikiriModuleSafely` before registering, leaving old-Raikiri and absent-plugin behavior unchanged.
+- **CJK font gate (GH5)**: CI and release install Noto CJK and run `scripts/gh5-font-evidence.cjs` to record font hits and 390×844 screenshots (including the 56px first-run style re-check).
+- **3.8 host notice (GH6 follow-up)**: Settings → Journal shows the encrypted-notebook limitation notice on 3.8 hosts (bilingual i18n) while 3.9 and adjacent versions hide it and behave unchanged.
+- **Base kit (lv-kit) sync**: LP1 restore preview locking with SHA-256/version/generation checks, LP2 single visible mixed-install entry, LP3 layered dismiss/IME/focus restore/390 44px/Android back/confirm visibility with the dedicated `.lv-kit-dialog` namespace, LP4 chunk failure isolation and per-chunk retry with idempotent safe-mode recovery, GH6 Doctor full credential redaction and `./lv-safe-mode` test counterproof; the production module graph stays at 144.
+- **Gates**: `tsc` 0, `repro:audit`, `check:bundle` (357,837 B ≤ 400,000), full tests, `release:check` / `quality:audit` / `integration:audit` / `current-status:audit` and all smokes pass.
+
 ### v2026.12.17 (2026-12-17)
 
 > The unified 8-plugin stable release (`2026.12.17`) with a feature freeze. This release completes OPT-09 L0 hemostasis and module-graph cleanup, Wave 1b EN-wire, the OPT-11a mobile interaction polish and OPT-11b i18n compatibility. The production module graph is 144 (limit 144) and gzip is 355,668 B (limit 400,000).

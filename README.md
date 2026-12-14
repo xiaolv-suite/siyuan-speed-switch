@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.17** ｜ 最近正式版：v2026.12.17（2026-12-17） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.18** ｜ 最近正式版：v2026.12.18（2026-12-15） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.17-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.18-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -24,6 +24,19 @@
 </div>
 
 ---
+
+## 本次更新（v2026.12.18 · 2026-12-15）
+
+> 承接 v2026.12.17，八仓统一 `2026.12.18`。本版完成顶栏关闭键安全区（SP4）、检索一致性与手机保场（LQ1）、迁移提示下第二行导航（LQ2）、根更新日志归档（LQ3）、雷切退役接口能力协商（GH3）、中文字体门禁（GH5）与 lv-kit 同步；LP5（低频工作台拆包）blocked，不在本版。
+
+- **顶栏关闭键安全区（SP4）**：避让思源 3.9 WCO 窗口控件，右侧内边距下限 16px 并排除侧栏，消除顶栏关闭键重叠。
+- **检索一致性（LQ1）**：数字直达只取结果区 `data-sw-digit`（统一/片段/层级网格补齐 `.sw__doc-grid`，不再按整面 DOM 序号错位）；上下导航与循环收口到 `docResultRows`；换词即新预览轮次，旧查询在途回包按 epoch 丢弃且不清用户固定预览；手机打开失败保留浮层/查询/选中并回焦，成功才关闭、可原地重试，命中块定位失败不误报打开失败。
+- **迁移提示下窄屏导航（LQ2）**：平台表面对话框打开期间给 `body` 打引用计数标记 `sw-platform-dialog-open`，≤640px 通知坞改回底部避让；560/390 下迁移提示仍可见且第二行表面导航可点，Esc 可关闭提示不误关表面；真手机切换器接入同一避让，卸载兜底归零。
+- **根更新日志归档（LQ3）**：根 `CHANGELOG.md` 的 v2026.12.17 由「未发版」标题改为正式 `v2026.12.17（2026-12-17）`，与 `docs/CHANGELOG.md` / `docs/CHANGELOG.en-US.md` 对齐；仅文档变更，不改已发布 tag/包。
+- **退役接口能力协商（GH3）**：`RAIKIRI_CAPABILITIES` 移除 `registerHomeModule`，改为 `homeModule.retired` 并新增 `hasCapability(name)`；`registerHomeModule` 保留显式 `HOME_SURFACE_RETIRED` 拒绝；提供方经共享 `registerRaikiriModuleSafely` 先协商再注册，重复注册幂等。
+- **中文字体门禁（GH5）与 3.8 提示（GH6）**：CI 与发布工作流安装 Noto CJK 并运行 `scripts/gh5-font-evidence.cjs` 记录字体命中与 390×844 截图；设置→日记在 3.8 宿主显示加密本限制提示，3.9 不显示、行为不变。
+- **底座同步（lv-kit）**：同步 LP1 恢复预览锁定与 SHA-256/版本/代际校验、LP2 混装入口单可见、LP3 浮层一次退一层/IME/焦点归位/390 44px/Android 返回/确认窗可见与 `.lv-kit-dialog` 专属命名空间、LP4 分包故障隔离与单独重试/安全模式恢复幂等、GH6 Doctor 凭据脱敏与 `./lv-safe-mode` 测试反证；生产模块图保持 144。
+- **门禁**：`tsc` / `repro:audit` / `check:bundle`（357,837 B ≤ 400,000）/ 全量测试 / `release:check` / `quality:audit` / `integration:audit` / `current-status:audit` / 冒烟全过。
 
 ## 本次更新（v2026.12.17 · 2026-12-17）
 
@@ -234,10 +247,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.17`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.18`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.17`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.18`
