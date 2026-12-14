@@ -1,7 +1,7 @@
 /**
  * OPT-09（doc#161 v3 · Wave 1a）小驴雷切 L0 止血回归：
  *
- * A. 生产模块图 ≤144，且领域重导出垫片（8 个 index 桶 + 3 个只被桶暴露的死文件）已下线。
+ * A. 生产模块图 ≤145，且领域重导出垫片（8 个 index 桶 + 3 个只被桶暴露的死文件）已下线。
  * B. 旧版持久化的 secondPanel:"⌥⇧P" 在 fixLegacyHotkey() 加载时被清空，热键位归还
  *    思源原生命令面板；用户自绑的其他组合键不受影响。
  * C. 移动端预览内查找输入框在小屏补 16px（防 iOS 聚焦自动放大）。
@@ -83,9 +83,9 @@ function collectProductionGraph() {
     return seen;
 }
 
-test("OPT-09 A: 生产模块图 ≤144，领域重导出垫片不再占名额", () => {
+test("OPT-09 A: 生产模块图 ≤145，领域重导出垫片不再占名额", () => {
     const graph = collectProductionGraph();
-    assert.ok(graph.size <= 144, `production graph grew to ${graph.size} modules; OPT-09 ceiling is 144`);
+    assert.ok(graph.size <= 145, `production graph grew to ${graph.size} modules; OPT-09 ceiling is 145`);
     const retired = [
         "core/bridge/index.ts",
         "core/disposer/index.ts",

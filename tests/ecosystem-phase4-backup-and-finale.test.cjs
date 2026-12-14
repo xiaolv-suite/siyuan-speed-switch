@@ -278,16 +278,19 @@ test("T-Phase4 门禁负向验证：无授权裸调、非法灾备包与未注�
         await lvBackup.openRestoreDialog({text: async () => invalidJson});
         const mask1 = env.dom.window.document.getElementById("lv-quick-workspace-mask");
         const btn1 = mask1.querySelector(".lv-qw-btn-primary");
-        for (let i = 0; i < 30 && btn1.disabled; i++) {
+        const summary1 = mask1.querySelector(".lv-restore-summary");
+        for (let i = 0; i < 100 && !/非合法的小驴全生态灾备包格式/.test(summary1?.textContent || ""); i++) {
             await new Promise((r) => setTimeout(r, 10));
         }
-        assert.equal(btn1.disabled, false);
+        assert.equal(btn1.disabled, true, "非法灾备包必须保持确认按钮禁用");
+        assert.match(summary1?.textContent || "", /非合法的小驴全生态灾备包格式/, "格式被拒必须展示非法包格式提示");
+        // 即便程序化强点禁用按钮，也不得进入 provider 恢复回调（spy 恒为 0）。
         env.dispatchTrustedClick(btn1);
         await new Promise((r) => setTimeout(r, 40));
         assert.equal(restoreInvoked, false, "非法生态标识总包不得触发恢复回调");
         assert.ok(env.dom.window.document.getElementById("lv-quick-workspace-mask"), "格式被拒后弹窗不得错误关闭");
-        const hostText1 = env.dom.window.document.getElementById("lv-notice-host")?.textContent || "";
-        assert.match(hostText1, /恢复失败/, "格式被拒必须展示恢复失败提示");
+        // 探针 2 独立打开新弹窗：清掉上一轮被拒弹窗，避免复用旧控制器与旧按钮状态。
+        env.dom.window.document.getElementById("lv-quick-workspace-mask")?.remove();
         cleanProbe();
 
         // 负向探针 2：恢复未安装或未注册切面的插件应提示失败项数
@@ -307,17 +310,22 @@ test("T-Phase4 门禁负向验证：无授权裸调、非法灾备包与未注�
         await lvBackup.openRestoreDialog({text: async () => missingPluginJson});
         const mask2 = env.dom.window.document.getElementById("lv-quick-workspace-mask");
         const btn2 = mask2.querySelector(".lv-qw-btn-primary");
-        for (let i = 0; i < 30 && btn2.disabled; i++) {
+        // 该包无 manifest（legacy 代际），LP1 预检要求显式确认旧格式风险后才允许恢复。
+        const ack2 = mask2.querySelector(".lv-restore-ack-input");
+        assert.ok(ack2, "legacy 包必须展示旧格式确认项");
+        for (let i = 0; i < 100 && btn2.disabled; i++) {
+            if (!ack2.checked) ack2.click();
             await new Promise((r) => setTimeout(r, 10));
         }
-        assert.equal(btn2.disabled, false);
+        assert.equal(btn2.disabled, false, "合法包预检通过后确认按钮应解锁");
         env.dispatchTrustedClick(btn2);
-        for (let i = 0; i < 30 && env.dom.window.document.getElementById("lv-quick-workspace-mask"); i++) {
+        for (let i = 0; i < 100 && env.dom.window.document.getElementById("lv-quick-workspace-mask"); i++) {
             await new Promise((r) => setTimeout(r, 10));
         }
         assert.equal(env.dom.window.document.getElementById("lv-quick-workspace-mask"), null, "有效包执行完毕后应关闭弹窗");
         const hostText2 = env.dom.window.document.getElementById("lv-notice-host")?.textContent || "";
-        assert.match(hostText2, /0 个插件成功，1 项失败/, "未注册插件必须计入失败项");
+        assert.match(hostText2, /0 个插件数据已回灌/, "未注册插件不得被回灌");
+        assert.match(hostText2, /跳过 1 个未安装插件/, "未安装插件必须明确计入跳过项");
     } finally {
         env.close();
     }
