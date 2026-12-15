@@ -571,6 +571,12 @@
         padding: 0 var(--sw-space-md, 8px);
         font-size: var(--sw-font-sm, 12px);
 
+        // topic#116 mobile-C：重试按钮仅在保存失败时由 JS 取消 hidden；.b3-button 的
+        // display:inline-flex 会压过 UA 的 [hidden]{display:none}，导致「已保存」时常驻显示。
+        &[hidden] {
+            display: none !important;
+        }
+
         &:disabled {
             opacity: .45;
             cursor: default;
@@ -878,6 +884,12 @@
     :is(input, textarea):read-only {
         opacity: 0.55;
         cursor: not-allowed;
+    }
+
+    // topic#116 mobile-C：checkbox 原生匹配 :read-only，会把 .sw-switch 的透明代理 input
+    // 抬到 opacity:.55 并与自绘轨道重叠；代理 input 必须始终保持透明，由 label/span 呈现。
+    .sw-switch > input[type="checkbox"] {
+        opacity: 0 !important;
     }
 
     input[type="number"]::-webkit-outer-spin-button,

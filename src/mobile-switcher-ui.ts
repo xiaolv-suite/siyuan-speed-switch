@@ -378,6 +378,46 @@ export function bindMobileSwitcherToolbarActions(this: MobileSwitcherUiHost,
         context?: PlatformSurfaceContext | null,
     ): () => void {
         const disposeSearchFilter = bindDocSearchFilter.call(this, dialog.element, scrollElement, searchInput, closeOverlay);
+        // 手机端数字直达：搜索结果/页签卡右上角渲染 1–9 角标（与桌面同一套 data-sw-digit），
+        // 但移动切换器不经过桌面 SwitcherKeyboardNavRuntime.bindKeydown，角标此前无键盘通路。
+        // 监听挂在 .sw__scroll 上（与桌面同位置）：搜索框在滚动区外，输入数字不会被拦截；
+        // 结果行/卡片/滚动区聚焦后按 1–9，优先激活对应文档结果（有查询词时，复用桌面
+        // SwitcherKeyboardNavRuntime.activateDocItemByDigit 的同一判定），否则激活对应页签卡并关闭弹窗。
+        const activateMobileDigit = (key: string): boolean => {
+            const host = this as MobileSwitcherUiHost & {
+                activateDocItemByDigit?: (scroll: HTMLElement, digitKey: string, close: IOverlayClose) => boolean;
+                activateCardByElement?: (target: HTMLElement | undefined, close: IOverlayClose) => void;
+            };
+            if (typeof host.activateDocItemByDigit === "function"
+                && host.activateDocItemByDigit(scrollElement, key, closeOverlay)) {
+                return true;
+            }
+            const card = Array.from(scrollElement.querySelectorAll<HTMLElement>(".sw__card[data-sw-digit]"))
+                .find((element) => element.dataset.swDigit === key
+                    && !element.closest(".fn__none, .sw__group--collapsed")
+                    && !element.classList.contains("fn__none"));
+            if (!card) return false;
+            if (typeof host.activateCardByElement === "function") {
+                host.activateCardByElement(card, closeOverlay);
+                return true;
+            }
+            return false;
+        };
+        const onScrollDigitKeyDown = (event: KeyboardEvent) => {
+            if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+            if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+            const key = event.key;
+            if (!/^[1-9]$/.test(key)) return;
+            const target = event.target as HTMLElement | null;
+            if (target && typeof target.closest === "function"
+                && target.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) {
+                return;
+            }
+            if (!activateMobileDigit(key)) return;
+            event.preventDefault();
+            event.stopPropagation();
+        };
+        scrollElement.addEventListener("keydown", onScrollDigitKeyDown);
         let activeSortOverlay: HTMLElement | null = null;
         const backgroundState = new Map<HTMLElement, {inert: string | null; hidden: string | null}>();
         const sortButton = dialog.element.querySelector<HTMLButtonElement>(".sw__sort-btn");
@@ -694,6 +734,7 @@ export function bindMobileSwitcherToolbarActions(this: MobileSwitcherUiHost,
         return () => {
             disposeSearchComposition();
             disposeSearchFilter();
+            scrollElement.removeEventListener("keydown", onScrollDigitKeyDown);
             document.removeEventListener("keydown", onDocumentKeyDown, true);
             document.removeEventListener("focusin", onDocumentFocus, true);
             document.removeEventListener("pointerdown", onDocumentPointer, true);

@@ -408,3 +408,400 @@
         background: var(--sw-r54-surface, var(--sw-color-surface));
     }
 }
+
+// ============================================================================
+// topic#116 mobile-C 手机端走查修复（仅在窄屏/粗指针，桌面布局不变）
+//  - 关键小字统一 >=12px（底部导航/搜索窗口标签/文档来源/文档树/设置组标题等）
+//  - 关键触控目标 >=44×44（清除/筛选/排序/历史/工具栏图标/卡片操作/搜索 chips/设置控件）
+//  - 文档树筛选框不再压住根分组行；设置卡片/悬浮球面板/快捷入口不横向裁切
+// 全部选择器限定在移动切换器 Dialog / 移动设置 Dialog / 移动底部 sheet 内，
+// 并以最后加载的 _13 切片承载，确保覆盖 _12 适配层的 !important 移动精简规则。
+// ============================================================================
+@media (max-width: 768px), (pointer: coarse) {
+    // ---------- 移动切换器（全屏弹窗） ----------
+    .sw-mobile-switcher-dialog .sw__mobile {
+        > .sw-platform-chrome {
+            .sw-platform-header__close {
+                width: 44px !important;
+                height: 44px !important;
+                min-width: 44px !important;
+                min-height: 44px !important;
+                padding: 0 !important;
+                overflow: hidden;
+            }
+            .sw-platform-surface-nav__label {
+                font-size: 12px !important;
+            }
+            .sw-platform-surface-nav__item {
+                min-height: 44px;
+            }
+        }
+
+        .sw__mobile-toolbar {
+            .sw__search-wrap {
+                min-height: 46px;
+            }
+
+            .sw__search {
+                height: 44px !important;
+                min-height: 44px !important;
+                padding-right: var(--sw-space-xs, 4px) !important;
+            }
+
+            .sw__search-clear {
+                width: 44px !important;
+                height: 44px !important;
+                min-width: 44px !important;
+                min-height: 44px !important;
+                flex: 0 0 44px;
+                padding: 0 !important;
+                background: transparent;
+
+                &::before { display: none !important; }
+
+                svg {
+                    width: 14px;
+                    height: 14px;
+                }
+            }
+
+            .sw__search-filter-btn {
+                width: 44px !important;
+                height: 44px !important;
+                min-width: 44px !important;
+                min-height: 44px !important;
+                flex: 0 0 44px;
+                background: transparent;
+            }
+
+            .sw__sort-btn {
+                width: 44px !important;
+                min-width: 44px !important;
+                height: 44px !important;
+                min-height: 44px !important;
+            }
+
+            .sw__toolbar-row2 {
+                gap: var(--sw-space-xs, 4px);
+
+                .sw__history-trigger,
+                .sw__journal-btn,
+                .sw__help-guide-btn,
+                .sw__mobile-doc-tree-btn,
+                .sw__mobile-snippet-toggle-btn,
+                .sw__icon-btn {
+                    width: 44px !important;
+                    min-width: 44px !important;
+                    height: 44px !important;
+                    min-height: 44px !important;
+                    padding: 0 !important;
+                    justify-content: center;
+                    overflow: hidden;
+                }
+
+                .sw__history-trigger {
+                    font-size: 12px !important;
+                }
+
+                .sw__icon-btn svg {
+                    width: 18px;
+                    height: 18px;
+                }
+            }
+        }
+
+        .sw__quick-action .sw__quick-action-label,
+        .sw__quick-action-label {
+            font-size: 12px !important;
+            line-height: 1.25;
+        }
+
+        .sw__quick-actions .sw__quick-action.sw__quick-action--collapse {
+            min-width: 44px !important;
+            width: 44px !important;
+        }
+
+        .sw__group-header {
+            min-height: 44px !important;
+            height: auto;
+        }
+
+        .sw__group-count,
+        .sw__history-badge,
+        .sw__window-label,
+        .sw__doc-source {
+            font-size: 12px !important;
+        }
+
+        .sw__history-badge {
+            min-width: 18px;
+            height: 18px;
+            line-height: 18px;
+        }
+
+        .sw__search-chips {
+            align-items: center;
+        }
+
+        .sw__search-chip {
+            min-height: 44px !important;
+            padding-inline: 14px;
+            font-size: 13px;
+        }
+
+        // 卡片操作：视觉图标不变，实际点击盒 44×44（原 28/30 + 伪元素热区）
+        .sw__mobile-card {
+            .sw__pin,
+            .sw__fav-btn,
+            .sw__close {
+                width: 44px !important;
+                height: 44px !important;
+                min-width: 44px !important;
+                min-height: 44px !important;
+                max-width: 44px !important;
+                max-height: 44px !important;
+
+                &::after {
+                    inset: 0 !important;
+                }
+
+                svg {
+                    width: 16px !important;
+                    height: 16px !important;
+                }
+            }
+
+            .sw__pin { left: auto !important; right: 90px !important; }
+            .sw__fav-btn { left: auto !important; right: 46px !important; }
+            .sw__close { right: 2px !important; }
+
+            .sw__copy-btn {
+                width: 44px !important;
+                height: 44px !important;
+                min-width: 44px !important;
+                min-height: 44px !important;
+                right: 134px !important;
+
+                &::after {
+                    inset: 0 !important;
+                }
+            }
+
+            .sw__meta {
+                min-height: 46px;
+            }
+        }
+    }
+
+    // ---------- 移动底部 sheet（文档树 / 排序 / 收藏） ----------
+    .sw-mobile-switcher-dialog .sw__mobile-sheet-section,
+    .sw__mobile-sort-overlay .sw__mobile-sheet-section {
+        font-size: 12px !important;
+    }
+
+    .sw-mobile-switcher-dialog .sw__mobile-doc-tree,
+    .sw__mobile-sheet.sw__mobile-doc-tree {
+        overflow: hidden !important;
+    }
+
+    .sw-mobile-switcher-dialog .sw__mobile-doc-tree {
+        .sw__doc-tree-search {
+            padding: 0 var(--sw-space-lg, 12px);
+            box-sizing: border-box;
+        }
+
+        .sw__doc-tree-filter {
+            width: 100%;
+            height: 44px;
+            min-height: 44px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .sw__doc-tree-title {
+            font-size: 14px;
+        }
+
+        .sw__doc-tree-count,
+        .sw__doc-tree-badge {
+            font-size: 12px;
+            line-height: 18px;
+        }
+    }
+
+    // ---------- 移动设置弹窗 ----------
+    .b3-dialog__container.sw-settings-dialog {
+        // 关键小字 >= 12px
+        .lv-dialog-title-badge,
+        .sw-settings__group-title,
+        .sw-settings__group-reset,
+        .sw-setting__quick-icon-name,
+        .sw-setting__quick-picker-heading,
+        .sw-settings__storage-group {
+            font-size: 12px !important;
+        }
+
+        // 统一触控基线：按钮/下拉/输入 >= 44px（分段、开关、图标按钮一并覆盖）
+        :is(button, .b3-button) {
+            min-height: 44px;
+        }
+
+        :is(select, .b3-select) {
+            height: 44px !important;
+            min-height: 44px !important;
+        }
+
+        button {
+            min-width: 44px;
+        }
+
+        :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .b3-text-field) {
+            height: 44px !important;
+            min-height: 44px !important;
+        }
+
+        input[type="range"] {
+            min-height: 44px;
+        }
+
+        // 原生 checkbox（快捷入口目标 / 悬浮球动作开关）：44×44 命中盒，居中 20px 勾选图形，
+        // 视觉不放大、触控可达标；.sw-switch 的透明代理 input 由 label 44×44 承担。
+        input[type="checkbox"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            min-height: 44px;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background-color: transparent;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 20px 20px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='1.5' y='1.5' width='17' height='17' rx='4.5' fill='none' stroke='%238a93a3' stroke-width='1.6'/%3E%3C/svg%3E");
+            cursor: pointer;
+        }
+
+        input[type="checkbox"]:checked {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='1' y='1' width='18' height='18' rx='5' fill='%238576e8'/%3E%3Cpath d='M5.4 10.4l3.1 3.1 6.1-6.7' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        }
+
+        // .sw-switch：视觉 44×28 胶囊，命中盒 44×44
+        .sw-switch {
+            flex: 0 0 44px;
+            width: 44px !important;
+            min-width: 44px !important;
+            height: 44px !important;
+
+            > span {
+                inset: 8px 0;
+
+                &::before {
+                    top: 4px;
+                    left: 3px;
+                    width: 18px;
+                    height: 18px;
+                }
+            }
+
+            > input:checked + span::before {
+                transform: translateX(20px);
+            }
+        }
+
+        // 快捷入口/悬浮球共用的导入导出动作条：允许换行、按钮不收缩不截字
+        .sw-setting__quick-transfer {
+            flex-wrap: wrap;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+
+            .b3-button {
+                flex: 0 0 auto;
+                width: auto;
+                min-width: max-content;
+                min-height: 44px;
+                padding-inline: var(--sw-space-lg, 12px);
+                white-space: nowrap;
+            }
+        }
+
+        // 悬浮球设置：面板内容不再横向裁切（362<454 → 338）
+        .sw-floating-ball-settings {
+            min-width: 0;
+            max-width: 100%;
+
+            &__footer,
+            .sw-setting__quick-transfer {
+                flex-wrap: wrap;
+                min-width: 0;
+                max-width: 100%;
+            }
+
+            .sw-setting__quick-transfer {
+                width: 100%;
+                box-sizing: border-box;
+
+                .b3-button {
+                    flex: 0 0 auto;
+                    width: auto;
+                    min-width: max-content;
+                    min-height: 44px;
+                    padding-inline: var(--sw-space-lg, 12px);
+                    white-space: nowrap;
+                }
+            }
+
+            &__control.is-toggle {
+                margin: 0;
+                padding: var(--sw-space-xs, 4px) var(--sw-space-md, 8px);
+            }
+
+            &__controls-grid,
+            &__flick-grid,
+            &__gesture-grid {
+                min-width: 0;
+            }
+
+            &__row {
+                min-width: 0;
+
+                .b3-button {
+                    min-width: 44px;
+                    min-height: 44px;
+                    padding: 0 var(--sw-space-sm, 6px);
+                }
+            }
+
+            &__first-use-actions .b3-button {
+                min-height: 44px;
+            }
+
+            &__label {
+                min-width: 0;
+            }
+
+            // 模拟预览：球体与动作按钮完整落在舞台内（不再被舞台 overflow 裁掉）
+            &__preview-stage[data-half-hide="true"] {
+                .sw-floating-ball-settings__preview-ball {
+                    transform: translate(-50%, -50%);
+                }
+            }
+
+            &__preview-stage[data-half-hide="true"][data-edge="left"] {
+                .sw-floating-ball-settings__preview-actions {
+                    transform: translateX(0);
+                }
+            }
+
+            &__preview-stage[data-half-hide="true"][data-edge="right"] {
+                .sw-floating-ball-settings__preview-actions {
+                    transform: translateX(-100%);
+                }
+            }
+        }
+    }
+}
