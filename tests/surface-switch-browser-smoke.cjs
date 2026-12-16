@@ -17,6 +17,9 @@ const bundle = esbuild.buildSync({
     stdin: {contents: 'import * as mod from "./index.ts";\nglobalThis.__SpeedSwitch = mod.default ?? mod;',
         resolveDir: path.join(repo, "src"), loader: "ts"},
     bundle: true, format: "iife", platform: "browser", write: false,
+    // 与 webpack 生产构建一致注入日志闸：冒烟直编 TS 不经过 DefinePlugin，
+    // 缺失时任何 logger.warn 都会在页面里抛 ReferenceError 把 boot 打挂。
+    define: {__LOG_ENABLED__: "false"},
     alias: {siyuan: path.join(repo, "tests", "fixtures", "siyuan-stub.ts")},
     loader: {".scss": "empty", ".svg": "empty"},
 }).outputFiles[0].text;

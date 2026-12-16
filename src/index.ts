@@ -169,7 +169,9 @@ export class SpeedSwitchPlugin extends Plugin {
             legacyLoad: (name) => super.loadData(name),
             legacyRemove: (name) => super.removeData(name),
         });
-        if (isDeviceLocalKey(key) && hasDeviceLocalStorage() && this.data) this.data[key] = value;
+        // 缺失（localStorage 无值且旧 petal 文件也不存在）时返回 null 但不写入 this.data，
+        // 与宿主 loadData 缺失语义一致：避免新设备首启写出 data.sw_mru=null 造成迁移演练误报 reset。
+        if (isDeviceLocalKey(key) && hasDeviceLocalStorage() && this.data && value !== null && value !== undefined) this.data[key] = value;
         return value;
     }
 

@@ -297,3 +297,26 @@ test("sync P1: 设备本地缓存写入 localStorage、首次读旧 petal 文件
     assert.match(indexSource, /public async loadData\(key: string\): Promise<any>\s*\{[\s\S]*?loadWithDeviceLocal\(/, "入口必须覆盖 loadData 走设备本地区");
     assert.match(indexSource, /public async saveData\(key: string, data: any\)[\s\S]*?saveWithDeviceLocal\(/, "入口必须覆盖 saveData 走设备本地区");
 });
+
+test("sync P1 回归：loadData 缺失（null/undefined）不得把 this.data[key] 写成 null", async () => {
+    const indexSource = readSourceFile("src/index.ts");
+    assert.match(indexSource, /if \(isDeviceLocalKey\(key\) && hasDeviceLocalStorage\(\) && this\.data && value !== null && value !== undefined\) this\.data\[key\] = value;/,
+        "缺失值必须跳过 this.data 写入，避免迁移演练误报 sw_mru:reset");
+    assert.doesNotMatch(indexSource, /if \(isDeviceLocalKey\(key\) && hasDeviceLocalStorage\(\) && this\.data\) this\.data\[key\] = value;/,
+        "旧的无值守卫写入形态不得回潮");
+    const smokeSource = readSourceFile("tests/surface-switch-browser-smoke.cjs");
+    assert.match(smokeSource, /define:\s*\{__LOG_ENABLED__:\s*"false"\}/, "冒烟 esbuild 必须补日志闸 define");
+    const {loadWithDeviceLocal} = require("../src/util.js");
+    const {HISTORY_KEY} = require("../src/constants.ts");
+    const prevWindow = global.window;
+    global.window = {localStorage: {getItem: () => null, setItem: () => {}, removeItem: () => {}}};
+    try {
+        const value = await loadWithDeviceLocal(HISTORY_KEY, {
+            legacyLoad: async () => null,
+            legacyRemove: async () => { throw new Error("must not remove when missing"); },
+        });
+        assert.equal(value, null, "设备本地 key 缺失时返回 null 供调用方跳过写入");
+    } finally {
+        if (prevWindow === undefined) delete global.window; else global.window = prevWindow;
+    }
+});
