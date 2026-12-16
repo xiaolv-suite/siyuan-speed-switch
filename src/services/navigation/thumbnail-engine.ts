@@ -8,6 +8,15 @@ import { logger } from "../../logger";
 
 import { trimLeadingBlankThumbNodes, hasVisibleThumbContent } from "../../util";
 
+// 宽卡（如显式 2 列：单卡 600px+）下若仍按 thumbWidth/800 等比放大，文档内标题会被放大成
+// 几十像素的巨字，卡片只剩一行大字；限制视觉缩放上限（368px 虚拟宽度，与 390 卡片同档），
+// 让宽卡预览保持小字号文档缩略图，配合宽卡横向布局承载标题/路径摘要。
+export const MAX_THUMB_SCALE = 0.46;
+export function computeThumbScale(width: number): number {
+    if (!Number.isFinite(width) || width <= 0) return 0;
+    return Math.min(width / CONTENT_WIDTH_PX, MAX_THUMB_SCALE);
+}
+
 export interface IThumbnailEngineDeps {
     isMobile: () => boolean;
     scheduleAnimationFrame?: (cb: () => void) => void;
@@ -128,7 +137,7 @@ export class ThumbnailEngine {
         for (let i = 0; i < measured.length; i += 1) {
             const { el, width } = measured[i];
             if (width > 0) {
-                el.style.transform = `scale(${(width / CONTENT_WIDTH_PX).toFixed(3)})`;
+                el.style.transform = `scale(${computeThumbScale(width).toFixed(3)})`;
             }
             el.style.visibility = "visible";
         }
@@ -152,7 +161,7 @@ export class ThumbnailEngine {
         }
         for (let i = 0; i < measured.length; i += 1) {
             const { content, width } = measured[i];
-            content.style.transform = `scale(${(width / CONTENT_WIDTH_PX).toFixed(3)})`;
+            content.style.transform = `scale(${computeThumbScale(width).toFixed(3)})`;
             content.style.visibility = "visible";
         }
     }

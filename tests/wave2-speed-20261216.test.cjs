@@ -162,6 +162,22 @@ test("SPEED-02/M-13: 文档集超 40/24 上限显式拒绝并保留原集，截�
     assert.match(historySource, /entries\.length > DOCUMENT_SET_ENTRY_MAX/, "快捷保存文档集也必须显式提示超限");
 });
 
+test("UI 宽卡: 缩略图缩放封顶 + 显式 2 列横向宽卡/路径摘要（390 普通比例不变）", () => {
+    const {computeThumbScale, MAX_THUMB_SCALE} = require("../src/services/navigation/thumbnail-engine.ts");
+    assert.ok(MAX_THUMB_SCALE <= 0.5, "宽卡缩放上限必须封顶");
+    assert.ok(Math.abs(computeThumbScale(280) - 280 / 800) < 1e-9, "普通 3 列卡片比例不变");
+    assert.ok(Math.abs(computeThumbScale(350) - 350 / 800) < 1e-9, "390 移动卡片比例不变");
+    assert.equal(computeThumbScale(680), MAX_THUMB_SCALE, "600px+ 宽卡不得等比放大成巨型标题");
+    assert.equal(computeThumbScale(0), 0);
+    const cards = readSourceFile("src/runtime/switcher-cards.ts");
+    assert.match(cards, /settings\.columns === 2\) grid\.classList\.add\("sw__grid--wide-cards"\)/);
+    assert.match(cards, /className = "sw__card-path"/);
+    const css = readSourceFile("src/styles/_13-doc-tree.scss");
+    assert.match(css, /\.sw__grid--wide-cards\s*\{/);
+    assert.match(css, /grid-template-areas:\s*"thumb meta"/);
+    assert.match(css, /\.sw__card \.sw__card-path\s*\{[\s\S]*?display:\s*block/);
+});
+
 test("S-01/S-04: 结果卡命中标签去重 + 确认框安全默认焦点/Tab 闭环/alertdialog", () => {
     const zh = require("../src/i18n/zh-CN.json");
     const en = require("../src/i18n/en.json");

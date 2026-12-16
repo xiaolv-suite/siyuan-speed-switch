@@ -805,3 +805,61 @@
         }
     }
 }
+
+// ============================================================================
+// topic#116 宽卡（显式 2 列，桌面）横向卡片：缩略图不再放大成巨型文档标题，
+// 右侧承载标题/更新时间/路径摘要；普通列数与 390 移动端保持原纵向卡片不变。
+// ============================================================================
+.speed-switch .sw__card-path { display: none; }
+
+@media (min-width: 769px) {
+    .speed-switch {
+        .sw__grid--wide-cards {
+            .sw__card {
+                display: grid;
+                grid-template-columns: minmax(200px, 38%) minmax(0, 1fr);
+                grid-template-areas: "thumb meta";
+                align-items: stretch;
+                min-height: 112px;
+            }
+
+            .sw__card .sw__thumb {
+                grid-area: thumb;
+                height: auto;
+                min-height: 112px;
+                border-bottom: 0;
+                border-right: 1px solid var(--sw-color-line);
+            }
+
+            .sw__card .sw__meta {
+                grid-area: meta;
+                flex-wrap: wrap;
+                align-content: center;
+                align-items: center;
+                row-gap: 4px;
+                min-height: 112px;
+                padding: 34px 16px 14px;
+                font-size: var(--sw-font-md, 13px);
+            }
+
+            .sw__card .sw__title {
+                font-size: var(--sw-font-lg, 15px);
+                font-weight: var(--sw-weight-semibold, 600);
+                line-height: 1.4;
+            }
+
+            .sw__card .sw__card-path {
+                display: block;
+                order: 9;
+                flex: 1 0 100%;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                color: var(--sw-color-text-muted);
+                font-size: var(--sw-font-sm, 12px);
+                line-height: 1.4;
+            }
+        }
+    }
+}

@@ -578,6 +578,9 @@ export class SwitcherCardsRuntime {
         const isSidebar = !!scrollElement.closest(".sw--sidebar");
         if (!isSidebar && settings.columns >= 2) {
             grid.style.gridTemplateColumns = `repeat(${settings.columns}, 1fr)`;
+            // 显式 2 列在宽桌面会得到 600px+ 单卡：切横向宽卡（左缩略图/右标题+路径摘要），
+            // 避免纵向大缩略图只放大出一行巨型文档标题；其余列数与移动端保持原布局。
+            if (settings.columns === 2) grid.classList.add("sw__grid--wide-cards");
         }
         return grid;
     }
@@ -1129,6 +1132,14 @@ private async waitForTabStates(ids: string[], shouldBeOpen: boolean, matchTabId 
         titleEl.className = "sw__title";
         titleEl.textContent = this.titleOf(tab);
         meta.appendChild(titleEl);
+        // 宽卡（显式 2 列）第二行摘要：文档路径；普通卡片/移动端由 CSS 隐藏，不改变既有密度。
+        const scopePath = String(buildOpenedDocumentScope(tab as unknown)?.path || "").trim();
+        if (scopePath) {
+            const pathEl = document.createElement("span");
+            pathEl.className = "sw__card-path";
+            pathEl.textContent = scopePath;
+            meta.appendChild(pathEl);
+        }
 
         const special = detectSpecialTabKind(tab, {plugins: getSiyuan()?.ws?.app?.plugins});
         if (special.isSpecial && special.badgeText) {
