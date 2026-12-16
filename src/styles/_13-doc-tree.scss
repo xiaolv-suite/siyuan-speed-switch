@@ -1,3 +1,4 @@
+@use "00-tokens" as *;
 // 小驴雷切 · 左栏文档树（默认）/ 面板双态
 // 只服务切换器左栏：文档树默认、面板入口保留、折叠图标条不丢。
 // 颜色/间距/圆角全部复用现有语义 token，深浅主题自动适配。
@@ -836,9 +837,9 @@
                 flex-wrap: wrap;
                 align-content: center;
                 align-items: center;
-                row-gap: 4px;
+                row-gap: $sw-space-xs;
                 min-height: 112px;
-                padding: 34px 16px 14px;
+                padding: 34px $sw-space-xl 14px;
                 font-size: var(--sw-font-md, 13px);
             }
 
