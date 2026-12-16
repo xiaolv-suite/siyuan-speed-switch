@@ -826,8 +826,11 @@
 
             .sw__card .sw__thumb {
                 grid-area: thumb;
-                height: auto;
+                // 缩略图内容为 800px 文档克隆，仅 transform 视觉缩放；固定盒高避免长文档
+                // 原始布局高度把宽卡撑成数百 px 的空白大卡（overflow:hidden 由基础规则裁切）。
+                height: 112px;
                 min-height: 112px;
+                max-height: 112px;
                 border-bottom: 0;
                 border-right: 1px solid var(--sw-color-line);
             }

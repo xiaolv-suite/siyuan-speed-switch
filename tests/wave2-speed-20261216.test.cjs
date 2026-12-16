@@ -176,6 +176,14 @@ test("UI 宽卡: 缩略图缩放封顶 + 显式 2 列横向宽卡/路径摘要�
     assert.match(css, /\.sw__grid--wide-cards\s*\{/);
     assert.match(css, /grid-template-areas:\s*"thumb meta"/);
     assert.match(css, /\.sw__card \.sw__card-path\s*\{[\s\S]*?display:\s*block/);
+    // 长文档缩略图克隆仅 transform 缩放、不缩布局盒；宽卡 thumb 必须固定 112px 盒高并裁切，
+    // 不能 height:auto 被 800×1500 内容撑成数百 px 的空白大卡。
+    const wideThumb = css.match(/\.sw__grid--wide-cards[\s\S]*?\.sw__card \.sw__thumb\s*\{([\s\S]*?)\}/);
+    assert.ok(wideThumb, "宽卡必须声明 .sw__thumb 固定高度规则");
+    assert.doesNotMatch(wideThumb[1], /height:\s*auto\b/, "宽卡 thumb 不得使用 height:auto 让长文档撑高卡片");
+    assert.match(wideThumb[1], /(?:^|[\s;])height:\s*112px\s*;/, "宽卡 thumb 盒高固定 112px");
+    assert.match(wideThumb[1], /max-height:\s*112px\s*;/, "宽卡 thumb 最大高度锁定 112px");
+    assert.match(wideThumb[1], /min-height:\s*112px\s*;/, "宽卡 thumb 最小高度锁定 112px");
 });
 
 test("UI 移动卡片: 长标题两行截断不横向溢出（390 浅/深一致）", () => {
