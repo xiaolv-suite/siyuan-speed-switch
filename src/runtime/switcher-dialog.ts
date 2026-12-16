@@ -217,7 +217,10 @@ export class SwitcherDialogRuntime {
         };
         // T-7163：跨面板往返——恢复会话快照的 query/筛选/滚动（新入口已在 showSwitcher 重置）。
         const switcherScene = context ? this.switcherScene : null;
-        if (switcherScene && searchInput) {
+        if (context?.entry === "compass-search" && context.query && searchInput) {
+            // 罗盘全域搜索接力：不沿用旧场景 query/筛选，直接带入当前词，随后由首次 paint 分支 applySearch。
+            searchInput.value = context.query;
+        } else if (switcherScene && searchInput) {
             if (Object.keys(switcherScene.filters).length > 0) {
                 this.docSearchState.filters.set(scrollElement, {...switcherScene.filters});
             }

@@ -326,6 +326,10 @@ export function openMobileSwitcherDialog(this: MobileSwitcherUiHost, tabs: Tab[]
         // Explicit search actions (for example from the floating ball) opt in
         // to focus. Ordinary mobile switcher opens deliberately leave focus
         // untouched so the WebView does not summon the keyboard immediately.
+        if (context?.entry === "compass-search" && context.query && searchInput) {
+            searchInput.value = context.query;
+            if (scrollElement) this.applySearch(scrollElement, searchInput, closeOverlay);
+        }
         if (context?.entry === "command" && searchInput) {
             searchInput.value = "> ";
             if (scrollElement) this.applySearch(scrollElement, searchInput, closeOverlay);

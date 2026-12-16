@@ -13,7 +13,7 @@ const DEFAULT_SURFACE = "switcher";
 // external 作为已规划的预留位（R5-A 面包屑按钮、外部入口），不在册的入口词视为漂移。
 const PLATFORM_SURFACE_ENTRIES = Object.freeze([
     "toolbar", "surface-nav", "fab", "back", "command", "plugin-command", "breadcrumb",
-    "external", "topbar-context-menu", "quick-action", "floating-ball", "unknown",
+    "external", "topbar-context-menu", "quick-action", "floating-ball", "compass-search", "unknown",
 ]);
 
 // 与 savedSearches 查询上限（120）一致；objectId 对齐文档集当前集 id 的清洗口径并放宽到 128。
