@@ -5,7 +5,6 @@
 //（CI 镜像升级实证：同一 CJK 排序断言在新旧 Runner 上一绿一红），因此用户内容
 // 的排序一律显式钉定 zh 拼音 Collator；纯 ASCII 串（日期时间戳/ID/数字路径）的
 // localeCompare 在各 locale 下事实一致，可保留。
-const {MRU_KEY, HISTORY_KEY, CLOSED_HISTORY_KEY, THUMB_CACHE_KEY} = require("./constants");
 const zhSortCollator = new Intl.Collator("zh-Hans-CN");
 const zhNumericCollator = new Intl.Collator("zh-Hans-CN", {numeric: true});
 
@@ -1754,7 +1753,9 @@ function escapeBlockRefAnchor(title) {
 // ==================== 设备本地缓存（sync P1） ====================
 // MRU/打开历史/关闭历史/缩略图只对当前设备有意义，写入同步目录（storage/petal/siyuan-speed-switch）
 // 会在多端产生冲突副本与写盘噪音，故迁到 localStorage；首次读取旧 petal 文件时一次性迁移并清理。
-const DEVICE_LOCAL_KEYS = new Set([MRU_KEY, HISTORY_KEY, CLOSED_HISTORY_KEY, THUMB_CACHE_KEY]);
+// 与 src/constants.ts 的 MRU_KEY/HISTORY_KEY/CLOSED_HISTORY_KEY/THUMB_CACHE_KEY 保持一致；
+// util.js 会被 plain Node 直接 require（siyuan-compatibility-probe / util.test），不能 runtime require TS 模块。
+const DEVICE_LOCAL_KEYS = new Set(["sw_mru", "sw_open_history", "sw_closed_history", "sw_thumb_cache"]);
 const DEVICE_LOCAL_PREFIX = "siyuan-speed-switch:local:";
 
 function deviceLocalStore() {

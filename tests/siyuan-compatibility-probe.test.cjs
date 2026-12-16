@@ -26,3 +26,25 @@ test("T-7114 probe rejects lifecycle cleanup drift", () => {
         .replace("delete (window as any).siyuanSpeedSwitch;", "void window;");
     assert.throws(() => runCompatibilityProbe({fixture, sourceText: source}), /生命周期接线缺失/);
 });
+
+test("T-7114 probe runs under plain Node without TS loader and util keys stay aligned with constants.ts", () => {
+    const root = path.join(__dirname, "..");
+    const utilSource = fs.readFileSync(path.join(root, "src", "util.js"), "utf8");
+    assert.doesNotMatch(utilSource, /require\(["']\.\/constants(?:\.ts)?["']\)/,
+        "util.js must not require TS constants at runtime (plain Node probe breaks)");
+    const util = require("../src/util.js");
+    const constants = require("../src/constants.ts");
+    const expected = [constants.MRU_KEY, constants.HISTORY_KEY, constants.CLOSED_HISTORY_KEY, constants.THUMB_CACHE_KEY];
+    assert.deepEqual([...util.DEVICE_LOCAL_KEYS].sort(), [...expected].sort(),
+        "util.js DEVICE_LOCAL_KEYS must match src/constants.ts exports");
+    for (const key of expected) assert.equal(util.isDeviceLocalKey(key), true);
+    assert.equal(util.isDeviceLocalKey(constants.PINNED_KEY), false);
+    const {spawnSync} = require("node:child_process");
+    const result = spawnSync(process.execPath, ["scripts/siyuan-compatibility-probe.cjs"], {
+        cwd: root,
+        encoding: "utf8",
+        env: {...process.env, NODE_OPTIONS: ""},
+    });
+    assert.equal(result.status, 0, `plain Node compatibility probe failed: ${result.stderr || result.stdout}`);
+    assert.match(result.stdout, /siyuan-compatibility-probe: 2 versions, 2 alias cases valid/);
+});
