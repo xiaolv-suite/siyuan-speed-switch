@@ -5,6 +5,19 @@
 
 ## Changelog (full history)
 
+### v2026.12.19 (2026-12-16)
+
+> Follows `v2026.12.18` with the unified `2026.12.19` release across all 8 plugins. This release delivers wave-2 stability fixes (M-13/M-14, device-local cache, D5 default shortcut, hygiene hardening), the desktop 1440 wide-card giant-title fix and Lv Compass D4 (lv-kit) sync.
+
+- **Visible notebook/document-set failures (M-14/SPEED-01)**: `loadNotebooksDetailed` validates HTTP 2xx, `json.code===0` and an array `data.notebooks`; business failures/malformed payloads return `failed:true` while retaining the last successful cache and encrypted-state snapshot; document-set preflight reads JSON and only `code===0` yields available/missing, everything else is unknown.
+- **Document-set limit rejection (M-13/SPEED-02)**: `normalizeDocumentSets` returns `truncated/droppedEntries/droppedSets`; exceeding 40 entries or 24 sets makes `upsertDocumentSet` return `rejected` without mutating or writing storage, save/quick-save/import show explicit notices and keep the existing sets; load-time truncation notifies once without write-back; the list shows `N/40`; config-pack import returns `dropped`; three zh/en messages added.
+- **Device-local cache (sync P1)**: `sw_mru/sw_open_history/sw_closed_history/sw_thumb_cache` move to `localStorage` (prefix `siyuan-speed-switch:local:`), migrating once from legacy petal files and cleaning them up; unavailable/failing `localStorage` falls back to the old storage without data loss.
+- **D5 default shortcut handover**: the default key becomes `⌥⇧R` (`⌥⇧S` returns to Lv Common); only historical defaults `⇧⌥S`/`⌥⇧S` migrate with a one-time notice and custom bindings stay; settings text, zh/en i18n and e2e expectations are synced.
+- **Desktop wide-card giant-title fix**: not a 12.18 CSS regression — explicit two-column wide cards kept the vertical layout and scaled thumbnails by width/800 to 0.86x; `thumbnail-engine.ts` now caps scale at 0.46 and `switcher-cards.ts` renders desktop `sw__grid--wide-cards` as horizontal two-column cards (38%/≥200px thumbnail on the left + 15px title/updated/path summary on the right), while regular columns and 390 mobile stay unchanged (addresses Sun Kun's msg#14751).
+- **Hygiene hardening**: snippet-import merge keeps `disabledInPublish` monotonic; block-ref copy adds `escapeBlockRefAnchor`; penetration SQL uses `LIKE ... ESCAPE '\'` for `\ % _` and removes the silent 64-char truncation; confirm dialogs add `alertdialog`/`aria-describedby`/default focus on Cancel/Tab trap; `docSearchSourceTitle` wording becomes "Title match"; browser smoke injects the `__LOG_ENABLED__` log gate; device-local `loadData` no longer writes null when missing.
+- **Base kit (lv-kit) sync**: syncs `public/lv-kit-compass.js` and `public/lv-kit-compass-dock.js` (quick-bar confirmation, notice-count clear confirmation, search-scope truncation notes).
+- **Gates**: `tsc --noEmit` 0, `webpack --mode production` PASS, `check:bundle` PASS (360,430 B gzip ≤ 367,728 B ratchet, 7,298 B headroom), `release:check` PASS (local Windows snapshot: index.js 1,263,533 / index.css 511,730 / zip 1,201,556 B), full `tests/run-tests.cjs` 15 runs 4,342 passed 0 failed (1 skipped), targeted version/hash/readiness/quality 33/33 passed; Linux CI must backfill readiness and sidecar release hashes.
+
 ### v2026.12.18 (2026-12-15)
 
 > Follows `v2026.12.17` with the unified `2026.12.18` release across all 8 plugins. This release delivers the topbar close-button safe area (SP4), search consistency/digit shortcuts/mobile state retention (LQ1), second-row surface navigation under migration notices (LQ2), root changelog archiving (LQ3), retired-interface capability negotiation (GH3), the CJK font gate (GH5), the 3.8 host notice (GH6 follow-up) and lv-kit sync. LP5 (low-frequency workbench chunk split) is blocked by ruling and is not part of this release.

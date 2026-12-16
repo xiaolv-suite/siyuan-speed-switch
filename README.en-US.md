@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.18-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.19-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.18 (2026-12-15)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.19 (2026-12-16)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -28,7 +28,20 @@ When working with dozens of opened tabs and multiple projects in SiYuan Note, he
 
 ---
 
-## What's New In v2026.12.18 (2026-12-15)
+## What's New In v2026.12.19 (2026-12-16)
+
+> Follows v2026.12.18 with the unified `2026.12.19` release across all 8 plugins. This release delivers wave-2 stability fixes (visible notebook/document-set failures, document-set limit rejection, device-local cache, D5 default shortcut `⌥⇧R`, hygiene hardening), the desktop 1440 wide-card giant-title fix and Lv Compass D4 sync.
+
+- **Visible notebook/document-set failures (M-14/SPEED-01)**: `loadNotebooksDetailed` validates HTTP 2xx, `json.code===0` and that `data.notebooks` is an array; business failures/malformed payloads return `failed:true` while keeping the last successful cache and encrypted-state snapshot; document-set preflight reads JSON and only `code===0` yields available/missing, everything else is unknown.
+- **Document-set limit rejection (M-13/SPEED-02)**: saving more than 40 entries or 24 sets now returns `rejected` without changing or writing the existing sets; save/quick-save/import show explicit notices and keep the existing sets; load-time truncation notifies once without writing back; the list shows `N/40`; config-pack import returns `dropped`.
+- **Device-local cache (sync P1)**: `sw_mru`, open/closed history and thumbnail cache move to `localStorage` (`siyuan-speed-switch:local:` prefix), migrating once from legacy petal files and cleaning them up; if `localStorage` is unavailable the old storage is used as fallback without data loss.
+- **D5 default shortcut handover**: the default key changes to `⌥⇧R` (`⌥⇧S` returns to Lv Common); only historical defaults `⇧⌥S`/`⌥⇧S` are migrated with a one-time notice and custom bindings are kept; settings text, zh/en i18n and e2e expectations are synced.
+- **Desktop wide-card giant-title fix**: at desktop 1440 the switcher's wide cards switch to a horizontal layout (left thumbnail 38%/≥200px + right 15px title/updated time/path summary) with thumbnail scale capped at 0.46; regular columns and 390 mobile stay unchanged (addresses Sun Kun's msg#14751).
+- **Hygiene hardening**: snippet-import merge keeps `disabledInPublish` monotonic; block-ref copy escapes anchors; penetration SQL uses `LIKE ... ESCAPE '\'` for `\ % _` and drops the silent 64-char truncation; confirm dialogs add `alertdialog`/`aria-describedby`/default focus on Cancel/Tab trap; `docSearchSourceTitle` wording becomes "Title match"; device-local `loadData` no longer writes null when missing and browser smoke injects the log gate; wide-card rules use spacing tokens.
+- **Base sync**: syncs lv-kit Compass D4 (quick-bar confirmation, notice-count clear confirmation, search-scope truncation notes).
+- **Gates**: `tsc --noEmit` 0, `webpack --mode production` PASS, `check:bundle` PASS (360,430 B gzip ≤ 367,728 B ratchet), `release:check` PASS, full tests 4,342 passed 0 failed (1 skipped), targeted version/hash/readiness/quality 33/33 passed; Linux CI must backfill readiness and sidecar release hashes.
+
+## Previous Release · v2026.12.18 (2026-12-15)
 
 > Follows v2026.12.17 with the unified `2026.12.18` release across all 8 plugins. This release delivers the topbar close-button safe area (SP4), search consistency and mobile state retention (LQ1), second-row surface navigation with migration notices (LQ2), root changelog archiving (LQ3), retired-interface capability negotiation (GH3), the CJK font gate (GH5) and lv-kit sync. LP5 (low-frequency workbench chunk split) is blocked and not part of this release.
 
@@ -233,4 +246,4 @@ The project enforces strict local-first verification and a comprehensive Release
 - Host compatibility verification across desktop and mobile platforms (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published candidate builds must satisfy all offline gating tests and retain the previous rollback archive before sealing.
 
-> The current version is `v2026.12.18`
+> The current version is `v2026.12.19`

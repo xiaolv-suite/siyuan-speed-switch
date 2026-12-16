@@ -6,6 +6,19 @@
 
 ---
 
+### v2026.12.19（2026-12-16）
+
+> 承接 `v2026.12.18`，八仓统一 `2026.12.19`。本版完成波次 2 稳定性修复（M-13/M-14、设备本地缓存、D5 默认键、脏细节加固）、桌面 1440 宽卡巨型标题修复与罗盘 D4（lv-kit）同步。
+
+- **笔记本/文档集失败可见（M-14/SPEED-01）**：`loadNotebooksDetailed` 校验 HTTP 2xx、`json.code===0` 且 `data.notebooks` 为数组，业务失败/畸形一律 `failed:true` 并保留上次成功缓存与加密态留档；文档集预检改读 JSON，仅 `code===0` 判 available/missing，其余 unknown。
+- **文档集超限显式拒绝（M-13/SPEED-02）**：`normalizeDocumentSets` 返回 `truncated/droppedEntries/droppedSets`；单集超 40 条或满 24 组时 `upsertDocumentSet` 返回 `rejected` 且不改原集不写盘，保存/快捷保存/导入显式提示并保留原集；加载期截断仅提示一次不回写；列表显示 `N/40`；配置包导入返回 `dropped`；新增 3 条中英文案。
+- **设备本地缓存（sync P1）**：`sw_mru/sw_open_history/sw_closed_history/sw_thumb_cache` 改存 `localStorage`（前缀 `siyuan-speed-switch:local:`），首次读旧 petal 文件一次性迁移并清理旧文件；`localStorage` 不可用/失败自动回退旧存储不丢数据。
+- **D5 默认键归还**：默认键改 `⌥⇧R`（`⌥⇧S` 归还小驴常用），仅迁移历史默认 `⇧⌥S`/`⌥⇧S` 并提示一次，其他用户自定义键保留；设置文案、中英文 i18n 与 e2e 同步。
+- **桌面宽卡巨标题修复**：根因非 12.18 CSS 回归，而是显式 2 列宽卡沿用纵向布局把缩略图按 width/800 放大到 0.86x；修 `thumbnail-engine.ts` 缩放封顶 0.46、`switcher-cards.ts` 桌面 `sw__grid--wide-cards` 2 列横向卡（左缩略图 38%/≥200px + 右侧 15px 标题/更新时间/路径摘要），普通列数与 390 移动不变（回应孙堃 msg#14751）。
+- **脏细节加固**：片段导入合并 `disabledInPublish` 只增不减；块引用复制补 `escapeBlockRefAnchor`；穿透检索 SQL 改 `LIKE ... ESCAPE '\'` 转义 `\ % _` 并取消 64 字静默截断；确认框补 `alertdialog`/`aria-describedby`/默认焦点取消/Tab 闭环；`docSearchSourceTitle` 改“标题命中”；冒烟注入 `__LOG_ENABLED__` 日志闸；设备本地 `loadData` 缺失不写 null。
+- **底座同步（lv-kit）**：同步 `public/lv-kit-compass.js` 与 `public/lv-kit-compass-dock.js`（快捷栏确认、通知条数清空确认、搜索范围截断说明）。
+- **门禁**：`tsc --noEmit` 0、`webpack --mode production` PASS、`check:bundle` PASS（360,430 B gzip ≤ ratchet 367,728 B，余 7,298 B）、`release:check` PASS（本地 Windows 快照：index.js 1,263,533 / index.css 511,730 / zip 1,201,556 B）、全量 `tests/run-tests.cjs` 15 轮 4,342 通过 0 失败（含 1 项跳过）、定向版本/哈希/readiness/质量 33/33 通过；Linux CI 实测后须回填 readiness 与 sidecar 发行哈希。
+
 ### v2026.12.18（2026-12-15）
 
 > 承接 `v2026.12.17`，八仓统一 `2026.12.18`。本版完成顶栏关闭键安全区（SP4）、检索一致性/数字直达/手机保场（LQ1）、迁移提示下第二行导航（LQ2）、根更新日志归档（LQ3）、雷切退役接口能力协商（GH3）、中文字体门禁（GH5）、3.8 宿主提示（GH6 收尾）与 lv-kit 同步；LP5（低频工作台拆包）按裁决 blocked，不在本版。

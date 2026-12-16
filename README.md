@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.18** ｜ 最近正式版：v2026.12.18（2026-12-15） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.19** ｜ 最近正式版：v2026.12.19（2026-12-16） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.18-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.19-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,7 +25,20 @@
 
 ---
 
-## 本次更新（v2026.12.18 · 2026-12-15）
+## 本次更新（v2026.12.19 · 2026-12-16）
+
+> 承接 v2026.12.18，八仓统一 `2026.12.19`。本版完成波次 2 稳定性修复（笔记本/文档集失败可见、文档集超限拒绝、设备本地缓存、D5 默认键 `⌥⇧R`、脏细节加固）、桌面 1440 宽卡巨型标题修复与罗盘 D4 同步。
+
+- **笔记本/文档集失败可见（M-14/SPEED-01）**：`loadNotebooksDetailed` 校验 HTTP 2xx、`json.code===0` 且 `data.notebooks` 为数组，业务失败/畸形一律 `failed:true` 并保留上次成功缓存与加密态留档；文档集预检改读 JSON，仅 `code===0` 判 available/missing，其余 unknown。
+- **文档集超限显式拒绝（M-13/SPEED-02）**：单集超 40 条或满 24 组时新增返回 `rejected` 且不改原集不写盘，保存/快捷保存/导入显式提示并保留原集；加载期截断只提示一次不回写；列表显示 `N/40`；配置包导入返回 `dropped`。
+- **设备本地缓存（sync P1）**：`sw_mru`、开关/关闭历史与缩略图缓存改存 `localStorage`（`siyuan-speed-switch:local:` 前缀），首次读旧 petal 文件一次性迁移并清理旧文件；`localStorage` 不可用时自动回退旧存储不丢数据。
+- **D5 默认键归还**：默认键改 `⌥⇧R`（`⌥⇧S` 归还小驴常用），仅迁移历史默认 `⇧⌥S`/`⌥⇧S` 并提示一次，用户自定义键保留；设置文案、中英 i18n 与 e2e 同步。
+- **桌面宽卡巨标题修复**：桌面 1440 切换器宽卡改横向布局（左缩略图 38%/≥200px + 右侧 15px 标题/更新时间/路径摘要），缩略图缩放封顶 0.46；普通列数与 390 移动端不变（回应孙堃 msg#14751）。
+- **细节加固**：片段导入合并 `disabledInPublish` 只增不减；块引用复制转义；穿透检索 SQL `LIKE ... ESCAPE '\'` 转义 `\ % _` 并取消 64 字静默截断；确认框补 `alertdialog`/`aria-describedby`/默认焦点取消/Tab 闭环；`docSearchSourceTitle` 改为“标题命中”；设备本地 `loadData` 缺失不写 null、冒烟补日志闸；宽卡规则改用 spacing token。
+- **底座同步**：同步 lv-kit 罗盘 D4（快捷栏确认、通知条数清空确认、搜索范围截断说明）。
+- **门禁**：`tsc --noEmit` 0、`webpack --mode production` PASS、`check:bundle` PASS（360,430 B gzip ≤ ratchet 367,728 B）、`release:check` PASS、全量测试 4,342 通过 0 失败（含 1 项跳过）、定向版本/哈希/readiness/质量 33/33 通过；Linux CI 实测后须回填 readiness 与 sidecar 发行哈希。
+
+## 上一版更新（v2026.12.18 · 2026-12-15）
 
 > 承接 v2026.12.17，八仓统一 `2026.12.18`。本版完成顶栏关闭键安全区（SP4）、检索一致性与手机保场（LQ1）、迁移提示下第二行导航（LQ2）、根更新日志归档（LQ3）、雷切退役接口能力协商（GH3）、中文字体门禁（GH5）与 lv-kit 同步；LP5（低频工作台拆包）blocked，不在本版。
 
@@ -247,10 +260,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.18`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.19`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.18`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.19`
