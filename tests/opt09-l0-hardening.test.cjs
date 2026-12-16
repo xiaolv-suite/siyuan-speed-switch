@@ -111,28 +111,38 @@ test("OPT-09 A: 生产模块图 ≤145，领域重导出垫片不再占名额", 
 test("OPT-09 B: 旧版 secondPanel:⌥⇧P 被清空且不覆盖用户自绑键", () => {
     const pluginName = "siyuan-speed-switch";
     const makeHost = () => Object.create(captured.settings.SettingsHostRuntime.prototype);
-    const installSiyuan = (custom) => {
+    const installSiyuan = (custom, switchCustom = "⇧⌥S") => {
         global.window = {
-            siyuan: {config: {keymap: {plugin: {[pluginName]: {secondPanel: {custom}, switchTabs: {custom: "⇧⌥S"}}}}}},
+            siyuan: {config: {keymap: {plugin: {[pluginName]: {secondPanel: {custom}, switchTabs: {custom: switchCustom}}}}}},
         };
     };
     try {
-        // 场景 1：旧版持久化的 ⌥⇧P 必须清空，同时旧 switchTabs 顺序仍迁移到 ⌥⇧S
+        // 场景 1：旧版持久化的 ⌥⇧P 必须清空，同时旧 switchTabs 顺序仍迁移到 D5 新默认 ⌥⇧R
         installSiyuan("⌥⇧P");
         const host = makeHost();
         host.name = pluginName;
         host.fixLegacyHotkey();
         const keymap = global.window.siyuan.config.keymap.plugin[pluginName];
         assert.equal(keymap.secondPanel.custom, "", "legacy secondPanel hotkey must be released to the command palette");
-        assert.equal(keymap.switchTabs.custom, "⌥⇧S", "legacy switchTabs order migration must stay intact");
+        assert.equal(keymap.switchTabs.custom, "⌥⇧R", "legacy switchTabs order migration must move to the new default");
 
-        // 场景 2：用户自绑的其他组合键保持不动
-        installSiyuan("⌥⇧Y");
+        // 场景 1b（D5）：旧默认 ⌥⇧S 迁移到 ⌥⇧R，把 ⌥⇧S 归还常用“保存当前块”
+        installSiyuan("⌥⇧P", "⌥⇧S");
+        const d5Host = makeHost();
+        d5Host.name = pluginName;
+        d5Host.fixLegacyHotkey();
+        assert.equal(global.window.siyuan.config.keymap.plugin[pluginName].switchTabs.custom, "⌥⇧R",
+            "previous default ⌥⇧S must migrate to the new switcher default");
+
+        // 场景 2：用户自绑的其他组合键保持不动（含 secondPanel 与 switchTabs 自定义键）
+        installSiyuan("⌥⇧Y", "⌥⇧T");
         const customHost = makeHost();
         customHost.name = pluginName;
         customHost.fixLegacyHotkey();
         assert.equal(global.window.siyuan.config.keymap.plugin[pluginName].secondPanel.custom, "⌥⇧Y",
             "non-legacy user bindings must be preserved");
+        assert.equal(global.window.siyuan.config.keymap.plugin[pluginName].switchTabs.custom, "⌥⇧T",
+            "user-customized switcher hotkey must be preserved");
 
         // 场景 3：空/缺失配置不抛错
         global.window = {siyuan: {}};

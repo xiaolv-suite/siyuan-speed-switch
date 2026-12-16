@@ -46,7 +46,7 @@ test('T-7001 exposes the behavior, journal, shortcut, and legacy-ball settings',
 });
 
 test('T-7001 uses the registered hotkeys as read-only settings guidance', () => {
-    assert.match(constantsSource, /export const DEFAULT_HOTKEY = "⌥⇧S"/);
+    assert.match(constantsSource, /export const DEFAULT_HOTKEY = "⌥⇧R"/);
     assert.match(settingsSource, /DEFAULT_HOTKEY/);
     assert.match(indexSource, /hotkey: DEFAULT_HOTKEY/);
 });

@@ -2,7 +2,7 @@ import {Menu, openTab} from "siyuan";
 import {logger} from "../logger";
 import {capMru, sanitizeOpenHistory} from "../util";
 import {normalizeClosedEntries, buildRecentHistorySections, normalizeOfficialRecentHistory, formatChangedWindowStart, entryChangedWithin} from "../recent-closed";
-import {createDocumentSet, upsertDocumentSet} from "../document-sets";
+import {createDocumentSet, upsertDocumentSet, DOCUMENT_SET_ENTRY_MAX, DOCUMENT_SET_MAX} from "../document-sets";
 import {openDocumentOnDesktop} from "../document-actions";
 import {MESSAGE_DEFAULT_MS, TAB_SETTLE_MS, MRU_MAX, HISTORY_MAX, BLOCK_ID_RE, MRU_KEY, HISTORY_KEY, CLOSED_HISTORY_KEY, DOCUMENT_SETS_KEY} from "../constants";
 import {type Tab, type IOverlayClose, type IOpenHistoryEntry, type ISpeedSwitchHost} from "./plugin-types";
@@ -634,6 +634,11 @@ export class HistoryHostRuntime {
             showMessage(this.i18n.emptyDocSetWarning || "当前无有效页签可保存");
             return false;
         }
+        // M-13：超 40 条页签显式拒绝，不静默截断后保存。
+        if (entries.length > DOCUMENT_SET_ENTRY_MAX) {
+            showMessage((this.i18n.documentSetTooManyTabs || "").replace("{max}", String(DOCUMENT_SET_ENTRY_MAX)).replace("{count}", String(entries.length)), MESSAGE_DEFAULT_MS, "error");
+            return false;
+        }
         const now = Date.now();
         const d = new Date(now);
         const pad = (n: number) => String(n).padStart(2, "0");
@@ -643,6 +648,10 @@ export class HistoryHostRuntime {
         if (!newSet) return false;
         const commitSave = () => {
             const result = upsertDocumentSet(this.data[DOCUMENT_SETS_KEY], newSet, {now});
+            if (result.rejected === "sets_limit") {
+                showMessage((this.i18n.documentSetTooManySets || "").replace("{x}", String(result.limit || DOCUMENT_SET_MAX)), MESSAGE_DEFAULT_MS, "error");
+                return;
+            }
             this.data[DOCUMENT_SETS_KEY] = result.state;
             this.saveDataDebounced(DOCUMENT_SETS_KEY);
             showMessage((this.i18n.docSetSavedReceipt).replace("{x}", setName));

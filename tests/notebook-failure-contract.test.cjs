@@ -10,7 +10,7 @@ const en = JSON.parse(require('node:fs').readFileSync('src/i18n/en.json', 'utf8'
 test('notebook loading distinguishes failure from empty (T-7185)', () => {
     assert.match(index, /async loadNotebooksDetailed\(\): Promise<\{notebooks: Array<\{id: string, name: string\}>, failed: boolean\}>/,
         '失败可区分的详细加载必须存在');
-    assert.match(index, /return \{notebooks: \[\], failed: true\};/, '失败路径必须带 failed 标记');
+    assert.match(index, /return \{notebooks: this\.lastGoodNotebooks \|\| \[\], failed: true\};/, '失败路径必须带 failed 标记并保留上次成功缓存');
     assert.match(index, /return \{notebooks: result, failed: false\};/, '成功路径必须带 failed=false');
     assert.match(index, /private async loadNotebooks\(\)[\s\S]*?\(await this\.loadNotebooksDetailed\(\)\)\.notebooks;/,
         '旧签名兼容包装必须保留（三处既有调用不破坏）');

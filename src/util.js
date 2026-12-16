@@ -5,6 +5,7 @@
 //（CI 镜像升级实证：同一 CJK 排序断言在新旧 Runner 上一绿一红），因此用户内容
 // 的排序一律显式钉定 zh 拼音 Collator；纯 ASCII 串（日期时间戳/ID/数字路径）的
 // localeCompare 在各 locale 下事实一致，可保留。
+const {MRU_KEY, HISTORY_KEY, CLOSED_HISTORY_KEY, THUMB_CACHE_KEY} = require("./constants");
 const zhSortCollator = new Intl.Collator("zh-Hans-CN");
 const zhNumericCollator = new Intl.Collator("zh-Hans-CN", {numeric: true});
 
@@ -1740,4 +1741,85 @@ function getVisibleSwitcherCards(container) {
         .filter((card) => !card.closest(".fn__none, .sw__group--collapsed"));
 }
 
-module.exports = {getVisibleSwitcherCards, detectSpecialTabKind, isGlobalShortcutHostReady, safeRegisterPluginCommand, MOBILE_ICON_SIZE_FALLBACKS, clampOversizedIcons, graphemeLength, graphemeSlice, graphemeSliceByCodePoints, clampNum, stableSortBy, normalizeSortBy, sortItems, sortGroupItems, resolveQuickActionSurfaceState, groupFavoritesByGroup, groupTabsByMode, resolveIconFallback, resolveIconReference, normalizeCustomIcon, isImageIconReference, buildTabGroupsByParent, resolveTabRootId, resolveFavoriteRootId, planGroupOpenFavorites, sanitizeDocIds, normalizeSqlResult, normalizeCapacityLimit, buildCapacitySummary, buildStorageCapacitySnapshot, normalizeStorageCapacitySnapshot, serializeStorageCapacitySnapshot, parseStorageCapacitySnapshot, mergeStorageCapacitySnapshots, diffStorageCapacitySnapshots, summarizeStorageCapacityDiff, classifyStorageCapacityRisk, buildStorageCapacityHealth, normalizeStorageCapacityHealth, serializeStorageCapacityHealth, parseStorageCapacityHealth, diffStorageCapacityHealth, assessStorageCapacityTrend, normalizeStorageCapacityTrend, serializeStorageCapacityTrend, parseStorageCapacityTrend, buildStorageCapacityReport, normalizeStorageCapacityReport, serializeStorageCapacityReport, parseStorageCapacityReport, summarizeStorageCapacityReports, trimStorageCapacityReportHistory, selectStorageCapacityReportWindow, summarizeStorageCapacityReportWindow, normalizeStorageCapacityReportWindow, serializeStorageCapacityReportWindow, parseStorageCapacityReportWindow, validateStorageCapacityReportWindow, validateStorageCapacityReport, reconcileStorageCapacityReport, buildStorageCapacityReportEvents, normalizeStorageCapacityReportEvents, serializeStorageCapacityReportEvents, parseStorageCapacityReportEvents, createStorageCapacityReportEventQueue, replayStorageCapacityReportEvents, recoverStorageCapacityReportEventQueue, createStorageCapacityReportEventCoordinator, readStorageCapacityReportEventsWithSignal, readStorageCapacityReportEventsWithDeadline, normalizeStorageCapacityReportEventQueueStatus, getStorageCapacityReportEventQueueStatus, normalizeStorageCapacityReportEventQueueSummary, serializeStorageCapacityReportEventQueueSummary, parseStorageCapacityReportEventQueueSummary, diffStorageCapacityReportEventQueueSummary, buildStorageCapacityReportEventQueueSummaryEvents, normalizeStorageCapacityReportEventQueueSummaryHistory, summarizeStorageCapacityReportEventQueueSummaryHistory, serializeStorageCapacityReportEventQueueSummaryHistory, parseStorageCapacityReportEventQueueSummaryHistory, validateStorageCapacityReportEventQueueSummary, capMru, sanitizeStringList, sanitizeFavorites, sanitizeOpenHistory, isSuccessfulMobileTabsResult, normalizeQuickActionText, normalizeThumbCache, compareText, isBlankThumbNode, trimLeadingBlankThumbNodes, hasVisibleThumbContent};
+// SPEED-06：块引用标题锚点清洗——双引号/换行会破坏 ((id "anchor")) 语法；
+// 与活动流口径一致（replace(/["\r\n]+/g," ")），并压缩空白/限长 120 字，空则回退空串由调用方兜底。
+function escapeBlockRefAnchor(title) {
+    return String(title === null || title === undefined ? "" : title)
+        .replace(/["\r\n]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 120);
+}
+
+// ==================== 设备本地缓存（sync P1） ====================
+// MRU/打开历史/关闭历史/缩略图只对当前设备有意义，写入同步目录（storage/petal/siyuan-speed-switch）
+// 会在多端产生冲突副本与写盘噪音，故迁到 localStorage；首次读取旧 petal 文件时一次性迁移并清理。
+const DEVICE_LOCAL_KEYS = new Set([MRU_KEY, HISTORY_KEY, CLOSED_HISTORY_KEY, THUMB_CACHE_KEY]);
+const DEVICE_LOCAL_PREFIX = "siyuan-speed-switch:local:";
+
+function deviceLocalStore() {
+    try {
+        if (typeof window !== "undefined" && window.localStorage) return window.localStorage;
+        if (typeof localStorage !== "undefined") return localStorage;
+    } catch { /* blocked storage */ }
+    return null;
+}
+
+function hasDeviceLocalStorage() {
+    return deviceLocalStore() !== null;
+}
+
+function isDeviceLocalKey(key) {
+    return DEVICE_LOCAL_KEYS.has(key);
+}
+
+function readDeviceLocal(key) {
+    const ls = deviceLocalStore();
+    if (!ls) return {found: false, value: null};
+    try {
+        const raw = ls.getItem(DEVICE_LOCAL_PREFIX + key);
+        if (raw === null || raw === undefined) return {found: false, value: null};
+        return {found: true, value: JSON.parse(raw)};
+    } catch {
+        return {found: false, value: null};
+    }
+}
+
+function writeDeviceLocal(key, value) {
+    const ls = deviceLocalStore();
+    if (!ls) return false;
+    try {
+        ls.setItem(DEVICE_LOCAL_PREFIX + key, JSON.stringify(value === undefined ? null : value));
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+// 读取：设备本地 key 优先 localStorage，未命中时从旧 petal 文件迁移并清理；其余 key 原样委托。
+async function loadWithDeviceLocal(key, hooks) {
+    if (!isDeviceLocalKey(key) || !hasDeviceLocalStorage()) return hooks.legacyLoad(key);
+    const local = readDeviceLocal(key);
+    if (local.found) return local.value;
+    let legacy = null;
+    try {
+        legacy = await hooks.legacyLoad(key);
+    } catch {
+        legacy = null;
+    }
+    if (legacy !== null && legacy !== undefined && writeDeviceLocal(key, legacy)) {
+        if (hooks.legacyRemove) {
+            try { await hooks.legacyRemove(key); } catch { /* best-effort: legacy file cleanup */ }
+        }
+        return legacy;
+    }
+    return legacy === undefined ? null : legacy;
+}
+
+// 写入：设备本地 key 写 localStorage（失败时回落旧同步存储，避免丢数据）；其余 key 原样委托。
+async function saveWithDeviceLocal(key, data, hooks) {
+    if (isDeviceLocalKey(key) && writeDeviceLocal(key, data)) return true;
+    return hooks.legacySave(key, data);
+}
+
+module.exports = {DEVICE_LOCAL_KEYS, isDeviceLocalKey, hasDeviceLocalStorage, loadWithDeviceLocal, saveWithDeviceLocal, escapeBlockRefAnchor, getVisibleSwitcherCards, detectSpecialTabKind, isGlobalShortcutHostReady, safeRegisterPluginCommand, MOBILE_ICON_SIZE_FALLBACKS, clampOversizedIcons, graphemeLength, graphemeSlice, graphemeSliceByCodePoints, clampNum, stableSortBy, normalizeSortBy, sortItems, sortGroupItems, resolveQuickActionSurfaceState, groupFavoritesByGroup, groupTabsByMode, resolveIconFallback, resolveIconReference, normalizeCustomIcon, isImageIconReference, buildTabGroupsByParent, resolveTabRootId, resolveFavoriteRootId, planGroupOpenFavorites, sanitizeDocIds, normalizeSqlResult, normalizeCapacityLimit, buildCapacitySummary, buildStorageCapacitySnapshot, normalizeStorageCapacitySnapshot, serializeStorageCapacitySnapshot, parseStorageCapacitySnapshot, mergeStorageCapacitySnapshots, diffStorageCapacitySnapshots, summarizeStorageCapacityDiff, classifyStorageCapacityRisk, buildStorageCapacityHealth, normalizeStorageCapacityHealth, serializeStorageCapacityHealth, parseStorageCapacityHealth, diffStorageCapacityHealth, assessStorageCapacityTrend, normalizeStorageCapacityTrend, serializeStorageCapacityTrend, parseStorageCapacityTrend, buildStorageCapacityReport, normalizeStorageCapacityReport, serializeStorageCapacityReport, parseStorageCapacityReport, summarizeStorageCapacityReports, trimStorageCapacityReportHistory, selectStorageCapacityReportWindow, summarizeStorageCapacityReportWindow, normalizeStorageCapacityReportWindow, serializeStorageCapacityReportWindow, parseStorageCapacityReportWindow, validateStorageCapacityReportWindow, validateStorageCapacityReport, reconcileStorageCapacityReport, buildStorageCapacityReportEvents, normalizeStorageCapacityReportEvents, serializeStorageCapacityReportEvents, parseStorageCapacityReportEvents, createStorageCapacityReportEventQueue, replayStorageCapacityReportEvents, recoverStorageCapacityReportEventQueue, createStorageCapacityReportEventCoordinator, readStorageCapacityReportEventsWithSignal, readStorageCapacityReportEventsWithDeadline, normalizeStorageCapacityReportEventQueueStatus, getStorageCapacityReportEventQueueStatus, normalizeStorageCapacityReportEventQueueSummary, serializeStorageCapacityReportEventQueueSummary, parseStorageCapacityReportEventQueueSummary, diffStorageCapacityReportEventQueueSummary, buildStorageCapacityReportEventQueueSummaryEvents, normalizeStorageCapacityReportEventQueueSummaryHistory, summarizeStorageCapacityReportEventQueueSummaryHistory, serializeStorageCapacityReportEventQueueSummaryHistory, parseStorageCapacityReportEventQueueSummaryHistory, validateStorageCapacityReportEventQueueSummary, capMru, sanitizeStringList, sanitizeFavorites, sanitizeOpenHistory, isSuccessfulMobileTabsResult, normalizeQuickActionText, normalizeThumbCache, compareText, isBlankThumbNode, trimLeadingBlankThumbNodes, hasVisibleThumbContent};

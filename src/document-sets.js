@@ -66,25 +66,32 @@ function normalizeVersions(value) {
     return versions;
 }
 
-function normalizeSet(value, index = 0) {
-    if (!value || typeof value !== "object") return null;
+// M-13/SPEED-02：区分「截断丢弃」与普通结构清洗——额外返回 droppedEntries，
+// 让调用方能把超限丢弃显式告知用户/拒绝保存，而不是静默丢页签。
+function normalizeSetWithMeta(value, index = 0) {
+    if (!value || typeof value !== "object") return {item: null, droppedEntries: 0};
     const entries = [];
     const seen = new Set();
+    let droppedEntries = 0;
     for (const raw of Array.isArray(value.entries) ? value.entries : []) {
-        if (entries.length >= DOCUMENT_SET_ENTRY_MAX) break;
         const entry = normalizeEntry(raw, entries.length);
         if (!entry || seen.has(entry.rootId)) continue;
+        if (entries.length >= DOCUMENT_SET_ENTRY_MAX) { droppedEntries += 1; continue; }
         seen.add(entry.rootId);
         entries.push(entry);
     }
     const name = cleanText(value.name, DOCUMENT_SET_NAME_MAX);
-    if (!name || entries.length === 0) return null;
+    if (!name || entries.length === 0) return {item: null, droppedEntries: 0};
     const setId = cleanText(value.setId, 96).replace(/[^A-Za-z0-9._:-]/g, "") || `set-${index + 1}`;
     const createdAt = Number.isFinite(value.createdAt) && value.createdAt > 0 ? value.createdAt : 0;
     const updatedAt = Number.isFinite(value.updatedAt) && value.updatedAt > 0 ? value.updatedAt : createdAt;
     // T-6815 分层快照：集内固化的悬浮球场景预设（可选；字符集与 setId 同规）
     const presetId = cleanText(value.presetId, 96).replace(/[^A-Za-z0-9._:-]/g, "");
-    return {setId, name, entries, createdAt, updatedAt, versions: normalizeVersions(value.versions), ...(presetId ? {presetId} : {})};
+    return {item: {setId, name, entries, createdAt, updatedAt, versions: normalizeVersions(value.versions), ...(presetId ? {presetId} : {})}, droppedEntries};
+}
+
+function normalizeSet(value, index = 0) {
+    return normalizeSetWithMeta(value, index).item;
 }
 
 function normalizeDocumentSets(value, max = DOCUMENT_SET_MAX) {
@@ -93,16 +100,30 @@ function normalizeDocumentSets(value, max = DOCUMENT_SET_MAX) {
     const sets = [];
     const ids = new Set();
     let changed = !Array.isArray(value) && !(value && Array.isArray(value.sets));
+    let truncated = false;
+    let droppedEntries = 0;
+    let droppedSets = 0;
     source.forEach((raw, index) => {
-        if (sets.length >= limit) { changed = true; return; }
-        const item = normalizeSet(raw, index);
+        if (sets.length >= limit) {
+            const overflow = normalizeSetWithMeta(raw, index);
+            if (overflow.item && !ids.has(overflow.item.setId)) { droppedSets += 1; truncated = true; }
+            changed = true;
+            return;
+        }
+        const normalized = normalizeSetWithMeta(raw, index);
+        const item = normalized.item;
+        if (normalized.droppedEntries > 0) {
+            truncated = true;
+            droppedEntries += normalized.droppedEntries;
+            changed = true;
+        }
         if (!item || ids.has(item.setId)) { changed = true; return; }
         ids.add(item.setId);
         sets.push(item);
         if (JSON.stringify(item) !== JSON.stringify(raw)) changed = true;
     });
     if (sets.length !== source.length) changed = true;
-    return {schemaVersion: DOCUMENT_SET_SCHEMA_VERSION, sets, changed};
+    return {schemaVersion: DOCUMENT_SET_SCHEMA_VERSION, sets, changed, truncated, droppedEntries, droppedSets};
 }
 
 function createDocumentSet(name, entries, options = {}) {
@@ -118,11 +139,22 @@ function createDocumentSet(name, entries, options = {}) {
 }
 
 function upsertDocumentSet(value, candidate, options = {}) {
-    const state = normalizeDocumentSets(value, options.max).sets;
-    const normalized = normalizeSet(candidate, state.length);
-    if (!normalized) return {state: normalizeDocumentSets(value, options.max), changed: false, item: null};
+    const limit = Number.isFinite(options.max) && options.max > 0 ? Math.floor(options.max) : DOCUMENT_SET_MAX;
+    const normalizedState = normalizeDocumentSets(value, options.max);
+    const state = normalizedState.sets;
+    const normalizedMeta = normalizeSetWithMeta(candidate, state.length);
+    const normalized = normalizedMeta.item;
+    // M-13：超 40 条页签直接拒绝并保留原集，绝不静默截断后覆盖原快照。
+    if (normalizedMeta.droppedEntries > 0) {
+        return {state: normalizedState, changed: false, item: null, rejected: "entries_limit", dropped: normalizedMeta.droppedEntries, limit: DOCUMENT_SET_ENTRY_MAX};
+    }
+    if (!normalized) return {state: normalizedState, changed: false, item: null};
     const now = Number.isFinite(options.now) && options.now > 0 ? options.now : Date.now();
     const existingIndex = state.findIndex((item) => item.setId === normalized.setId);
+    // 满 24 组时新增同样显式拒绝，不再静默挤掉最旧一组。
+    if (existingIndex < 0 && state.length >= limit) {
+        return {state: normalizedState, changed: false, item: null, rejected: "sets_limit", dropped: 1, limit};
+    }
     let versions = normalized.versions;
     if (existingIndex >= 0) {
         const previous = state[existingIndex];
@@ -227,12 +259,21 @@ function removeDocumentSet(value, setId, options = {}) {
 
 function mergeDocumentSets(value, incoming, options = {}) {
     let state = normalizeDocumentSets(value, options.max);
-    const imported = normalizeDocumentSets(incoming, options.max).sets;
+    const incomingNormalized = normalizeDocumentSets(incoming, options.max);
+    const imported = incomingNormalized.sets;
     const now = Number.isFinite(options.now) && options.now > 0 ? options.now : Date.now();
+    let droppedSets = incomingNormalized.droppedSets;
+    let droppedEntries = incomingNormalized.droppedEntries;
+    let applied = 0;
     imported.forEach((item) => {
-        state = upsertDocumentSet(state, item, {max: options.max, now}).state;
+        const result = upsertDocumentSet(state, item, {max: options.max, now});
+        if (result.rejected === "sets_limit") { droppedSets += 1; return; }
+        if (result.rejected === "entries_limit") { droppedEntries += result.dropped || 0; return; }
+        if (!result.item) return;
+        state = result.state;
+        applied += 1;
     });
-    return {state, imported: imported.length, changed: imported.length > 0};
+    return {state, imported: applied, changed: applied > 0, droppedSets, droppedEntries};
 }
 
 function planDocumentSetRestore(value, openedRootIds, availableRootIds, max = DOCUMENT_SET_ENTRY_MAX) {

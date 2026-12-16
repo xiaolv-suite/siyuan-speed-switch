@@ -19,7 +19,7 @@ test("T-7001 settings expose behavior, journal, workbench, shortcut, and sidebar
     await scrollToggle.uncheck();
     await expect(scrollToggle).not.toBeChecked();
     await scrollToggle.check();
-    await expect(behavior.getByText("⌥⇧S")).toBeVisible();
+    await expect(behavior.getByText("⌥⇧R")).toBeVisible();
 
     await settings.locator('.sw-settings__tab[data-panel="panels"]').click();
     const panels = settings.locator('.sw-settings__panel[data-panel="panels"]');

@@ -76,7 +76,7 @@ import {logger} from "./logger";
 import {DIALOG_WIDTH_MIN_PX, DIALOG_WIDTH_MAX_PX, DIALOG_HEIGHT_MIN_PX, DIALOG_HEIGHT_MAX_PX, PANEL_SCALE_MIN, PANEL_SCALE_MAX, THUMB_HEIGHT_MIN_PX, THUMB_HEIGHT_MAX_PX, MOBILE_THUMB_HEIGHT_MIN_PX, MOBILE_THUMB_HEIGHT_MAX_PX, MOBILE_COLUMNS_SINGLE, MOBILE_COLUMNS_DOUBLE, MOBILE_COLUMNS_AUTO, DOCUMENT_SETS_KEY, DOCUMENT_SET_IMPORT_MAX_BYTES, QUICK_ACTIONS_MAX, MRU_KEY, HISTORY_KEY, CLOSED_HISTORY_KEY, PINNED_KEY, FAV_KEY, FAV_GROUPS_KEY, SETTINGS_KEY, QUICK_ACTIONS_KEY, QUICK_ACTIONS_DEFAULTS_KEY, HOME_STATE_KEY, THUMB_CACHE_KEY, FAV_COLLAPSED_KEY, RELATED_SWR_KEY, RSS_READ_KEY, SCHEMA_VERSION_KEY, SNIPPET_RECYCLE_KEY, SNIPPET_GROUPS_KEY, DEFAULT_HOTKEY, SECOND_PANEL_HOTKEY} from "./constants";
 import {formatStorageBytes, buildStorageUsageSummary, kernel38WriteBanner} from "./settings-model";
 import {diffConfigPackGroups, configPackBaselineSignature, normalizeConfigPackImport} from "./config-pack-model";
-import {createDocumentSet, upsertDocumentSet, removeDocumentSet, rollbackDocumentSet, mergeDocumentSets, normalizeDocumentSets, planDocumentSetRestore, summarizeDocumentSetRestore, runDocumentSetRestore, buildDocumentSetRestoreReport, documentSetRestoreReportToMarkdown, orderDocumentSetRestoreEntries, diffDocumentSetVersion} from "./document-sets";
+import {createDocumentSet, upsertDocumentSet, removeDocumentSet, rollbackDocumentSet, mergeDocumentSets, normalizeDocumentSets, planDocumentSetRestore, summarizeDocumentSetRestore, runDocumentSetRestore, buildDocumentSetRestoreReport, documentSetRestoreReportToMarkdown, orderDocumentSetRestoreEntries, diffDocumentSetVersion, DOCUMENT_SET_ENTRY_MAX} from "./document-sets";
 import {mountQuickActionPicker} from "./quick-actions-ui";
 import {appendQuickAction, resolveQuickActionPickerLabels, sanitizeQuickActions} from "./quick-actions";
 import {createDefaultFloatingBallConfig, normalizeFloatingBallConfig, selectFloatingBallFirstLayer, applyFloatingBallPreset, saveFloatingBallPreset, removeFloatingBallPreset, FLOATING_BALL_UI_SURFACES, FLOATING_BALL_ACTION_LIMIT, FLOATING_BALL_FIRST_LAYER_LIMIT, FLOATING_BALL_DIGIT_SLOT_COUNT} from "./floating-ball-model";
@@ -85,7 +85,7 @@ import {FLOATING_BALL_SETTINGS_MAX_BYTES, buildFloatingBallSettingsRows, updateF
 import type {PanelSizeMode, HomeSizeMode, StudioSizeMode} from "./constants";
 import type {ISwSettings, IFavoriteItem, IQuickAction, IQuickActionPickerCandidate, QuickActionSupport, QuickActionTarget, SortBy, QuickActionDisplay, HomePalette, DockDisplay, SidebarLayout} from "./runtime/plugin-types";
 declare module "./document-sets" {
-    export function normalizeDocumentSets(value: unknown, max?: number): {schemaVersion: number; sets: unknown[]; changed: boolean};
+    export function normalizeDocumentSets(value: unknown, max?: number): {schemaVersion: number; sets: unknown[]; changed: boolean; truncated?: boolean; droppedEntries?: number; droppedSets?: number};
     export function createDocumentSet(name: string, entries: unknown[], options?: Record<string, unknown>): any;
     export function orderDocumentSetRestoreEntries(value: unknown): any;
     export function upsertDocumentSet(value: unknown, candidate: unknown, options?: Record<string, unknown>): any;
@@ -211,7 +211,7 @@ export interface SettingsSectionsHost {
     mobileOpenDoc(rootId: string): Promise<boolean>;
     getDocumentSets(): any[];
     currentDocumentSetEntries(): Array<{rootId: string; title: string}>;
-    saveDocumentSet(candidate: unknown): boolean;
+    saveDocumentSet(candidate: unknown): Promise<boolean> | boolean;
     probeDocumentSetEntries(entries: Array<{rootId: string; title: string}>, signal?: AbortSignal): Promise<{available: Array<{rootId: string; title: string}>; missing: Array<{rootId: string; title: string}>; unknown: Array<{rootId: string; title: string}>}>;
     saveDataDebounced(key: string): void;
     // T-6463 存储用量透明化
@@ -1408,7 +1408,9 @@ export function buildSettingsDocumentSets(this: SettingsSectionsHost, ): HTMLEle
                 this.data[DOCUMENT_SETS_KEY] = merged.state;
                 if (merged.changed) this.saveDataDebounced(DOCUMENT_SETS_KEY);
                 render();
-                showMessage(this.i18n.documentSetImportDone);
+                const droppedTotal = (merged.droppedEntries || 0) + (merged.droppedSets || 0);
+                if (droppedTotal > 0) showMessage(this.i18n.documentSetTruncatedNotice.replace("{x}", String(droppedTotal)), 5000, "error");
+                else showMessage(this.i18n.documentSetImportDone);
             } catch (error) {
                 logger.warn("import document sets fail", error);
                 showMessage(this.i18n.documentSetImportFailed);
@@ -1448,7 +1450,7 @@ export function buildSettingsDocumentSets(this: SettingsSectionsHost, ): HTMLEle
                 const title = makeSettingEl("strong");
                 title.textContent = item.name;
                 const meta = makeSettingEl("span");
-                meta.textContent = `${item.entries.length} ${this.i18n.documentSetItems}`;
+                meta.textContent = `${item.entries.length}/${DOCUMENT_SET_ENTRY_MAX} ${this.i18n.documentSetItems}`;
                 if (editingSetId === item.setId) {
                     const edit = makeSettingEl("input");
                     edit.type = "text";
@@ -1727,7 +1729,7 @@ export function buildSettingsDocumentSets(this: SettingsSectionsHost, ): HTMLEle
                 list.appendChild(row);
             });
         };
-        save.addEventListener("click", () => {
+        save.addEventListener("click", async () => {
             const name = input.value.trim();
             const entries = this.currentDocumentSetEntries();
             if (!entries.length) {
@@ -1738,9 +1740,14 @@ export function buildSettingsDocumentSets(this: SettingsSectionsHost, ): HTMLEle
                 input.focus();
                 return;
             }
+            // 超 40 条页签先显式拒绝（createDocumentSet 会截断，必须在构造候选前拦截）。
+            if (entries.length > DOCUMENT_SET_ENTRY_MAX) {
+                showMessage(this.i18n.documentSetTooManyTabs.replace("{max}", String(DOCUMENT_SET_ENTRY_MAX)).replace("{count}", String(entries.length)), undefined, "error");
+                return;
+            }
             const existing = this.getDocumentSets().find((item: any) => item.name === name);
             const candidate = createDocumentSet(name, entries, {setId: existing?.setId});
-            if (this.saveDocumentSet(candidate)) {
+            if (await this.saveDocumentSet(candidate)) {
                 input.value = "";
                 render();
                 showMessage(this.i18n.documentSetSaved);

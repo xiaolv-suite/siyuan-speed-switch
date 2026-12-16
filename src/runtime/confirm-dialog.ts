@@ -33,7 +33,15 @@ export function openAsyncConfirmDialog(message: string, options: ConfirmDialogOp
         });
         dialog.element.classList?.add?.("sw-dialog-host");
         const msgEl = dialog.element.querySelector<HTMLElement>(".sw-dialog-confirm__msg");
-        if (msgEl) msgEl.textContent = message;
+        if (msgEl) {
+            msgEl.id = `sw-confirm-msg-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+            msgEl.textContent = message;
+        }
+        // S-04 可访问性：alertdialog + 描述关联；非危险/危险确认默认焦点都落在「取消」，
+        // 避免 Enter 误确认不可逆动作；Tab 在取消/确定两颗按钮间闭环。
+        dialog.element.setAttribute("role", "alertdialog");
+        dialog.element.setAttribute("aria-modal", "true");
+        if (msgEl) dialog.element.setAttribute("aria-describedby", msgEl.id);
         const btns = dialog.element.querySelectorAll<HTMLButtonElement>(".sw-dialog-confirm__actions button");
         const cancelBtn = btns[0];
         const okBtn = btns[1];
@@ -64,6 +72,15 @@ export function openAsyncConfirmDialog(message: string, options: ConfirmDialogOp
                 e.stopPropagation();
                 finish(false);
                 dialog.destroy();
+                return;
+            }
+            if (e.key === "Tab") {
+                const ring = [cancelBtn, okBtn].filter((btn): btn is HTMLButtonElement => Boolean(btn && !btn.disabled));
+                if (!ring.length) return;
+                e.preventDefault();
+                const current = ring.indexOf(document.activeElement as HTMLButtonElement);
+                const step = e.shiftKey ? -1 : 1;
+                ring[(current + step + ring.length) % ring.length].focus({preventScroll: true});
             }
         }, true);
         cancelBtn?.addEventListener("click", () => {
@@ -74,7 +91,7 @@ export function openAsyncConfirmDialog(message: string, options: ConfirmDialogOp
             finish(true);
             dialog.destroy();
         });
-        okBtn?.focus({preventScroll: true});
+        (cancelBtn || okBtn)?.focus({preventScroll: true});
     });
 }
 

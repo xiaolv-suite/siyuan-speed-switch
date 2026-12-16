@@ -356,7 +356,15 @@ export class StorageSyncRuntime {
             this.saveDataDebounced(CLOSED_HISTORY_KEY);
         }
         const documentSets = normalizeDocumentSets(this.data[DOCUMENT_SETS_KEY]);
-        if (documentSets.changed || this.data[DOCUMENT_SETS_KEY]?.schemaVersion !== documentSets.schemaVersion) {
+        if (documentSets.truncated) {
+            // M-13/SPEED-02：加载发现超限数据只做内存截断并提示一次，不静默回写磁盘覆盖原始数据。
+            logger.warn("document sets exceed limits; truncated in memory only", {droppedEntries: documentSets.droppedEntries, droppedSets: documentSets.droppedSets});
+            this.data[DOCUMENT_SETS_KEY] = {schemaVersion: documentSets.schemaVersion, sets: documentSets.sets};
+            if (!this.docSetTruncationNoticeShown) {
+                this.docSetTruncationNoticeShown = true;
+                showMessage((this.i18n?.documentSetTruncatedNotice || "文档集超出上限，已截断显示（{x} 项未载入，未覆盖磁盘数据）").replace("{x}", String((documentSets.droppedEntries || 0) + (documentSets.droppedSets || 0))));
+            }
+        } else if (documentSets.changed || this.data[DOCUMENT_SETS_KEY]?.schemaVersion !== documentSets.schemaVersion) {
             this.data[DOCUMENT_SETS_KEY] = documentSets;
             this.saveDataDebounced(DOCUMENT_SETS_KEY);
         }
@@ -740,7 +748,7 @@ export class StorageSyncRuntime {
      * 回执已应用范围，不虚报全部成功。settings 深校验走既有 normalizeSettings；
      * documentSets 深校验走既有 normalizeDocumentSets 迁移门禁。
      */
-    public importConfigPack(payload: unknown, options?: {groups?: string[]}): {ok: boolean; reason?: string; applied?: string[]} {
+    public importConfigPack(payload: unknown, options?: {groups?: string[]}): {ok: boolean; reason?: string; applied?: string[]; dropped?: number} {
         const result = normalizeConfigPackImport(payload);
         if (!result.ok) return {ok: false, reason: result.reason};
         const requested = Array.isArray(options?.groups) && options.groups.length > 0
@@ -748,9 +756,11 @@ export class StorageSyncRuntime {
             : ["settings", ...(result.documentSets ? ["documentSets"] : [])];
         const selected = new Set(requested.filter((group) => group === "settings" || group === "documentSets"));
         let dsState: unknown = null;
+        let dropped = 0;
         if (selected.has("documentSets") && result.documentSets) {
             const normalized = normalizeDocumentSets(result.documentSets);
             dsState = {schemaVersion: normalized.schemaVersion, sets: normalized.sets};
+            dropped = (normalized.droppedEntries || 0) + (normalized.droppedSets || 0);
         }
         const applied: string[] = [];
         try {
@@ -767,7 +777,7 @@ export class StorageSyncRuntime {
             logger.warn("config pack apply failed", error);
             return {ok: false, reason: "apply-failed", applied};
         }
-        return {ok: true, applied};
+        return dropped > 0 ? {ok: true, applied, dropped} : {ok: true, applied};
     }
 
     /**

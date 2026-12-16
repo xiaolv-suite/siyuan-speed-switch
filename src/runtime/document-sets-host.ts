@@ -1,6 +1,6 @@
 import {openTab} from "siyuan";
 import {logger} from "../logger";
-import {normalizeDocumentSets, upsertDocumentSet, planDocumentSetRestore, summarizeDocumentSetRestore, runDocumentSetRestore, buildDocumentSetRestoreReport, pickNextDocumentSet, orderDocumentSetRestoreEntries} from "../document-sets";
+import {normalizeDocumentSets, upsertDocumentSet, planDocumentSetRestore, summarizeDocumentSetRestore, runDocumentSetRestore, buildDocumentSetRestoreReport, pickNextDocumentSet, orderDocumentSetRestoreEntries, DOCUMENT_SET_ENTRY_MAX, DOCUMENT_SET_MAX} from "../document-sets";
 import {openDocumentOnDesktop} from "../document-actions";
 import {normalizeFloatingBallConfig, applyFloatingBallPreset} from "../floating-ball-model";
 import {MESSAGE_DEFAULT_MS, DOCUMENT_SET_PROBE_CONCURRENCY, DOCUMENT_SET_PROBE_TIMEOUT_MS, BLOCK_ID_RE, DOCUMENT_SETS_KEY} from "../constants";
@@ -132,6 +132,16 @@ export class DocumentSetsRuntime {
     private async saveDocumentSet(candidate: unknown) {
         if (typeof this.ensureTier2Loaded === "function") await this.ensureTier2Loaded();
         const result = upsertDocumentSet(this.data[DOCUMENT_SETS_KEY], candidate, {now: Date.now()});
+        // M-13/SPEED-02：超 40 条页签或满 24 组时显式拒绝并保留原集，不再静默截断丢数据。
+        if (result.rejected === "entries_limit") {
+            const count = Array.isArray((candidate as {entries?: unknown[]})?.entries) ? (candidate as {entries: unknown[]}).entries.length : 0;
+            showMessage(this.i18n.documentSetTooManyTabs.replace("{max}", String(result.limit || DOCUMENT_SET_ENTRY_MAX)).replace("{count}", String(count)), MESSAGE_DEFAULT_MS, "error");
+            return false;
+        }
+        if (result.rejected === "sets_limit") {
+            showMessage(this.i18n.documentSetTooManySets.replace("{x}", String(result.limit || DOCUMENT_SET_MAX)), MESSAGE_DEFAULT_MS, "error");
+            return false;
+        }
         if (!result.item) return false;
         this.data[DOCUMENT_SETS_KEY] = result.state;
         this.saveDataDebounced(DOCUMENT_SETS_KEY);
@@ -139,7 +149,7 @@ export class DocumentSetsRuntime {
     }
 
     private async probeDocumentSetEntries(entries: Array<{rootId: string; title: string}>, signal?: AbortSignal) {
-        const queue = entries.slice(0, 40);
+        const queue = entries.slice(0, DOCUMENT_SET_ENTRY_MAX);
         const results: Array<"available" | "missing" | "unknown" | null> = new Array(queue.length).fill(null);
         let cursor = 0;
         const worker = async () => {
@@ -170,7 +180,16 @@ export class DocumentSetsRuntime {
                         results[index] = "unknown";
                         continue;
                     }
-                    results[index] = response.ok ? "available" : response.status === 404 ? "missing" : "unknown";
+                    if (!response.ok) {
+                        results[index] = response.status === 404 ? "missing" : "unknown";
+                        continue;
+                    }
+                    // M-14/SPEED-01：getDoc 同样可能 HTTP 200 + 业务 code!==0（token/权限/内核忙）；
+                    // 只有 code===0 才可信：data 存在 → available，明确为空 → missing，其余 → unknown。
+                    let payload: {code?: unknown; data?: unknown} | null = null;
+                    try { payload = await response.json(); } catch { payload = null; }
+                    if (!payload || payload.code !== 0) results[index] = "unknown";
+                    else results[index] = payload.data ? "available" : "missing";
                 } catch (error) {
                     logger.warn("probe document set entry fail", error);
                     results[index] = "unknown";

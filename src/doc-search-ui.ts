@@ -16,6 +16,7 @@ import {openDocumentOnDesktop} from "./document-actions";
 import {DEFAULT_CHILDREN_PREVIEW_LIMIT} from "./hierarchy-nav-model";
 import {applyPreviewFind, clampScrollTop, clearPreviewFind, HIT_CLASS, nextHitIndex} from "./doc-preview-find";
 import {logger} from "./logger";
+import {escapeBlockRefAnchor} from "./util";
 import {createPlatformStatus, mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap} from "./platform-dom";
 import type {DocSearchState} from "./doc-search-state";
 import type {HierarchySnapshot} from "./runtime/hierarchy-nav-host";
@@ -2789,7 +2790,7 @@ const docPreviewRenderContent = function(this: DocSearchUiHost, pane: HTMLElemen
         copyBtn.type = "button";
         copyBtn.className = "sw__doc-preview-act-btn";
         copyBtn.textContent = "复制块引用";
-        copyBtn.addEventListener("click", (): void => copyToClip(`((${currentRootId} "${title}"))`, "已复制块引用代码"));
+        copyBtn.addEventListener("click", (): void => copyToClip(`((${currentRootId} "${escapeBlockRefAnchor(title) || currentRootId}"))`, "已复制块引用代码"));
         const copyLinkBtn = document.createElement("button");
         copyLinkBtn.type = "button";
         copyLinkBtn.className = "sw__doc-preview-act-btn";

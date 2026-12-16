@@ -126,11 +126,13 @@ function planSnippetImport(localSnippets = [], incomingSnippets = [], {
     for (const incoming of validIncoming) {
         const localMatch = incoming.id ? localById.get(incoming.id) : null;
         if (localMatch) {
-            // 本地已有匹配项：更新代码与名称，严格保留本地 enabled 状态与原排序位置
+            // 本地已有匹配项：更新代码与名称，严格保留本地 enabled 状态与原排序位置；
+            // SPEED-03：disabledInPublish 是本地发布安全边界，merge 只允许收紧（外来 true 生效），
+            // 外来省略或 false 一律保留本地值，避免 gist 导入清掉用户“发布时禁用”保护。
             localMatch.name = incoming.name.trim();
             localMatch.content = incoming.content;
             localMatch.type = incoming.type;
-            localMatch.disabledInPublish = Boolean(incoming.disabledInPublish);
+            if (incoming.disabledInPublish === true) localMatch.disabledInPublish = true;
             if (incoming.group) localMatch.group = String(incoming.group);
             updatedCount++;
         } else {

@@ -190,11 +190,13 @@ export const QUICK_ACTIONS_MAX = 12;
 // 侧边栏 dock 的 type（实际注册为 插件名+type）
 export const SIDEBAR_DOCK_TYPE = "sidebar";
 
-// 默认快捷键 Alt+Shift+S。思源的 matchHotKey 对修饰键顺序有要求：⌥ 必须在 ⇧ 之前，
-// 写成 "⇧⌥S" 时永远无法匹配（按键无反应），务必保持 "⌥⇧S" 顺序。
-export const DEFAULT_HOTKEY = "⌥⇧S";
-// 旧版本写入的无法匹配的顺序，需在加载时迁移
+// 默认快捷键 Alt+Shift+R（D5 拍板：⌥⇧S 归还小驴常用“保存当前块”，雷切切换器改用 ⌥⇧R）。
+// 思源的 matchHotKey 对修饰键顺序有要求：⌥ 必须在 ⇧ 之前，写成 "⇧⌥R" 时永远无法匹配。
+export const DEFAULT_HOTKEY = "⌥⇧R";
+// 旧版本写入的无法匹配的顺序（⇧⌥S），以及 D5 前的旧默认值（⌥⇧S）：加载时仅迁移这两种历史默认，
+// 用户显式自定义的其他键位保持原值不变。
 export const LEGACY_HOTKEY = "⇧⌥S";
+export const PREVIOUS_DEFAULT_HOTKEY = "⌥⇧S";
 // 已退役聚合工作台不再占用 Alt+Shift+P 全局快捷键，置为空串释放热键位
 export const SECOND_PANEL_HOTKEY = "";
 

@@ -36,6 +36,7 @@ import {PlatformSurfaceRuntime} from "./runtime/platform-surface-host";
 import {SwitcherDialogRuntime} from "./runtime/switcher-dialog";
 import {MobileSwitcherRuntime} from "./runtime/mobile-switcher-host";
 import {createWorkspacePlanWriteHandlers} from "./runtime/capture-journal-host";
+import {hasDeviceLocalStorage, isDeviceLocalKey, loadWithDeviceLocal, saveWithDeviceLocal} from "./util";
 
 const scopedLvShowMessage = createScopedShowMessage("小驴雷切");
 export {mountPlatformChrome, resolvePlatformSurfaceLabels, PLATFORM_SURFACES} from "./runtime/platform-chrome";
@@ -159,6 +160,26 @@ export class SpeedSwitchPlugin extends Plugin {
         super(options as ConstructorParameters<typeof Plugin>[0]);
         initRuntimeState(this);
         bindRuntimeDomains(this, RUNTIME_DOMAINS);
+    }
+
+    // 设备本地缓存（MRU/打开历史/关闭历史/缩略图）改存 localStorage，不再写入随思源同步的
+    // petal 目录；旧同步文件在首次读取时一次性迁移并清理。其余 key 原样走宿主存储。
+    public async loadData(key: string): Promise<any> {
+        const value = await loadWithDeviceLocal(key, {
+            legacyLoad: (name) => super.loadData(name),
+            legacyRemove: (name) => super.removeData(name),
+        });
+        if (isDeviceLocalKey(key) && hasDeviceLocalStorage() && this.data) this.data[key] = value;
+        return value;
+    }
+
+    public async saveData(key: string, data: any): Promise<any> {
+        const result = await saveWithDeviceLocal(key, data, {
+            legacySave: (name, value) => super.saveData(name, value),
+        });
+        // 设备本地写入成功时不经过宿主 saveData，由插件同步自己的会话缓存以匹配宿主语义。
+        if (result === true && this.data) this.data[key] = data;
+        return result;
     }
 
     public async onload() {

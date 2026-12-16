@@ -270,6 +270,7 @@ export class KernelHostRuntime {
 
     // 拉取已打开的笔记本列表（id + name），用于默认日记笔记本下拉
     private notebooksInFlight: Promise<{notebooks: Array<{id: string, name: string}>, failed: boolean}> | null = null;
+    private lastGoodNotebooks: Array<{id: string, name: string}> = [];
 
     /** EN-wire（EN-04）：最近一次 lsNotebooks 的加密态三字段（id → 加密/已解锁/四态）。 */
     private notebookAccessById = new Map<string, {encrypted?: boolean, unlocked?: boolean, state?: string}>();
@@ -300,9 +301,18 @@ export class KernelHostRuntime {
                 throw new Error(`lsNotebooks HTTP ${response.status}`);
             }
             const json = await response.json();
+            // M-14/SPEED-01：HTTP 200 但业务 code!==0（token 失效/只读/权限/内核忙）或数据结构
+            // 畸形都不得当成「空笔记本列表成功」；保留上次成功结果与加密态留档供后续调用/重试。
+            const rawNotebooks = json && typeof json === "object" && json.code === 0 && Array.isArray(json.data?.notebooks)
+                ? json.data.notebooks
+                : null;
+            if (!rawNotebooks) {
+                logger.warn("load notebooks business fail", json && typeof json === "object" ? json.code : "malformed");
+                return {notebooks: this.lastGoodNotebooks || [], failed: true};
+            }
             // EN-wire（EN-04）：加密态三字段单独留档（不改 T-7185 的 id/name 返回契约），
             // 供默认日记本下拉用共享 annotateNotebookOptions 标灰加密本。
-            const notebooks = (json?.data?.notebooks ?? []) as Array<{id: string, name: string, closed?: number, encrypted?: boolean, unlocked?: boolean, state?: string}>;
+            const notebooks = rawNotebooks as Array<{id: string, name: string, closed?: number, encrypted?: boolean, unlocked?: boolean, state?: string}>;
             const access = new Map<string, {encrypted?: boolean, unlocked?: boolean, state?: string}>();
             for (const nb of notebooks) {
                 if (!nb?.id || nb.closed) continue;
@@ -312,10 +322,11 @@ export class KernelHostRuntime {
             const result = notebooks
                 .filter((nb) => nb && nb.id && !nb.closed)
                 .map((nb) => ({id: nb.id, name: nb.name}));
+            this.lastGoodNotebooks = result;
             return {notebooks: result, failed: false};
         } catch (e) {
             logger.warn("load notebooks fail", e);
-            return {notebooks: [], failed: true};
+            return {notebooks: this.lastGoodNotebooks || [], failed: true};
         } finally {
             window.clearTimeout(timer);
         }

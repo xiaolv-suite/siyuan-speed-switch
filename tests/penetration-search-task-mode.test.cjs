@@ -37,7 +37,7 @@ test("T-7439: SEARCH_MODES 包含 TASK 并且 parsePenetrationQuery 正确识别
 
 test("T-7439: buildTaskSearchSql 与 planPenetrationSearchRequest 生成只读任务 SQL", () => {
     const sql = buildTaskSearchSql("备考", {notebookId: "box123", limit: 30});
-    assert.match(sql, /SELECT id, root_id, content, markdown, updated FROM blocks WHERE type='i' AND subtype='t' AND content LIKE '%备考%' AND box = 'box123' ORDER BY updated DESC LIMIT 30/);
+    assert.match(sql, /SELECT id, root_id, content, markdown, updated FROM blocks WHERE type='i' AND subtype='t' AND content LIKE '%备考%' ESCAPE '\\' AND box = 'box123' ORDER BY updated DESC LIMIT 30/);
 
     const plan = planPenetrationSearchRequest("-复习", {notebookId: "box456"});
     assert.equal(plan.mode, "task");

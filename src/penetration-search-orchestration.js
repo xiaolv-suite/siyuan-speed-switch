@@ -16,13 +16,14 @@ const {
     stripSiYuanInlineMarkup,
 } = require("./penetration-search-model.js");
 
-const MAX_SQL_NEEDLE_LENGTH = 64;
+const MAX_SQL_NEEDLE_LENGTH = 0; // SPEED-04：已取消 64 字静默截断（保留导出兼容旧消费方）
 const DEFAULT_BLOCK_LIMIT = 20;
 const MAX_BLOCK_LIMIT = 40;
 const BLOCK_ID_RE = /^\d{14}-[0-9a-z]+$/i;
 
 /**
  * 安全转义 SQL 字符串字面量：单引号双写、剔除换行/制表符/分号/注释。
+ * SPEED-04：不再静默截断长关键词，避免用户输入被悄悄改变语义。
  *
  * @param {string} value 待转义的原始搜索词
  * @returns {string} 安全的 SQL 字面量内容（不包含外层单引号）
@@ -30,11 +31,18 @@ const BLOCK_ID_RE = /^\d{14}-[0-9a-z]+$/i;
 function escapeSqlLiteral(value) {
     if (typeof value !== "string") return "";
     return value
-        .slice(0, MAX_SQL_NEEDLE_LENGTH)
         .replace(/[\u0000-\u001f\u007f;]/g, " ")
         .replace(/--/g, "")
         .replace(/'/g, "''")
         .trim();
+}
+
+/**
+ * SPEED-04：LIKE 模式转义——先按字面量转义引号/控制符，再转义 \ % _ 三个通配/转义字符，
+ * 配合 `LIKE '...' ESCAPE '\'` 使用，搜索 "100%" / "a_b" 时按字面匹配而非通配全库。
+ */
+function escapeSqlLike(value) {
+    return escapeSqlLiteral(value).replace(/[\\%_]/g, (ch) => "\\" + ch);
 }
 
 /**
@@ -48,7 +56,7 @@ function escapeSqlLiteral(value) {
  * @returns {string} 安全的 SELECT SQL 语句
  */
 function buildBlockSearchSql(needle, options = {}) {
-    const escaped = escapeSqlLiteral(needle);
+    const escaped = escapeSqlLike(needle);
     const limit = Number.isFinite(options.limit) && options.limit > 0
         ? Math.min(Math.floor(options.limit), MAX_BLOCK_LIMIT)
         : DEFAULT_BLOCK_LIMIT;
@@ -59,14 +67,14 @@ function buildBlockSearchSql(needle, options = {}) {
         : "";
 
     // 仅检索正文块（排除纯根文档块 type='d'），按更新时间倒序排序
-    return `SELECT id, root_id, content, type, sub_type, updated FROM blocks WHERE content LIKE '%${escaped}%' AND type NOT IN ('d')${notebookFilter} ORDER BY updated DESC LIMIT ${limit}`;
+    return `SELECT id, root_id, content, type, sub_type, updated FROM blocks WHERE content LIKE '%${escaped}%' ESCAPE '\\' AND type NOT IN ('d')${notebookFilter} ORDER BY updated DESC LIMIT ${limit}`;
 }
 
 /**
  * 构造用于待办任务深入穿透检索的只读 SQL 语句（type='i' AND subtype='t'）。
  */
 function buildTaskSearchSql(needle, options = {}) {
-    const escaped = escapeSqlLiteral(needle);
+    const escaped = escapeSqlLike(needle);
     const limit = Number.isFinite(options.limit) && options.limit > 0
         ? Math.min(Math.floor(options.limit), MAX_BLOCK_LIMIT)
         : DEFAULT_BLOCK_LIMIT;
@@ -76,7 +84,7 @@ function buildTaskSearchSql(needle, options = {}) {
         ? ` AND box = '${escapeSqlLiteral(cleanNotebookId)}'`
         : "";
 
-    const contentFilter = escaped ? ` AND content LIKE '%${escaped}%'` : "";
+    const contentFilter = escaped ? ` AND content LIKE '%${escaped}%' ESCAPE '\\'` : "";
     return `SELECT id, root_id, content, markdown, updated FROM blocks WHERE type='i' AND subtype='t'${contentFilter}${notebookFilter} ORDER BY updated DESC LIMIT ${limit}`;
 }
 
@@ -467,6 +475,7 @@ module.exports = {
     DEFAULT_BLOCK_LIMIT,
     MAX_BLOCK_LIMIT,
     escapeSqlLiteral,
+    escapeSqlLike,
     buildBlockSearchSql,
     buildTaskSearchSql,
     planPenetrationSearchRequest,

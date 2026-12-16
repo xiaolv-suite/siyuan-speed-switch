@@ -10,7 +10,7 @@ import {formatShortcutForPlatform} from "../action-palette-model.js";
 import {createPlatformKbd, createPlatformSegmented, mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap, mountPlatformDialogMobileClose} from "../platform-dom";
 import {normalizeSettings, normalizeSnippetGistSettings, resolvePanelSize} from "../settings-model";
 import {readGistSecretFromHost, saveGistSecretToHost} from "../gist-secrets";
-import {DIALOG_WIDTH_MIN_PX, DIALOG_WIDTH_MAX_PX, DIALOG_HEIGHT_MIN_PX, DIALOG_HEIGHT_MAX_PX, THUMB_HEIGHT_MIN_PX, THUMB_HEIGHT_MAX_PX, MOBILE_THUMB_HEIGHT_MIN_PX, MOBILE_THUMB_HEIGHT_MAX_PX, COLUMNS_MIN, COLUMNS_MAX, MOBILE_COLUMNS_MIN, MOBILE_COLUMNS_MAX, SETTINGS_KEY, QUICK_ACTIONS_KEY, QUICK_ACTIONS_MAX, DEFAULT_HOTKEY, LEGACY_HOTKEY, PANEL_SCALE_MIN, PANEL_SCALE_MAX, PANEL_SIZE_MIN_PX, SETTINGS_PANEL_SCALE, PLUGIN_VERSION_BADGE} from "../constants";
+import {DIALOG_WIDTH_MIN_PX, DIALOG_WIDTH_MAX_PX, DIALOG_HEIGHT_MIN_PX, DIALOG_HEIGHT_MAX_PX, THUMB_HEIGHT_MIN_PX, THUMB_HEIGHT_MAX_PX, MOBILE_THUMB_HEIGHT_MIN_PX, MOBILE_THUMB_HEIGHT_MAX_PX, COLUMNS_MIN, COLUMNS_MAX, MOBILE_COLUMNS_MIN, MOBILE_COLUMNS_MAX, SETTINGS_KEY, QUICK_ACTIONS_KEY, QUICK_ACTIONS_MAX, DEFAULT_HOTKEY, LEGACY_HOTKEY, PREVIOUS_DEFAULT_HOTKEY, PANEL_SCALE_MIN, PANEL_SCALE_MAX, PANEL_SIZE_MIN_PX, SETTINGS_PANEL_SCALE, PLUGIN_VERSION_BADGE} from "../constants";
 import {getSiyuan} from "../types";
 import {type PlatformSurface, type PlatformSurfaceContext, SORT_BY_LIST, DEFAULT_SETTINGS, DOCK_DISPLAY_LIST, SIDEBAR_LAYOUT_LIST, type ISwSettings, type ISpeedSwitchHost} from "./plugin-types";
 import {lvSurfaceStack} from "../libs/lv-notice-kit";
@@ -56,8 +56,8 @@ export class SettingsHostRuntime {
         return true;
     }
 
-    // 旧版本默认快捷键 "⇧⌥S" 无法被思源热键匹配命中，且可能已持久化到快捷键配置中，
-    // 加载时将其修正为可匹配的 "⌥⇧S"（组合键不变，仍是 Alt+Shift+S）
+    // D5：切换器默认键位改为 ⌥⇧R（⌥⇧S 归还常用“保存当前块”）。加载时仅把历史默认值
+    // （旧不可匹配顺序 ⇧⌥S 与 D5 前默认 ⌥⇧S）迁移到新默认并提示一次；用户自定义的其他键位原样保留。
     // OPT-09：同时清空旧版持久化的 secondPanel:"⌥⇧P"——工作台已退役，热键位归还
     // 思源原生命令面板；只清历史默认值，不覆盖用户自绑键。
     private fixLegacyHotkey() {
@@ -65,14 +65,19 @@ export class SettingsHostRuntime {
             const siyuan = getSiyuan();
             const pluginKeymap = siyuan?.config?.keymap?.plugin?.[this.name];
             const keymapItem = pluginKeymap?.switchTabs;
-            if (keymapItem && keymapItem.custom === LEGACY_HOTKEY) {
+            let switcherMigrated = false;
+            if (keymapItem && (keymapItem.custom === LEGACY_HOTKEY || keymapItem.custom === PREVIOUS_DEFAULT_HOTKEY)) {
                 keymapItem.custom = DEFAULT_HOTKEY;
+                switcherMigrated = true;
             }
             const secondPanelItem = pluginKeymap?.secondPanel;
             const secondPanelCustom = typeof secondPanelItem?.custom === "string" ? secondPanelItem.custom.trim() : "";
             if (secondPanelItem && secondPanelCustom && LEGACY_SECOND_PANEL_HOTKEYS.includes(secondPanelCustom)) {
                 secondPanelItem.custom = "";
                 logger.warn("cleared legacy secondPanel hotkey hijacking the command palette");
+            }
+            if (switcherMigrated && this.i18n && typeof this.i18n.hotkeyChangedNotice === "string" && this.i18n.hotkeyChangedNotice) {
+                showMessage(this.i18n.hotkeyChangedNotice.replace("{x}", DEFAULT_HOTKEY));
             }
         } catch (e) {
             // 配置不可用时忽略，默认值本身已是正确顺序

@@ -26,6 +26,11 @@ import type {HierarchySnapshot} from "./hierarchy-nav-host";
 
 declare module "../util" {
     // 使 TS 仍能从 ./util.js 拿到函数签名；运行时 import.js 走 Node CJS
+    export function isDeviceLocalKey(key: string): boolean;
+    export function hasDeviceLocalStorage(): boolean;
+    export function loadWithDeviceLocal(key: string, hooks: {legacyLoad: (key: string) => Promise<any>; legacyRemove?: (key: string) => Promise<any>}): Promise<any>;
+    export function saveWithDeviceLocal(key: string, data: any, hooks: {legacySave: (key: string, data: any) => Promise<any>}): Promise<any>;
+    export function escapeBlockRefAnchor(title: unknown): string;
     export function clampNum(value: unknown, min: number, max: number, fallback: number): number;
     export function stableSortBy<T>(arr: T[], keyFn: (item: T) => string | number): T[];
     export function normalizeSortBy(value: unknown, allowed: readonly string[], fallback: string): string;
@@ -138,7 +143,7 @@ declare module "../settings-model" {
     export function resolvePanelSize(settings: {panelSizeMode?: string; panelScale?: number; dialogWidth?: number; dialogHeight?: number} | null | undefined, viewport: {width: number; height: number; minWidth?: number; minHeight?: number}): {width: number; height: number};
 }
 declare module "../document-sets" {
-    export function normalizeDocumentSets(value: unknown, max?: number): {schemaVersion: number; sets: unknown[]; changed: boolean};
+    export function normalizeDocumentSets(value: unknown, max?: number): {schemaVersion: number; sets: unknown[]; changed: boolean; truncated?: boolean; droppedEntries?: number; droppedSets?: number};
     export function createDocumentSet(name: string, entries: unknown[], options?: Record<string, unknown>): any;
     export function orderDocumentSetRestoreEntries(value: unknown): Array<{rootId: string; title?: string; index?: number; active?: boolean}>;
     export function upsertDocumentSet(value: unknown, candidate: unknown, options?: Record<string, unknown>): any;
@@ -745,6 +750,7 @@ export interface ISpeedSwitchHost extends Plugin {
     storageSchemaDowngradeFrom: number | null;
     dataChangeReloadInFlight: boolean;
     dataChangeReloadQueued: boolean;
+    docSetTruncationNoticeShown: boolean;
     activeAgentSearchControllers: Set<AbortController>;
     activeDocumentSetRestoreControllers: Set<AbortController>;
     recentPaletteActions: string[];

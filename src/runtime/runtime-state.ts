@@ -29,6 +29,7 @@ export function initRuntimeState(host: ISpeedSwitchHost): void {
     if (host.pendingSchemaStamp === undefined) host.pendingSchemaStamp = false;
     if (host.dataChangeReloadInFlight === undefined) host.dataChangeReloadInFlight = false;
     if (host.dataChangeReloadQueued === undefined) host.dataChangeReloadQueued = false;
+    if (host.docSetTruncationNoticeShown === undefined) host.docSetTruncationNoticeShown = false;
     if (host.activeAgentSearchControllers === undefined) host.activeAgentSearchControllers = new Set<AbortController>();
     if (host.activeDocumentSetRestoreControllers === undefined) host.activeDocumentSetRestoreControllers = new Set<AbortController>();
     if (host.recentPaletteActions === undefined) host.recentPaletteActions = [];
