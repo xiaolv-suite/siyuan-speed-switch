@@ -680,6 +680,18 @@ test("search model: accepts desktop and MobileTabs metadata aliases", () => {
     assert.deepEqual(desktop, {rootId: ROOT_A, notebook: "box-a", path: "box-a/docs/a.sy"});
 });
 
+test("search model: loaded desktop tab Protyle metadata feeds opened-document path scope", () => {
+    const tab = {
+        id: "tab-loaded",
+        model: {editor: {protyle: {notebookId: "box-a", path: "/docs/a.sy", block: {rootID: ROOT_A}}}},
+    };
+    assert.deepEqual(buildOpenedDocumentScope(tab), {rootId: ROOT_A, notebook: "box-a", path: "box-a/docs/a.sy"});
+    assert.equal(resolveSearchNotebookId(tab), "box-a");
+    // Protyle 挂载在 model.protyle 的兼容路径同样生效
+    const direct = {model: {protyle: {notebookId: "box-b", path: "/nested/b.sy", block: {rootId: ROOT_B}}}};
+    assert.deepEqual(buildOpenedDocumentScope(direct), {rootId: ROOT_B, notebook: "box-b", path: "box-b/nested/b.sy"});
+});
+
 test("search model: plans bounded opened-document requests without duplicates", () => {
     const tabs = [
         {rootId: ROOT_A, notebookId: "box-a", path: "box-a/docs/a.sy"},

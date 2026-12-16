@@ -23,12 +23,16 @@ const SRC = path.join(ROOT, "src");
 const readSource = (relative) => fs.readFileSync(path.join(ROOT, relative), "utf8");
 
 const originalLoad = Module._load;
+let hotkeyPatchCalls = [];
 const siyuanStub = {
     Plugin: class {},
     Dialog: class {},
     Menu: class {},
     showMessage: () => {},
-    fetchSyncPost: async () => ({}),
+    fetchSyncPost: async (url, payload) => {
+        hotkeyPatchCalls.push({url, payload: JSON.parse(JSON.stringify(payload || {}))});
+        return {code: 0};
+    },
     getAllTabs: () => [],
     getActiveTab: () => undefined,
     openTab: async () => {},
@@ -108,7 +112,7 @@ test("OPT-09 A: 生产模块图 ≤145，领域重导出垫片不再占名额", 
 });
 
 // ---------- B. 遗留 secondPanel 快捷键 ----------
-test("OPT-09 B: 旧版 secondPanel:⌥⇧P 被清空且不覆盖用户自绑键", () => {
+test("OPT-09 B: 旧版 secondPanel:⌥⇧P 被清空且不覆盖用户自绑键", async () => {
     const pluginName = "siyuan-speed-switch";
     const makeHost = () => Object.create(captured.settings.SettingsHostRuntime.prototype);
     const installSiyuan = (custom, switchCustom = "⇧⌥S") => {
@@ -118,37 +122,69 @@ test("OPT-09 B: 旧版 secondPanel:⌥⇧P 被清空且不覆盖用户自绑键"
     };
     try {
         // 场景 1：旧版持久化的 ⌥⇧P 必须清空，同时旧 switchTabs 顺序仍迁移到 D5 新默认 ⌥⇧R
+        hotkeyPatchCalls = [];
         installSiyuan("⌥⇧P");
         const host = makeHost();
         host.name = pluginName;
-        host.fixLegacyHotkey();
+        await host.fixLegacyHotkey();
         const keymap = global.window.siyuan.config.keymap.plugin[pluginName];
         assert.equal(keymap.secondPanel.custom, "", "legacy secondPanel hotkey must be released to the command palette");
         assert.equal(keymap.switchTabs.custom, "⌥⇧R", "legacy switchTabs order migration must move to the new default");
+        assert.equal(keymap.switchTabs.default, "⌥⇧R", "migrated default must match the D5 new default");
+        assert.equal(hotkeyPatchCalls.length, 1, "legacy migration must persist via /api/setting/patch");
+        assert.equal(hotkeyPatchCalls[0].url, "/api/setting/patch");
+        const patch = hotkeyPatchCalls[0].payload.keymap.plugin[pluginName];
+        assert.equal(patch.switchTabs.custom, "⌥⇧R", "persisted keymap must carry migrated switcher hotkey");
+        assert.equal(patch.switchTabs.default, "⌥⇧R");
+        assert.equal(patch.secondPanel.custom, "", "persisted keymap must release legacy secondPanel hotkey");
 
         // 场景 1b（D5）：旧默认 ⌥⇧S 迁移到 ⌥⇧R，把 ⌥⇧S 归还常用“保存当前块”
+        hotkeyPatchCalls = [];
         installSiyuan("⌥⇧P", "⌥⇧S");
         const d5Host = makeHost();
         d5Host.name = pluginName;
-        d5Host.fixLegacyHotkey();
+        await d5Host.fixLegacyHotkey();
         assert.equal(global.window.siyuan.config.keymap.plugin[pluginName].switchTabs.custom, "⌥⇧R",
             "previous default ⌥⇧S must migrate to the new switcher default");
+        assert.equal(hotkeyPatchCalls.length, 1, "D5 previous-default migration must persist via /api/setting/patch");
+        assert.equal(hotkeyPatchCalls[0].payload.keymap.plugin[pluginName].switchTabs.custom, "⌥⇧R");
 
         // 场景 2：用户自绑的其他组合键保持不动（含 secondPanel 与 switchTabs 自定义键）
+        hotkeyPatchCalls = [];
         installSiyuan("⌥⇧Y", "⌥⇧T");
         const customHost = makeHost();
         customHost.name = pluginName;
-        customHost.fixLegacyHotkey();
+        await customHost.fixLegacyHotkey();
         assert.equal(global.window.siyuan.config.keymap.plugin[pluginName].secondPanel.custom, "⌥⇧Y",
             "non-legacy user bindings must be preserved");
         assert.equal(global.window.siyuan.config.keymap.plugin[pluginName].switchTabs.custom, "⌥⇧T",
             "user-customized switcher hotkey must be preserved");
+        assert.equal(hotkeyPatchCalls.length, 0, "preserved user bindings must not trigger keymap writes");
+
+        // 场景 2b：只清 legacy secondPanel 时持久化补丁不得覆盖用户自定义的切换器键位
+        hotkeyPatchCalls = [];
+        installSiyuan("⌥⇧P", "⌥⇧T");
+        const mixedHost = makeHost();
+        mixedHost.name = pluginName;
+        await mixedHost.fixLegacyHotkey();
+        assert.equal(global.window.siyuan.config.keymap.plugin[pluginName].switchTabs.custom, "⌥⇧T",
+            "custom switcher hotkey must survive secondPanel-only migration");
+        assert.equal(hotkeyPatchCalls.length, 1);
+        assert.equal(hotkeyPatchCalls[0].payload.keymap.plugin[pluginName].secondPanel.custom, "");
+        assert.equal(hotkeyPatchCalls[0].payload.keymap.plugin[pluginName].switchTabs, undefined,
+            "secondPanel-only patch must not rewrite the user's switcher keymap entry");
 
         // 场景 3：空/缺失配置不抛错
+        hotkeyPatchCalls = [];
         global.window = {siyuan: {}};
         const bareHost = makeHost();
         bareHost.name = pluginName;
-        assert.doesNotThrow(() => bareHost.fixLegacyHotkey());
+        await assert.doesNotReject(async () => { await bareHost.fixLegacyHotkey(); });
+        assert.equal(hotkeyPatchCalls.length, 0, "bare config must not write keymap");
+
+        const lifecycleSource = readSource("src/runtime/lifecycle-commands.ts");
+        assert.match(lifecycleSource, /await this\.fixLegacyHotkey\(\);/,
+            "onload must await the persisted migration before SiYuan refreshes settings from kernel");
     } finally {
         delete global.window;
     }

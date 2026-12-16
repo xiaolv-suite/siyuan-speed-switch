@@ -864,3 +864,21 @@
         }
     }
 }
+
+// topic#116 RC：390 移动卡片（含第 3 张及以后的长标题卡片）原 nowrap 单行省略时
+// scrollWidth 仍大于 clientWidth 造成标题横向溢出观感；移动卡片改为两行截断并允许
+// 任意断词，标题高度受控在两个行高内（`.sw__meta` 46px 最小高度可容纳），
+// 浅/深主题一致。桌面宽卡保持单行受控高度（F5 titleNotGiant rect<=32）。
+.speed-switch .sw__mobile-card .sw__meta .sw__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: normal;
+    text-overflow: ellipsis;
+}

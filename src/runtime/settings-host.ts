@@ -1,4 +1,4 @@
-import {Dialog} from "siyuan";
+import {Dialog, fetchSyncPost} from "siyuan";
 import {logger} from "../logger";
 import {clampNum, normalizeSortBy} from "../util";
 import {sanitizeQuickActions} from "../quick-actions";
@@ -60,7 +60,7 @@ export class SettingsHostRuntime {
     // （旧不可匹配顺序 ⇧⌥S 与 D5 前默认 ⌥⇧S）迁移到新默认并提示一次；用户自定义的其他键位原样保留。
     // OPT-09：同时清空旧版持久化的 secondPanel:"⌥⇧P"——工作台已退役，热键位归还
     // 思源原生命令面板；只清历史默认值，不覆盖用户自绑键。
-    private fixLegacyHotkey() {
+    private async fixLegacyHotkey() {
         try {
             const siyuan = getSiyuan();
             const pluginKeymap = siyuan?.config?.keymap?.plugin?.[this.name];
@@ -68,16 +68,37 @@ export class SettingsHostRuntime {
             let switcherMigrated = false;
             if (keymapItem && (keymapItem.custom === LEGACY_HOTKEY || keymapItem.custom === PREVIOUS_DEFAULT_HOTKEY)) {
                 keymapItem.custom = DEFAULT_HOTKEY;
+                keymapItem.default = DEFAULT_HOTKEY;
                 switcherMigrated = true;
             }
             const secondPanelItem = pluginKeymap?.secondPanel;
             const secondPanelCustom = typeof secondPanelItem?.custom === "string" ? secondPanelItem.custom.trim() : "";
+            let secondPanelCleared = false;
             if (secondPanelItem && secondPanelCustom && LEGACY_SECOND_PANEL_HOTKEYS.includes(secondPanelCustom)) {
                 secondPanelItem.custom = "";
+                secondPanelCleared = true;
                 logger.warn("cleared legacy secondPanel hotkey hijacking the command palette");
             }
             if (switcherMigrated && this.i18n && typeof this.i18n.hotkeyChangedNotice === "string" && this.i18n.hotkeyChangedNotice) {
                 showMessage(this.i18n.hotkeyChangedNotice.replace("{x}", DEFAULT_HOTKEY));
+            }
+            // 思源启动完成后会调用 refreshSettingConfig() 从内核重拉 /api/setting/getSection 并整体
+            // 替换 window.siyuan.config.keymap（setConf/reload 同理）。只改内存会被内核里旧默认值
+            // 覆盖回去：D5/OPT-09 迁移必须同时通过官方设置接口落盘，重启/刷新后才保持新键位。
+            if ((switcherMigrated || secondPanelCleared) && siyuan?.config?.keymap && typeof fetchSyncPost === "function") {
+                const pluginPatch: Record<string, unknown> = {};
+                if (switcherMigrated) pluginPatch.switchTabs = JSON.parse(JSON.stringify(keymapItem));
+                if (secondPanelCleared) pluginPatch.secondPanel = JSON.parse(JSON.stringify(secondPanelItem));
+                const keymapPatch = {plugin: {[this.name]: pluginPatch}};
+                try {
+                    const postSettingPatch = fetchSyncPost as unknown as (url: string, data?: unknown) => Promise<{code?: number} | null>;
+                    const res = await postSettingPatch("/api/setting/patch", {keymap: keymapPatch});
+                    if (res && typeof res === "object" && typeof res.code === "number" && res.code !== 0) {
+                        logger.warn("persist legacy hotkey migration fail", res.code);
+                    }
+                } catch (e) {
+                    logger.warn("persist legacy hotkey migration fail", e);
+                }
             }
         } catch (e) {
             // 配置不可用时忽略，默认值本身已是正确顺序

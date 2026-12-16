@@ -1277,14 +1277,22 @@ function buildOpenedDocumentScope(tab) {
     }
     const current = source.current && typeof source.current === "object" ? source.current : {};
     const model = source.model && typeof source.model === "object" ? source.model : {};
+    // 桌面已加载页签的文档元数据挂在 Editor → Protyle（model.editor.protyle.path/notebookId/block.rootID）；
+    // 普通侧栏/恢复页签没有 tab.path 或 headElement data-initdata，不读该层则宽卡路径摘要恒为空。
+    const editor = model.editor && typeof model.editor === "object" ? model.editor : {};
+    const loadedProtyle = editor.protyle && typeof editor.protyle === "object"
+        ? editor.protyle
+        : (model.protyle && typeof model.protyle === "object" ? model.protyle : {});
+    const loadedBlock = loadedProtyle.block && typeof loadedProtyle.block === "object" ? loadedProtyle.block : {};
     const rootId = normalizeText(
         source.rootId || source.rootID || source.documentId || current.rootID || current.rootId
+        || loadedBlock.rootID || loadedBlock.rootId || editor.block?.rootID || editor.block?.rootId
         || initData?.rootId || initData?.rootID || "", MAX_PATH_LENGTH);
     if (!BLOCK_ID_RE.test(rootId)) return null;
     const notebook = resolveSearchNotebookId(source, current, model, initData);
     const rawPath = normalizeText(
         source.path || source.hPath || current.path || current.hPath || model.path || model.hPath
-        || initData?.path || initData?.hPath || "", MAX_PATH_LENGTH).replace(/\\/g, "/");
+        || loadedProtyle.path || loadedProtyle.hPath || initData?.path || initData?.hPath || "", MAX_PATH_LENGTH).replace(/\\/g, "/");
     const pathParts = rawPath.split("/").filter(Boolean);
     if (pathParts[0] === notebook) pathParts.shift();
     const docPath = pathParts.join("/") || `${rootId}.sy`;
@@ -1335,14 +1343,20 @@ function resolveSearchNotebookId(tab, currentOverride, modelOverride, initDataOv
             initData = null;
         }
     }
+    const editor = model.editor && typeof model.editor === "object" ? model.editor : {};
+    const loadedProtyle = editor.protyle && typeof editor.protyle === "object"
+        ? editor.protyle
+        : (model.protyle && typeof model.protyle === "object" ? model.protyle : {});
     const explicit = firstText(
         source.notebookId, source.notebookID, source.notebook_id, source.box,
         current.notebookID, current.notebookId, current.notebook_id, current.box,
         model.notebookID, model.notebookId, model.notebook_id, model.box,
+        loadedProtyle.notebookId, loadedProtyle.notebookID, loadedProtyle.notebook_id, loadedProtyle.box,
         initData?.notebookId, initData?.notebookID, initData?.notebook_id, initData?.box,
     );
     if (explicit) return explicit;
-    const rawPath = firstText(source.path, source.hPath, current.path, current.hPath, model.path, model.hPath, initData?.path, initData?.hPath)
+    const rawPath = firstText(source.path, source.hPath, current.path, current.hPath, model.path, model.hPath,
+        loadedProtyle.path, loadedProtyle.hPath, initData?.path, initData?.hPath)
         .replace(/\\/g, "/").replace(/^\/+/, "");
     const pathNotebook = rawPath.split("/", 1)[0] || "";
     return isSafeSearchBoxId(pathNotebook) ? pathNotebook : "";

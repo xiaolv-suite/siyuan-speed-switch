@@ -5,7 +5,7 @@
     "kernelVersion": "3.8.8",
     "retrievedAt": "2026-11-10",
     "note": "上游契约快照的有端子集；由 scripts/gen-api-contract.cjs 生成，勿手改。运行时真值以 docs/kernel-api-smoke-*.md 实测为准。",
-    "subsetSha256": "46c5ca609fb860dd0f72d492a655f2f71bfb9de716568f20344724a44715e6eb"
+    "subsetSha256": "2b899c50aeec304c5201542d7c5cc0aa2949db59952a8e6560b7d678b9e672b0"
   },
   "nonKernel": [
     {
@@ -2945,6 +2945,122 @@
             },
             "pageCount": {
               "kind": "integer"
+            }
+          }
+        }
+      }
+    },
+    {
+      "path": "/api/setting/patch",
+      "usedBy": [
+        "src/runtime/settings-host.ts:95"
+      ],
+      "method": "POST",
+      "handler": "patchSetting",
+      "body": "json",
+      "request": {
+        "required": [],
+        "properties": {
+          "ai": {
+            "type": "SettingAIInput|null",
+            "required": false
+          },
+          "appearance": {
+            "type": "SettingAppearanceInput|null",
+            "required": false
+          },
+          "bazaar": {
+            "type": "SettingBazaarInput|null",
+            "required": false
+          },
+          "editor": {
+            "type": "SettingEditorInput|null",
+            "required": false
+          },
+          "export": {
+            "type": "SettingExportInput|null",
+            "required": false
+          },
+          "fileTree": {
+            "type": "SettingFileTreeInput|null",
+            "required": false
+          },
+          "flashcard": {
+            "type": "SettingFlashcardInput|null",
+            "required": false
+          },
+          "keymap": {
+            "type": "object",
+            "required": false
+          },
+          "ocr": {
+            "type": "SettingOCRInput|null",
+            "required": false
+          },
+          "publish": {
+            "type": "SettingPublishInput|null",
+            "required": false
+          },
+          "repo": {
+            "type": "PatchRepoSettingInput|null",
+            "required": false
+          },
+          "search": {
+            "type": "SettingSearchInput|null",
+            "required": false
+          },
+          "secrets": {
+            "type": "SettingSecretsInput|null",
+            "required": false
+          },
+          "snippet": {
+            "type": "SettingSnptInput|null",
+            "required": false
+          },
+          "sync": {
+            "type": "PatchSyncSettingInput|null",
+            "required": false
+          },
+          "system": {
+            "type": "PatchSystemSettingInput|null",
+            "required": false
+          },
+          "variables": {
+            "type": "SettingVariablesInput|null",
+            "required": false
+          }
+        }
+      },
+      "response": {
+        "successRequired": [
+          "code",
+          "data",
+          "msg"
+        ],
+        "successTopFields": [
+          "code",
+          "data",
+          "msg"
+        ],
+        "errorCodes": [
+          -1
+        ],
+        "data": {
+          "kind": "object",
+          "fields": [
+            "issues"
+          ],
+          "props": {
+            "issues": {
+              "kind": "array",
+              "item": {
+                "kind": "object",
+                "fields": [
+                  "field",
+                  "message",
+                  "severity"
+                ]
+              }
             }
           }
         }

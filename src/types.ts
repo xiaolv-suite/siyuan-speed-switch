@@ -60,6 +60,7 @@ export interface ISiyuanLayout {
 // ── 思源配置（keymap/uiLayout/ai） ──
 export interface ISiyuanKeymapEntry {
     custom?: string;
+    default?: string;
 }
 
 export interface ISiyuanKeymap {

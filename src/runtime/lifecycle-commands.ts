@@ -86,7 +86,8 @@ export class LifecycleCommandsRuntime {
         // 尽早注入卡片按钮图标：官方 sprite 为异步注入，首帧渲染的三按钮可能引用到空 symbol
         this.addIcons(CARD_ICON_SPRITE);
 
-        this.fixLegacyHotkey();
+        // 迁移结果需要等待宿主设置接口落盘完成，避免启动后 refreshSettingConfig() 用旧内核配置覆盖内存值。
+        await this.fixLegacyHotkey();
         await this.initPersistentData();
         // EN-wire（EN-01）：注册本仓只读体检项——存储 schema 与文档集规模，
         // 只报计数/状态，不含文档标题与正文，可安全导出。

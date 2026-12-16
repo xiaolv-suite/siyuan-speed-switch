@@ -178,6 +178,19 @@ test("UI 宽卡: 缩略图缩放封顶 + 显式 2 列横向宽卡/路径摘要�
     assert.match(css, /\.sw__card \.sw__card-path\s*\{[\s\S]*?display:\s*block/);
 });
 
+test("UI 移动卡片: 长标题两行截断不横向溢出（390 浅/深一致）", () => {
+    const css = readSourceFile("src/styles/_13-doc-tree.scss");
+    const mobileTitle = css.match(/\.speed-switch \.sw__mobile-card \.sw__meta \.sw__title\s*\{([\s\S]*?)\}/);
+    assert.ok(mobileTitle, "390 移动卡片必须存在受控标题规则");
+    assert.match(mobileTitle[1], /-webkit-line-clamp:\s*2\b/, "移动卡片标题限制两行");
+    assert.match(mobileTitle[1], /white-space:\s*normal\b/, "长标题必须换行而非单行溢出");
+    assert.match(mobileTitle[1], /overflow-wrap:\s*anywhere\b/, "超长连续字符也不得撑破标题宽度");
+    assert.match(mobileTitle[1], /overflow:\s*hidden\b/, "超出两行由受控截断隐藏");
+    assert.match(mobileTitle[1], /text-overflow:\s*ellipsis\b/, "截断保留省略号");
+    // 桌面宽卡规则保持单行高度受控（F5 titleNotGiant <=32），不被移动端多行规则影响
+    assert.match(css, /\.sw__grid--wide-cards[\s\S]*?\.sw__card \.sw__card-path\s*\{[\s\S]*?display:\s*block/);
+});
+
 test("S-01/S-04: 结果卡命中标签去重 + 确认框安全默认焦点/Tab 闭环/alertdialog", () => {
     const zh = require("../src/i18n/zh-CN.json");
     const en = require("../src/i18n/en.json");
