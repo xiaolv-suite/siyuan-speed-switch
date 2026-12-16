@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.19** ｜ 最近正式版：v2026.12.19（2026-12-16） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.20** ｜ 最近正式版：v2026.12.20（2026-12-16） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.19-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.20-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,7 +25,15 @@
 
 ---
 
-## 本次更新（v2026.12.19 · 2026-12-16）
+## 本次更新（v2026.12.20 · 2026-12-16）
+
+> 单仓热修（其余七仓保持 `2026.12.19`）：修复桌面显式 2 列宽卡在长文档下，缩略图未缩放布局高度把卡片撑成数百像素空白大卡的问题。
+
+- **宽卡缩略图固定高度**：`.sw__grid--wide-cards .sw__card .sw__thumb` 由 `height: auto` 改为固定 `112px`（`height/min-height/max-height` 均为 `112px`），800px 文档克隆仅 `transform` 视觉缩放，不再撑高卡片；1440 宽静态夹具卡片高度由约 1530px 收敛为 114px（含 2px 边框），右侧标题/路径保持居中，普通列数与 390 移动卡规则不变。
+- **回归测试**：`tests/wave2-speed-20261216.test.cjs` 锁定宽卡 thumb 固定高度且不得回退为 `height: auto`，Chromium 静态 DOM 长文档夹具验证卡片高度受控。
+- **门禁**：`tsc --noEmit` 0、`webpack --mode production` PASS、`check:bundle` PASS（360,191 B gzip ≤ ratchet 367,728 B，余 7,537 B）、`siyuan-compatibility-probe` plain Node PASS、`quality:audit` / `integration:audit` / `desktop:acceptance` 全过、全量 `tests/run-tests.cjs` 通过；Linux CI 实测后须回填 readiness 与 sidecar 发行哈希。
+
+## 上一版更新（v2026.12.19 · 2026-12-16）
 
 > 承接 v2026.12.18，八仓统一 `2026.12.19`。本版完成波次 2 稳定性修复（笔记本/文档集失败可见、文档集超限拒绝、设备本地缓存、D5 默认键 `⌥⇧R`、脏细节加固）、桌面 1440 宽卡巨型标题修复与罗盘 D4 同步。
 
@@ -260,10 +268,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.19`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.20`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.19`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.20`

@@ -4,6 +4,14 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.20（2026-12-16）
+
+> 单仓热修（其余七仓保持 `2026.12.19`）：修复桌面显式 2 列宽卡在长文档下缩略图内容把卡片撑成数百像素空白大卡的问题。
+
+- **宽卡缩略图固定高度**：`.sw__grid--wide-cards .sw__card .sw__thumb` 由 `height: auto` 改为固定 `112px`（`height/min-height/max-height` 均为 `112px`），800px 文档克隆仅 `transform` 视觉缩放、不再以未缩放布局高度撑高卡片；长文档在 1440 宽静态夹具下卡片由约 1530px 收敛为 114px（含 2px 边框），右侧标题/路径保持居中，普通列数与 390 移动卡规则不变。
+- **回归测试**：`tests/wave2-speed-20261216.test.cjs` 锁定宽卡 thumb 固定高度且不得回退为 `height: auto`；另以 Chromium 静态 DOM 长文档夹具验证卡片高度受控。
+- **门禁**：`tsc --noEmit` 0、`webpack --mode production` PASS、`check:bundle` PASS（360,191 B gzip ≤ ratchet 367,728 B，余 7,537 B）、`siyuan-compatibility-probe` plain Node PASS、`quality:audit` / `integration:audit` / `desktop:acceptance` 全过、全量 `tests/run-tests.cjs` 通过；Linux CI 实测后须回填 readiness 与 sidecar 发行哈希。
+
 ### v2026.12.19（2026-12-16）
 
 > 承接 `v2026.12.18`，八仓统一 `2026.12.19`。本版完成波次 2 稳定性修复（M-13/M-14、设备本地缓存、D5 默认键、脏细节加固）、桌面 1440 宽卡巨型标题修复与罗盘 D4（lv-kit）同步。

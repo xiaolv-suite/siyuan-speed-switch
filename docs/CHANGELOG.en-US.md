@@ -5,6 +5,14 @@
 
 ## Changelog (full history)
 
+### v2026.12.20 (2026-12-16)
+
+> Single-repository hotfix (the other seven plugins stay on `2026.12.19`): fixes desktop explicit two-column wide cards where long-document thumbnail content stretched cards into hundreds of pixels of blank space.
+
+- **Fixed wide-card thumbnail height**: `.sw__grid--wide-cards .sw__card .sw__thumb` changes from `height: auto` to a fixed `112px` (`height/min-height/max-height` all `112px`), so the 800px document clone, which is only visually scaled via `transform`, can no longer stretch the card by its unscaled layout height. In a 1440-wide static fixture with long content the card height drops from about 1530px to 114px (including 2px border), keeping the right-side title/path centered; regular columns and 390 mobile card rules are unchanged.
+- **Regression tests**: `tests/wave2-speed-20261216.test.cjs` locks the wide-card thumb to a fixed height and forbids reverting to `height: auto`; a Chromium static DOM long-document fixture also verifies the controlled card height.
+- **Gates**: `tsc --noEmit` 0, `webpack --mode production` PASS, `check:bundle` PASS (360,191 B gzip ≤ 367,728 B ratchet, 7,537 B headroom), `siyuan-compatibility-probe` plain Node PASS, `quality:audit` / `integration:audit` / `desktop:acceptance` all pass, full `tests/run-tests.cjs` passes; Linux CI must backfill readiness and sidecar release hashes.
+
 ### v2026.12.19 (2026-12-16)
 
 > Follows `v2026.12.18` with the unified `2026.12.19` release across all 8 plugins. This release delivers wave-2 stability fixes (M-13/M-14, device-local cache, D5 default shortcut, hygiene hardening), the desktop 1440 wide-card giant-title fix and Lv Compass D4 (lv-kit) sync.

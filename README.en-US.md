@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.19-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.20-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.19 (2026-12-16)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.20 (2026-12-16)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -28,7 +28,15 @@ When working with dozens of opened tabs and multiple projects in SiYuan Note, he
 
 ---
 
-## What's New In v2026.12.19 (2026-12-16)
+## What's New In v2026.12.20 (2026-12-16)
+
+> Single-repository hotfix (the other seven plugins stay on `2026.12.19`): fixes desktop explicit two-column wide cards where long-document thumbnail content stretched cards into hundreds of pixels of blank space.
+
+- **Fixed wide-card thumbnail height**: `.sw__grid--wide-cards .sw__card .sw__thumb` changes from `height: auto` to a fixed `112px` (`height/min-height/max-height` all `112px`), so the 800px document clone, which is only visually scaled via `transform`, can no longer stretch the card by its unscaled layout height. In a 1440-wide static fixture with long content the card height drops from about 1530px to 114px (including 2px border), keeping the right-side title/path centered; regular columns and 390 mobile card rules are unchanged.
+- **Regression tests**: `tests/wave2-speed-20261216.test.cjs` locks the wide-card thumb to a fixed height and forbids reverting to `height: auto`; a Chromium static DOM long-document fixture also verifies the controlled card height.
+- **Gates**: `tsc --noEmit` 0, `webpack --mode production` PASS, `check:bundle` PASS (360,191 B gzip ≤ 367,728 B ratchet, 7,537 B headroom), `siyuan-compatibility-probe` plain Node PASS, `quality:audit` / `integration:audit` / `desktop:acceptance` all pass, full `tests/run-tests.cjs` passes; Linux CI must backfill readiness and sidecar release hashes.
+
+## Previous Release · v2026.12.19 (2026-12-16)
 
 > Follows v2026.12.18 with the unified `2026.12.19` release across all 8 plugins. This release delivers wave-2 stability fixes (visible notebook/document-set failures, document-set limit rejection, device-local cache, D5 default shortcut `⌥⇧R`, hygiene hardening), the desktop 1440 wide-card giant-title fix and Lv Compass D4 sync.
 
@@ -246,4 +254,4 @@ The project enforces strict local-first verification and a comprehensive Release
 - Host compatibility verification across desktop and mobile platforms (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published candidate builds must satisfy all offline gating tests and retain the previous rollback archive before sealing.
 
-> The current version is `v2026.12.19`
+> The current version is `v2026.12.20`
