@@ -368,6 +368,7 @@ declare module "../search-model" {
     export function normalizeTitleSearchDocuments(value: unknown[]): unknown[];
     export function resolveSearchNotebookId(value: unknown, current?: unknown, model?: unknown, initData?: unknown): string;
     export function buildOpenedDocumentScope(value: unknown): {rootId: string; notebook: string; path: string} | null;
+    export function buildOpenedDocumentPathSummary(value: unknown, notebookName?: string, fallbackTitle?: string): string;
     export function buildOpenedDocumentSearchRequests(tabs: unknown[], query: string, options?: Record<string, unknown>): Array<{
         endpoint: string;
         body: Record<string, unknown>;

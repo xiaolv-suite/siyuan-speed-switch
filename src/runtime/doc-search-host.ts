@@ -235,6 +235,10 @@ export class DocSearchHostRuntime {
             this.recordRecentSearchQuery?.(keyword);
         }
         scrollElement.dataset.swDocSearchQuery = keyword;
+        // SL-B1：输入查询词时隐藏「暂无打开的页签」空态（吉祥物/药丸/三按钮/近期搜索），
+        // 避免空态整块把全库结果推到移动底栏之后；清空查询且无页签时恢复。
+        const emptyState = scrollElement.querySelector<HTMLElement>(".sw__empty");
+        if (emptyState) emptyState.hidden = keyword.length > 0;
         const isCommand = this.search ? this.search.isCommandMode(keyword) : (keyword.startsWith(">") || keyword.startsWith("》"));
         searchInput.dataset.swMode = isCommand ? "command" : "search";
         const session = getDocSearchSession.call(this, scrollElement);

@@ -5,7 +5,7 @@ import {lvMascot} from "../libs/ui/mascots";
 import {logger} from "../logger";
 import {getVisibleSwitcherCards, detectSpecialTabKind, sortItems as sortItemsUtil, sortGroupItems as sortGroupItemsUtil, groupTabsByMode, resolveIconFallback, buildTabGroupsByParent, resolveTabRootId, isSuccessfulMobileTabsResult} from "../util";
 import {formatChangedWindowStart, updatedChangedWithin} from "../recent-closed";
-import {buildOpenedDocumentScope, buildSearchDocumentFilterMatcher, formatUpdatedBadge, matchesParsedQuery, parseSearchQuery, pinyinTitleHit, resolveSearchNotebookId} from "../search-model";
+import {buildOpenedDocumentPathSummary, buildOpenedDocumentScope, buildSearchDocumentFilterMatcher, formatUpdatedBadge, matchesParsedQuery, parseSearchQuery, pinyinTitleHit, resolveSearchNotebookId} from "../search-model";
 import {cancelDocPreview, mountDocPreviewPane} from "../doc-search-ui";
 import {MESSAGE_DEFAULT_MS, TAB_SETTLE_MS, TAB_VERIFY_TIMEOUT_MS, THUMB_BATCH, GROUP_FLOW_GAP_PX, TabGroupMode} from "../constants";
 import {getSiyuan, IProtyleTabModel} from "../types";
@@ -647,6 +647,8 @@ export class SwitcherCardsRuntime {
     private buildEmptyState(surfaceRoot?: Element | null): HTMLElement {
         const empty = document.createElement("div");
         empty.className = "sw__empty";
+        // SL-B1：异步重绘/关闭页签时若查询仍生效，空态保持隐藏，避免查询态闪回或覆盖结果。
+        empty.hidden = Boolean((surfaceRoot as HTMLElement | null)?.dataset?.swDocSearchQuery);
         // DL2 阶段3：桌面空态同样落吉祥物（与移动端同口径，mascot 偏好门控）
         empty.innerHTML = `<div class="sw__empty-message" role="status" aria-live="polite">${this.resolveLvMascotHtml()}<div class="sw__empty-title"></div><div class="sw__empty-sub"></div></div>`;
         empty.querySelector(".sw__empty-title")!.textContent = this.i18n.noOpenedTabs;
@@ -1132,13 +1134,23 @@ private async waitForTabStates(ids: string[], shouldBeOpen: boolean, matchTabId 
         titleEl.className = "sw__title";
         titleEl.textContent = this.titleOf(tab);
         meta.appendChild(titleEl);
-        // 宽卡（显式 2 列）第二行摘要：文档路径；普通卡片/移动端由 CSS 隐藏，不改变既有密度。
-        const scopePath = String(buildOpenedDocumentScope(tab as unknown)?.path || "").trim();
-        if (scopePath) {
-            const pathEl = document.createElement("span");
-            pathEl.className = "sw__card-path";
-            pathEl.textContent = scopePath;
-            meta.appendChild(pathEl);
+        // SL-B5：宽卡（显式 2 列）第二行摘要展示「笔记本名 / 人类可读 hPath」，
+        // 不显示异步 ID 与 .sy；完整可读路径放 title 供省略号截断时悬浮查看。
+        // card.dataset.searchPath 保留原始机器范围，供路径筛选/检索继续消费。
+        const hasDocumentScope = Boolean(buildOpenedDocumentScope(tab as unknown));
+        if (hasDocumentScope) {
+            const readablePath = buildOpenedDocumentPathSummary(
+                tab as unknown,
+                this.resolveCardNotebookName(tab),
+                this.titleOf(tab),
+            );
+            if (readablePath) {
+                const pathEl = document.createElement("span");
+                pathEl.className = "sw__card-path";
+                pathEl.textContent = readablePath;
+                pathEl.title = readablePath;
+                meta.appendChild(pathEl);
+            }
         }
 
         const special = detectSpecialTabKind(tab, {plugins: getSiyuan()?.ws?.app?.plugins});
@@ -1170,6 +1182,31 @@ private async waitForTabStates(ids: string[], shouldBeOpen: boolean, matchTabId 
             }
         }
         return meta;
+    }
+
+    // SL-B5：宽卡路径摘要的笔记本名。优先已加载的 lsNotebooks 缓存（按 rootId 反查笔记本），
+    // 缓存未就绪时容忍页签上的 notebookName/boxName 别名；都缺失则只展示 hPath。
+    private resolveCardNotebookName(tab: Tab): string {
+        const source = tab as unknown as {
+            notebookName?: string; notebook?: string; boxName?: string;
+            current?: {notebookName?: string; notebook?: string; boxName?: string};
+            model?: {notebookName?: string; editor?: {protyle?: {notebookName?: string; notebook?: string}}};
+        };
+        const direct = String(
+            source?.notebookName || source?.current?.notebookName || source?.model?.notebookName
+            || source?.model?.editor?.protyle?.notebookName
+            || source?.boxName || source?.current?.boxName
+            || source?.notebook || source?.current?.notebook
+            || source?.model?.editor?.protyle?.notebook || "",
+        ).trim();
+        const rootId = this.rootIdOf(tab) || "";
+        const notebookId = resolveSearchNotebookId(tab as unknown)
+            || (rootId ? this.rootNotebookCache?.[rootId] || "" : "");
+        if (notebookId && Array.isArray(this.notebookListCache)) {
+            const cached = this.notebookListCache.find((nb) => nb && nb.id === notebookId && typeof nb.name === "string" && nb.name.trim());
+            if (cached) return cached.name.trim();
+        }
+        return direct;
     }
 
     private refreshCardUpdatedBadges(scrollElement: HTMLElement, updatedMap: {[rootId: string]: string}) {

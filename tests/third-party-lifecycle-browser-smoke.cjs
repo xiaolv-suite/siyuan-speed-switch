@@ -167,23 +167,67 @@ async function main() {
         assert.equal(cleaned.after, false, "case 3: 清理后孤儿第三方动作必须从配置中移除");
         console.log("case 3 (unregister + cleanOrphanThirdPartyActions): OK ->", JSON.stringify(cleaned));
 
-        // —— 第 4 步：老工作台桥接接口平滑迁移（零抛错）——
-        const legacyCompat = await evalJs(`(() => {
+        // —— 第 4 步：GH3 退役契约 ——
+        // registerHomeModule 退役后显式 HOME_SURFACE_RETIRED 拒绝（同步抛错或返回 rejected Promise 均消费），
+        // 不再返回空句柄伪装成功；openPlatformSurface('workbench') 走迁移提示不抛错；恶意标题不执行。
+        const legacyCompat = await evalJs(`(async () => {
             const bridge = window.siyuanSpeedSwitch || {};
-            const unreg = typeof bridge.registerHomeModule === "function" ? bridge.registerHomeModule({
-                moduleId: "legacy-xss-probe",
-                title: '"/><img src=x onerror="window.__xssFired=1">',
-                read: async () => ({items: []}),
-            }) : null;
-            const hasThrow = (() => {
-                try { window.__plugin.openPlatformSurface("workbench"); return false; } catch { return true; }
-            })();
-            return {isFn: typeof unreg === "function", hasThrow, xssFired: window.__xssFired};
+            let error = null;
+            let returned = null;
+            try {
+                const result = typeof bridge.registerHomeModule === "function" ? bridge.registerHomeModule({
+                    moduleId: "legacy-xss-probe",
+                    title: '"/><img src=x onerror="window.__xssFired=1">',
+                    read: async () => ({items: []}),
+                }) : undefined;
+                if (result && typeof result.then === "function") {
+                    try {
+                        await result;
+                        returned = "resolved-promise";
+                    } catch (rejection) {
+                        error = rejection;
+                    }
+                } else {
+                    returned = typeof result;
+                }
+            } catch (throwError) {
+                error = throwError;
+            }
+            let workbenchThrow = false;
+            let workbenchResult;
+            try {
+                workbenchResult = window.__plugin.openPlatformSurface("workbench");
+            } catch (_) {
+                workbenchThrow = true;
+            }
+            return {
+                hasRegisterHomeModule: typeof bridge.registerHomeModule === "function",
+                capabilities: Array.isArray(bridge.capabilities) ? [...bridge.capabilities] : [],
+                hasCapabilityRetired: typeof bridge.hasCapability === "function" ? bridge.hasCapability("homeModule.retired") : false,
+                hasCapabilityRegister: typeof bridge.hasCapability === "function" ? bridge.hasCapability("registerHomeModule") : false,
+                errorCode: error && error.code || "",
+                errorName: error && error.name || "",
+                errorModuleId: error && error.moduleId || "",
+                returned,
+                workbenchThrow,
+                workbenchResultType: typeof workbenchResult,
+                xssFired: window.__xssFired,
+            };
         })()`);
-        assert.equal(legacyCompat.isFn, true, "case 4: registerHomeModule 保持无害函数返回");
-        assert.equal(legacyCompat.hasThrow, false, "case 4: openPlatformSurface('workbench') 必须零抛错迁移");
+        assert.equal(legacyCompat.hasRegisterHomeModule, true, "case 4: 迁移期仍保留 registerHomeModule 入口并显式拒绝");
+        assert.equal(legacyCompat.capabilities.includes("registerHomeModule"), false,
+            "case 4: RAIKIRI_CAPABILITIES 不得再声明 registerHomeModule");
+        assert.equal(legacyCompat.capabilities.includes("homeModule.retired"), true,
+            "case 4: RAIKIRI_CAPABILITIES 必须声明 homeModule.retired");
+        assert.equal(legacyCompat.hasCapabilityRetired, true, "case 4: hasCapability('homeModule.retired') 必须为 true");
+        assert.equal(legacyCompat.hasCapabilityRegister, false, "case 4: hasCapability('registerHomeModule') 必须为 false");
+        assert.equal(legacyCompat.returned, null, "case 4: registerHomeModule 不得返回句柄或成功 Promise");
+        assert.equal(legacyCompat.errorCode, "HOME_SURFACE_RETIRED", "case 4: 必须显式返回 HOME_SURFACE_RETIRED 拒绝码");
+        assert.equal(legacyCompat.errorName, "HomeSurfaceRetiredError", "case 4: 错误类型必须为 HomeSurfaceRetiredError");
+        assert.equal(legacyCompat.errorModuleId, "legacy-xss-probe", "case 4: 错误须携带被拒 moduleId");
+        assert.equal(legacyCompat.workbenchThrow, false, "case 4: openPlatformSurface('workbench') 必须零抛错走迁移提示");
         assert.equal(legacyCompat.xssFired, undefined, "case 4: 恶意标题不得执行脚本");
-        console.log("case 4 (legacy workbench bridge non-throwing & XSS-safe): OK");
+        console.log("case 4 (GH3 retired registerHomeModule rejects + capability negotiation + XSS-safe): OK");
 
         console.log("third-party lifecycle e2e: all cases green");
     } finally {

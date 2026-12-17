@@ -812,6 +812,7 @@ export function renderMobileList(this: MobileSwitcherUiHost, scrollElement: HTML
         if (tabs.length === 0) {
             const emptyEl = document.createElement("div");
             emptyEl.className = "sw__empty sw__mobile-empty";
+            emptyEl.hidden = Boolean(scrollElement.dataset.swDocSearchQuery);
             emptyEl.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 16px;text-align:center;gap:8px;color:var(--sw-color-text-subtle);";
             /* DL2 阶段3：空态吉祥物（mascot 偏好门控，关闭回退线性 emoji） */
             const mascotHtml = this.resolveLvMascotHtml();

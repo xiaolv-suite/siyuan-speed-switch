@@ -1300,6 +1300,71 @@ function buildOpenedDocumentScope(tab) {
     return {rootId, notebook, path: `${notebook}/${docPath}`};
 }
 
+function normalizeReadableDocumentPath(value, options = {}) {
+    const raw = normalizeText(value, MAX_PATH_LENGTH).replace(/\\/g, "/");
+    if (!raw) return "";
+    const stripAsyncIds = options.stripAsyncIds !== false;
+    const parts = raw.split("/")
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .map((part) => part.replace(/\.sy$/i, "").trim())
+        .filter((part) => Boolean(part) && (!stripAsyncIds || !BLOCK_ID_RE.test(part)));
+    return parts.join("/");
+}
+
+/**
+ * SL-B5：宽卡路径摘要只展示人类可读信息「笔记本名 / hPath」，不回显异步 ID 或 .sy。
+ * 依次消费普通页签 Protyle 元数据、移动端 current、data-initdata 以及 hPath 别名；
+ * 缺失 hPath 时退回人类可读标题，绝不退回收存储路径（dataset.searchPath 保持不变）。
+ */
+function buildOpenedDocumentPathSummary(tab, notebookName = "", fallbackTitle = "") {
+    const source = tab && typeof tab === "object" ? tab : {};
+    let initData = null;
+    try {
+        const rawInit = source.headElement?.getAttribute?.("data-initdata")
+            || source.headElement?.dataset?.initdata;
+        if (rawInit) initData = JSON.parse(rawInit);
+    } catch {
+        initData = null;
+    }
+    const current = source.current && typeof source.current === "object" ? source.current : {};
+    const model = source.model && typeof source.model === "object" ? source.model : {};
+    const editor = model.editor && typeof model.editor === "object" ? model.editor : {};
+    const loadedProtyle = editor.protyle && typeof editor.protyle === "object"
+        ? editor.protyle
+        : (model.protyle && typeof model.protyle === "object" ? model.protyle : {});
+    const protyleOptions = loadedProtyle.options && typeof loadedProtyle.options === "object" ? loadedProtyle.options : {};
+    const hPath = firstText(
+        source.hPath, source.hpath,
+        current.hPath, current.hpath,
+        model.hPath, model.hpath,
+        editor.hPath, editor.hpath,
+        loadedProtyle.hPath, loadedProtyle.hpath,
+        protyleOptions.hPath, protyleOptions.hpath,
+        source.doc?.hPath, source.doc?.hpath,
+        initData?.hPath, initData?.hpath,
+    );
+    const directNotebook = firstText(
+        notebookName,
+        source.notebookName, source.boxName, source.notebook,
+        current.notebookName, current.boxName, current.notebook,
+        model.notebookName, loadedProtyle.notebookName,
+    );
+    let readablePath = normalizeReadableDocumentPath(hPath, {stripAsyncIds: true});
+    if (readablePath && directNotebook) {
+        const prefix = normalizeReadableDocumentPath(directNotebook, {stripAsyncIds: true});
+        if (prefix && readablePath === prefix) readablePath = "";
+        else if (prefix && readablePath.startsWith(`${prefix}/`)) readablePath = readablePath.slice(prefix.length + 1);
+    }
+    if (!readablePath) {
+        readablePath = normalizeReadableDocumentPath(
+            firstText(fallbackTitle, source.title, current.title, model.title, source.name),
+            {stripAsyncIds: false},
+        );
+    }
+    return [directNotebook, readablePath].filter(Boolean).join(" / ");
+}
+
 function buildOpenedDocumentSearchRequest(input = {}) {
     const source = input && typeof input === "object" ? input : {};
     // Callers that already resolved the scope (multi-tab fan-out) pass it in
@@ -2120,6 +2185,7 @@ module.exports = {
     buildNativeSearchTabConfig,
     extractSearchRecords,
     buildOpenedDocumentScope,
+    buildOpenedDocumentPathSummary,
     resolveSearchNotebookId,
     buildOpenedDocumentSearchRequest,
     buildOpenedDocumentSearchRequests,

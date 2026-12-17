@@ -1720,3 +1720,72 @@
 .sw-mobile-switcher-dialog .sw__mobile .sw__mobile-card .sw__meta {
     padding-right: 180px !important;
 }
+
+// ============================================================================
+// SL-B2 (v2026.12.22)：390 移动切换器关键触控目标统一 ≥ 44px。
+// 依据：审计实测 39 个按钮中 30 个 <44（顶栏表面切换、范围/模式 chip、
+// 空态语法药丸、清除按钮、收藏/最近打开等）。仅作用于移动切换器对话框，
+// 不改桌面宽卡/正常桌面密度，也不依赖 ::after 伪元素（真实命中区一并放大）。
+// ============================================================================
+.sw-mobile-switcher-dialog {
+    .sw__mobile > .sw-platform-chrome .sw-platform-header {
+        min-height: 48px !important;
+        height: 48px !important;
+    }
+
+    .sw__mobile > .sw-platform-chrome .sw-platform-surface-nav__item {
+        min-width: 44px !important;
+        min-height: 44px !important;
+        height: 44px;
+    }
+
+    .sw__mode-chips-bar {
+        min-height: 52px;
+    }
+
+    .sw__mode-chip {
+        min-width: 44px;
+        min-height: 44px !important;
+        height: 44px;
+        padding-block: 0;
+    }
+
+    .sw__mobile-toolbar {
+        .sw__search-clear,
+        .sw__search-filter-btn,
+        .sw__sort-btn,
+        .sw__history-trigger,
+        .sw__mobile-fav-btn,
+        .sw__journal-btn,
+        .sw__mobile-doc-tree-btn,
+        .sw__mobile-snippet-toggle-btn,
+        .sw__settings-btn,
+        .sw__help-guide-btn {
+            min-width: 44px;
+            min-height: 44px;
+            width: 44px;
+            height: 44px;
+            box-sizing: border-box;
+        }
+
+        .sw__search-filter-btn {
+            min-width: 44px;
+            min-height: 44px;
+        }
+    }
+
+    .sw__empty-syntax-chip,
+    .sw__recent-query-chip,
+    .sw__recent-query-clear {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .sw__empty-action {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}

@@ -904,6 +904,9 @@
             line-height: var(--sw-leading-reading, 1.65);
             opacity: 0.8;
         }
+
+        // SL-B1：查询态隐藏空态（作者 display:flex 会压过 hidden 的 UA display:none）。
+        &[hidden] { display: none !important; }
     }
 
     // ==================== 分组（极简：仅弱化文字标签，无分隔线） ====================

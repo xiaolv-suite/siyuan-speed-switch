@@ -647,6 +647,91 @@ async function main() {
 
         await assertMobileSwitcherNoticeNavigation();
 
+        // v2026.12.22 SL-B1 / SL-B2: 390 mobile switcher empty/query state and >=44px touch targets.
+        const assertMobileSwitcherCloseout = async () => {
+            const label = "SL-B1/B2 390 mobile switcher closeout";
+            await send("Emulation.setTouchEmulationEnabled", {enabled: true, maxTouchPoints: 1});
+            await send("Emulation.setDeviceMetricsOverride", {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
+            await delay(150);
+            await evalJs(`window.__plugin.mobileSwitcherDialog && window.__plugin.mobileSwitcherDialog.destroy();
+                window.siyuan.mobile = {tabs: {state: {activeTabID: "none", tabs: []}}};
+                window.__plugin.isMobile = true;
+                window.__plugin.updateSettings({showSearchModeChips: true});
+                window.__plugin.showSwitcher();`);
+            await delay(900);
+            const measure = async () => JSON.parse(await evalJs(`(() => {
+                const dialog = document.querySelector('.sw-mobile-switcher-dialog');
+                if (!dialog) return JSON.stringify({exists: false});
+                const rect = (el) => { const r = el.getBoundingClientRect(); return {left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height}; };
+                const buttons = [...dialog.querySelectorAll('button')].filter((b) => {
+                    const r = b.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0 && getComputedStyle(b).visibility !== 'hidden';
+                });
+                const small = buttons.map((b) => ({cls: b.className, label: (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 30), ...rect(b)}))
+                    .filter((b) => b.width < 44 || b.height < 44);
+                const empty = dialog.querySelector('.sw__empty');
+                const bottom = dialog.querySelector('.sw__mobile-bottom-bar');
+                const scroll = dialog.querySelector('.sw__scroll');
+                const item = dialog.querySelector('.sw__doc-results .sw__doc-item');
+                const emptyRect = empty ? rect(empty) : null;
+                const itemRect = item ? rect(item) : null;
+                const bottomRect = bottom ? rect(bottom) : null;
+                const scrollRect = scroll ? rect(scroll) : null;
+                return JSON.stringify({
+                    exists: true,
+                    buttonCount: buttons.length,
+                    small,
+                    empty: empty ? {hidden: empty.hidden, display: getComputedStyle(empty).display, ...emptyRect} : null,
+                    firstResultAboveBottom: Boolean(itemRect && bottomRect && scrollRect && itemRect.top >= scrollRect.top && itemRect.bottom <= bottomRect.top),
+                });
+            })()`));
+            const emptyState = await measure();
+            assert.equal(emptyState.exists, true, `${label}: mobile switcher dialog must exist`);
+            assert.ok(emptyState.buttonCount >= 20, `${label}: expected mobile switcher controls, got ${emptyState.buttonCount}`);
+            assert.deepEqual(emptyState.small, [], `${label}: visible mobile switcher buttons must all be at least 44px (${JSON.stringify(emptyState.small)})`);
+            assert.ok(emptyState.empty && emptyState.empty.hidden === false && emptyState.empty.display !== "none" && emptyState.empty.height > 0,
+                `${label}: empty state must be visible when query is empty (${JSON.stringify(emptyState.empty)})`);
+            await assertNoHorizontalOverflow(`${label} empty`);
+            await captureHeader("slb-mobile-empty-390.png");
+
+            await evalJs(`(() => {
+                const input = document.querySelector('.sw-mobile-switcher-dialog .sw__search');
+                input.value = '待办';
+                input.dispatchEvent(new Event('input', {bubbles: true}));
+            })()`);
+            await delay(900);
+            const queryState = await measure();
+            assert.deepEqual(queryState.small, [], `${label}: query-state buttons must stay at least 44px (${JSON.stringify(queryState.small)})`);
+            assert.equal(queryState.empty && queryState.empty.hidden, true,
+                `${label}: non-empty query must hide the empty state (${JSON.stringify(queryState.empty)})`);
+            assert.equal(queryState.empty && queryState.empty.display, "none",
+                `${label}: hidden empty state must not take layout space (${JSON.stringify(queryState.empty)})`);
+            assert.equal(queryState.firstResultAboveBottom, true,
+                `${label}: first document result must be visible above the bottom bar (${JSON.stringify(queryState)})`);
+            await assertNoHorizontalOverflow(`${label} query`);
+            await captureHeader("slb-mobile-query-390.png");
+
+            await evalJs(`(() => {
+                const input = document.querySelector('.sw-mobile-switcher-dialog .sw__search');
+                input.value = '';
+                input.dispatchEvent(new Event('input', {bubbles: true}));
+            })()`);
+            await delay(450);
+            const clearedState = await measure();
+            assert.ok(clearedState.empty && clearedState.empty.hidden === false && clearedState.empty.display !== "none" && clearedState.empty.height > 0,
+                `${label}: clearing the query with no tabs must restore the empty state (${JSON.stringify(clearedState.empty)})`);
+            assert.deepEqual(clearedState.small, [], `${label}: restored empty-state buttons must stay at least 44px (${JSON.stringify(clearedState.small)})`);
+            await assertNoHorizontalOverflow(`${label} cleared`);
+
+            await evalJs(`window.__plugin.mobileSwitcherDialog && window.__plugin.mobileSwitcherDialog.destroy();
+                window.__plugin.updateSettings({showSearchModeChips: false});
+                window.__plugin.isMobile = false;
+                delete window.siyuan.mobile;`);
+            await delay(250);
+            console.log(`${label}: OK (buttons ${emptyState.buttonCount}/${queryState.buttonCount}, small 0, first result above bottom bar)`);
+        };
+        await assertMobileSwitcherCloseout();
+
         await send("Emulation.setTouchEmulationEnabled", {enabled: false});
         await send("Emulation.setDeviceMetricsOverride", {width: 560, height: 820, deviceScaleFactor: 1, mobile: false});
         await delay(120);
@@ -1230,6 +1315,97 @@ async function main() {
         await assertNoHorizontalOverflow("14-switcher-restored-default");
         await captureHeader("14-switcher-restored-default.png");
         console.log("20261122-01 interactive checkpoint: ALL CHECKS PASSED!");
+
+        // v2026.12.22 SL-B5: desktop wide-card path summary must be readable, ellipsized with tooltip,
+        // while raw dataset.searchPath stays intact for path filters/search.
+        const assertWideCardReadablePaths = async () => {
+            const label = "SL-B5 desktop wide-card path summary";
+            await send("Emulation.setTouchEmulationEnabled", {enabled: false});
+            await send("Emulation.setDeviceMetricsOverride", {width: 1440, height: 900, deviceScaleFactor: 1, mobile: false});
+            await delay(150);
+            const cards = JSON.parse(await evalJs(`(() => {
+                const plugin = window.__plugin;
+                plugin.notebookListCache = [{id: "box-a", name: "工作笔记"}];
+                const host = document.createElement('div');
+                host.className = 'speed-switch sw__body';
+                host.style.cssText = 'position:fixed;left:20px;top:20px;width:1000px;height:600px;';
+                const scroll = document.createElement('div');
+                scroll.className = 'sw__scroll';
+                const grid = document.createElement('div');
+                grid.className = 'sw__grid sw__grid--wide-cards';
+                grid.style.gridTemplateColumns = 'repeat(2, 1fr)';
+                host.appendChild(scroll);
+                scroll.appendChild(grid);
+                document.body.appendChild(host);
+                const tabs = [
+                    {
+                        id: 'tab-normal', title: '周报',
+                        model: {editor: {protyle: {
+                            notebookId: 'box-a',
+                            path: '/docs/20240102000000-abcdefg.sy',
+                            hPath: '/工作/一个非常非常非常非常非常非常非常非常长的周报路径/周报',
+                            block: {rootID: '20240102000000-abcdefg'},
+                        }}},
+                    },
+                    {
+                        id: 'tab-restored', title: '方案',
+                        current: {
+                            rootID: '20240103000000-opqrstu', notebookID: 'box-a',
+                            path: '/archive/20240103000000-opqrstu.sy', hPath: '/资料/方案.sy',
+                        },
+                    },
+                ];
+                const ctx = {
+                    reusable: new Map(), activeTabId: 'tab-normal', pinned: new Set(), favorites: new Set(), mru: [],
+                    settings: {...plugin.getSettings(), columns: 2, showCardUpdatedBadge: false},
+                    updatedMap: {}, opts: {onOverlayClose: () => {}, onTabsChanged: () => {}},
+                };
+                const handlers = {onActivate: () => {}, onTogglePin: () => {}, onToggleFav: () => {}, onCloseTab: () => {}};
+                const out = tabs.map((tab) => {
+                    const card = plugin.createCard({tab}, tab.id === 'tab-normal', false, false, ctx, handlers);
+                    grid.appendChild(card);
+                    const pathEl = card.querySelector('.sw__card-path');
+                    const rect = pathEl ? pathEl.getBoundingClientRect() : {width: 0};
+                    const cs = pathEl ? getComputedStyle(pathEl) : null;
+                    return {
+                        id: tab.id,
+                        text: pathEl ? pathEl.textContent : '',
+                        title: pathEl ? pathEl.title : '',
+                        searchPath: card.dataset.searchPath || '',
+                        display: cs ? cs.display : '',
+                        overflow: cs ? cs.overflow : '',
+                        textOverflow: cs ? cs.textOverflow : '',
+                        whiteSpace: cs ? cs.whiteSpace : '',
+                        truncated: Boolean(pathEl && pathEl.scrollWidth > pathEl.clientWidth),
+                        width: rect.width,
+                    };
+                });
+                host.remove();
+                return JSON.stringify(out);
+            })()`));
+            assert.equal(cards.length, 2, `${label}: expected two wide cards`);
+            const [normal, restored] = cards;
+            assert.equal(normal.text, "工作笔记 / 工作/一个非常非常非常非常非常非常非常非常长的周报路径/周报",
+                `${label}: normal document card must show notebook name / human-readable hPath`);
+            assert.equal(normal.title, normal.text, `${label}: truncated path must expose full readable path as tooltip`);
+            assert.equal(normal.searchPath, "box-a/docs/20240102000000-abcdefg.sy",
+                `${label}: dataset.searchPath must keep the raw storage scope`);
+            assert.equal(normal.display, "block", `${label}: path summary must be displayed on wide cards`);
+            assert.equal(normal.overflow, "hidden", `${label}: path summary must clip overflow`);
+            assert.equal(normal.textOverflow, "ellipsis", `${label}: path summary must use ellipsis`);
+            assert.equal(normal.whiteSpace, "nowrap", `${label}: path summary must stay one line`);
+            assert.equal(normal.truncated, true, `${label}: long readable path must truncate inside the card`);
+            assert.equal(restored.text, "工作笔记 / 资料/方案", `${label}: restored card must resolve hPath aliases and strip .sy`);
+            assert.equal(restored.title, restored.text, `${label}: restored card tooltip must carry the full readable path`);
+            assert.equal(restored.searchPath, "box-a/archive/20240103000000-opqrstu.sy",
+                `${label}: restored card dataset.searchPath must keep the raw storage scope`);
+            for (const card of cards) {
+                assert.doesNotMatch(card.text, /2024010\d{2}000000-|\.sy\b/i, `${label}: ${card.id} must not render async IDs or .sy`);
+            }
+            await assertNoHorizontalOverflow(label);
+            console.log(`${label}: OK (${normal.text} | ${restored.text})`);
+        };
+        await assertWideCardReadablePaths();
 
         console.log("surface-switch smoke: all cases green");
     } finally {
