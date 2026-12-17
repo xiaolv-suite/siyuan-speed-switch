@@ -4,6 +4,16 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.22（2026-12-17）
+
+> 承接 `v2026.12.21`（八仓统一 `2026.12.22`）。本版聚焦雷切切换器移动端体验收口与测试债：输入查询词或有结果时隐藏空态与语法药丸/三按钮并让首条结果不被底栏遮挡、390 关键目标 ≥44px、宽卡路径摘要改为「笔记本名 / 人类可读 hPath」、`third-party-lifecycle` case4 对齐 GH3 退役契约；不改用户 Markdown。
+
+- **SL-B1 查询态隐藏空态**：`applySearch` 按关键词切换 `.sw__empty.hidden`，清空查询且无页签时恢复；异步重绘/关闭页签保持查询态隐藏，`.sw__empty[hidden]` 覆盖 flex；390 实测首条结果在底栏上方、移动首屏查询词与结果不被空态遮住。
+- **SL-B2 390 关键目标 ≥44px**：移动切换器顶栏表面切换、工具栏图标/清除/排序/历史/收藏/日记/文档树/片段/设置/帮助、模式范围 chip、空态语法药丸与近期搜索统一 44px；实测空态/查询态 30 个可见按钮全部 ≥44px，无横向溢出。
+- **SL-B5 宽卡路径摘要**：新增 `buildOpenedDocumentPathSummary`，宽卡显示「笔记本名 / 人类可读 hPath」并去掉异步 ID 与 `.sy`，完整路径放 `title` tooltip，`card.dataset.searchPath` 保留原值；无 hPath 回退人类可读标题。
+- **SL-B4 烟测契约**：`tests/third-party-lifecycle-browser-smoke.cjs` case4 更新到 GH3 退役契约，显式消费 `HOME_SURFACE_RETIRED`/`HomeSurfaceRetiredError`/`moduleId`，断言 capabilities 不再声明 `registerHomeModule` 而声明 `homeModule.retired`，`openPlatformSurface("workbench")` 零抛错走迁移提示。
+- **测试与验证**：新增 `tests/ux-closeout-20261222.test.cjs`（3/3）与浏览器烟测断言；`tsc --noEmit`、`webpack --mode production`、`check:bundle`（gzip 360,966 B ≤ 棘轮 367,728 B）、`check:release`、`readiness:snapshot` 与全量测试结果见发版记录。
+
 ### v2026.12.21（2026-12-17）
 
 > 承接 `v2026.12.20`（八仓统一 `2026.12.21`）。本版含共享 lv-kit 底座同步（P0 确认框键盘安全与「完成全部今日待办」诚实口径/回执；通知/搜索/速记/设置 9 分区/恢复校验与结果面板/AI 诚实文案与清除 Key；块助手多候选与冲突处理/Alt+B 改绑；治理门禁与全产物基线），并含雷切 `ca56f385` 消费罗盘 `compass-search` 入口带词接力（桌面/移动）；同时包含雷切 `ca56f385` 消费罗盘 `compass-search` 带词接力、同步 churn 修复（`registerQuickAction` 等价重复跳过写盘、`sw_document_sets` 只存稳定对象不存派生字段）与手机首页 UI 修复（缩略图链接单行省略、空缩略图跳过装饰子树、移动底栏 16px 安全区）；不改用户 Markdown。

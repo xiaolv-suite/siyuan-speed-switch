@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.21-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.22-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.21 (2026-12-17)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.22 (2026-12-17)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -28,7 +28,17 @@ When working with dozens of opened tabs and multiple projects in SiYuan Note, he
 
 ---
 
-## What's New In v2026.12.21 (2026-12-17)
+## What's New In v2026.12.22 (2026-12-17)
+
+> Follows `v2026.12.21` (unified `2026.12.22` across all 8 plugins). This release closes out mobile switcher polish and test debt: hide the empty state/grammar pills/three buttons during queries or results so the first result is not covered by the bottom bar, make key 390px targets at least 44px, show "notebook / human-readable hPath" in wide-card path summaries, and align `third-party-lifecycle` case4 with the GH3 retirement contract; user Markdown is unchanged.
+
+- **SL-B1 hide empty state during queries**: `applySearch` toggles `.sw__empty.hidden` by keyword and restores it when cleared with no tabs; async repaint/tab close keep it hidden and `.sw__empty[hidden]` overrides flex; 390px places the first result above the bottom bar.
+- **SL-B2 390px key targets ≥44px**: mobile switcher surface toggle, toolbar icons/clear/sort/history/favorites/journal/doc-tree/snippets/settings/help, scope chips, grammar pills and recent searches are all 44px; 30 visible buttons in empty/query states measure ≥44px with no horizontal overflow.
+- **SL-B5 wide-card path summary**: `buildOpenedDocumentPathSummary` renders "notebook / human-readable hPath" without async IDs or `.sy`, keeps the full path in the `title` tooltip and preserves `card.dataset.searchPath`; falls back to the human title without hPath.
+- **SL-B4 smoke contract**: `third-party-lifecycle-browser-smoke.cjs` case4 consumes `HOME_SURFACE_RETIRED`/`HomeSurfaceRetiredError`/`moduleId` and asserts `homeModule.retired` capability negotiation.
+- **Gates**: `tsc --noEmit`, `webpack --mode production`, `check:bundle` (gzip 360,966 B ≤ 367,728 B ratchet), `check:release`, `readiness:snapshot` and full tests per release record.
+
+## Previous Release · v2026.12.21 (2026-12-17)
 
 > Follows `v2026.12.20` (unified `2026.12.21` across all 8 plugins). This release includes the shared lv-kit base sync; it also includes Lv Speed Switch `ca56f385` Compass `compass-search` relay with the current query (desktop/mobile), sync churn fixes (equal repeat `registerQuickAction` writes skipped, `sw_document_sets` stores only `{schemaVersion, sets}` without derived fields) and mobile home UI fixes (single-line ellipsis for links in thumbnails, decorative subtrees skipped in blank-thumb detection, 16px mobile bottom safe area); user Markdown is unchanged.
 
@@ -264,4 +274,4 @@ The project enforces strict local-first verification and a comprehensive Release
 - Host compatibility verification across desktop and mobile platforms (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published candidate builds must satisfy all offline gating tests and retain the previous rollback archive before sealing.
 
-> The current version is `v2026.12.21`
+> The current version is `v2026.12.22`

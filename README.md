@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.21** ｜ 最近正式版：v2026.12.21（2026-12-17） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.22** ｜ 最近正式版：v2026.12.22（2026-12-17） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.21-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.22-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,7 +25,17 @@
 
 ---
 
-## 本次更新（v2026.12.21 · 2026-12-17）
+## 本次更新（v2026.12.22 · 2026-12-17）
+
+> 承接 `v2026.12.21`（八仓统一 `2026.12.22`）。本版聚焦雷切切换器移动端体验收口与测试债：输入查询词或有结果时隐藏空态与语法药丸/三按钮并让首条结果不被底栏遮挡、390 关键目标 ≥44px、宽卡路径摘要改为「笔记本名 / 人类可读 hPath」、`third-party-lifecycle` case4 对齐 GH3 退役契约；不改用户 Markdown。
+
+- **SL-B1 查询态隐藏空态**：`applySearch` 按关键词切换 `.sw__empty.hidden`，清空查询且无页签时恢复；异步重绘/关闭页签保持查询态隐藏，`.sw__empty[hidden]` 覆盖 flex；390 实测首条结果在底栏上方。
+- **SL-B2 390 关键目标 ≥44px**：移动切换器顶栏表面切换、工具栏图标/清除/排序/历史/收藏/日记/文档树/片段/设置/帮助、模式范围 chip、空态语法药丸与近期搜索统一 44px；实测空态/查询态 30 个可见按钮全部 ≥44px，无横向溢出。
+- **SL-B5 宽卡路径摘要**：新增 `buildOpenedDocumentPathSummary`，宽卡显示「笔记本名 / 人类可读 hPath」并去掉异步 ID 与 `.sy`，完整路径放 `title` tooltip，`card.dataset.searchPath` 保留原值；无 hPath 回退人类可读标题。
+- **SL-B4 烟测契约**：`third-party-lifecycle-browser-smoke.cjs` case4 更新到 GH3 退役契约，显式消费 `HOME_SURFACE_RETIRED`/`HomeSurfaceRetiredError`/`moduleId`，断言 capabilities 不再声明 `registerHomeModule` 而声明 `homeModule.retired`。
+- **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`（gzip 360,966 B ≤ 棘轮 367,728 B）、`check:release`、`readiness:snapshot` 与全量测试结果见发版记录。
+
+## 上一版更新（v2026.12.21 · 2026-12-17）
 
 > 承接 `v2026.12.20`（八仓统一 `2026.12.21`）。本版含共享 lv-kit 底座同步（P0 确认框键盘安全与「完成全部今日待办」诚实口径/回执；通知/搜索/速记/设置 9 分区/恢复校验与结果面板/AI 诚实文案与清除 Key；块助手多候选与冲突处理/Alt+B 改绑；治理门禁与全产物基线），同时包含雷切 `ca56f385` 消费罗盘 `compass-search` 带词接力、同步 churn 修复（`registerQuickAction` 等价重复跳过写盘、`sw_document_sets` 只存稳定对象不存派生字段）与手机首页 UI 修复（缩略图链接单行省略、空缩略图跳过装饰子树、移动底栏 16px 安全区）；不改用户 Markdown。
 
@@ -279,10 +289,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.21`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.22`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.21`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.22`

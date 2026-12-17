@@ -5,6 +5,16 @@
 
 ## Changelog (full history)
 
+### v2026.12.22 (2026-12-17)
+
+> Follows `v2026.12.21` (unified `2026.12.22` across all 8 plugins). This release closes out mobile switcher polish and test debt: hide the empty state and grammar pills/three buttons during queries or results so the first result is not covered by the bottom bar, make key 390px targets at least 44px, show "notebook / human-readable hPath" in wide-card path summaries, and align `third-party-lifecycle` case4 with the GH3 retirement contract; user Markdown is unchanged.
+
+- **SL-B1 hide empty state while searching**: `applySearch` toggles `.sw__empty.hidden` by keyword and restores it when the query is cleared with no tabs; async repaint/tab-close keep it hidden and `.sw__empty[hidden]` overrides flex; 390px shows the first result above the bottom bar.
+- **SL-B2 390px key targets ≥44px**: mobile switcher surface toggle, toolbar icons/clear/sort/history/favorites/journal/doc-tree/snippets/settings/help, scope chips, grammar pills and recent searches are all 44px; 30 visible buttons in empty/query states measure ≥44px with no horizontal overflow.
+- **SL-B5 wide-card path summary**: `buildOpenedDocumentPathSummary` renders "notebook / human-readable hPath" without async IDs or `.sy`, keeps the full path in the `title` tooltip and preserves `card.dataset.searchPath`; without hPath it falls back to the human title.
+- **SL-B4 smoke contract**: `tests/third-party-lifecycle-browser-smoke.cjs` case4 now consumes `HOME_SURFACE_RETIRED`/`HomeSurfaceRetiredError`/`moduleId`, asserts capabilities declare `homeModule.retired` rather than `registerHomeModule`, and `openPlatformSurface("workbench")` opens the migration notice without throwing.
+- **Tests and checks**: new `tests/ux-closeout-20261222.test.cjs` (3/3) and browser smoke assertions; `tsc --noEmit`, `webpack --mode production`, `check:bundle` (gzip 360,966 B ≤ 367,728 B ratchet), `check:release`, `readiness:snapshot` and full tests per release record.
+
 ### v2026.12.21 (2026-12-17)
 
 > Follows `v2026.12.20` (unified `2026.12.21` across all 8 plugins). This release includes the shared lv-kit base sync; it also includes Lv Speed Switch `ca56f385` Compass `compass-search` relay with the current query (desktop/mobile), sync churn fixes (equal repeat `registerQuickAction` writes skipped, `sw_document_sets` stores only `{schemaVersion, sets}` without derived fields) and mobile home UI fixes (single-line ellipsis for links in thumbnails, decorative subtrees skipped in blank-thumb detection, 16px mobile bottom safe area); user Markdown is unchanged. Other per-repo business UX refinements are deferred to the next release.
