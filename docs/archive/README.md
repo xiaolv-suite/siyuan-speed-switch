@@ -41,3 +41,18 @@
 
 任务号（T-xxxx）继续单调递增，不再回写 `docs/archive/TODO.md`。
 当期任务记录落在 `docs/dev-plan-*.md` 与对应 ADR；需要追溯旧任务时到本目录检索。
+
+## G0-3 历史待办池归档与状态注记（2026-12-17）
+
+已落地旧项：「Style Settings 可视化调参」「LCS 双栏差异」已落地，不再重复排期；根目录 ROADMAP.md（基线 v2026.12.22）与 BLOCKERS.md 为当前有效文档（ROADMAP 同时被 root-doc-budget.test.cjs 的根文档预算/归档契约保留，不移动）；历史 TODO/DECISIONS/PROGRESS 已在 docs/archive/；开放待办只维护在 docs/CURRENT-STATUS.md（指针到 docs/current-status-index.json）。
+
+### 本轮归档文件
+
+- `docs/archive/agent-development-backlog-final-2026-10-03.md`（原 `docs/agent-development-backlog-final-2026-10-03.md`，原路径保留短指针）
+- `docs/archive/repair-backlog.md`（原 `docs/audit/repair-backlog.md`，原路径保留短指针）
+- `docs/archive/round2-ui-and-function-audit-backlog-2026-10-31.md`（原 `docs/round2-ui-and-function-audit-backlog-2026-10-31.md`，原路径保留短指针）
+- `docs/archive/unified-backlog-and-audit-2026-10-31.md`（原 `docs/unified-backlog-and-audit-2026-10-31.md`，原路径保留短指针）
+- `docs/archive/component-deep-optimization-plan.md`（原 `docs/component-deep-optimization-plan.md`，原路径保留短指针）
+- `docs/archive/component-refactor-plan.md`（原 `docs/component-refactor-plan.md`，原路径保留短指针）
+- `docs/archive/external-widget-expansion-roadmap.md`（原 `docs/external-widget-expansion-roadmap.md`，原路径保留短指针）
+- `docs/archive/ui-ux-improvement-plan-2026-09-28.md`（原 `docs/ui-ux-improvement-plan-2026-09-28.md`，原路径保留短指针）
