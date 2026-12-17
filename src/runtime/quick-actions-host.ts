@@ -101,10 +101,18 @@ export class QuickActionsHostRuntime {
             const actions = this.getQuickActions();
             const existing = actions.find((item) => item.kind === "adapter" && item.value === actionValue);
             if (existing) {
-                existing.label = normalizeQuickActionText(options?.label, 80) || existing.label;
-                existing.icon = options?.icon || existing.icon;
-                existing.targets = declaredTargets ? [...declaredTargets] : existing.targets;
-                this.saveQuickActions(actions);
+                // 每次插件启动/手机端加载都会重复注册同一动作；按净化后的落盘形态比较，
+                // 只有 label/icon/targets 实际变化时才写盘，避免 sw_quick_actions 空转重写与同步 churn。
+                const candidate = actions.map((item) => item === existing ? {
+                    ...item,
+                    label: normalizeQuickActionText(options?.label, 80) || item.label,
+                    icon: options?.icon || item.icon,
+                    targets: declaredTargets ? [...declaredTargets] : item.targets,
+                } : item);
+                const normalized = sanitizeQuickActions(candidate, QUICK_ACTIONS_MAX).items;
+                if (JSON.stringify(normalized) !== JSON.stringify(actions)) {
+                    this.saveQuickActions(normalized);
+                }
             }
         }
         this.refreshFloatingBallPanels();

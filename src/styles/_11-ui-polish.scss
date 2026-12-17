@@ -734,7 +734,7 @@
             scroll-snap-type: x proximity;
             min-height: 52px;
             padding: var(--sw-space-sm, 6px) var(--sw-space-sm, 6px);
-            padding-bottom: calc(var(--sw-space-sm, 6px) + env(safe-area-inset-bottom, 0px));
+            padding-bottom: max(calc(var(--sw-space-sm, 6px) + env(safe-area-inset-bottom, 0px)), 16px);
             border-top: 1px solid var(--sw-color-line-soft, color-mix(in srgb, var(--sw-color-line) 45%, transparent));
             border-radius: var(--sw-radius-panel, 18px) var(--sw-radius-panel, 18px) 0 0;
             background: var(--sw-card-float-bg, var(--sw-color-surface));

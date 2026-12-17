@@ -364,9 +364,15 @@ export class StorageSyncRuntime {
                 this.docSetTruncationNoticeShown = true;
                 showMessage((this.i18n?.documentSetTruncatedNotice || "文档集超出上限，已截断显示（{x} 项未载入，未覆盖磁盘数据）").replace("{x}", String((documentSets.droppedEntries || 0) + (documentSets.droppedSets || 0))));
             }
-        } else if (documentSets.changed || this.data[DOCUMENT_SETS_KEY]?.schemaVersion !== documentSets.schemaVersion) {
-            this.data[DOCUMENT_SETS_KEY] = documentSets;
-            this.saveDataDebounced(DOCUMENT_SETS_KEY);
+        } else {
+            // 只持久化稳定字段 {schemaVersion, sets}，不写 changed/truncated/droppedEntries/droppedSets 等
+            // 仅运行态派生字段；与已存内容等价时直接跳过，避免加载期无意义重写与同步 churn。
+            const storedSets = this.data[DOCUMENT_SETS_KEY];
+            const stableSets = {schemaVersion: documentSets.schemaVersion, sets: documentSets.sets};
+            if (JSON.stringify(storedSets) !== JSON.stringify(stableSets)) {
+                this.data[DOCUMENT_SETS_KEY] = stableSets;
+                this.saveDataDebounced(DOCUMENT_SETS_KEY);
+            }
         }
         const thumbCache = normalizeThumbCache(this.data[THUMB_CACHE_KEY], {
             max: this.isMobile ? THUMB_CACHE_MAX_MOBILE : THUMB_CACHE_MAX,

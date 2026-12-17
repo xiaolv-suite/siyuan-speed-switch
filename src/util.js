@@ -1704,16 +1704,31 @@ function normalizeSqlResult(json) {
 // 用户看到"有图区的空卡片"。判定一个节点是否视觉空白：无可见文本，且不含
 // 图片/媒体/表格等天然可见的子元素。文本节点按文本判空；HR 虽可见但作为首块
 // 装饰线无信息量，一并视为可裁剪。
+// Protyle 编辑器装饰子树（折叠箭头/块图标/属性按钮等）不是文档正文：
+// 其中的文本与 <svg> 图标不得算作缩略图可见内容，否则仅含装饰节点的文档会占满 80px 空卡。
+const THUMB_CHROME_CLASS = /(?:^|\s)(?:protyle-attr|protyle-action|protyle-gutters|protyle-background__icon)(?:\s|$)/;
+
+function thumbNodeVisible(node) {
+    if (!node) return false;
+    if (node.nodeType === 3) return (node.textContent || "").trim() !== "";
+    if (node.nodeType !== 1) return false;
+    const className = typeof node.className === "string" ? node.className : (node.getAttribute && node.getAttribute("class")) || "";
+    if (THUMB_CHROME_CLASS.test(className)) return false;
+    const tag = (node.tagName || "").toUpperCase();
+    if (tag === "IMG") {
+        const src = String(node.getAttribute("src") || "").trim();
+        return src !== "" && src.toLowerCase() !== "nbsp";
+    }
+    if (tag === "VIDEO" || tag === "IFRAME" || tag === "CANVAS" || tag === "SVG" || tag === "TABLE") return true;
+    for (let child = node.firstChild; child; child = child.nextSibling) {
+        if (thumbNodeVisible(child)) return true;
+    }
+    return false;
+}
+
 function isBlankThumbNode(node) {
     if (!node) return false;
-    if (node.nodeType === 3) return (node.textContent || "").trim() === "";
-    if (node.nodeType !== 1) return false;
-    const tag = (node.tagName || "").toUpperCase();
-    if (tag === "IMG" || tag === "VIDEO" || tag === "IFRAME" || tag === "CANVAS" || tag === "SVG" || tag === "TABLE") {
-        return false;
-    }
-    if ((node.textContent || "").trim() !== "") return false;
-    return !(node.querySelector && node.querySelector("img,video,iframe,canvas,svg,table"));
+    return !thumbNodeVisible(node);
 }
 
 // 裁剪缩略图克隆内容的前导空白块（日记等文档常见开头空行）；上限防御病态结构。
@@ -1729,9 +1744,7 @@ function trimLeadingBlankThumbNodes(root, max) {
 }
 
 function hasVisibleThumbContent(root) {
-    if (!root) return false;
-    if ((root.textContent || "").trim() !== "") return true;
-    return Boolean(root.querySelector && root.querySelector("img,video,iframe,canvas,svg,table"));
+    return thumbNodeVisible(root);
 }
 
 function getVisibleSwitcherCards(container) {

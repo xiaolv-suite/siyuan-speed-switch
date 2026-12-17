@@ -2409,7 +2409,7 @@
         .sw__quick-actions {
             min-height: 42px;
             padding: var(--sw-space-sm, 6px) var(--sw-space-md, 8px);
-            padding-bottom: calc(var(--sw-space-sm, 6px) + env(safe-area-inset-bottom, 0px));
+            padding-bottom: max(calc(var(--sw-space-sm, 6px) + env(safe-area-inset-bottom, 0px)), 16px);
             gap: var(--sw-space-xs, 4px);
         }
 
@@ -3101,6 +3101,16 @@
                         width: var(--sw-icon-sm, 16px);
                         height: 16px;
                     }
+                }
+
+                // 缩略图里的链接压成单行省略，避免长 URL 铺满预览（仅移动端缩略图作用域）
+                .sw__thumb-content :is([data-type~="a"], a) {
+                    display: inline-block;
+                    max-width: 100%;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                    vertical-align: bottom;
                 }
 
                 .sw__meta {
