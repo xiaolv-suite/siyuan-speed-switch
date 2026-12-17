@@ -319,13 +319,19 @@ test("T-Phase4 门禁负向验证：无授权裸调、非法灾备包与未注�
         }
         assert.equal(btn2.disabled, false, "合法包预检通过后确认按钮应解锁");
         env.dispatchTrustedClick(btn2);
-        for (let i = 0; i < 100 && env.dom.window.document.getElementById("lv-quick-workspace-mask"); i++) {
+        let resultMask2 = null;
+        for (let i = 0; i < 100; i++) {
+            const m = env.dom.window.document.getElementById("lv-quick-workspace-mask");
+            if (m && /恢复结果|恢复完成/.test(m.textContent || "")) { resultMask2 = m; break; }
             await new Promise((r) => setTimeout(r, 10));
         }
-        assert.equal(env.dom.window.document.getElementById("lv-quick-workspace-mask"), null, "有效包执行完毕后应关闭弹窗");
-        const hostText2 = env.dom.window.document.getElementById("lv-notice-host")?.textContent || "";
-        assert.match(hostText2, /0 个插件数据已回灌/, "未注册插件不得被回灌");
-        assert.match(hostText2, /跳过 1 个未安装插件/, "未安装插件必须明确计入跳过项");
+        assert.ok(resultMask2, "有效包执行完毕后应展示恢复结果面板（K6a 结果面板契约）");
+        const resultText2 = resultMask2.textContent || "";
+        assert.match(resultText2, /恢复完成/, "结果面板应显示恢复完成");
+        assert.match(resultText2, /成功\s*0|成功：\s*0/, "未注册插件不得被回灌");
+        assert.match(resultText2, /跳过\s*1|跳过未安装/, "未安装插件必须明确计入跳过项");
+        assert.match(resultText2, /siyuan-nonexistent-plugin/, "跳过项应列出未安装插件标识");
+        assert.match(resultText2, /重新加载界面/, "非回滚结果应提供重新加载界面主按钮");
     } finally {
         env.close();
     }

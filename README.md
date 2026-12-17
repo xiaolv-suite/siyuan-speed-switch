@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.20** ｜ 最近正式版：v2026.12.20（2026-12-16） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.21** ｜ 最近正式版：v2026.12.21（2026-12-17） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.20-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.21-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,15 +25,17 @@
 
 ---
 
-## 本次更新（v2026.12.20 · 2026-12-16）
+## 本次更新（v2026.12.21 · 2026-12-17）
 
-> 单仓热修（其余七仓保持 `2026.12.19`）：修复桌面显式 2 列宽卡在长文档下，缩略图未缩放布局高度把卡片撑成数百像素空白大卡的问题。
+> 承接 `v2026.12.20`（八仓统一 `2026.12.21`）。本版以共享 lv-kit 底座同步为主，并含雷切 `ca56f385` 消费罗盘 `compass-search` 入口带词接力（桌面/移动）；不新增其它雷切业务功能，不改用户 Markdown；8 仓业务 UX 留下一版。
 
-- **宽卡缩略图固定高度**：`.sw__grid--wide-cards .sw__card .sw__thumb` 由 `height: auto` 改为固定 `112px`（`height/min-height/max-height` 均为 `112px`），800px 文档克隆仅 `transform` 视觉缩放，不再撑高卡片；1440 宽静态夹具卡片高度由约 1530px 收敛为 114px（含 2px 边框），右侧标题/路径保持居中，普通列数与 390 移动卡规则不变。
-- **回归测试**：`tests/wave2-speed-20261216.test.cjs` 锁定宽卡 thumb 固定高度且不得回退为 `height: auto`，Chromium 静态 DOM 长文档夹具验证卡片高度受控。
-- **门禁**：`tsc --noEmit` 0、`webpack --mode production` PASS、`check:bundle` PASS（360,191 B gzip ≤ ratchet 367,728 B，余 7,537 B）、`siyuan-compatibility-probe` plain Node PASS、`quality:audit` / `integration:audit` / `desktop:acceptance` 全过、全量 `tests/run-tests.cjs` 通过；Linux CI 实测后须回填 readiness 与 sidecar 发行哈希。
+- **罗盘搜索带词接力（ca56f385）**：雷切消费罗盘 `compass-search` 入口携带当前查询词，桌面切换器与移动端搜索接力打开后直接带词检索。
+- **确认框键盘安全（P0）**：「清空通知历史」等危险确认初始焦点落在「取消」，焦点在取消/关闭/弹窗外按 Enter 不确认，Esc 取消；「完成全部今日待办」改用诚实口径与真实回执（不拿含补卡机会的徽标数冒充将完成数、0 待办不提供继续执行、不承诺批量撤销）。
+- **通知/搜索/速记/设置/恢复**：通知来源筛选与清空已读（保留未读）、动作按钮字号/触控达标；搜索接力可点并恢复查询词；速记入口改名分流；设置中心 9 分区与移动端去重；恢复校验 M-23 修复、导出失败清单入口与恢复结果面板。
+- **AI/块助手/治理**：AI 诚实文案与清除 Key；块助手联系人多候选/冲突状态分派、AI 伴读去拾遗与 Alt+B 改绑；release-gate 真话修复、真实 dist-chunk 冒烟、全产物基线与 artifact-meta 校验。
+- **门禁**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`check:release`、`readiness:snapshot` 与 `tests/run-tests.cjs` 结果见发版记录；本地 dist/package.zip 为 `2026.12.21`。
 
-## 上一版更新（v2026.12.19 · 2026-12-16）
+## 上一版更新（v2026.12.20 · 2026-12-16）
 
 > 承接 v2026.12.18，八仓统一 `2026.12.19`。本版完成波次 2 稳定性修复（笔记本/文档集失败可见、文档集超限拒绝、设备本地缓存、D5 默认键 `⌥⇧R`、脏细节加固）、桌面 1440 宽卡巨型标题修复与罗盘 D4 同步。
 
@@ -268,10 +270,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.20`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.21`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.20`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.21`

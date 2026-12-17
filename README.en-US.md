@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.20-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.21-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.20 (2026-12-16)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.21 (2026-12-17)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -28,7 +28,17 @@ When working with dozens of opened tabs and multiple projects in SiYuan Note, he
 
 ---
 
-## What's New In v2026.12.20 (2026-12-16)
+## What's New In v2026.12.21 (2026-12-17)
+
+> Follows `v2026.12.20` (unified `2026.12.21` across all 8 plugins). Mainly a shared lv-kit base sync, plus `ca56f385` consuming the Compass `compass-search` entry with the current query (desktop/mobile); no other new Lv Speed Switch business features and user Markdown is unchanged. Per-repo business UX fixes are deferred to the next release.
+
+- **Compass search relay with query (ca56f385)**: Lv Speed Switch consumes the Compass `compass-search` entry carrying the current query so desktop switcher and mobile search relay open with the term prefilled.
+- **Safe confirm keyboard (P0)**: danger confirmations focus Cancel first; Enter on Cancel/Close/outside the dialog does not confirm and Esc cancels; "complete all today's tasks" uses honest copy and a real receipt (no longer presenting the make-up-inclusive badge count as the number to complete, zero pending skips continue, no batch undo promised).
+- **Notices/search/quick actions/settings/recovery**: dynamic notice source filters and clear-read (keeping unread), action button font/touch sizes; clickable search relay with query restore; renamed and routed quick actions; 9 settings sections with deduped mobile entry; M-23 restore checksum fix, export failure list entry and restore result panel.
+- **AI/block assistant/governance**: honest AI copy and clear-key; contacts multi-candidate/conflict status dispatch, de-gleaned read-only AI companion and Alt+B rebind; release-gate truth fixes, real dist-chunk smoke in check-kit, down-only artifact baselines and artifact-meta version checks.
+- **Gates**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:release`, `readiness:snapshot` and `tests/run-tests.cjs` results per release record; local dist/package.zip are `2026.12.21`.
+
+## Previous Release · v2026.12.20 (2026-12-16)
 
 > Single-repository hotfix (the other seven plugins stay on `2026.12.19`): fixes desktop explicit two-column wide cards where long-document thumbnail content stretched cards into hundreds of pixels of blank space.
 
@@ -254,4 +264,4 @@ The project enforces strict local-first verification and a comprehensive Release
 - Host compatibility verification across desktop and mobile platforms (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published candidate builds must satisfy all offline gating tests and retain the previous rollback archive before sealing.
 
-> The current version is `v2026.12.20`
+> The current version is `v2026.12.21`

@@ -5,6 +5,18 @@
 
 ## Changelog (full history)
 
+### v2026.12.21 (2026-12-17)
+
+> Follows `v2026.12.20` (unified `2026.12.21` across all 8 plugins). Mainly a shared lv-kit base sync, plus `ca56f385` consuming the Compass `compass-search` entry with the current query (desktop/mobile); no other new Lv Speed Switch business features and user Markdown is unchanged. Per-repo business UX fixes are deferred to the next release.
+
+- **Compass search relay with query (ca56f385)**: Lv Speed Switch consumes the Compass `compass-search` entry carrying the current query so desktop switcher and mobile search relay open with the term prefilled.
+- **Safe confirm keyboard (P0)**: danger confirmations focus Cancel first; Enter on Cancel/Close/outside the dialog does not confirm and Esc cancels.
+- **Honest "complete all today's tasks" copy/receipt**: the badge count (which may include make-up chances) is no longer presented as the number to complete; zero pending skips the continue confirmation; success offers a real "open check-in" action, failures give an error receipt and no batch undo is promised.
+- **Notice center**: dynamic source filters and clear-read (keeping unread), action button font/touch sizes, corrected source name and error filter.
+- **Search/quick actions/settings/recovery**: clickable search relay with query restore; renamed and routed quick actions keeping legacy aliases; 9 settings sections with deduped mobile entry; M-23 restore checksum fix, export failure list entry and restore result panel.
+- **AI honest copy & block assistant & governance**: honest AI copy on key storage/clear-key, public-pool masking scope and custom-channel masking limits; contacts multi-candidate/conflict status dispatch, de-gleaned read-only AI companion and Alt+B rebind yielding to native backlinks; release-gate truth fixes, real dist-chunk smoke in check-kit, down-only artifact baselines and artifact-meta version checks.
+- **Checks**: `pnpm check`, `tests/run-tests.cjs`, `pnpm build`, `check:release`, `readiness:snapshot` results per release record; local dist/package.zip are `2026.12.21`.
+
 ### v2026.12.20 (2026-12-16)
 
 > Single-repository hotfix (the other seven plugins stay on `2026.12.19`): fixes desktop explicit two-column wide cards where long-document thumbnail content stretched cards into hundreds of pixels of blank space.
