@@ -6,7 +6,7 @@
 
 ### v2026.12.21（2026-12-17）
 
-> 承接 `v2026.12.20`（八仓统一 `2026.12.21`）。本版以共享 lv-kit 底座同步为主，并含雷切 `ca56f385` 消费罗盘 `compass-search` 入口带词接力（桌面/移动）；不新增其它雷切业务功能，不改用户 Markdown；8 仓业务 UX 留下一版。
+> 承接 `v2026.12.20`（八仓统一 `2026.12.21`）。本版含共享 lv-kit 底座同步（P0 确认框键盘安全与「完成全部今日待办」诚实口径/回执；通知/搜索/速记/设置 9 分区/恢复校验与结果面板/AI 诚实文案与清除 Key；块助手多候选与冲突处理/Alt+B 改绑；治理门禁与全产物基线），并含雷切 `ca56f385` 消费罗盘 `compass-search` 入口带词接力（桌面/移动）；同时包含雷切 `ca56f385` 消费罗盘 `compass-search` 带词接力、同步 churn 修复（`registerQuickAction` 等价重复跳过写盘、`sw_document_sets` 只存稳定对象不存派生字段）与手机首页 UI 修复（缩略图链接单行省略、空缩略图跳过装饰子树、移动底栏 16px 安全区）；不改用户 Markdown。
 
 - **罗盘搜索带词接力（ca56f385）**：雷切消费罗盘 `compass-search` 入口携带当前查询词，桌面切换器与移动端搜索接力打开后直接带词检索。
 - **确认框键盘安全（P0）**：危险确认初始焦点落在「取消」，焦点在取消/关闭/弹窗外按 Enter 不确认，Esc 仍取消；保护清空通知历史、完成全部今日待办、新建今日日记等危险确认。
@@ -17,6 +17,9 @@
 - **AI 与隐私文案**：如实说明自配 Key 存思源密钥库/旧版可能残留 localStorage、提供「清除已存 Key」；第 4 级公开池仅掩码四类 PII 不含人名；自配通道无统一脱敏；AI 关闭也能用静态表。
 - **块助手与治理**：联系人互动多候选/冲突状态分派与异常不回退菜单；AI 伴读去拾遗与只读文案；Alt+B 改绑让位原生反链；release-gate 真话修复、真实 dist-chunk 冒烟、全产物基线与 artifact-meta 校验。
 - **验证**：`pnpm check`、`tests/run-tests.cjs`、`pnpm build`、`check:release`、`readiness:snapshot` 结果见发版记录；本地 dist/package.zip 为 `2026.12.21`。
+
+- **雷切同步 churn 修复**：`registerQuickAction` 按净化落盘形态（label 4 字上限/icon/targets）比较既有 adapter 动作，等价重复注册跳过 `saveQuickActions`；`sw_document_sets` 只持久化 `{schemaVersion, sets}` 并以 JSON 等价判断跳过无变化写盘，不再保存 `changed/truncated/...` 派生字段。
+- **雷切手机首页 UI 修复**：移动端缩略图内链接单行省略；`thumbNodeVisible`/`isBlankThumbNode` 递归跳过 `.protyle-attr/.protyle-action/.protyle-gutters/.protyle-background__icon` 装饰子树，`img` 需有效 `src` 才算可见；移动底栏 padding-bottom 取 `max(calc(space-sm + env(safe-area-inset-bottom)), 16px)`。
 
 ### v2026.12.20（2026-12-16）
 

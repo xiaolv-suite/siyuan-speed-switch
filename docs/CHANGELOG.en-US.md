@@ -7,7 +7,7 @@
 
 ### v2026.12.21 (2026-12-17)
 
-> Follows `v2026.12.20` (unified `2026.12.21` across all 8 plugins). Mainly a shared lv-kit base sync, plus `ca56f385` consuming the Compass `compass-search` entry with the current query (desktop/mobile); no other new Lv Speed Switch business features and user Markdown is unchanged. Per-repo business UX fixes are deferred to the next release.
+> Follows `v2026.12.20` (unified `2026.12.21` across all 8 plugins). This release includes the shared lv-kit base sync; it also includes Lv Speed Switch `ca56f385` Compass `compass-search` relay with the current query (desktop/mobile), sync churn fixes (equal repeat `registerQuickAction` writes skipped, `sw_document_sets` stores only `{schemaVersion, sets}` without derived fields) and mobile home UI fixes (single-line ellipsis for links in thumbnails, decorative subtrees skipped in blank-thumb detection, 16px mobile bottom safe area); user Markdown is unchanged. Other per-repo business UX refinements are deferred to the next release.
 
 - **Compass search relay with query (ca56f385)**: Lv Speed Switch consumes the Compass `compass-search` entry carrying the current query so desktop switcher and mobile search relay open with the term prefilled.
 - **Safe confirm keyboard (P0)**: danger confirmations focus Cancel first; Enter on Cancel/Close/outside the dialog does not confirm and Esc cancels.
@@ -16,6 +16,9 @@
 - **Search/quick actions/settings/recovery**: clickable search relay with query restore; renamed and routed quick actions keeping legacy aliases; 9 settings sections with deduped mobile entry; M-23 restore checksum fix, export failure list entry and restore result panel.
 - **AI honest copy & block assistant & governance**: honest AI copy on key storage/clear-key, public-pool masking scope and custom-channel masking limits; contacts multi-candidate/conflict status dispatch, de-gleaned read-only AI companion and Alt+B rebind yielding to native backlinks; release-gate truth fixes, real dist-chunk smoke in check-kit, down-only artifact baselines and artifact-meta version checks.
 - **Checks**: `pnpm check`, `tests/run-tests.cjs`, `pnpm build`, `check:release`, `readiness:snapshot` results per release record; local dist/package.zip are `2026.12.21`.
+
+- **Lv Speed Switch sync churn fixes**: `registerQuickAction` compares existing adapter actions by normalized persisted shape (label 4-char cap / icon / targets) and skips `saveQuickActions` for equivalent repeat registrations; `sw_document_sets` persists only `{schemaVersion, sets}` with JSON equality skip instead of saving `changed/truncated/...` derived fields.
+- **Lv Speed Switch mobile home UI fixes**: links inside mobile thumbnails use single-line ellipsis; `thumbNodeVisible`/`isBlankThumbNode` recursively skip `.protyle-attr/.protyle-action/.protyle-gutters/.protyle-background__icon` decorative subtrees and require a valid `src` for `img`; mobile bottom bar padding-bottom is `max(calc(space-sm + env(safe-area-inset-bottom)), 16px)`.
 
 ### v2026.12.20 (2026-12-16)
 
