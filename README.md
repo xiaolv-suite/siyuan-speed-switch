@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.22** ｜ 最近正式版：v2026.12.22（2026-12-17） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.28** ｜ 最近正式版：v2026.12.28（2026-12-18） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.22-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.28-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,7 +25,15 @@
 
 ---
 
-## 本次更新（v2026.12.22 · 2026-12-17）
+## 本次更新（v2026.12.28 · 2026-12-18）
+
+> 承接 `v2026.12.22`（八仓统一 `2026.12.28`）。本版不新增功能：同步共享 lv-kit 本轮 K-01（通知套件零行为瘦身）与 K-02（罗盘拆出 `lv-kit-capture.js` 懒分包，备份/恢复族并入 `lv-kit-vault.js`），并同步雷切灾备/发布契约夹具与 readiness 快照；不改用户 Markdown，阶段 1 项按 cut line 顺延。
+
+- **共享底座（K-01/K-02）**：`lv-notice-kit` 零行为瘦身（minified 184,122→178,050 B）；罗盘拆出 `lv-kit-capture.js` 懒分包，备份/恢复族并入 `lv-kit-vault.js`；`plugin.json publish.resources` 已登记 `lv-kit-capture.js`，K-01 类型谓词同步。
+- **契约夹具**：灾备 fixture 预置 K-02 `lv-kit-vault` 真实构建分包、发布快照尺寸与白名单同步登记 `lv-kit-capture.js`。
+- **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`check:release`、`readiness:snapshot` 与全量测试结果见发版记录。
+
+## 上一版更新（v2026.12.22 · 2026-12-17）
 
 > 承接 `v2026.12.21`（八仓统一 `2026.12.22`）。本版聚焦雷切切换器移动端体验收口与测试债：输入查询词或有结果时隐藏空态与语法药丸/三按钮并让首条结果不被底栏遮挡、390 关键目标 ≥44px、宽卡路径摘要改为「笔记本名 / 人类可读 hPath」、`third-party-lifecycle` case4 对齐 GH3 退役契约；不改用户 Markdown。
 
@@ -289,10 +297,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.22`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.28`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.22`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.28`

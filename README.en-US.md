@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.22-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.28-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.22 (2026-12-17)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.28 (2026-12-18)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -28,7 +28,15 @@ When working with dozens of opened tabs and multiple projects in SiYuan Note, he
 
 ---
 
-## What's New In v2026.12.22 (2026-12-17)
+## What's New In v2026.12.28 (2026-12-18)
+
+> Follows `v2026.12.22` (unified `2026.12.28` across all 8 plugins). No new features: syncs the shared lv-kit K-01 notice-kit zero-behavior slimming and the K-02 Compass `lv-kit-capture.js` lazy chunk (backup/restore moved into `lv-kit-vault.js`), and updates Lv Speed Switch disaster-recovery/release contract fixtures and the readiness snapshot; user Markdown is unchanged and Stage 1 items are deferred by the cut line.
+
+- **Shared base (K-01/K-02)**: zero-behavior slimming of `lv-notice-kit` (minified 184,122→178,050 B); Compass splits out `lv-kit-capture.js` with backup/restore in `lv-kit-vault.js`; `publish.resources` registers `lv-kit-capture.js` and K-01 type predicates are synced.
+- **Contract fixtures**: the disaster-recovery fixture preloads the real K-02 `lv-kit-vault` chunk, and release snapshot sizes / whitelists register `lv-kit-capture.js`.
+- **Gates**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:release`, `readiness:snapshot` and full tests per release record.
+
+## Previous Release · v2026.12.22 (2026-12-17)
 
 > Follows `v2026.12.21` (unified `2026.12.22` across all 8 plugins). This release closes out mobile switcher polish and test debt: hide the empty state/grammar pills/three buttons during queries or results so the first result is not covered by the bottom bar, make key 390px targets at least 44px, show "notebook / human-readable hPath" in wide-card path summaries, and align `third-party-lifecycle` case4 with the GH3 retirement contract; user Markdown is unchanged.
 
@@ -274,4 +282,4 @@ The project enforces strict local-first verification and a comprehensive Release
 - Host compatibility verification across desktop and mobile platforms (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published candidate builds must satisfy all offline gating tests and retain the previous rollback archive before sealing.
 
-> The current version is `v2026.12.22`
+> The current version is `v2026.12.28`

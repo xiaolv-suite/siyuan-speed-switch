@@ -5,6 +5,14 @@
 
 ## Changelog (full history)
 
+### v2026.12.28 (2026-12-18)
+
+> Follows `v2026.12.22` (unified `2026.12.28` across all 8 plugins). No new features: syncs the shared lv-kit K-01 notice-kit zero-behavior slimming and the K-02 Compass `lv-kit-capture.js` lazy chunk (backup/restore moved into `lv-kit-vault.js`), and updates the disaster-recovery/release contract fixtures and readiness snapshot; user Markdown is unchanged and Stage 1 items are deferred by the cut line.
+
+- **Shared base (K-01/K-02)**: zero-behavior slimming of `lv-notice-kit` (minified 184,122→178,050 B); Compass splits out `lv-kit-capture.js` with backup/restore in `lv-kit-vault.js`; `publish.resources` registers `lv-kit-capture.js` and K-01 type predicates are synced.
+- **Contract fixtures**: the disaster-recovery fixture preloads the real K-02 `lv-kit-vault` chunk, and release snapshot sizes / whitelists register `lv-kit-capture.js`.
+- **Gates**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:release`, `readiness:snapshot` and full tests per release record.
+
 ### v2026.12.22 (2026-12-17)
 
 > Follows `v2026.12.21` (unified `2026.12.22` across all 8 plugins). This release closes out mobile switcher polish and test debt: hide the empty state and grammar pills/three buttons during queries or results so the first result is not covered by the bottom bar, make key 390px targets at least 44px, show "notebook / human-readable hPath" in wide-card path summaries, and align `third-party-lifecycle` case4 with the GH3 retirement contract; user Markdown is unchanged.
