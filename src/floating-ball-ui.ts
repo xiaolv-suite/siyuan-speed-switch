@@ -11,6 +11,10 @@
 import {layoutFloatingBallActions, hitTestFloatingBallActions} from "./floating-ball-layout.js";
 import {classifyFlickDirection, FLOATING_BALL_DOUBLE_TAP_MS, FLOATING_BALL_LONG_PRESS_MS, isDoubleTapGesture} from "./floating-ball-model.js";
 
+/** Q-01：FAB 动态层级上界/回退固定在共享浮层梯子 --lv-z-float(960) 之下，避免压过模态/确认框。 */
+const SW_FAB_Z_CAP = 959;
+const SW_FAB_Z_FALLBACK = 959;
+
 export type FloatingBallSurface = "desktop" | "sidebar" | "mobile";
 
 export type FloatingBallState =
@@ -1215,7 +1219,7 @@ export class FloatingBallUi implements FloatingBallUiController {
         this.root.dataset.yRatio = String(yRatio);
         this.root.style.setProperty("--sw-fab-size", `${this.ballSize}px`);
         const hostLayer = this.options.resolveLayer?.();
-        this.root.style.zIndex = String(Number.isFinite(hostLayer) ? Math.max(0, Math.min(999, hostLayer - 1)) : 999);
+        this.root.style.zIndex = String(Number.isFinite(hostLayer) ? Math.max(0, Math.min(SW_FAB_Z_CAP, hostLayer - 1)) : SW_FAB_Z_FALLBACK);
         if (this.recovery) this.recovery.style.zIndex = this.root.style.zIndex;
         if (this.options.resolveBounds) {
             this.root.style.setProperty("--sw-fab-host-width", `${Math.max(0, bounds.right - bounds.left)}px`);

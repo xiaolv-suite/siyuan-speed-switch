@@ -117,7 +117,7 @@ test("R-01 门禁负向验证: 恢复裸原生 confirm 必定被拦截", () => {
     assert.throws(() => assertNoNative(mutated), assert.AssertionError, "负向探针：注入原生 confirm 后守门必须命中");
 });
 
-test("R-02: 3100 硬编码清零，动态层级按宿主 window.siyuan.zIndex 递增且上界低于 confirm/管家确认框", () => {
+test("R-02: 3100 硬编码清零，动态层级按宿主 window.siyuan.zIndex 递增且上界低于 confirm 1350", () => {
     const cssHits = [];
     const walkCss = (dir) => {
         for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
@@ -168,8 +168,8 @@ test("R-02: 3100 硬编码清零，动态层级按宿主 window.siyuan.zIndex �
     assert.equal(fakeWindow.siyuan.zIndex, 211, "宿主 zIndex 必须同步推进");
     const second = applyDynamicOverlayLayer({style: {}}, fakeWindow);
     assert.equal(second, 212, "后开浮层必须高于先开浮层");
-    assert.equal(applyDynamicOverlayLayer({style: {}}, {siyuan: {zIndex: 9999}}), 1349, "动态层级上界 1349 低于 confirm 1350 与管家/人脉 2000");
-    assert.ok(1349 < 1350 && 1349 < 2000);
+    assert.equal(applyDynamicOverlayLayer({style: {}}, {siyuan: {zIndex: 9999}}), 1349, "动态层级上界 1349 低于统一确认层 1350");
+    assert.ok(1349 < 1350);
     assert.equal(resolveDynamicOverlayZIndex({siyuan: {}}), 201, "缺省无宿主 zIndex 时从 201 起分配");
 });
 

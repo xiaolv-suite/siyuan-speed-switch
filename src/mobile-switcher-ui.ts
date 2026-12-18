@@ -528,7 +528,7 @@ export function bindMobileSwitcherToolbarActions(this: MobileSwitcherUiHost,
             sortTrigger = sortButton;
             const overlay = document.createElement("div");
             overlay.className = "sw__mobile-sort-overlay";
-            // R-02：接入宿主 zIndex 动态层级（上界低于 confirm 1350 / 管家与人脉确认框 2000）。
+            // R-02：接入宿主 zIndex 动态层级（上界 1349 低于统一确认层 1350）。
             if (typeof applyDynamicOverlayLayer === "function") applyDynamicOverlayLayer(overlay);
             overlay.style.position = "fixed";
             overlay.style.inset = "0";

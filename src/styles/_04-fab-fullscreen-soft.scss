@@ -13,7 +13,8 @@
     justify-content: center;
     opacity: 0.88;
     box-shadow: var(--sw-shadow-sm);
-    z-index: 999;
+    /* Q-01：FAB 统一浮层梯子 --lv-z-float 令牌（960），低于模态/确认框 */
+    z-index: var(--lv-z-float, 960);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: transform $sw-dur-panel $sw-ease, opacity $sw-dur-panel $sw-ease, box-shadow $sw-dur-slow $sw-ease;

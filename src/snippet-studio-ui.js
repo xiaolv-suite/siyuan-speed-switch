@@ -138,6 +138,9 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
     const overlayDisposables = new Set();
     const overlayKeyStack = [];
     let overlayZCounter = 0;
+    // Q-01：片段工坊浮层统一上界 1349（低于确认框 1350）；无宿主时回退从 901 起单调递增。
+    const OVERLAY_Z_MAX = 1349;
+    const OVERLAY_Z_FALLBACK_BASE = 900;
     // 片段工坊的浮层不再写死 10001：优先占用宿主 zIndex 栈，保证后开的浮层
     // （投稿指南、原生确认框/菜单）始终高于先开的商店/回收站；宿主未提供
     // zIndex 时才使用内部单调递增回退，避免测试/旧宿主退化成固定层级。
@@ -146,13 +149,13 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
             const host = win?.siyuan;
             const current = Number(host?.zIndex);
             if (host && Number.isFinite(current) && current >= 0) {
-                const next = Math.max(current, 200) + 1;
-                host.zIndex = next;
+                const next = Math.min(OVERLAY_Z_MAX, Math.max(current, 200) + 1);
+                if (next > current) host.zIndex = next;
                 return next;
             }
         } catch (_) { /* ignore host stack access */ }
         overlayZCounter += 1;
-        return 2000 + overlayZCounter;
+        return Math.min(OVERLAY_Z_MAX, OVERLAY_Z_FALLBACK_BASE + overlayZCounter);
     };
     const applyOverlayLayer = (el) => {
         try { el.style.zIndex = String(nextOverlayZIndex()); } catch (_) { /* ignore */ }

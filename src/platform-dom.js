@@ -275,7 +275,7 @@ function releasePlatformDialogFocusTrap(dialogElement) {
 
 // ==================== 动态浮层层级（R-02） ====================
 // 高值硬编码收敛：按宿主 window.siyuan.zIndex 栈顺序分配层级，
-// 上界 1349 低于 lv-kit confirm(1350) 与管家/人脉确认框(2000)，不压过系统确认框。
+// 上界 1349，低于全生态统一确认层令牌 --lv-z-confirm(1350)。
 const DYNAMIC_OVERLAY_Z_BASE = 200;
 const DYNAMIC_OVERLAY_Z_MAX = 1349;
 
