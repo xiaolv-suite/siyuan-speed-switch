@@ -145,7 +145,10 @@ test('one preview pane follows opened tabs and search results, and non-document 
         const card = f.dom.window.document.createElement('div');
         card.className = 'sw__card';
         card.dataset.rootId = '20260926000000-bbbbbbb';
-        content.appendChild(card); layout.appendChild(content); f.scroll.prepend(layout);
+        const docCard2 = f.dom.window.document.createElement('div');
+        docCard2.className = 'sw__card';
+        docCard2.dataset.rootId = '20260926000000-ccccccc';
+        content.append(card, docCard2); layout.appendChild(content); f.scroll.prepend(layout);
         f.api.previewTabOrDoc.call(f.host, f.scroll, card);
         assert.equal(layout.querySelectorAll('.sw__doc-preview').length, 1);
         await f.flush();
@@ -154,10 +157,31 @@ test('one preview pane follows opened tabs and search results, and non-document 
         assert.equal(layout.querySelectorAll('.sw__doc-preview').length, 0);
         assert.equal(f.box.querySelectorAll('.sw__doc-preview').length, 1);
         assert.equal(f.scroll.querySelectorAll('.sw__doc-preview').length, 1);
+        // 仍有合法文档卡时，非文档目标显示中性空态提示（Documents only）。
         delete card.dataset.rootId;
         f.api.previewTabOrDoc.call(f.host, f.scroll, card);
         assert.equal(layout.querySelectorAll('.sw__doc-preview').length, 1);
         assert.ok(layout.textContent.includes('Documents only'));
+        // topic#139：最后一张文档卡消失后，任何焦点/悬停路径都不得重挂预览或窄轨。
+        delete docCard2.dataset.rootId;
+        f.api.previewTabOrDoc.call(f.host, f.scroll, card);
+        assert.equal(layout.querySelectorAll('.sw__doc-preview').length, 0, '无合法文档卡时必须移除预览窗格');
+        assert.equal(layout.classList.contains('sw--with-preview'), false, '无合法文档卡时不得保留 sw--with-preview');
+        assert.equal(layout.classList.contains('sw--preview-collapsed'), false, '无合法文档卡时不得显示窄轨');
+        assert.equal(layout.dataset.swPreviewAvailable, '0', '无合法文档卡必须持久/同步可用性标记为 0');
+        // 初始即无文档卡的新布局：直接聚焦插件卡也不得挂载预览。
+        const emptyLayout = f.dom.window.document.createElement('div');
+        emptyLayout.className = 'sw__tab-preview';
+        const emptyContent = f.dom.window.document.createElement('div');
+        emptyContent.className = 'sw__tab-content';
+        const pluginCard = f.dom.window.document.createElement('div');
+        pluginCard.className = 'sw__card sw__card--plugin';
+        emptyContent.appendChild(pluginCard); emptyLayout.appendChild(emptyContent); f.scroll.appendChild(emptyLayout);
+        f.api.previewTabOrDoc.call(f.host, f.scroll, pluginCard);
+        assert.equal(emptyLayout.querySelectorAll('.sw__doc-preview').length, 0, '初始无文档卡时聚焦插件卡不得重挂预览');
+        assert.equal(emptyLayout.classList.contains('sw--with-preview'), false);
+        assert.equal(emptyLayout.classList.contains('sw--preview-collapsed'), false);
+        assert.equal(emptyLayout.dataset.swPreviewAvailable, '0');
         await f.flush();
         assert.equal(requests.length, 2);
     } finally {f.dom.window.close();}

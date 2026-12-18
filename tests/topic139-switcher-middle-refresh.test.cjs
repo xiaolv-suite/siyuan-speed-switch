@@ -56,8 +56,10 @@ function validatePreviewRail(s) {
         "默认焦点是插件卡时初始右栏应为折叠窄轨");
     assert.match(s.cards, /!isDocPreviewPinned\(scrollElement\)\s*&&\s*!isDocPreviewRailUserExpanded\(scrollElement\)/,
         "初始折叠必须尊重固定与用户显式展开偏好");
-    assert.match(s.docUi, /if \(available === false\)\s*\{\s*box\.classList\.remove\("sw--with-preview", "sw--preview-collapsed"\);[\s\S]*?docPreviewPanes\.delete\(scrollElement\);\s*return;/,
+    assert.match(s.docUi, /if \(available === false\)\s*\{\s*box\.classList\.remove\("sw--with-preview", "sw--preview-collapsed"\);[\s\S]*?docPreviewPanes\.delete\(scrollElement\);[\s\S]*?return;/,
         "无文档卡时 mountDocPreviewPane 必须移除 sw--with-preview 且不挂窗格");
+    assert.match(s.docUi, /previewAvailable = box\.dataset\.swPreviewAvailable !== "0"[\s\S]*?\.some\(\(card\) => !card\.classList\.contains\("fn__none"\) && BLOCK_ID_RE\.test\(card\.dataset\.rootId \|\| ""\)\);[\s\S]*?if \(!previewAvailable\) \{[\s\S]*?mountDocPreviewPane\.call\(this, box, scrollElement, 0, false\);\s*return;/,
+        "previewTabOrDoc 必须按 DOM 文档卡事实在无文档时拒绝重挂预览/窄轨");
     assert.match(s.docUi, /className = "sw__doc-preview-rail-toggle"/,
         "预览头必须提供明确可用的速览折叠/展开入口");
     assert.match(s.docUi, /tabPreviewBox\.classList\.toggle\("sw--preview-collapsed", collapsed\);/,
@@ -111,6 +113,8 @@ function validatePluginCardCompact(s) {
         "来源名与标题同名时不得重复渲染来源徽标");
     assert.match(s.scss11, /\.sw__card--plugin \.sw__meta,\s*\.sw__card--special \.sw__meta \{[^}]*min-height: 68px;/,
         "插件卡紧凑行高必须落在 64–72px 档（68px）");
+    assert.match(s.scss11, /\.speed-switch:not\(\.sw__mobile\) \.sw__card\.sw__card--plugin \.sw__meta,\s*\.speed-switch:not\(\.sw__mobile\) \.sw__card\.sw__card--special \.sw__meta \{[^}]*min-height: 68px;[^}]*padding-block: 10px;/,
+        "桌面默认视图插件卡必须用更高特异度覆盖 _04 的 .sw__meta min-height 规则");
     assert.match(s.scss13, /\.sw__card\.sw__card--plugin,\s*\.sw__card\.sw__card--special \{[^}]*min-height: 68px;/,
         "宽卡模式下插件/系统入口必须保持 68px 紧凑行高");
     assert.doesNotMatch(s.scss11, /\.sw__thumb-plugin-card|\.sw__thumb-plugin-title/,
@@ -319,6 +323,49 @@ test("topic#139 行为：无文档不挂预览，插件焦点折叠窄轨、文�
         api.mountDocPreviewPane.call(host, layout2, scroll2, 900, false);
         assert.equal(layout2.classList.contains("sw--with-preview"), false, "无文档卡必须移除 sw--with-preview");
         assert.equal(layout2.querySelector(".sw__doc-preview"), null, "无文档卡不得挂预览窗格");
+
+        // 初始无文档卡（仅插件入口）+ 聚焦插件卡：不得重挂预览/窄轨
+        const emptyLayout = document.createElement("div");
+        emptyLayout.className = "sw__tab-preview";
+        const emptyContent = document.createElement("div");
+        emptyContent.className = "sw__tab-content";
+        const pluginOnly = document.createElement("div");
+        pluginOnly.className = "sw__card sw__card--plugin";
+        pluginOnly.dataset.tabId = "plugin-only";
+        emptyContent.appendChild(pluginOnly);
+        emptyLayout.appendChild(emptyContent);
+        document.body.appendChild(emptyLayout);
+        const scroll3 = document.createElement("div");
+        Object.defineProperty(scroll3, "clientWidth", {value: 900});
+        api.previewTabOrDoc.call(host, scroll3, pluginOnly);
+        assert.equal(emptyLayout.classList.contains("sw--with-preview"), false, "无文档聚焦插件不得加 sw--with-preview");
+        assert.equal(emptyLayout.classList.contains("sw--preview-collapsed"), false, "无文档聚焦插件不得加折叠窄轨");
+        assert.equal(emptyLayout.querySelector(".sw__doc-preview"), null, "无文档聚焦插件不得挂载预览窗格");
+        assert.equal(emptyLayout.dataset.swPreviewAvailable, "0", "无文档状态必须同步为 0");
+
+        // 从有文档到无文档：关闭/移除最后文档卡后聚焦插件卡，同样不得重挂预览
+        const liveLayout = document.createElement("div");
+        liveLayout.className = "sw__tab-preview";
+        const liveContent = document.createElement("div");
+        liveContent.className = "sw__tab-content";
+        const liveDoc = document.createElement("div");
+        liveDoc.className = "sw__card";
+        liveDoc.dataset.rootId = "20260926000000-live001";
+        const livePlugin = document.createElement("div");
+        livePlugin.className = "sw__card sw__card--plugin";
+        liveContent.append(liveDoc, livePlugin);
+        liveLayout.appendChild(liveContent);
+        document.body.appendChild(liveLayout);
+        const scroll4 = document.createElement("div");
+        Object.defineProperty(scroll4, "clientWidth", {value: 900});
+        api.previewTabOrDoc.call(host, scroll4, liveDoc, true);
+        assert.ok(liveLayout.querySelector(".sw__doc-preview"), "有文档卡时聚焦文档应挂载预览");
+        liveDoc.remove();
+        api.previewTabOrDoc.call(host, scroll4, livePlugin);
+        assert.equal(liveLayout.querySelector(".sw__doc-preview"), null, "最后文档卡消失后聚焦插件不得重挂预览");
+        assert.equal(liveLayout.classList.contains("sw--with-preview"), false, "最后文档卡消失后不得保留 sw--with-preview");
+        assert.equal(liveLayout.classList.contains("sw--preview-collapsed"), false, "最后文档卡消失后不得显示窄轨");
+        assert.equal(liveLayout.dataset.swPreviewAvailable, "0", "最后文档卡消失后可用性标记必须回写 0");
     } finally {
         dom.window.close();
     }
@@ -421,6 +468,55 @@ test("topic#139 路径摘要行为：嵌套路径去叶、标题-only 叶返回�
     assert.notEqual(buildOpenedDocumentPathSummary(nested, "收集箱", "任务"), "收集箱 / 上级/任务", "叶标题重复必须被拒绝");
 });
 
+test("topic#139 运行时级联：默认桌面插件卡计算 min-height=68px，不被 _04 高特异度 .sw__meta 覆盖", () => {
+    const sass = require("sass");
+    const styleDir = path.join(ROOT, "src", "styles");
+    const order = ["_03-switcher-mobile.scss", "_04-fab-fullscreen-soft.scss", "_11-ui-polish.scss", "_12-r54-surface-adapter.scss", "_13-doc-tree.scss"];
+    const compile = (file, source) => sass.compileString(
+        source ?? fs.readFileSync(path.join(styleDir, file), "utf8"),
+        {loadPaths: [styleDir]},
+    ).css;
+    const cached = new Map(order.map((file) => [file, compile(file)]));
+    const buildCss = (override11) => order.map((file) => file === "_11-ui-polish.scss" && override11 !== undefined ? override11 : cached.get(file)).join("\n");
+    const buildDom = (css, pluginClass) => new JSDOM(`<!doctype html><html><head><style>${css}</style></head><body>`
+        + '<div class="speed-switch sw__body sw-platform-surface"><div class="sw__content"><div class="sw__scroll">'
+        + '<div class="sw__tab-preview"><div class="sw__tab-content"><div class="sw__grid">'
+        + `<div class="sw__card${pluginClass ? " sw__card--plugin" : ""}"><div class="sw__meta"><span class="sw__icon"></span><span class="sw__title">任务管理器</span></div></div>`
+        + '</div></div></div></div></div></div></body></html>');
+    const css = buildCss();
+    const pluginDom = buildDom(css, true);
+    const ordinaryDom = buildDom(css, false);
+    try {
+        const pluginMeta = pluginDom.window.document.querySelector(".sw__meta");
+        const pluginStyle = pluginDom.window.getComputedStyle(pluginMeta);
+        assert.equal(pluginStyle.minHeight, "68px", "默认桌面插件卡 .sw__meta 计算 min-height 必须为 68px（不被 _04 的 34px 覆盖）");
+        assert.equal(pluginMeta.matches(".speed-switch:not(.sw__mobile) .sw__card.sw__card--plugin .sw__meta"), true,
+            "桌面插件卡必须命中高特异度规则");
+        // 移动端/普通卡片不被此桌面规则劫持
+        pluginDom.window.document.querySelector(".speed-switch").classList.add("sw__mobile");
+        assert.equal(pluginMeta.matches(".speed-switch:not(.sw__mobile) .sw__card.sw__card--plugin .sw__meta"), false,
+            "sw__mobile 下桌面规则不得命中（保留移动规则）");
+        const ordinaryMeta = ordinaryDom.window.document.querySelector(".sw__meta");
+        const ordinaryStyle = ordinaryDom.window.getComputedStyle(ordinaryMeta);
+        assert.notEqual(ordinaryStyle.minHeight, "68px", "普通 .sw__meta 仍走 _04 既有规则，不被插件卡覆盖");
+        // 负向验证：移除桌面高特异度覆盖后，级联应回退到 _04 的 var(--sw-control-h)（不再是 68px）
+        const raw11 = fs.readFileSync(path.join(styleDir, "_11-ui-polish.scss"), "utf8");
+        const mutated = raw11.replace(/\.speed-switch:not\(\.sw__mobile\) \.sw__card\.sw__card--plugin \.sw__meta,[\s\S]*?\n\}/, "");
+        assert.notEqual(mutated, raw11, "负向注入必须先真实移除桌面覆盖规则");
+        const brokenDom = buildDom(buildCss(compile("_11-ui-polish.scss", mutated)), true);
+        try {
+            const brokenStyle = brokenDom.window.getComputedStyle(brokenDom.window.document.querySelector(".sw__meta"));
+            assert.notEqual(brokenStyle.minHeight, "68px", "移除桌面高特异度覆盖后必须检测到回落（证明本测试能拦截 _04 特异度缺陷）");
+            assert.equal(brokenStyle.minHeight, "var(--sw-control-h)", "无覆盖时回落为 _04 的 var(--sw-control-h)");
+        } finally {
+            brokenDom.window.close();
+        }
+    } finally {
+        pluginDom.window.close();
+        ordinaryDom.window.close();
+    }
+});
+
 test("topic#139 门禁负向验证：逐项注入违规后校验器必须精准失败", () => {
     const base = loadSources();
     const expectFail = (mutate, pattern, label) => {
@@ -429,6 +525,8 @@ test("topic#139 门禁负向验证：逐项注入违规后校验器必须精准�
     };
     expectFail((s) => ({cards: s.cards.replace(/mountDocPreviewPane\.call\(this, layout, scrollElement, measuredWidth, hasDocCards\);/, "mountDocPreviewPane.call(this, layout, scrollElement, measuredWidth);")}),
         /renderList 必须把 hasDocCards 传给 mountDocPreviewPane/, "移除无文档不挂预览传参");
+    expectFail((s) => ({docUi: s.docUi.replace(/previewAvailable = box\.dataset\.swPreviewAvailable !== "0"[\s\S]*?if \(!previewAvailable\) \{[\s\S]*?return;\s*\}/, "")}),
+        /previewTabOrDoc 必须按 DOM 文档卡事实/, "移除 previewTabOrDoc 无文档防重挂守卫");
     expectFail((s) => ({docUi: s.docUi.replace(/tabPreviewBox\.classList\.toggle\("sw--preview-collapsed", collapsed\);/, "")}),
         /previewTabOrDoc 维护/, "移除插件聚焦折叠");
     expectFail((s) => ({docUi: s.docUi.replace(/setDocPreviewHint\.call\(this, pane, this\.i18n\.docSearchPreviewUnavailable\);/, 'setDocPreviewStatus(pane, "blocked", this.i18n.docSearchPreviewUnavailable); setDocPreviewHint.call(this, pane, this.i18n.docSearchPreviewUnavailable);')}),
@@ -441,6 +539,8 @@ test("topic#139 门禁负向验证：逐项注入违规后校验器必须精准�
         /仅文档卡渲染缩略图区/, "插件卡重新挂假缩略图");
     expectFail((s) => ({scss11: s.scss11.replace(/(\.sw__card--plugin \.sw__meta,[\s\S]*?min-height: )68px;/, (_m, p1) => `${p1}112px;`)}),
         /64–72px/, "插件卡行高回退 112px");
+    expectFail((s) => ({scss11: s.scss11.replace(/\.speed-switch:not\(\.sw__mobile\) \.sw__card\.sw__card--plugin \.sw__meta,[\s\S]*?\n\}/, "")}),
+        /更高特异度覆盖/, "移除桌面高特异度插件卡规则（_04 特异度回归）");
     expectFail((s) => ({scss13: s.scss13.replace(/grid-template-columns: minmax\(120px, 26%\) minmax\(0, 1fr\);/, "grid-template-columns: minmax(200px, 38%) minmax(0, 1fr);")}),
         /minmax\(120px,\s*26%\)/, "宽卡缩略图回退 200px");
     expectFail((s) => ({scss03: s.scss03.replace(/\.sw__card \.sw__close \{\s*right: 26px;\s*\}/, ".sw__card .sw__close { right: 8px; }")}),

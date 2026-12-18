@@ -2759,6 +2759,16 @@ mark.sw__search-mark,
     font-size: var(--sw-font-md, 13px);
 }
 
+// 桌面默认视图提高特异性覆盖 _04-fab-fullscreen-soft.scss 的
+// `.speed-switch:not(.sw__mobile) .sw__meta { min-height: var(--sw-control-h); padding-block: 4px; }`
+// （3 类特异度），保证桌面插件/系统入口实际高度稳定在 68px 行（+2px 边框 = 70px，落在 64–72px）。
+.speed-switch:not(.sw__mobile) .sw__card.sw__card--plugin .sw__meta,
+.speed-switch:not(.sw__mobile) .sw__card.sw__card--special .sw__meta {
+    min-height: 68px;
+    padding-block: 10px;
+    padding: 10px 28px 10px var(--sw-space-lg, 12px);
+}
+
 .sw__card--plugin .sw__meta .sw__icon,
 .sw__card--special .sw__meta .sw__icon {
     grid-area: icon;

@@ -1990,6 +1990,8 @@ export function mountDocPreviewPane(this: DocSearchUiHost, box: HTMLElement, scr
             box.classList.remove("sw--with-preview", "sw--preview-collapsed");
             box.querySelectorAll<HTMLElement>(":scope > .sw__doc-preview").forEach((el) => el.remove());
             docPreviewPanes.delete(scrollElement);
+            docPreviewPins.delete(scrollElement);
+            docPreviewPinnedCurrent.delete(scrollElement);
             return;
         }
         const measuredWidth = knownWidth > 0 ? knownWidth : resolveWidth();
@@ -2148,7 +2150,22 @@ export function mountDocPreviewPane(this: DocSearchUiHost, box: HTMLElement, scr
 
 export function previewTabOrDoc(this: DocSearchUiHost, scrollElement: HTMLElement, item: HTMLElement, immediate = false): void {
         const box = item.closest<HTMLElement>(".sw__tab-preview, .sw__doc-results");
-        if (box) mountDocPreviewPane.call(this, box, scrollElement);
+        let previewAvailable = true;
+        if (box?.classList.contains("sw__tab-preview")) {
+            // topic#139：无任何合法 rootId 文档卡时，任何 focus/hover/键盘路径都不得重挂预览或窄轨；
+            // 以 DOM 卡片事实为准并同步 dataset，避免关闭最后一张文档卡后默认 available=true 覆盖。
+            previewAvailable = box.dataset.swPreviewAvailable !== "0"
+                && Array.from(box.querySelectorAll<HTMLElement>(".sw__tab-content .sw__card"))
+                    .some((card) => !card.classList.contains("fn__none") && BLOCK_ID_RE.test(card.dataset.rootId || ""));
+            if (!previewAvailable) {
+                box.dataset.swPreviewAvailable = "0";
+                box.classList.remove("sw--preview-collapsed");
+                mountDocPreviewPane.call(this, box, scrollElement, 0, false);
+                return;
+            }
+            box.dataset.swPreviewAvailable = "1";
+        }
+        if (box) mountDocPreviewPane.call(this, box, scrollElement, 0, previewAvailable);
         // 记住最后目标，解除固定时回随它（元素已断开则回空态）
         docPreviewLastItems.set(scrollElement, item);
         if (docPreviewPins.has(scrollElement)) {
