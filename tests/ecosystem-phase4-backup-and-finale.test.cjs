@@ -46,7 +46,10 @@ function createCompassBackupEnv() {
     delete dom.window.__LV_BACKUP_REGISTRY__;
     delete dom.window.__LV_NOTICE_HUB__;
     delete require.cache[require.resolve("../public/lv-kit-compass.js")];
+    delete require.cache[require.resolve("../public/lv-kit-vault.js")];
     require("../public/lv-kit-compass.js");
+    // K-02：备份/恢复族已迁入 lv-kit-vault 懒分包；测试环境预置该分包真实构建产物，供罗盘同步初始化。
+    require("../public/lv-kit-vault.js");
 
     const dispatchTrustedClick = (el) => {
         const list = clickListeners.get(el) || [];
