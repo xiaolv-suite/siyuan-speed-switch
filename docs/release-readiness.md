@@ -39,10 +39,10 @@ Previous working-tree snapshot (2026-11-22): `dist/index.js` 1265109 bytes; `dis
 | --- | --- | --- |
 | TypeScript、自动测试、UI smoke | 本地发布复验通过 | T-7288 完整门禁 8749 通过、1 跳过；诊断 Chrome 隔离思源 3/3、生命周期与 token 调整各 1/1，天气重试 1/1，模型/接线负向验证通过；本次发布复验完整通过（8749 通过、1 跳过、0 失败），日志为 `.artifacts/T-7289-verify-release.log`。Android/读屏等按 B-004/B-005 后置 |
 | 组件来源体系（ADR 0057） | 已通过 | 协议 v2.4 的 `source` 白名单、7 个小驴打卡桥接组件（含 v0.23.4 原生桥接的打卡摘要 `checkin-summary`）、商店按来源插件成组与待安装区按 provider 聚合、**组内卡片按 `source.order` 升序**（同序按组件 id，映射不完整时回退原序）；负向验证 5/5（精确 FAIL + 兄弟不波及 + md5 还原）；perf 自检改 best-of-N 重测后另补 2/2 负向验证（等规模夹具重测 3 次仍 FAIL、预算回退仍 FAIL） |
-| 生产产物与包体 | 已发布并核验 | 历史 `v0.47.6` `package.zip` 为 589877 bytes，低于 591872-byte 门禁 1995 bytes；SHA-256 `352d21a0ac78af2816de79f159023f8c119407046d158559451f3a661ed17643`，下载实测与 GitHub digest 相符（历史留档）。当前 2026.12.28 候选产物尺寸与 SHA-256 见文首 Current working-tree snapshot（本轮本地 Windows 构建快照；正式资产以 GitHub Release 为准）。 |
+| 生产产物与包体 | 已发布并核验 | 历史 `v0.47.6` `package.zip` 为 589877 bytes，低于 591872-byte 门禁 1995 bytes；SHA-256 `352d21a0ac78af2816de79f159023f8c119407046d158559451f3a661ed17643`，下载实测与 GitHub digest 相符（历史留档）。当前 2026.12.28 已发布产物尺寸与 SHA-256 见文首 Current working-tree snapshot（v2026.12.28 tag CI Linux 实测快照，已回填；正式资产以 GitHub Release 为准）。 |
 | 集市图标规范 | 已通过 | `icon.png` 160x160、18376 bytes，符合思源官方「推荐 160x160、不超过 20 KB」规范（此前 256x256、44720 bytes 超标 2.2 倍）；`preview.png` 53.1 KiB 亦在 200 KB 内 |
 | 归档可复现性 | 已通过 | `pnpm run repro:audit` 连续执行两次生产构建，并对 `dist/index.js`、`dist/index.css`、`package.zip` 做字节数与 SHA-256 比对，当前 3/3 一致；ZIP 条目时间戳 = 发版提交时间（SOURCE_DATE_EPOCH 模式，T-6474：1980 纪元曾致集市安装的文件 mtime 比云同步索引旧、版本被同步回滚） |
-| 版本元数据 | 本地已就绪（待 Release 回填） | `2026.12.28` 已同步 package.json、plugin.json、中英文 README 与双语 changelog；包内 `plugin.json.version` 已确认为 `2026.12.28`；文首快照与 `package.zip.sha256` 已对齐本轮本地构建（正式资产以 GitHub Release 为准）。 |
+| 版本元数据 | 已发布并核验 | `2026.12.28` 已同步 package.json、plugin.json、中英文 README 与双语 changelog；包内 `plugin.json.version` 已确认为 `2026.12.28`；文首快照与 `package.zip.sha256` 已对齐 v2026.12.28 Release 实际资产（`package.zip` 1226761 B / SHA-256 `29af45629c9390f2706c3321f0058d9424a2a0ea53a779140f88367c9525ad4c`）。 |
 | 旧版本元数据（v2026.12.17） | 已归档 | `2026.12.17` 已同步 package.json、plugin.json、中英文 README 与双语 changelog；历史产物快照见 git 历史与下方快照行。 |
 | 旧版本元数据（v2026.12.5） | 已归档 | `2026.12.5` 已同步 package.json、plugin.json、中英文 README 与双语 changelog；已确认包内 `plugin.json.version` 为 `2026.12.5`。 |
 | 旧版本元数据（v2026.12.4） | 已归档 | `2026.12.4` 已同步 package.json、plugin.json、中英文 README 与双语 changelog；已确认包内 `plugin.json.version` 为 `2026.12.4`。 |
