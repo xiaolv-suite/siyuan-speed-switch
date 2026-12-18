@@ -457,7 +457,7 @@
         transform: scale(0.992);
     }
 
-    .sw__card.sw__focused,
+    // topic#139：活动页签（当前）点亮左侧 3px 光条；键盘焦点只用外描边环，不再与活动态同形。
     .sw__card.sw__active {
         border-color: var(--sw-color-accent);
         box-shadow: var(--sw-rim-light, none), inset 0 0 0 1px color-mix(in srgb, var(--sw-color-accent) 68%, transparent), var(--sw-focus-glow, 0 0 12px color-mix(in srgb, var(--sw-color-accent) 30%, transparent));
@@ -468,10 +468,17 @@
         }
     }
 
+    .sw__card.sw__focused {
+        border-color: color-mix(in srgb, var(--sw-color-accent) 55%, var(--sw-polish-line));
+        outline: 2px solid color-mix(in srgb, var(--sw-color-accent) 55%, transparent);
+        outline-offset: 2px;
+        box-shadow: var(--sw-rim-light, none), var(--sw-polish-shadow-card);
+    }
+
     .sw__copy-btn {
         position: absolute;
-        top: 6px;
-        right: 34px;
+        top: 4px;
+        right: 54px;
         z-index: 2;
         display: inline-flex;
         align-items: center;
@@ -516,12 +523,32 @@
         height: 30px;
     }
     @media (pointer: coarse) {
-        .sw__copy-btn {
+        .speed-switch .sw__card .sw__pin,
+        .speed-switch .sw__card .sw__fav-btn,
+        .speed-switch .sw__card .sw__close,
+        .speed-switch .sw__card .sw__copy-btn {
+            &::after {
+                content: "";
+                position: absolute;
+                inset: -10px;
+            }
+        }
+
+        .speed-switch .sw__card .sw__copy-btn {
             opacity: 0.85 !important;
             pointer-events: auto !important;
             min-width: 32px;
             min-height: 32px;
+            top: 4px;
+            right: 86px;
+
+            &::after { inset: -8px; }
         }
+
+        // 粗指针：24px 视觉按钮保持间距，透明伪元素把命中盒扩到 44×44。
+        .speed-switch .sw__card .sw__pin { left: 4px; }
+        .speed-switch .sw__card .sw__fav-btn { left: 50px; }
+        .speed-switch .sw__card .sw__close { right: 40px; }
     }
 
     .sw__thumb { border-bottom-color: var(--sw-polish-line-soft); }
@@ -2709,84 +2736,86 @@ mark.sw__search-mark,
     flex-shrink: 0;
 }
 
-/* 插件与系统页面轻卡片缩略视觉区（替代空白白框） */
+// topic#139：插件/系统页签紧凑入口行——删除装饰性假缩略图，只保留真插件图标 + 标题一次，
+// 来源只在不同于标题时以低调次要文字出现；桌面宽卡 64–72px 行高，6 个入口尽量一屏。
 .sw__card {
     contain: layout style paint;
 }
 
-.sw__thumb--special {
-    display: flex;
+.sw__card--plugin .sw__meta,
+.sw__card--special .sw__meta {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas:
+        "icon title title"
+        "icon sub sub";
     align-items: center;
-    justify-content: center;
-    padding: var(--sw-space-lg, 12px);
-    background: color-mix(in srgb, var(--sw-color-accent) 4%, var(--sw-color-surface-muted, #f6f7f9));
+    align-content: center;
+    column-gap: var(--sw-space-md, 10px);
+    row-gap: var(--sw-space-2xs, 2px);
+    min-height: 68px;
+    // 右侧留出 1-9 角标槽（right 4..22），标题/来源不与角标重叠。
+    padding: 10px 28px 10px var(--sw-space-lg, 12px);
+    font-size: var(--sw-font-md, 13px);
 }
 
-.sw__thumb-plugin-card {
-    display: flex;
-    align-items: center;
-    gap: var(--sw-space-md, 8px);
-    width: 100%;
-    max-width: 100%;
-    padding: var(--sw-space-md, 8px) var(--sw-space-lg, 12px);
-    border-radius: var(--sw-radius-md, 8px);
-    background: var(--sw-color-surface, #ffffff);
-    border: 1px solid color-mix(in srgb, var(--sw-color-accent) 14%, var(--sw-color-line));
-    box-shadow: var(--sw-shadow-xs);
-    box-sizing: border-box;
-    min-width: 0;
-}
-
-.sw__thumb-plugin-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 34px;
-    width: 34px;
-    height: 34px;
-    border-radius: var(--sw-radius-md, 8px);
+.sw__card--plugin .sw__meta .sw__icon,
+.sw__card--special .sw__meta .sw__icon {
+    grid-area: icon;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: var(--sw-platform-radius-sm, 10px);
     background: color-mix(in srgb, var(--sw-color-accent) 10%, var(--sw-color-surface));
     border: 1px solid color-mix(in srgb, var(--sw-color-accent) 18%, var(--sw-color-line));
     color: var(--sw-color-accent);
 
     svg {
-        width: 18px;
-        height: 18px;
+        width: 20px;
+        height: 20px;
     }
 
-    &--emoji {
-        font-size: var(--sw-font-xl, 17px);
+    &.sw__icon-emoji {
+        font-size: 20px;
         line-height: 1;
     }
 }
 
-.sw__thumb-plugin-copy {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sw-space-2xs, 2px);
-    min-width: 0;
-    flex: 1 1 auto;
-    text-align: left;
-}
-
-.sw__thumb-plugin-source {
-    font-size: var(--sw-font-xs, 11px);
+.sw__card--plugin .sw__meta .sw__title,
+.sw__card--special .sw__meta .sw__title {
+    grid-area: title;
+    font-size: var(--sw-font-lg, 15px);
     font-weight: var(--sw-weight-semibold, 600);
-    line-height: var(--sw-leading-compact, 1.2);
-    color: var(--sw-color-accent);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.sw__thumb-plugin-title {
-    font-size: var(--sw-font-md, 13px);
-    font-weight: var(--sw-weight-semibold, 600);
-    line-height: var(--sw-leading-ui, 1.4);
+    line-height: 1.35;
     color: var(--sw-color-text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.sw__card--plugin .sw__meta .sw__plugin-badge,
+.sw__card--special .sw__meta .sw__plugin-badge {
+    grid-area: sub;
+    justify-self: start;
+    margin-left: 0;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--sw-color-text-subtle);
+    font-size: var(--sw-font-sm, 12px);
+    font-weight: var(--sw-weight-medium, 500);
+    line-height: 1.35;
+}
+
+.sw__card--plugin .sw__meta .sw__updated-badge,
+.sw__card--plugin .sw__meta .sw__changed-badge,
+.sw__card--special .sw__meta .sw__updated-badge,
+.sw__card--special .sw__meta .sw__changed-badge {
+    grid-area: sub;
+    justify-self: end;
 }
 
 .sw-activity-stream-dialog { padding: var(--sw-space-xl, 16px); max-height: 60vh; overflow-y: auto; }

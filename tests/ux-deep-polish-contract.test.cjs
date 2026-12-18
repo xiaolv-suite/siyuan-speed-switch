@@ -70,8 +70,23 @@ test("T-7591: doc-search-ui.ts 在穿透搜索空态时提供一键清空检索�
 test("T-7592: scrollIntoView 具备严格的相对视口滚动与单一视觉焦点同步", () => {
     assert.match(
         indexTs,
-        /card\.classList\.add\("sw__focused"\);\s*\n\s*card\.setAttribute\("aria-current", "true"\);/,
-        "focusCard 必须同步 sw__focused 类与 aria-current 读屏属性"
+        /card\.classList\.add\("sw__focused"\);/,
+        "focusCard 必须同步 sw__focused 视觉焦点类"
+    );
+    assert.doesNotMatch(
+        indexTs,
+        /card\.setAttribute\("aria-current",\s*"true"\);/,
+        "topic#139: focusCard 不得把 aria-current 给焦点卡（aria-current=page 只属于活动页签）"
+    );
+    assert.match(
+        indexTs,
+        /if \(isActive\) card\.setAttribute\("aria-current",\s*"page"\);/,
+        "活动页签必须在 createCard/syncCardState 写入 aria-current=page"
+    );
+    assert.match(
+        indexTs,
+        /card\.setAttribute\("role",\s*"group"\);/,
+        "卡片容器改为 role=group 避免 role=button 内嵌 button 的非法嵌套"
     );
     assert.match(
         indexTs,

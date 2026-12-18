@@ -45,16 +45,21 @@ test("T-7723: 文档速览浮窗材质收敛与后置切片防覆盖闭环", () 
     );
 });
 
-test("T-7724: 卡片聚焦与激活态发光环对齐（消灭内阴影切边）", () => {
+test("T-7724: 卡片活动页签与键盘焦点态视觉区分（活动页签主色环+光条；焦点仅外描边环）", () => {
     assert.match(
         switcherScss,
-        /\.sw__card[\s\S]*?&\.sw__focused\s*\{[\s\S]*?box-shadow:\s*0 0 0 1\.5px/s,
-        ".sw__focused 必须采用 1.5px 复合外发光环"
+        /&\.sw__focused\s*\{[^}]*outline:\s*2px solid/s,
+        ".sw__focused 必须采用外描边 focus ring 与活动页签区分"
     );
     assert.match(
         switcherScss,
-        /\.sw__card[\s\S]*?&\.sw__active\s*\{[\s\S]*?box-shadow:\s*0 0 0 1\.5px/s,
-        ".sw__active 必须采用 1.5px 复合发光环"
+        /&\.sw__active\s*\{[^}]*box-shadow:\s*0 0 0 1\.5px/s,
+        ".sw__active 必须采用 1.5px 主色外环标记当前活动页签"
+    );
+    assert.match(
+        polishScss,
+        /\.sw__card\.sw__active\s*\{[^}]*&::before\s*\{[^}]*opacity:\s*1/s,
+        "仅活动页签点亮左侧光条"
     );
 });
 

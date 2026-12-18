@@ -45,8 +45,13 @@ test("T-7360: 卡片与文档结果项声明 ::before 激活主题色微光指�
     );
     assert.match(
         polishScss,
-        /\.sw__card\.sw__focused,\s*\.sw__card\.sw__active\s*\{[^}]*&::before\s*\{[^}]*opacity:\s*1;/s,
-        "获焦卡片必须点亮 ::before 激活光条 (opacity: 1)",
+        /\.sw__card\.sw__active\s*\{[^}]*&::before\s*\{[^}]*opacity:\s*1;/s,
+        "当前活动页签必须点亮 ::before 激活光条 (opacity: 1)",
+    );
+    assert.doesNotMatch(
+        polishScss,
+        /\.sw__card\.sw__focused[^{]*\{[^}]*&::before\s*\{[^}]*opacity:\s*1;/s,
+        "键盘焦点态不得与活动页签共用点亮光条（topic#139 视觉区分）",
     );
     assert.match(
         polishScss,

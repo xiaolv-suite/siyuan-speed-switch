@@ -953,7 +953,8 @@
         }
 
         .sw__group-title {
-            flex: 1;
+            // topic#139：计数紧贴标签而非被推到列右缘；整行 header 仍是按钮。
+            flex: 0 1 auto;
             min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -1526,17 +1527,19 @@
                     // T-6949/T-6950：固定与查找开关——头部最右（order 使其排在状态徽标之后）；
                     // 固定态主色软底 + 主色文字；禁用（无当前对象）降透明。
                     .sw__doc-preview-open,
+                    .sw__doc-preview-rail-toggle,
                     .sw__doc-preview-pin,
                     .sw__doc-preview-find-toggle {
                         flex: none;
                         order: 1;
-                        min-height: var(--sw-control-h-sm);
-                        padding: 1px var(--sw-space-md, 8px);
+                        min-height: 28px;
+                        min-width: 28px;
+                        padding: 2px var(--sw-space-md, 10px);
                         border: 1px solid var(--sw-color-line-soft, var(--sw-color-line));
                         border-radius: var(--sw-platform-radius-pill, 999px);
                         background: transparent;
                         color: var(--sw-color-text-muted);
-                        font-size: var(--sw-font-2xs, 10px);
+                        font-size: var(--sw-font-sm, 12px);
                         line-height: var(--sw-leading-body, 1.5);
                         transition: transform $sw-dur-fast $sw-ease, background-color $sw-dur-fast $sw-ease, color $sw-dur-fast $sw-ease;
 
@@ -1544,8 +1547,9 @@
                             transform: translateY(0.5px) scale(0.96);
                         }
                         cursor: pointer;
+                        touch-action: manipulation;
 
-                        &:hover {
+                        &:hover:not(:disabled) {
                             background: color-mix(in srgb, var(--sw-color-accent) 8%, transparent);
                             color: var(--sw-color-text);
                         }
@@ -1554,6 +1558,12 @@
                             outline: 2px solid var(--sw-color-accent);
                             outline-offset: 1px;
                         }
+
+                        &:disabled,
+                        &[aria-disabled="true"] {
+                            opacity: .45;
+                            cursor: default;
+                        }
                     }
 
                     .sw__doc-preview-open {
@@ -1561,7 +1571,7 @@
                         color: var(--sw-color-accent);
 
                         &:disabled {
-                            opacity: .42;
+                            opacity: .45;
                             cursor: default;
                             color: var(--sw-color-text-muted);
                             border-color: var(--sw-color-line-soft, var(--sw-color-line));
@@ -1585,6 +1595,11 @@
                         border-color: color-mix(in srgb, var(--sw-color-accent) 34%, transparent);
                         background: color-mix(in srgb, var(--sw-color-accent) 12%, transparent);
                         color: var(--sw-color-accent);
+                    }
+
+                    .sw__doc-preview-find-toggle:disabled {
+                        opacity: .45;
+                        cursor: default;
                     }
                 }
 
@@ -2470,13 +2485,16 @@
             box-shadow: var(--sw-shadow-bento), 0 8px 24px color-mix(in srgb, var(--sw-color-accent) 12%, transparent);
         }
 
+        // topic#139：区分键盘焦点（外描边环，不点左侧光条）与活动页签（主色细环+淡主色底+光条）。
         &.sw__focused {
-            border-color: var(--sw-color-accent);
-            box-shadow: 0 0 0 1.5px var(--sw-color-accent), var(--sw-shadow-bento);
+            border-color: color-mix(in srgb, var(--sw-color-accent) 55%, var(--sw-color-line));
+            outline: 2px solid color-mix(in srgb, var(--sw-color-accent) 55%, transparent);
+            outline-offset: 1px;
         }
 
         &.sw__active {
             border-color: var(--sw-color-accent);
+            background-color: color-mix(in srgb, var(--sw-color-accent) 4%, var(--sw-card-float-bg, var(--sw-color-surface)));
             box-shadow: 0 0 0 1.5px var(--sw-color-accent, var(--sw-color-accent)), var(--sw-shadow-bento);
         }
 
@@ -2671,8 +2689,9 @@
     .sw__card .sw__close {
         position: absolute;
         top: 6px;
-        width: 22px;
-        height: 22px;
+        // topic#139：桌面动作热区 ≥24px，且右侧留出 1-9 角标槽（right 4..22）互不重叠。
+        width: 24px;
+        height: 24px;
         display: none;
         align-items: center;
         justify-content: center;
@@ -2709,7 +2728,7 @@
 
     // 收藏按钮紧邻置顶按钮右侧；未收藏空心星（思源星标图标通过 --b3-icon-star-fill 控制填充）
     .sw__card .sw__fav-btn {
-        left: 32px;
+        left: 36px;
 
         svg {
             --b3-icon-star-fill: none;
@@ -2717,7 +2736,7 @@
     }
 
     .sw__card .sw__close {
-        right: 8px;
+        right: 26px;
     }
 
     // 置顶/收藏的卡片常显对应按钮，并高亮为主色（实心图钉 / 实心星）
@@ -3167,8 +3186,8 @@
     // 右上——.sw__card 是 overflow:hidden，悬出部分被裁掉导致数字残缺。
     top: 4px;
     right: 4px;
-    min-width: 16px;
-    height: 16px;
+    min-width: 18px;
+    height: 18px;
     padding: 0 var(--sw-space-xs, 4px);
     border: 1px solid var(--sw-color-line);
     border-radius: var(--sw-radius-sm, 6px);
@@ -3177,7 +3196,7 @@
     font-family: var(--b3-font-family-code, ui-monospace, Consolas, monospace);
     font-size: var(--sw-font-2xs, 10px);
     font-variant-numeric: tabular-nums;
-    line-height: 14px;
+    line-height: 16px;
     text-align: center;
     font-weight: var(--sw-weight-semibold, 600);
     pointer-events: none;

@@ -251,6 +251,8 @@ export class QuickActionsHostRuntime {
     private renderQuickActions(container: HTMLElement, surface: "desktop" | "sidebar" | "mobile", searchInput: HTMLInputElement | null, close: () => void, selector = ".sw__quick-actions") {
         const host = container.querySelector<HTMLElement>(selector);
         if (!host) return;
+        // topic#139：桌面 footer 单行收敛时，生态状态会迁入快捷动作宿主；重绘前取出再挂回，避免被 innerHTML 清空。
+        const inlineEcoStatus = host.querySelector<HTMLElement>(".sw__ecosystem-status--inline");
         host.innerHTML = "";
         const settings = this.getSettings();
         const isMobileBottomBar = surface === "mobile"
@@ -352,6 +354,7 @@ export class QuickActionsHostRuntime {
             this.openSetting("quickActions");
         });
         host.appendChild(addButton);
+        if (inlineEcoStatus) host.appendChild(inlineEcoStatus);
     }
 
     private executeQuickAction(action: IQuickAction, searchInput: HTMLInputElement | null, close: () => void, surface?: QuickActionTarget) {

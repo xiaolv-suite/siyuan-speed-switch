@@ -818,10 +818,12 @@
         .sw__grid--wide-cards {
             .sw__card {
                 display: grid;
-                grid-template-columns: minmax(200px, 38%) minmax(0, 1fr);
+                // topic#139：缩略图列从 minmax(200px,38%) 收窄到 ≈124px，把宽度让给标题与第二行信息。
+                grid-template-columns: minmax(120px, 26%) minmax(0, 1fr);
                 grid-template-areas: "thumb meta";
                 align-items: stretch;
                 min-height: 112px;
+                contain-intrinsic-size: 220px 112px;
             }
 
             .sw__card .sw__thumb {
@@ -835,27 +837,44 @@
                 border-right: 1px solid var(--sw-color-line);
             }
 
-            .sw__card .sw__meta {
+            // topic#139：宽文档卡两行信息层级——第一行标题独占整宽，第二行路径 + 更新/改动低调展示。
+            .sw__card:not(.sw__card--special) .sw__meta {
                 grid-area: meta;
-                flex-wrap: wrap;
-                align-content: center;
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr) auto auto;
+                grid-template-areas:
+                    "icon title title title"
+                    "path path updated changed";
                 align-items: center;
-                row-gap: $sw-space-xs;
+                align-content: center;
+                column-gap: var(--sw-space-sm, 6px);
+                row-gap: var(--sw-space-2xs, 2px);
                 min-height: 112px;
-                padding: 34px $sw-space-xl 14px;
+                padding: 14px $sw-space-lg;
                 font-size: var(--sw-font-md, 13px);
             }
 
-            .sw__card .sw__title {
+            .sw__card:not(.sw__card--special) .sw__meta .sw__icon { grid-area: icon; }
+
+            .sw__card:not(.sw__card--special) .sw__meta .sw__title {
+                grid-area: title;
                 font-size: var(--sw-font-lg, 15px);
                 font-weight: var(--sw-weight-semibold, 600);
                 line-height: 1.4;
+                white-space: normal;
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 2;
+                line-clamp: 2;
+                overflow: hidden;
+                overflow-wrap: anywhere;
             }
 
             .sw__card .sw__card-path {
+                grid-area: path;
                 display: block;
-                order: 9;
-                flex: 1 0 100%;
+                order: unset;
+                flex: unset;
                 min-width: 0;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -863,6 +882,42 @@
                 color: var(--sw-color-text-muted);
                 font-size: var(--sw-font-sm, 12px);
                 line-height: 1.4;
+            }
+
+            .sw__card .sw__updated-badge {
+                grid-area: updated;
+                margin-left: 0;
+                font-size: var(--sw-font-sm, 12px);
+                font-weight: var(--sw-weight-medium, 500);
+                color: var(--sw-color-text-muted);
+            }
+
+            .sw__card .sw__changed-badge {
+                grid-area: changed;
+                padding: 0 var(--sw-space-xs, 4px);
+                border: 1px solid var(--sw-color-line-soft, var(--sw-color-line));
+                border-radius: 999px;
+                background: transparent;
+                color: var(--sw-color-text-muted);
+                font-size: var(--sw-font-xs, 11px);
+                font-weight: var(--sw-weight-medium, 500);
+            }
+
+            // 插件/系统页签紧凑入口行：无假缩略图，单行 68px（6 个入口两列约 3 行）。
+            .sw__card.sw__card--plugin,
+            .sw__card.sw__card--special {
+                display: flex;
+                flex-direction: column;
+                min-height: 68px;
+                contain-intrinsic-size: 220px 68px;
+            }
+
+            .sw__card.sw__card--plugin .sw__meta,
+            .sw__card.sw__card--special .sw__meta {
+                flex: 1 1 auto;
+                width: 100%;
+                min-height: 68px;
+                box-sizing: border-box;
             }
         }
     }
@@ -884,4 +939,137 @@
     word-break: break-word;
     white-space: normal;
     text-overflow: ellipsis;
+}
+
+// ============================================================================
+// topic#139 切换器中间页面显示优化（后续版本）
+// - 无文档卡不挂预览；有文档卡但插件页聚焦时右栏折叠为 40px 窄轨可展开
+// - 预览空态中性化、头部按钮 28px/12px
+// - 顶栏/底栏收敛（桌面隐藏与平台头重复的工具栏设置；生态状态并入快捷栏单行）
+// ============================================================================
+
+// 无预览（列表无文档卡）时页签容器退回普通块流，卡片占满整行。
+.speed-switch .sw__tab-preview {
+    display: block;
+    width: 100%;
+}
+
+.speed-switch .sw__doc-preview-rail-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sw-space-xs, 4px);
+    min-width: 28px;
+
+    svg {
+        width: 14px;
+        height: 14px;
+        fill: currentColor;
+        flex: none;
+    }
+
+    .sw__doc-preview-rail-label:empty {
+        display: none;
+    }
+}
+
+.speed-switch :is(.sw__doc-results, .sw__unified-section) .sw__doc-preview-rail-toggle {
+    display: none;
+}
+
+// 折叠窄轨（40px）：中间卡片拿回整行宽度；窄轨上只保留明确的速览展开入口。
+.speed-switch .sw__tab-preview.sw--with-preview.sw--preview-collapsed {
+    grid-template-columns: minmax(0, 1fr) 40px;
+    column-gap: 10px;
+}
+
+.speed-switch .sw__tab-preview.sw--with-preview.sw--preview-collapsed .sw__doc-preview {
+    align-self: start;
+    height: auto;
+    min-height: 44px;
+    max-height: none;
+    padding: 0;
+    border: 1px solid var(--sw-color-line-soft, var(--sw-color-line));
+    border-radius: var(--sw-platform-radius-md, 12px);
+    background: var(--sw-card-float-bg, var(--sw-color-surface));
+}
+
+.speed-switch .sw__tab-preview.sw--preview-collapsed .sw__doc-preview-header {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    gap: 0;
+}
+
+.speed-switch .sw__tab-preview.sw--preview-collapsed .sw__doc-preview-header > :not(.sw__doc-preview-rail-toggle) {
+    display: none;
+}
+
+.speed-switch .sw__tab-preview.sw--preview-collapsed .sw__doc-preview-rail-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sw-space-sm, 6px);
+    width: 100%;
+    min-width: 40px;
+    min-height: 88px;
+    padding: 10px 0;
+    border: 0;
+    border-radius: var(--sw-platform-radius-md, 12px);
+    background: transparent;
+    color: var(--sw-color-text-muted);
+    font-size: var(--sw-font-sm, 12px);
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    letter-spacing: 2px;
+
+    &:hover {
+        background: color-mix(in srgb, var(--sw-color-accent) 8%, transparent);
+        color: var(--sw-color-accent);
+    }
+}
+
+.speed-switch .sw__tab-preview.sw--preview-collapsed .sw__doc-preview-body,
+.speed-switch .sw__tab-preview.sw--preview-collapsed .sw__doc-preview-find {
+    display: none;
+}
+
+// 排除与平台头重复的桌面工具栏设置入口（保留移动端/侧栏与 DOM/事件，快捷键与命令不变）。
+.speed-switch:not(.sw__mobile):not(.sw--sidebar) .sw__toolbar .sw__settings-btn {
+    display: none;
+}
+
+// 生态状态条字号 ≥12px（底座 11px 抬到元信息可读档），并入快捷栏时作为普通 meta 文本。
+.speed-switch .sw__ecosystem-status {
+    font-size: var(--sw-font-sm, 12px);
+    line-height: 1.4;
+}
+
+.speed-switch .sw__ecosystem-status.sw__ecosystem-status--inline {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 1 auto;
+    align-self: center;
+    max-width: min(320px, 45%);
+    min-width: 0;
+    margin: 0 var(--sw-space-md, 8px);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--sw-color-text-muted);
+    font-size: var(--sw-font-sm, 12px);
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    order: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .speed-switch .sw__card,
+    .speed-switch .sw__doc-preview-rail-toggle {
+        transition: none !important;
+    }
 }

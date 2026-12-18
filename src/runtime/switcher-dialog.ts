@@ -525,6 +525,14 @@ export class SwitcherDialogRuntime {
             switcherEcoStatus.textContent = lvEcosystem.getStatusBadgeText();
             switcherEcoStatus.title = switcherEcoStatus.textContent;
         }
+        // topic#139：桌面切换器把生态状态收进快捷动作同一行（普通 meta 文本），消除双行 footer。
+        const quickActionsHost = dialog.element.querySelector<HTMLElement>(".sw__quick-actions");
+        if (switcherEcoStatus && quickActionsHost && typeof quickActionsHost.appendChild === "function"
+            && dialog.element.classList?.contains?.("sw__mobile") !== true
+            && !switcherEcoStatus.closest?.(".sw__mobile")) {
+            switcherEcoStatus.classList.add("sw__ecosystem-status--inline");
+            quickActionsHost.appendChild(switcherEcoStatus);
+        }
         const studioToolbarButton = dialog.element.querySelector<HTMLElement>(".sw__snippet-studio-btn");
         if (!this.getAvailablePlatformSurfaces().includes("studio")) {
             studioToolbarButton?.remove();

@@ -1356,11 +1356,16 @@ function buildOpenedDocumentPathSummary(tab, notebookName = "", fallbackTitle = 
         if (prefix && readablePath === prefix) readablePath = "";
         else if (prefix && readablePath.startsWith(`${prefix}/`)) readablePath = readablePath.slice(prefix.length + 1);
     }
-    if (!readablePath) {
-        readablePath = normalizeReadableDocumentPath(
-            firstText(fallbackTitle, source.title, current.title, model.title, source.name),
-            {stripAsyncIds: false},
-        );
+    // topic#139：标题已单独占一行展示，路径摘要去掉与标题相同的叶段，避免重复整段标题；
+    // 例如 hPath「收集箱/2026-12-17无锡创投现场访谈」+ 标题同名 → 只显示「收集箱」。
+    // hPath 缺失时也不再用标题填路径（那会与卡片标题重复），仅保留笔记本名。
+    const leafTitle = String(fallbackTitle || "").trim();
+    if (readablePath && leafTitle) {
+        const segments = readablePath.split("/");
+        if (segments.length > 0 && segments[segments.length - 1].trim() === leafTitle) {
+            segments.pop();
+            readablePath = segments.join("/");
+        }
     }
     return [directNotebook, readablePath].filter(Boolean).join(" / ");
 }

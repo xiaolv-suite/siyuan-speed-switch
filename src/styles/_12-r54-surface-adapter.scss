@@ -1130,11 +1130,19 @@
         box-shadow: var(--sw-shadow-xs);
     }
 
-    .sw__card.sw__focused,
+    // topic#139：活动页签（当前）主色边框+淡底+光条；键盘焦点态用外描边环，两者不再同形。
     .sw__card.sw__active {
         border-color: var(--sw-color-accent);
         background: color-mix(in srgb, var(--sw-color-accent) 4%, var(--sw-color-surface));
-        box-shadow: 0 0 0 1px color-mix(in srgb, var(--sw-color-accent) 32%, transparent), var(--sw-shadow-bento);
+        box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--sw-color-accent) 55%, transparent), var(--sw-shadow-bento);
+    }
+
+    .sw__card.sw__focused {
+        border-color: color-mix(in srgb, var(--sw-color-accent) 45%, var(--sw-color-line));
+        background: var(--sw-color-surface);
+        outline: 2px solid color-mix(in srgb, var(--sw-color-accent) 42%, transparent);
+        outline-offset: 2px;
+        box-shadow: var(--sw-shadow-bento);
     }
 
     .sw__doc-item:hover,

@@ -135,8 +135,8 @@ test("SL-B5: readable path summary uses notebook name + hPath without storage ID
     };
     assert.equal(
         buildOpenedDocumentPathSummary(normalTab, "工作笔记", "周报"),
-        "工作笔记 / 工作/周报",
-        "normal opened document tab must render notebook / readable hPath",
+        "工作笔记 / 工作",
+        "topic#139: path summary shows parent path only (leaf title already rendered as card title)",
     );
 
     const restoredTab = {
@@ -151,8 +151,8 @@ test("SL-B5: readable path summary uses notebook name + hPath without storage ID
     };
     assert.equal(
         buildOpenedDocumentPathSummary(restoredTab, "资料库", "方案"),
-        "资料库 / 资料/方案",
-        "restored/search tab aliases must resolve hPath and strip .sy",
+        "资料库 / 资料",
+        "topic#139: restored/search tab aliases keep parent path only and strip .sy/leaf title",
     );
 
     const initDataTab = {
@@ -166,8 +166,8 @@ test("SL-B5: readable path summary uses notebook name + hPath without storage ID
     };
     assert.equal(
         buildOpenedDocumentPathSummary(initDataTab, "项目库", "计划"),
-        "项目库 / 项目/计划",
-        "initData hPath must be readable through the restored-tab path",
+        "项目库 / 项目",
+        "topic#139: initData hPath keeps parent path only, leaf title not repeated",
     );
 
     const noHPathTab = {
@@ -177,7 +177,7 @@ test("SL-B5: readable path summary uses notebook name + hPath without storage ID
         model: {editor: {protyle: {notebookId: "box-a", path: "/docs/20240105000000-abcdefg.sy", block: {rootID: "20240105000000-abcdefg"}}}},
     };
     const fallbackSummary = buildOpenedDocumentPathSummary(noHPathTab, "工作笔记", "无路径文档");
-    assert.equal(fallbackSummary, "工作笔记 / 无路径文档", "missing hPath must fall back to human title, never storage IDs");
+    assert.equal(fallbackSummary, "工作笔记", "topic#139: missing hPath must not repeat the card title in path summary");
     assert.doesNotMatch(fallbackSummary, /20240105000000-abcdefg|\.sy\b/, "summary must not leak async IDs or .sy");
 
     const idSegmentTab = {
@@ -187,8 +187,8 @@ test("SL-B5: readable path summary uses notebook name + hPath without storage ID
     };
     assert.equal(
         buildOpenedDocumentPathSummary(idSegmentTab, "工作笔记", "清洁路径"),
-        "工作笔记 / 清洁路径",
-        "async ID segments must be removed from display summaries",
+        "工作笔记",
+        "topic#139: async ID segments are removed and title-only leaf leaves notebook only",
     );
 
     assert.equal(buildOpenedDocumentPathSummary({}, "", ""), "", "empty metadata must not fabricate a path");
@@ -249,8 +249,8 @@ test("SL-B5: wide card path element uses readable summary + tooltip while datase
         );
         const pathEl = card.querySelector(".sw__card-path");
         assert.ok(pathEl, "wide card must render .sw__card-path for a document tab");
-        assert.equal(pathEl.textContent, "工作笔记 / 工作/周报");
-        assert.equal(pathEl.title, "工作笔记 / 工作/周报", "ellipsis summary must expose the full readable path as tooltip");
+        assert.equal(pathEl.textContent, "工作笔记 / 工作", "topic#139: path summary omits repeated leaf title");
+        assert.equal(pathEl.title, "工作笔记 / 工作", "ellipsis summary must expose the full readable path as tooltip");
         assert.equal(card.dataset.searchPath, "box-a/docs/20240102000000-abcdefg.sy", "dataset.searchPath must preserve the original machine scope");
         assert.doesNotMatch(pathEl.textContent, /20240102000000-abcdefg|\.sy\b/, "display path must not expose storage IDs or .sy");
         assert.equal(card.querySelector(".sw__title").textContent, "周报");

@@ -6,7 +6,7 @@ import {logger} from "../logger";
 import {getVisibleSwitcherCards, detectSpecialTabKind, sortItems as sortItemsUtil, sortGroupItems as sortGroupItemsUtil, groupTabsByMode, resolveIconFallback, buildTabGroupsByParent, resolveTabRootId, isSuccessfulMobileTabsResult} from "../util";
 import {formatChangedWindowStart, updatedChangedWithin} from "../recent-closed";
 import {buildOpenedDocumentPathSummary, buildOpenedDocumentScope, buildSearchDocumentFilterMatcher, formatUpdatedBadge, matchesParsedQuery, parseSearchQuery, pinyinTitleHit, resolveSearchNotebookId} from "../search-model";
-import {cancelDocPreview, mountDocPreviewPane} from "../doc-search-ui";
+import {cancelDocPreview, isDocPreviewPinned, isDocPreviewRailUserExpanded, mountDocPreviewPane} from "../doc-search-ui";
 import {MESSAGE_DEFAULT_MS, TAB_SETTLE_MS, TAB_VERIFY_TIMEOUT_MS, THUMB_BATCH, GROUP_FLOW_GAP_PX, TabGroupMode} from "../constants";
 import {getSiyuan, IProtyleTabModel} from "../types";
 import {type ITabGroupRenderCtx, type Tab, type IDocSearchFilters, type SortBy, type IOverlayClose, type ISwSettings, type IGroupedTab, type ISpeedSwitchHost} from "./plugin-types";
@@ -228,10 +228,21 @@ export class SwitcherCardsRuntime {
         }
 
         // 页签区与文档结果区共用一个预览窗格；直接装配布局流，杜绝全卡片二次遍历拔插与强制 Reflow
+        // topic#139：当前列表没有任何带合法 rootId 的文档卡时不挂预览窗格，
+        // .sw__tab-content 占满整行；有文档卡但默认焦点/活动是插件页时折叠为 40px 窄轨。
+        const blockIdRe = /^\d{14}-[0-9a-z]+$/;
+        const hasDocCards = all.some((item) => blockIdRe.test(this.rootIdOf(item.tab) || ""));
         if (layout) {
             scrollElement.querySelectorAll(".sw__doc-preview").forEach((el) => el.remove());
             scrollElement.appendChild(layout);
-            mountDocPreviewPane.call(this, layout, scrollElement, measuredWidth);
+            layout.dataset.swPreviewAvailable = hasDocCards ? "1" : "0";
+            mountDocPreviewPane.call(this, layout, scrollElement, measuredWidth, hasDocCards);
+            if (hasDocCards) {
+                const initialIsDoc = blockIdRe.test(all[focusState.defaultFocusIndex]?.card?.dataset.rootId || "");
+                const initialCollapsed = !initialIsDoc && !isDocPreviewPinned(scrollElement)
+                    && !isDocPreviewRailUserExpanded(scrollElement);
+                layout.classList.toggle("sw--preview-collapsed", initialCollapsed);
+            }
         }
 
         // 初始焦点：打开面板时键盘用户直接落在默认卡片本体上（T-7007 主焦点模型）
@@ -508,7 +519,6 @@ export class SwitcherCardsRuntime {
                 if (fallback) this.focusCard(fallback, false);
                 else groupEl.querySelectorAll<HTMLElement>(".sw__card.sw__focused").forEach((c) => {
                     c.classList.remove("sw__focused");
-                    c.removeAttribute("aria-current");
                 });
             }
             this.updateDigitBadges(scrollElement);
@@ -593,17 +603,19 @@ export class SwitcherCardsRuntime {
         // nodes to preserve thumbnails, but resetting className below used
         // to drop `sw__mobile-card`, making refreshed cards fall back to the
         // desktop layout until the next full dialog rebuild.
+        const special = detectSpecialTabKind(tab, {plugins: getSiyuan()?.ws?.app?.plugins});
         const isMobileCard = card.classList.contains("sw__mobile-card");
         const previousRootId = card.dataset.rootId || "";
         const previousTitle = card.dataset.title || "";
         const previousPluginName = card.dataset.pluginName || "";
         const rootId = this.rootIdOf(tab) || "";
-        const special = detectSpecialTabKind(tab, {plugins: getSiyuan()?.ws?.app?.plugins});
         const nextPluginName = special.isSpecial ? (special.badgeText || "") : "";
         card.className = "sw__card"
             + (isActive ? " sw__active" : "")
             + (isPinned ? " sw__pinned" : "")
-            + (isFaved ? " sw__faved" : "");
+            + (isFaved ? " sw__faved" : "")
+            + (special.isSpecial ? " sw__card--special" : "")
+            + (special.isPlugin ? " sw__card--plugin" : "");
         if (isMobileCard) {
             card.classList.add("sw__mobile-card");
         }
@@ -612,12 +624,24 @@ export class SwitcherCardsRuntime {
         card.dataset.pluginName = nextPluginName;
         // T-7007：复用卡片跨页签重挂时同步可访问名称，读屏不读出旧标题。
         card.setAttribute("aria-label", title);
+        // topic#139：aria-current 只标记真正活动页签（aria-current=page），键盘焦点态不再占用。
+        if (isActive) card.setAttribute("aria-current", "page");
+        else card.removeAttribute("aria-current");
         card.dataset.rootId = rootId;
         card.dataset.notebookId = resolveSearchNotebookId(tab as unknown);
         card.dataset.searchPath = buildOpenedDocumentScope(tab as unknown)?.path || "";
-        card.querySelector<HTMLElement>(".sw__meta")?.replaceWith(this.buildCardMeta(tab, ctx));
-        if (previousRootId !== rootId || previousPluginName !== nextPluginName || (special.isSpecial && previousTitle !== title)) {
-            card.querySelector<HTMLElement>(".sw__thumb")?.replaceWith(this.buildCardThumb(tab));
+        const nextMeta = this.buildCardMeta(tab, ctx);
+        const existingMeta = card.querySelector<HTMLElement>(".sw__meta");
+        if (existingMeta) existingMeta.replaceWith(nextMeta);
+        else card.insertBefore(nextMeta, card.querySelector(".sw__pin, .sw__fav-btn, .sw__close, .sw__copy-btn"));
+        const existingThumb = card.querySelector<HTMLElement>(".sw__thumb");
+        if (special.isSpecial) {
+            // 插件/系统页签只保留真图标入口，不再渲染装饰性假缩略图。
+            existingThumb?.remove();
+        } else if (!existingThumb) {
+            card.insertBefore(this.buildCardThumb(tab), nextMeta);
+        } else if (previousRootId !== rootId || previousPluginName !== nextPluginName || (special.isSpecial && previousTitle !== title)) {
+            existingThumb.replaceWith(this.buildCardThumb(tab));
         }
         const iconUse = card.querySelector<SVGElement>(".sw__pin use");
         if (iconUse) {
@@ -955,9 +979,22 @@ private async waitForTabStates(ids: string[], shouldBeOpen: boolean, matchTabId 
         // 直接落在卡片上，读屏读出标题；附属动作按钮（pin/fav/close）在卡片
         // 获得焦点后经 :focus-within 可见。点击激活与右键菜单行为不变。
         const special = detectSpecialTabKind(tab, {plugins: getSiyuan()?.ws?.app?.plugins});
+        card.className = "sw__card"
+            + (isActive ? " sw__active" : "")
+            + (isPinned ? " sw__pinned" : "")
+            + (isFaved ? " sw__faved" : "")
+            + (special.isSpecial ? " sw__card--special" : "")
+            + (special.isPlugin ? " sw__card--plugin" : "");
+        // T-7007：卡片是真实 DOM 焦点目标（主焦点模型）——键盘用户 Tab/方向键
+        // 直接落在卡片上，读屏读出标题；附属动作按钮（pin/fav/close）在卡片
+        // 获得焦点后经 :focus-within 可见。点击激活与右键菜单行为不变。
+        // topic#139：卡片容器语义改为 group（内部含真实动作按钮，避免 button 套 button
+        // 的非法嵌套）；aria-current=page 只标记真正活动页签，键盘焦点仅由 DOM focus 与
+        // .sw__focused 视觉环表达。
         card.tabIndex = 0;
-        card.setAttribute("role", "button");
+        card.setAttribute("role", "group");
         card.setAttribute("aria-label", this.titleOf(tab));
+        if (isActive) card.setAttribute("aria-current", "page");
         card.dataset.tabId = tab.id;
         card.dataset.title = this.titleOf(tab);
         card.dataset.pluginName = special.isSpecial ? (special.badgeText || "") : "";
@@ -965,7 +1002,7 @@ private async waitForTabStates(ids: string[], shouldBeOpen: boolean, matchTabId 
         card.dataset.notebookId = resolveSearchNotebookId(tab as unknown);
         card.dataset.searchPath = buildOpenedDocumentScope(tab as unknown)?.path || "";
 
-        card.appendChild(this.buildCardThumb(tab));
+        if (!special.isSpecial) card.appendChild(this.buildCardThumb(tab));
         card.appendChild(this.buildCardMeta(tab, ctx));
         card.appendChild(this.buildCardActions(tab, card, isPinned, isFaved, handlers));
         item.card = card;
@@ -1079,42 +1116,10 @@ private async waitForTabStates(ids: string[], shouldBeOpen: boolean, matchTabId 
         return card;
     }
 
-    // 缩略图占位（普通文档由 renderThumbnails 分批填入；插件/系统页签直接渲染轻卡片视觉区）
+    // 缩略图占位（普通文档由 renderThumbnails 分批填入；插件/系统页签为紧凑图标行，
+    // 由 buildCardMeta 中的真实图标承载，不再生成装饰性假缩略图）
     private buildCardThumb(tab?: Tab): HTMLElement {
         const thumb = document.createElement("div");
-        const special = tab ? detectSpecialTabKind(tab, {plugins: getSiyuan()?.ws?.app?.plugins}) : null;
-        if (tab && special?.isSpecial) {
-            thumb.className = "sw__thumb sw__thumb--special" + (special.isPlugin ? " sw__thumb--plugin" : "");
-            const card = document.createElement("div");
-            card.className = "sw__thumb-plugin-card";
-            const iconWrap = document.createElement("span");
-            iconWrap.className = "sw__thumb-plugin-icon";
-            const baseIcon = this.buildCardIcon(tab);
-            if (baseIcon.classList.contains("sw__icon-emoji") && baseIcon.textContent) {
-                iconWrap.classList.add("sw__thumb-plugin-icon--emoji");
-                iconWrap.textContent = baseIcon.textContent;
-            } else if (baseIcon.firstElementChild) {
-                iconWrap.appendChild(baseIcon.firstElementChild);
-            } else {
-                iconWrap.innerHTML = `<svg aria-hidden="true"><use xlink:href="#${special.icon || "iconSparkles"}"></use></svg>`;
-            }
-            const copy = document.createElement("div");
-            copy.className = "sw__thumb-plugin-copy";
-            const tabTitle = this.titleOf(tab);
-            const sourceText = special.badgeText || "";
-            const eyebrow = document.createElement("span");
-            eyebrow.className = "sw__thumb-plugin-source";
-            eyebrow.textContent = (sourceText && tabTitle && sourceText !== tabTitle)
-                ? sourceText
-                : (special.isPlugin ? "插件页面" : (sourceText || "系统页面"));
-            const title = document.createElement("span");
-            title.className = "sw__thumb-plugin-title";
-            title.textContent = tabTitle || sourceText;
-            copy.append(eyebrow, title);
-            card.append(iconWrap, copy);
-            thumb.appendChild(card);
-            return thumb;
-        }
         thumb.className = "sw__thumb sw__thumb--compact";
         const loading = document.createElement("div");
         loading.className = "sw__thumb-loading";
@@ -1154,12 +1159,16 @@ private async waitForTabStates(ids: string[], shouldBeOpen: boolean, matchTabId 
         }
 
         const special = detectSpecialTabKind(tab, {plugins: getSiyuan()?.ws?.app?.plugins});
+        const titleText = this.titleOf(tab);
         if (special.isSpecial && special.badgeText) {
-            const pluginBadge = document.createElement("span");
-            pluginBadge.className = "sw__plugin-badge";
-            pluginBadge.textContent = special.badgeText;
-            pluginBadge.setAttribute("aria-label", `来源：${special.badgeText}`);
-            meta.appendChild(pluginBadge);
+            // topic#139 去重：来源名与标题同名时不再重复展示徽标。
+            if (special.badgeText !== titleText) {
+                const pluginBadge = document.createElement("span");
+                pluginBadge.className = "sw__plugin-badge";
+                pluginBadge.textContent = special.badgeText;
+                pluginBadge.setAttribute("aria-label", `来源：${special.badgeText}`);
+                meta.appendChild(pluginBadge);
+            }
         }
         // T-6848：更新时间和改动标记只消费内核 blocks.updated，同最近列表的 7 天判定。
         if (ctx?.settings.showCardUpdatedBadge === true) {
@@ -1231,7 +1240,8 @@ private async waitForTabStates(ids: string[], shouldBeOpen: boolean, matchTabId 
             iconBox.classList.add("sw__icon-emoji");
         } else {
             // 兜底：思源图标名走 svg use；emoji 字符（手机端文档自定义图标）按文本渲染
-            const fallback = resolveIconFallback(tab.icon || "");
+            const special = detectSpecialTabKind(tab, {plugins: getSiyuan()?.ws?.app?.plugins});
+            const fallback = resolveIconFallback(tab.icon || (special.isSpecial ? (special.icon || "") : ""));
             if (fallback.type === "emoji") {
                 iconBox.textContent = fallback.value;
                 iconBox.classList.add("sw__icon-emoji");

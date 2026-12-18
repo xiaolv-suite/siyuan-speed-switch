@@ -155,11 +155,34 @@ test("2. 插件页签卡片渲染轻卡片视觉区、来源角标并支持按�
             {reusable: new Map(), activeTabId: "", pinned: new Set(), favorites: new Set(), mru: [], settings: host.getSettings(), updatedMap: {}, opts: {onOverlayClose: () => {}, onTabsChanged: () => {}}},
             {onActivate: () => {}, onTogglePin: () => {}, onToggleFav: () => {}, onCloseTab: () => {}},
         );
-        assert.ok(card.querySelector(".sw__thumb--special"), "插件卡片缩略区必须使用轻卡片样式类");
+        // topic#139：插件/系统页签改为紧凑入口行——只保留真插件图标 + 标题一次 + 异名来源说明，
+        // 不再渲染左半装饰性假缩略图，也不再重复相同标题/来源。
+        assert.ok(card.classList.contains("sw__card--plugin"), "插件卡片必须标记 sw__card--plugin 紧凑入口修饰类");
+        assert.equal(card.querySelector(".sw__thumb"), null, "插件卡片不得再渲染装饰性假缩略图");
+        assert.equal(card.querySelector(".sw__thumb--special"), null, "旧假缩略图类必须消失");
+        assert.equal(card.querySelector(".sw__thumb-plugin-title"), null, "不得再渲染重复标题");
+        assert.equal(card.querySelector(".sw__thumb-plugin-source"), null, "不得再渲染重复来源 eyebrow");
         assert.equal(card.querySelector(".sw__thumb-loading"), null, "插件卡片不应出现无限加载转圈");
-        assert.equal(card.querySelector(".sw__thumb-plugin-source")?.textContent, "小驴拾遗");
-        assert.equal(card.querySelector(".sw__thumb-plugin-title")?.textContent, "拾遗工作台");
-        assert.equal(card.querySelector(".sw__plugin-badge")?.textContent, "小驴拾遗");
+        assert.equal(card.querySelectorAll(".sw__title").length, 1, "插件标题只能出现一次");
+        assert.equal(card.querySelector(".sw__title")?.textContent, "拾遗工作台");
+        assert.ok(card.querySelector(".sw__meta .sw__icon"), "紧凑入口行必须保留真实插件图标位置");
+        assert.equal(card.querySelector(".sw__plugin-badge")?.textContent, "小驴拾遗",
+            "来源与标题不同时以低调次要文字展示一次");
+
+        // 负向验证：来源名与标题同名时不得再出现重复徽标。
+        const sameNameHead = doc.createElement("li");
+        sameNameHead.setAttribute("data-type", "tab-header");
+        sameNameHead.setAttribute("data-initdata", JSON.stringify({instance: "Custom", custom: {id: "siyuan-plugin-task-manager-view"}}));
+        sameNameHead.innerHTML = `<span class="item__graphic"><svg><use xlink:href="#iconPlugin"></use></svg></span><span class="item__text">任务管理器</span>`;
+        const sameNameTab = {id: "tab-task", title: "任务管理器", headElement: sameNameHead, model: {type: "siyuan-plugin-task-manager-view"}};
+        const sameNameCard = host.createCard(
+            {tab: sameNameTab}, false, false, false,
+            {reusable: new Map(), activeTabId: "", pinned: new Set(), favorites: new Set(), mru: [], settings: host.getSettings(), updatedMap: {}, opts: {onOverlayClose: () => {}, onTabsChanged: () => {}}},
+            {onActivate: () => {}, onTogglePin: () => {}, onToggleFav: () => {}, onCloseTab: () => {}},
+        );
+        assert.equal(sameNameCard.querySelector(".sw__plugin-badge"), null,
+            "来源与标题同名时不得渲染重复来源徽标（负向验证）");
+        assert.equal(sameNameCard.querySelectorAll(".sw__title").length, 1, "同名插件标题也仅出现一次");
 
         const scrollEl = doc.querySelector(".sw__scroll");
         const group = doc.createElement("div");

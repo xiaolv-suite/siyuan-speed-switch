@@ -1418,7 +1418,7 @@ function detectSpecialTabKind(tab, ctx) {
     if (isExplicitPlugin || isNonEditorModel || isPluginHeaderWithoutDoc || isKnownPluginTitle) {
         const pluginsList = ctx?.plugins || (typeof window !== "undefined" ? window?.siyuan?.ws?.app?.plugins : undefined);
         const name = resolveFriendlyPluginName(rawId, explicitDisplay, iconHref, tabTitle, pluginsList);
-        const groupLabel = (ctx && ctx.labels && ctx.labels.pluginGroup) || "🧩 插件页面";
+        const groupLabel = (ctx && ctx.labels && ctx.labels.pluginGroup) || "插件页面";
         return {
             isSpecial: true,
             isPlugin: true,

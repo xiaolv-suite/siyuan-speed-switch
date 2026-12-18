@@ -415,13 +415,13 @@ export class SwitcherKeyboardNavRuntime {
         }
         const container = card.closest(".sw__scroll") || card.parentElement;
         if (container) {
-            container.querySelectorAll<HTMLElement>(".sw__card.sw__focused, .sw__card[aria-current='true']").forEach((el) => {
+            // topic#139：aria-current 只标记活动页签（createCard/syncCardState 写入）；
+            // 键盘焦点光标只维护 sw__focused 类，不再借用 aria-current。
+            container.querySelectorAll<HTMLElement>(".sw__card.sw__focused").forEach((el) => {
                 el.classList.remove("sw__focused");
-                el.removeAttribute("aria-current");
             });
         }
         card.classList.add("sw__focused");
-        card.setAttribute("aria-current", "true");
         const scrollElement = card.closest<HTMLElement>(".sw__scroll");
         if (scrollElement) {
             if (domFocus) {

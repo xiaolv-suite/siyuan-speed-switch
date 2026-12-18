@@ -1541,6 +1541,11 @@ const docPreviewQueryEpochs = new WeakMap<HTMLElement, number>();
 // 窄容器只隐藏窗格不销毁会话，同一会话恢复显示时固定对象仍在。
 const docPreviewPins = new WeakMap<HTMLElement, {rootId: string; title: string}>();
 const docPreviewPinnedCurrent = new WeakMap<HTMLElement, {rootId: string; title: string}>();
+// topic#139：速览栏会话级折叠/展开偏好（不持久化、不新增设置项）。
+// 插件/系统页聚焦时自动折叠为 40px 窄轨；用户显式展开后本会话保持展开；
+// 显式折叠后仍在聚焦文档卡时展开预览，回到插件卡再折叠。固定（pin）永不被折叠。
+const docPreviewRailUserExpanded = new WeakSet<HTMLElement>();
+const docPreviewRailUserCollapsed = new WeakSet<HTMLElement>();
 const docPreviewLastItems = new WeakMap<HTMLElement, HTMLElement>();
 const docPreviewScrollElements = new WeakMap<HTMLElement, HTMLElement>();
 const docPreviewHierarchyControllers = new WeakMap<HTMLElement, AbortController>();
@@ -1892,6 +1897,11 @@ export function isDocPreviewPinned(scrollElement: HTMLElement): boolean {
         return docPreviewPins.has(scrollElement);
     }
 
+// topic#139：重排时保留用户显式展开的速览栏偏好。
+export function isDocPreviewRailUserExpanded(scrollElement: HTMLElement): boolean {
+        return docPreviewRailUserExpanded.has(scrollElement);
+    }
+
 // 按会话状态同步固定按钮与头部标签（固定中显示「已固定 · 文档名」）；窗格重建后也走这里恢复。
 function syncDocPreviewPin(this: DocSearchUiHost, scrollElement: HTMLElement): void {
         const pane = docPreviewPanes.get(scrollElement);
@@ -1900,7 +1910,10 @@ function syncDocPreviewPin(this: DocSearchUiHost, scrollElement: HTMLElement): v
         if (!pin || !label) return;
         const pinned = docPreviewPins.get(scrollElement);
         const current = docPreviewPinnedCurrent.get(scrollElement);
+        const activeId = (pinned?.rootId || current?.rootId || pane?.dataset.rootId || "").trim();
+        const hasTarget = BLOCK_ID_RE.test(activeId);
         pin.disabled = !pinned && !current;
+        pin.setAttribute("aria-disabled", String(pin.disabled));
         pin.setAttribute("aria-pressed", String(Boolean(pinned)));
         pin.textContent = pinned ? this.i18n.docSearchPreviewUnpin : this.i18n.docSearchPreviewPin;
         const pinTitle = pinned
@@ -1913,8 +1926,29 @@ function syncDocPreviewPin(this: DocSearchUiHost, scrollElement: HTMLElement): v
             : this.i18n.docSearchPreview;
         const openBtn = pane?.querySelector<HTMLButtonElement>(".sw__doc-preview-open");
         if (openBtn) {
-            const activeId = (pinned?.rootId || current?.rootId || pane?.dataset.rootId || "").trim();
-            openBtn.disabled = !BLOCK_ID_RE.test(activeId);
+            openBtn.disabled = !hasTarget;
+            openBtn.setAttribute("aria-disabled", String(openBtn.disabled));
+        }
+        const findToggle = pane?.querySelector<HTMLButtonElement>(".sw__doc-preview-find-toggle");
+        if (findToggle) {
+            findToggle.disabled = !hasTarget;
+            findToggle.setAttribute("aria-disabled", String(findToggle.disabled));
+        }
+        const railToggle = pane?.querySelector<HTMLButtonElement>(".sw__doc-preview-rail-toggle");
+        const hostBox = pane?.parentElement;
+        if (railToggle && hostBox) {
+            const collapsed = hostBox.classList.contains("sw--preview-collapsed");
+            const railLabel = collapsed
+                ? (this.i18n.docSearchPreviewExpandRail || "展开速览")
+                : (this.i18n.docSearchPreviewCollapseRail || "折叠速览");
+            railToggle.setAttribute("aria-expanded", String(!collapsed));
+            railToggle.setAttribute("aria-label", railLabel);
+            railToggle.title = railLabel;
+            railToggle.querySelector("use")?.setAttribute("xlink:href", collapsed ? "#iconLeft" : "#iconRight");
+            const railText = railToggle.querySelector<HTMLElement>(".sw__doc-preview-rail-label");
+            if (railText) railText.textContent = collapsed
+                ? (this.i18n.docSearchPreviewRailTitle || this.i18n.docSearchPreview || "速览")
+                : "";
         }
     }
 
@@ -1940,15 +1974,24 @@ function toggleDocPreviewPin(this: DocSearchUiHost, scrollElement: HTMLElement):
         const current = docPreviewPinnedCurrent.get(scrollElement);
         if (!current) return;
         docPreviewPins.set(scrollElement, {...current});
+        pane.parentElement?.classList.remove("sw--preview-collapsed");
         syncDocPreviewPin.call(this, scrollElement);
         if (typeof lvNotify !== "undefined" && pin) lvNotify.inline(pin, this.i18n.docSearchPreviewPinned?.replace("{x}", current.title) || "已固定");
     }
 
-export function mountDocPreviewPane(this: DocSearchUiHost, box: HTMLElement, scrollElement: HTMLElement, knownWidth = 0): void {
+export function mountDocPreviewPane(this: DocSearchUiHost, box: HTMLElement, scrollElement: HTMLElement, knownWidth = 0, available = true): void {
         const resolveWidth = () => {
             const measuredWidth = scrollElement.clientWidth || scrollElement.parentElement?.clientWidth || window.innerWidth || 0;
             return measuredWidth;
         };
+        // topic#139：当前列表没有任何可预览文档卡时不挂预览窗格，也不加 sw--with-preview，
+        // 让 .sw__tab-content 拿回整行宽度；重排/清查询后重新出现文档卡时再正常挂载。
+        if (available === false) {
+            box.classList.remove("sw--with-preview", "sw--preview-collapsed");
+            box.querySelectorAll<HTMLElement>(":scope > .sw__doc-preview").forEach((el) => el.remove());
+            docPreviewPanes.delete(scrollElement);
+            return;
+        }
         const measuredWidth = knownWidth > 0 ? knownWidth : resolveWidth();
         if (this.isMobile || measuredWidth < DOC_PREVIEW_MIN_WIDTH) {
             return;
@@ -1969,6 +2012,7 @@ export function mountDocPreviewPane(this: DocSearchUiHost, box: HTMLElement, scr
             pin.type = "button";
             pin.className = "sw__doc-preview-pin";
             pin.setAttribute("aria-pressed", "false");
+            pin.setAttribute("aria-disabled", "true");
             pin.addEventListener("click", () => {
                 toggleDocPreviewPin.call(this, scrollElement);
             });
@@ -1978,6 +2022,8 @@ export function mountDocPreviewPane(this: DocSearchUiHost, box: HTMLElement, scr
             findToggle.className = "sw__doc-preview-find-toggle";
             findToggle.textContent = this.i18n.docSearchPreviewFind;
             findToggle.setAttribute("aria-expanded", "false");
+            findToggle.setAttribute("aria-disabled", "true");
+            findToggle.disabled = true;
             findToggle.setAttribute("aria-label", `${this.i18n.docSearchPreviewFind} · ${this.i18n.docSearchPreviewFindScope}`);
             findToggle.addEventListener("click", () => {
                 setDocPreviewFindOpen.call(this, pane, docPreviewFindStates.get(pane)?.open !== true);
@@ -1989,13 +2035,35 @@ export function mountDocPreviewPane(this: DocSearchUiHost, box: HTMLElement, scr
             openCurrentBtn.title = this.i18n.hierarchyOpenPreviewTip || "打开当前预览文档（Shift+点击右侧分屏）";
             openCurrentBtn.setAttribute("aria-label", this.i18n.hierarchyOpenPreviewTip || "打开当前预览文档");
             openCurrentBtn.disabled = true;
+            openCurrentBtn.setAttribute("aria-disabled", "true");
             openCurrentBtn.addEventListener("click", (ev) => {
                 const targetId = (pane?.dataset.rootId || docPreviewPinnedCurrent.get(scrollElement)?.rootId || "").trim();
                 const targetTitle = pane?.querySelector<HTMLElement>(".sw__doc-preview-title")?.textContent || "";
                 if (!BLOCK_ID_RE.test(targetId)) return;
                 openPreviewHierarchyTarget.call(this, pane!, targetId, targetTitle, ev.shiftKey);
             });
-            header.append(label, openCurrentBtn, pin, findToggle);
+            // topic#139：速览栏会话级折叠/展开入口；折叠态只保留 40px 窄轨上的这一个按钮。
+            const railToggle = document.createElement("button");
+            railToggle.type = "button";
+            railToggle.className = "sw__doc-preview-rail-toggle";
+            railToggle.setAttribute("aria-expanded", "true");
+            railToggle.innerHTML = '<svg aria-hidden="true"><use xlink:href="#iconRight"></use></svg><span class="sw__doc-preview-rail-label"></span>';
+            railToggle.addEventListener("click", () => {
+                const currentPane = docPreviewPanes.get(scrollElement);
+                const host = currentPane?.parentElement || box;
+                if (!host?.classList.contains("sw--with-preview")) return;
+                if (host.classList.contains("sw--preview-collapsed")) {
+                    docPreviewRailUserExpanded.add(scrollElement);
+                    docPreviewRailUserCollapsed.delete(scrollElement);
+                    host.classList.remove("sw--preview-collapsed");
+                } else {
+                    docPreviewRailUserCollapsed.add(scrollElement);
+                    docPreviewRailUserExpanded.delete(scrollElement);
+                    host.classList.add("sw--preview-collapsed");
+                }
+                syncDocPreviewPin.call(this, scrollElement);
+            });
+            header.append(label, openCurrentBtn, pin, findToggle, railToggle);
             pane.append(header, buildDocPreviewFindBar.call(this, pane), createDocPreviewBody());
             pane.addEventListener("dblclick", (event: MouseEvent) => {
                 const target = event.target as HTMLElement | null;
@@ -2085,9 +2153,18 @@ export function previewTabOrDoc(this: DocSearchUiHost, scrollElement: HTMLElemen
         docPreviewLastItems.set(scrollElement, item);
         if (docPreviewPins.has(scrollElement)) {
             // T-6949：固定中不跟随悬停/焦点/列表重建；窗格已随 mount 挂回，正文保持固定对象
+            item.closest<HTMLElement>(".sw__tab-preview")?.classList.remove("sw--preview-collapsed");
+            syncDocPreviewPin.call(this, scrollElement);
             return;
         }
         const rootId = item.dataset.swDocKey || item.dataset.rootId || "";
+        const tabPreviewBox = item.closest<HTMLElement>(".sw__tab-preview");
+        if (tabPreviewBox && tabPreviewBox.classList.contains("sw--with-preview")) {
+            // topic#139：插件/系统页聚焦时折叠为 40px 窄轨；文档卡聚焦恢复展开；
+            // 用户显式展开优先，显式折叠只在非文档焦点/再次折叠时保持。
+            const collapsed = !BLOCK_ID_RE.test(rootId) && !docPreviewRailUserExpanded.has(scrollElement);
+            tabPreviewBox.classList.toggle("sw--preview-collapsed", collapsed);
+        }
         if (BLOCK_ID_RE.test(rootId)) {
             // 同目标重触发（重渲染回焦/重复 focusin）不得掐断在途的同文档预览请求：
             // headers 已 200 后 abort 会让 body 读取中断、载荷变 null 被按"未完整加载"渲染。
@@ -2100,13 +2177,16 @@ export function previewTabOrDoc(this: DocSearchUiHost, scrollElement: HTMLElemen
             return;
         }
         docPreviewPinnedCurrent.delete(scrollElement);
-        syncDocPreviewPin.call(this, scrollElement);
         cancelDocPreview(scrollElement);
         const pane = docPreviewPanes.get(scrollElement);
         if (pane?.isConnected) {
-            setDocPreviewStatus(pane, "blocked", this.i18n.docSearchPreviewUnavailable);
+            // topic#139 中性空态：仅保留一条 role=status 提示，不再渲染红色 blocked 状态徽标；
+            // 打开/固定/查找由 syncDocPreviewPin 按无当前对象禁用。
+            pane.querySelector(".sw-platform-status")?.remove();
+            delete pane.dataset.rootId;
             setDocPreviewHint.call(this, pane, this.i18n.docSearchPreviewUnavailable);
         }
+        syncDocPreviewPin.call(this, scrollElement);
     }
 
 function previewBodyOf(pane: HTMLElement): HTMLElement {
@@ -2157,12 +2237,16 @@ function setDocPreviewHint(this: DocSearchUiHost, pane: HTMLElement, text: strin
         body.textContent = "";
         // 提示态即正文轮换：查找标记与计数一并复位（T-6950）
         resetDocPreviewFind.call(this, pane);
+        // topic#139：空态/不支持态复用中性空态卡，单条 role=status 供读屏感知，不再出现 error 胶囊。
+        const card = document.createElement("div");
+        card.className = "sw__doc-preview-empty-card";
         const hint = document.createElement("div");
-        hint.className = "sw__doc-preview-hint";
+        hint.className = "sw__doc-preview-hint sw__doc-preview-empty-text";
         hint.setAttribute("role", "status");
         hint.setAttribute("aria-live", "polite");
         hint.textContent = text;
-        body.appendChild(hint);
+        card.appendChild(hint);
+        body.appendChild(card);
     }
 
 // T-6873（RZ-3）：预览窗格头部状态徽标（loading→ready，六态徽标语言）。

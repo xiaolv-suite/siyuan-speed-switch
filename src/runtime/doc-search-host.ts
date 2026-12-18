@@ -305,7 +305,15 @@ export class DocSearchHostRuntime {
             // 空查询，或只剩排除项（没有正向词可交给内核）时不发请求
             renderDocResults.call(this, scrollElement, null, onClose);
             const tabLayout = scrollElement.querySelector<HTMLElement>(".sw__tab-preview");
-            if (tabLayout) mountDocPreviewPane.call(this, tabLayout, scrollElement);
+            if (tabLayout) {
+                // topic#139：无文档卡时不重新挂载预览窗格；有文档卡时沿用会话折叠/展开偏好。
+                const hasDocCards = tabLayout.dataset.swPreviewAvailable !== "0"
+                    && Array.from(tabLayout.querySelectorAll<HTMLElement>(".sw__tab-content .sw__card"))
+                        .some((card) => /^\d{14}-[0-9a-z]+$/.test(card.dataset.rootId || ""));
+                const previewPane = tabLayout.classList.contains("sw--preview-collapsed");
+                mountDocPreviewPane.call(this, tabLayout, scrollElement, 0, hasDocCards);
+                if (hasDocCards && previewPane) tabLayout.classList.add("sw--preview-collapsed");
+            }
             return;
         }
         // 命中缓存直接渲染（缓存结果可安全复用）
