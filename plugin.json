@@ -56,7 +56,8 @@
       "lv-kit-vault.js",
       "lv-sponsor-card.png",
       "snippet-studio.js",
-      "lv-kit-compass-settings.js"
+      "lv-kit-compass-settings.js",
+      "lv-kit-capture.js"
     ]
   },
   "keywords": [
