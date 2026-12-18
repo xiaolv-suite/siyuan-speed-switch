@@ -261,7 +261,7 @@ const responsiveRulesOk = pluginCss.includes('.sw__quick-actions--icons')
     && pluginCss.includes('.sw__history-section-title')
     && readCompiledCssContracts(pluginCss).safeArea
     && readCompiledCssContracts(pluginCss).reducedMotion
-    && /z-index:\s*3100|z-index:3100/.test(pluginCss)
+    && /z-index:\s*var\(--lv-z-modal/.test(pluginCss)
     // 排序按钮图标自带显式尺寸：裸 <svg> 在插件样式未就绪时会退回浏览器默认
     // 300×150，顶栏错乱首帧（详见 tests/mobile-icon-fallback-contract.test.cjs）
     && mobileSwitcherSource.includes("sortButton.innerHTML = '<svg width=\"18\" height=\"18\"><use xlink:href=\"#iconSort\"></use></svg>'");

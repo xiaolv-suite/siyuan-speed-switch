@@ -4,7 +4,7 @@ import {logger} from "../logger";
 import {groupFavoritesByGroup} from "../util";
 import {hasDocSearchFilter} from "../doc-search-ui";
 import {openMobileSwitcherDialog, renderMobileList, openMobileGroupActions, registerMobileSheetCloser, showMobileDocTreeSheet} from "../mobile-switcher-ui";
-import {mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap} from "../platform-dom";
+import {applyDynamicOverlayLayer, mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap} from "../platform-dom";
 import {holdPlatformSurfaceDialog} from "./platform-chrome";
 import {openDocumentOnMobile} from "../document-actions";
 import {FAB_HIDE_DELAY_MS, MOBILE_COLUMNS_DOUBLE, MOBILE_COLUMNS_AUTO, BLOCK_ID_RE} from "../constants";
@@ -101,6 +101,9 @@ export class MobileSwitcherRuntime {
             disableAnimation: true,
             destroyCallback: () => {
                 if (this.mobileSwitcherDialog === holder.dialog) this.mobileSwitcherDialog = null;
+                const sceneInput = dialog.element.querySelector<HTMLInputElement>(".sw__search");
+                // R-03：关面板时记录当前检索词并持久化（重开可见）
+                if (sceneInput) this.recordRecentSearchQuery?.(sceneInput.value);
                 releasePlatformDialog();
                 release.fn();
             },
@@ -208,6 +211,7 @@ export class MobileSwitcherRuntime {
         // 鏋勫缓搴曢儴寮圭獥
         const overlay = document.createElement("div");
         overlay.className = "sw__mobile-sheet-overlay";
+        if (typeof applyDynamicOverlayLayer === "function") applyDynamicOverlayLayer(overlay);
         overlay.innerHTML = this.buildMobileFavSheetHtml();
         document.body.appendChild(overlay);
 

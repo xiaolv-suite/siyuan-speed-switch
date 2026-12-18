@@ -1075,7 +1075,7 @@ export class FavoritesHostRuntime {
             dialog.destroy();
             return;
         }
-        const confirm = () => {
+        const submitConfirm = () => {
             // 未收藏时一并收藏；已收藏时仅调整分组（留空移出分组）
             this.addFavoriteToGroup(tab, input.value);
             if (card) {
@@ -1087,10 +1087,10 @@ export class FavoritesHostRuntime {
             if (event.isComposing || event.keyCode === 229) return;
             if (event.key === "Enter") {
                 event.preventDefault();
-                confirm();
+                submitConfirm();
             }
         });
-        dialog.element.querySelector(".sw__group-confirm")?.addEventListener("click", confirm);
+        dialog.element.querySelector(".sw__group-confirm")?.addEventListener("click", submitConfirm);
         dialog.element.querySelector(".b3-button--cancel")?.addEventListener("click", () => dialog.destroy());
         input.focus();
         input.select();
@@ -1128,7 +1128,7 @@ export class FavoritesHostRuntime {
             dialog.destroy();
             return;
         }
-        const confirm = () => {
+        const submitConfirm = () => {
             this.applyFavItemChange(() => this.setFavoriteGroup(fav.key, input.value), panel, onPick, onChanged);
             dialog.destroy();
         };
@@ -1136,10 +1136,10 @@ export class FavoritesHostRuntime {
             if (event.isComposing || event.keyCode === 229) return;
             if (event.key === "Enter") {
                 event.preventDefault();
-                confirm();
+                submitConfirm();
             }
         });
-        dialog.element.querySelector(".sw__group-confirm")?.addEventListener("click", confirm);
+        dialog.element.querySelector(".sw__group-confirm")?.addEventListener("click", submitConfirm);
         dialog.element.querySelector(".b3-button--cancel")?.addEventListener("click", () => dialog.destroy());
         input.focus();
         input.select();

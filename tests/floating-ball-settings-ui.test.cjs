@@ -109,7 +109,7 @@ function mount(t, options = {}) {
         ? module.buildQuickActionsTransferControls.call(host, () => {}, false)
         : module.buildSettingsFloatingBall.call(host, state);
     document.body.appendChild(root);
-    return {root, window, document, host, messages, patches, saves, executions, confirmations, iconPickers,
+    return {root, window, document, host, messages, patches, saves, executions, confirmations, iconPickers, autoConfirm: options.confirm !== false,
         get state() { return state; }, set state(value) { state = value; }};
 }
 
@@ -149,8 +149,15 @@ function importFile(ui, file) {
     input.dispatchEvent(new ui.window.Event("change", {bubbles: true}));
 }
 
-function settle() {
-    return new Promise((resolve) => setImmediate(resolve));
+async function settle(ui) {
+    await new Promise((resolve) => setImmediate(resolve));
+    const overlay = ui && ui.document.querySelector(".sw-dialog-confirm-overlay");
+    if (!overlay) return;
+    const msg = overlay.querySelector(".sw-dialog-confirm__msg");
+    if (msg) ui.confirmations.push(msg.textContent || "");
+    const accept = ui.autoConfirm !== false;
+    overlay.querySelector(accept ? ".b3-button--text" : ".b3-button--cancel")?.click();
+    await new Promise((resolve) => setImmediate(resolve));
 }
 
 function action(id) {
@@ -477,7 +484,7 @@ test("floating settings positions edit only the selected surface and redock free
     assert.match(ball().style.left, /70%/);
 });
 
-test("floating settings restore appearance and behavior without replacing positions or actions", (t) => {
+test("floating settings restore appearance and behavior without replacing positions or actions", async (t) => {
     const config = createDefaultFloatingBallConfig();
     config.enabled.desktop = true;
     config.position.desktop = {edge: "left", yRatio: 0.11};
@@ -503,6 +510,10 @@ test("floating settings restore appearance and behavior without replacing positi
     const positions = JSON.stringify(ui.state.floatingBall.position);
     const actions = JSON.stringify(ui.state.floatingBall.actions);
     buttonByLabel(ui.root, i18n.floatingBallRestoreAppearance).click();
+    const confirmDialog = ui.document.querySelector(".sw-dialog-confirm-overlay");
+    assert.ok(confirmDialog, "无 Dialog 宿主时使用自建 DOM 确认框而非原生 confirm");
+    assert.equal(confirmDialog.querySelector(".sw-dialog-confirm").getAttribute("role"), "alertdialog");
+    await settle(ui);
     assert.equal(ui.confirmations.at(-1), i18n.floatingBallRestoreAppearanceConfirm);
     assert.deepEqual(ui.state.floatingBall.appearance, createDefaultFloatingBallConfig().appearance);
     assert.deepEqual(ui.state.floatingBall.behavior, createDefaultFloatingBallConfig().behavior);
@@ -532,7 +543,7 @@ test("floating settings refresh and imports synchronize controls and preview", a
     incoming.appearance.marginPx = 12;
     incoming.behavior.hideOnFullscreen = false;
     importFile(ui, {size: 64, text: async () => serializeFloatingBallSettings(incoming, getBuiltinQuickActions())});
-    await settle();
+    await settle(ui);
     assert.equal(ui.root.querySelector('[data-control="size"]').value, "56");
     assert.equal(ui.root.querySelector('[data-control="marginPx"]').value, "12");
     assert.equal(ui.root.querySelector('[data-control="hideOnFullscreen"]').checked, false);
@@ -578,7 +589,7 @@ test("floating settings UI rejects oversized files before reading their text", a
     const ui = mount(t);
     let reads = 0;
     importFile(ui, {size: FLOATING_BALL_SETTINGS_MAX_BYTES + 1, async text() { reads += 1; return "[]"; }});
-    await settle();
+    await settle(ui);
     assert.equal(reads, 0, "oversized files must be rejected before allocating/parsing their text");
     assert.equal(ui.patches.length, 0);
     assert.equal(ui.saves.length, 0);
@@ -622,7 +633,7 @@ test("floating settings UI import stays busy and ignores duplicate requests", as
         },
     };
     release(serializeFloatingBallSettings(nextConfig, getBuiltinQuickActions()));
-    await settle();
+    await settle(ui);
     assert.equal(ui.saves.length, 1);
     assert.equal(ui.state.floatingBall.enabled.mobile, true);
     assert.deepEqual(ui.state.floatingBall.position.mobile, {edge: "left", yRatio: 0.32}, "import reads current local positions after its asynchronous file read");
@@ -642,7 +653,7 @@ for (const condition of ["removed", "unloading"]) {
         if (condition === "removed") ui.root.remove();
         else ui.host.isUnloading = true;
         release(serializeFloatingBallSettings(nextConfig, getBuiltinQuickActions()));
-        await settle();
+        await settle(ui);
         assert.equal(ui.patches.length, 0, "late import cannot mutate settings after its owner is gone");
         assert.equal(ui.saves.length, 0, "late import cannot overwrite the action registry");
         assert.equal(ui.messages.length, 0, "detached UI must not emit a stale success message");
@@ -693,13 +704,15 @@ test("floating settings UI import and restore respect cancelled confirmations", 
     const ui = mount(t, {config, confirm: false});
     const before = JSON.stringify(ui.state);
     buttonByLabel(ui.root, i18n.floatingBallRestoreDefaults).click();
+    await settle(ui);
     assert.equal(ui.confirmations.at(-1), i18n.floatingBallRestoreConfirm);
     buttonByLabel(ui.root, i18n.floatingBallRestoreAppearance).click();
+    await settle(ui);
     assert.equal(ui.confirmations.at(-1), i18n.floatingBallRestoreAppearanceConfirm);
     const incoming = createDefaultFloatingBallConfig();
     incoming.enabled.mobile = true;
     importFile(ui, {size: 32, text: async () => serializeFloatingBallSettings(incoming, getBuiltinQuickActions())});
-    await settle();
+    await settle(ui);
     assert.equal(ui.confirmations.at(-1), i18n.floatingBallImportConfirm);
     assert.equal(ui.patches.length, 0);
     assert.equal(ui.saves.length, 0);
@@ -714,7 +727,7 @@ test("quick-action settings shared transfer accepts the floating-ball envelope",
     incoming.enabled.sidebar = true;
     incoming.actions.sidebar = [];
     importFile(ui, {size: 64, text: async () => serializeFloatingBallSettings(incoming, [getBuiltinQuickActions()[1]])});
-    await settle();
+    await settle(ui);
     assert.equal(ui.patches.length, 1);
     assert.equal(ui.saves.length, 1);
     assert.equal(ui.state.floatingBall.enabled.sidebar, true);
@@ -732,7 +745,7 @@ test("quick-action settings legacy array transfer preserves floating-ball config
     const ui = mount(t, {config, transferOnly: true});
     const incoming = [getBuiltinQuickActions()[3]];
     importFile(ui, {size: 64, text: async () => JSON.stringify(incoming)});
-    await settle();
+    await settle(ui);
     assert.equal(ui.saves.length, 1);
     assert.deepEqual(ui.saves[0].map((entry) => entry.id), ["settings"]);
     assert.equal(JSON.stringify(ui.state.floatingBall), before,

@@ -6,14 +6,15 @@
 // ISwSettings/IFavoriteItem 等类型经 import type 引用（编译期擦除，无运行时循环依赖）。
 import {Dialog, getAllTabs, openTab} from "siyuan";
 import {showMessage, lvNotify, lvEcosystem, lvLaunchpad, lvSnapshotVault} from "./libs/lv-notice-kit";
-import {mountPlatformDialogCloseHint, mountPlatformDialogMobileClose, mountPlatformDialogTitleWrap} from "./platform-dom";
+import {mountPlatformDialogCloseHint, mountPlatformDialogMobileClose, mountPlatformDialogTitleWrap, openDomConfirmDialog} from "./platform-dom";
 
 function openSettingConfirmDialog(message: string, title = "确认操作", danger = false): Promise<boolean> {
-    if (typeof Dialog !== "function" || typeof document === "undefined") {
-        if (typeof confirm === "function") return Promise.resolve(Boolean(confirm(message)));
-        return Promise.resolve(false);
+    if (typeof document === "undefined") return Promise.resolve(false);
+    const active = document.activeElement as HTMLElement | null;
+    const opener = active && typeof active.focus === "function" ? active : null;
+    if (typeof Dialog !== "function") {
+        return openDomConfirmDialog(message, {title, danger}, opener, document);
     }
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     return new Promise((resolve) => {
         let settled = false;
         const finish = (accepted: boolean) => {
@@ -34,7 +35,13 @@ function openSettingConfirmDialog(message: string, title = "确认操作", dange
         });
         dialog.element.classList?.add?.("sw-dialog-host");
         const msgEl = dialog.element.querySelector<HTMLElement>(".sw-dialog-confirm__msg");
-        if (msgEl) msgEl.textContent = message;
+        if (msgEl) {
+            msgEl.id = `sw-confirm-msg-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+            msgEl.textContent = message;
+        }
+        dialog.element.setAttribute("role", "alertdialog");
+        dialog.element.setAttribute("aria-modal", "true");
+        if (msgEl) dialog.element.setAttribute("aria-describedby", msgEl.id);
         const btns = dialog.element.querySelectorAll<HTMLButtonElement>(".sw-dialog-confirm__actions button");
         const cancelBtn = btns[0];
         const okBtn = btns[1];
@@ -57,19 +64,23 @@ function openSettingConfirmDialog(message: string, title = "确认操作", dange
         });
         dialog.element.addEventListener("keydown", (e: KeyboardEvent) => {
             if (e.keyCode === 229 || e.isComposing) return;
-            if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(false); dialog.destroy(); }
+            if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(false); dialog.destroy(); return; }
+            if (e.key === "Tab") {
+                const ring = [cancelBtn, okBtn].filter((btn): btn is HTMLButtonElement => Boolean(btn && !btn.disabled));
+                if (!ring.length) return;
+                e.preventDefault();
+                const current = ring.indexOf(document.activeElement as HTMLButtonElement);
+                const step = e.shiftKey ? -1 : 1;
+                ring[(current + step + ring.length) % ring.length].focus({preventScroll: true});
+            }
         }, true);
         cancelBtn?.addEventListener("click", () => { finish(false); dialog.destroy(); });
         okBtn?.addEventListener("click", () => { finish(true); dialog.destroy(); });
-        okBtn?.focus({preventScroll: true});
+        (cancelBtn || okBtn)?.focus({preventScroll: true});
     });
 }
 
 function confirmSettingAction(message: string, onConfirmed: () => void, title = "确认操作", danger = false): void {
-    if (typeof Dialog !== "function" || typeof document === "undefined") {
-        if (typeof confirm === "function" && confirm(message)) onConfirmed();
-        return;
-    }
     void openSettingConfirmDialog(message, title, danger).then((ok) => { if (ok) onConfirmed(); });
 }
 import {logger} from "./logger";

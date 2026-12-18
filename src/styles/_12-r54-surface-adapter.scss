@@ -1524,7 +1524,7 @@
 }
 
 .sw__mobile-sheet-overlay {
-    z-index: 3100;
+    z-index: var(--lv-z-modal, 1300);
 }
 
 .sw__mobile-sheet {

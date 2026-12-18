@@ -707,6 +707,7 @@ export class SwitcherCardsRuntime {
             clearHistoryBtn.addEventListener("click", () => {
                 this.recentSearchQueries = [];
                 recentBox.remove();
+                this.persistRecentSearchQueries?.();
             });
             recentBox.appendChild(clearHistoryBtn);
             empty.appendChild(recentBox);

@@ -156,7 +156,9 @@ function mountPlatformDialogCloseHint(dialogElement, label = "to close", doc) {
 function trapDialogFocus(dialogElement) {
     const root = dialogElement && typeof dialogElement.querySelector === "function" ? dialogElement : null;
     if (!root) return () => {};
-    if (root.dataset && root.dataset.swFocusTrapAttached === "true") return () => {};
+    if (root.dataset && root.dataset.swFocusTrapAttached === "true") {
+        return typeof root.__swFocusTrapCleanup === "function" ? root.__swFocusTrapCleanup : () => {};
+    }
     if (root.dataset) root.dataset.swFocusTrapAttached = "true";
 
     const focusableSelector = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -227,13 +229,73 @@ function trapDialogFocus(dialogElement) {
     };
 
     root.addEventListener("keydown", onKeydown);
-    return () => {
+    let observer = null;
+    let cleaned = false;
+    const cleanup = () => {
+        if (cleaned) return;
+        cleaned = true;
         root.removeEventListener("keydown", onKeydown);
+        if (observer) {
+            try { observer.disconnect(); } catch (_) {}
+            observer = null;
+        }
         if (root.dataset) delete root.dataset.swFocusTrapAttached;
+        if (root.__swFocusTrapCleanup === cleanup) {
+            try { delete root.__swFocusTrapCleanup; } catch (_) { root.__swFocusTrapCleanup = null; }
+        }
         if (previousActive && typeof previousActive.focus === "function" && previousActive.isConnected) {
             try { previousActive.focus({preventScroll: true}); } catch (_) {}
         }
     };
+    try { root.__swFocusTrapCleanup = cleanup; } catch (_) {}
+    // 销毁回调兜底：Dialog.destroy()/element.remove() 摘除节点后自动摘除 keydown 监听并归还焦点，
+    // 避免 trapDialogFocus 的 cleanup 被丢弃后残留监听与闭包泄漏。
+    const watchTarget = root.ownerDocument?.body || root.parentNode;
+    const MutationObserverCtor = root.ownerDocument?.defaultView?.MutationObserver
+        || (typeof MutationObserver === "function" ? MutationObserver : null);
+    if (watchTarget && MutationObserverCtor) {
+        observer = new MutationObserverCtor(() => {
+            if (root.isConnected === false) cleanup();
+        });
+        try { observer.observe(watchTarget, {childList: true, subtree: true}); } catch (_) { observer = null; }
+    }
+    return cleanup;
+}
+
+/**
+ * 显式释放由 mountPlatformDialogTitleWrap 自动挂载的焦点陷阱（供 destroyCallback 提前调用）。
+ */
+function releasePlatformDialogFocusTrap(dialogElement) {
+    const root = dialogElement && typeof dialogElement.querySelector === "function" ? dialogElement : null;
+    const container = root && root.closest ? root.closest(".b3-dialog__container") || root : root;
+    if (container && typeof container.__swFocusTrapCleanup === "function") {
+        container.__swFocusTrapCleanup();
+    }
+}
+
+// ==================== 动态浮层层级（R-02） ====================
+// 高值硬编码收敛：按宿主 window.siyuan.zIndex 栈顺序分配层级，
+// 上界 1349 低于 lv-kit confirm(1350) 与管家/人脉确认框(2000)，不压过系统确认框。
+const DYNAMIC_OVERLAY_Z_BASE = 200;
+const DYNAMIC_OVERLAY_Z_MAX = 1349;
+
+function resolveDynamicOverlayZIndex(hostWin) {
+    const w = hostWin && typeof hostWin === "object" ? hostWin : (typeof window !== "undefined" ? window : null);
+    const siyuan = w && w.siyuan ? w.siyuan : null;
+    const current = Number(siyuan?.zIndex);
+    const base = Number.isFinite(current) && current >= 0 ? Math.max(current, DYNAMIC_OVERLAY_Z_BASE) : DYNAMIC_OVERLAY_Z_BASE;
+    const next = Math.min(base + 1, DYNAMIC_OVERLAY_Z_MAX);
+    if (siyuan) {
+        try { siyuan.zIndex = Math.max(current || 0, next); } catch (_) {}
+    }
+    return next;
+}
+
+function applyDynamicOverlayLayer(el, hostWin) {
+    if (!el || !el.style) return 0;
+    const z = resolveDynamicOverlayZIndex(hostWin);
+    try { el.style.zIndex = String(z); } catch (_) {}
+    return z;
 }
 
 function checkIsMobileFrontend(doc) {
@@ -393,6 +455,104 @@ function isFramelessWindowHost() {
     }
 }
 
+// R-01：不依赖 siyuan.Dialog 的自建 DOM 确认框兜底。
+// 无原生 confirm/prompt/alert、不阻塞 Electron；alertdialog + 默认焦点落在取消 + Tab 闭环 + Esc/遮罩取消。
+function openDomConfirmDialog(message, options = {}, opener = null, doc = null) {
+    const d = doc || (typeof document !== "undefined" ? document : null);
+    return new Promise((resolve) => {
+        let settled = false;
+        const finish = (accepted) => {
+            if (settled) return;
+            settled = true;
+            resolve(accepted);
+        };
+        const root = d ? (d.body || d.documentElement) : null;
+        if (!d || !root) {
+            finish(false);
+            return;
+        }
+        const overlay = d.createElement("div");
+        overlay.className = "sw-dialog-confirm-overlay";
+        overlay.style.cssText = "position:fixed;inset:0;z-index:var(--lv-z-confirm,1350);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:rgba(0,0,0,.32);";
+        const box = d.createElement("div");
+        box.className = "sw-dialog-confirm sw-dialog-confirm--dom";
+        box.setAttribute("role", "alertdialog");
+        box.setAttribute("aria-modal", "true");
+        box.style.cssText = "width:min(420px,92vw);max-height:86vh;overflow:auto;box-sizing:border-box;padding:16px;border-radius:8px;background:var(--b3-theme-background,#fff);color:var(--b3-theme-on-background,#222);box-shadow:0 8px 32px rgba(0,0,0,.24);display:flex;flex-direction:column;gap:14px;";
+        const titleEl = d.createElement("div");
+        titleEl.className = "sw-dialog-confirm__title";
+        titleEl.style.cssText = "font-weight:600;line-height:1.4;";
+        titleEl.textContent = options.title || "确认操作";
+        titleEl.id = `sw-confirm-title-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+        const msgEl = d.createElement("p");
+        msgEl.className = "sw-dialog-confirm__msg";
+        msgEl.style.cssText = "margin:0;line-height:1.55;white-space:pre-line;";
+        msgEl.textContent = message;
+        msgEl.id = `sw-confirm-msg-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+        box.setAttribute("aria-labelledby", titleEl.id);
+        box.setAttribute("aria-describedby", msgEl.id);
+        const actions = d.createElement("div");
+        actions.className = "sw-dialog-confirm__actions";
+        actions.style.cssText = "display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;";
+        const cancelBtn = d.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "b3-button b3-button--cancel";
+        cancelBtn.textContent = options.cancelText || "取消";
+        const okBtn = d.createElement("button");
+        okBtn.type = "button";
+        okBtn.className = "b3-button b3-button--text";
+        okBtn.textContent = options.confirmText || "确定";
+        if (options.danger) okBtn.style.color = "var(--b3-card-error-color, #d93025)";
+        actions.append(cancelBtn, okBtn);
+        box.append(titleEl, msgEl, actions);
+        overlay.appendChild(box);
+        const cleanup = () => {
+            d.removeEventListener("keydown", onKeydown, true);
+            overlay.remove();
+            if (opener && opener.isConnected && typeof opener.focus === "function") {
+                try { opener.focus({preventScroll: true}); } catch (_) { opener.focus(); }
+            }
+        };
+        const close = (accepted) => {
+            if (settled) return;
+            finish(accepted);
+            cleanup();
+        };
+        const onKeydown = (e) => {
+            if (e.isComposing || e.keyCode === 229) return;
+            if (e.key === "Escape") {
+                e.preventDefault();
+                e.stopPropagation();
+                close(false);
+                return;
+            }
+            if (e.key === "Tab") {
+                const ring = [cancelBtn, okBtn].filter((btn) => !btn.disabled);
+                if (!ring.length) return;
+                e.preventDefault();
+                const current = ring.indexOf(d.activeElement);
+                const step = e.shiftKey ? -1 : 1;
+                ring[(current + step + ring.length) % ring.length].focus({preventScroll: true});
+            }
+        };
+        let scrimDown = false;
+        overlay.addEventListener("pointerdown", (e) => {
+            scrimDown = e.target === overlay;
+        });
+        overlay.addEventListener("click", (e) => {
+            const upOnScrim = e.target === overlay;
+            const startedOnScrim = scrimDown;
+            scrimDown = false;
+            if (startedOnScrim && upOnScrim) close(false);
+        });
+        cancelBtn.addEventListener("click", () => close(false));
+        okBtn.addEventListener("click", () => close(true));
+        d.addEventListener("keydown", onKeydown, true);
+        root.appendChild(overlay);
+        (cancelBtn || okBtn).focus({preventScroll: true});
+    });
+}
+
 module.exports = {
     PLATFORM_STATUS_STATES,
     normalizePlatformStatusState,
@@ -404,5 +564,9 @@ module.exports = {
     mountPlatformDialogMobileClose,
     mountPlatformDialogTitleWrap,
     trapDialogFocus,
+    releasePlatformDialogFocusTrap,
+    resolveDynamicOverlayZIndex,
+    applyDynamicOverlayLayer,
+    openDomConfirmDialog,
     isFramelessWindowHost,
 };

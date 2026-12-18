@@ -119,6 +119,23 @@ function normalizeHomeStoreState(value, defaults = {}) {
     return cleaned;
 }
 
+const RECENT_SEARCH_MAX = 5;
+const RECENT_SEARCH_QUERY_MAX = 120;
+
+// R-03：近期搜索词持久化净化——仅接受字符串、去首尾空白、跳过单字符/重复项，有界 5 条。
+function normalizeRecentSearchQueries(value) {
+    const out = [];
+    if (!Array.isArray(value)) return out;
+    for (const raw of value) {
+        if (typeof raw !== "string") continue;
+        const clean = raw.trim().slice(0, RECENT_SEARCH_QUERY_MAX);
+        if (clean.length < 2 || out.includes(clean)) continue;
+        out.push(clean);
+        if (out.length >= RECENT_SEARCH_MAX) break;
+    }
+    return out;
+}
+
 function normalizeSettings(saved, options = {}) {    const defaults = options.defaults && typeof options.defaults === "object" ? options.defaults : {};
     const source = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
     const clamp = typeof options.clamp === "function" ? options.clamp : (value, _min, _max, fallback) => value ?? fallback;
@@ -264,6 +281,8 @@ function normalizeSettings(saved, options = {}) {    const defaults = options.de
         quickActionsCollapsedDesktopRight: bool("quickActionsCollapsedDesktopRight"),
         quickActionsCollapsedSidebar: bool("quickActionsCollapsedSidebar"),
         quickActionsCollapsedMobile: bool("quickActionsCollapsedMobile"),
+        // R-03：近期搜索词（Enter/关面板记录，重开可见，异常数据容错）
+        recentSearchQueries: normalizeRecentSearchQueries(source.recentSearchQueries),
         // T-7026（ADR 0099）：模块可见性归一——缺省全开，非法值逐键回落。
         moduleVisibility: normalizeModuleVisibility(source.moduleVisibility),
     };
@@ -330,4 +349,4 @@ function buildStorageUsageSummary(entries) {
     return {rows, total};
 }
 
-module.exports = {normalizeSettings, resolvePanelSize, formatStorageBytes, buildStorageUsageSummary, normalizeSkin, normalizeEssentials, normalizeSnippetGistSettings, redactSnippetGistSettings, normalizeSnippetGistUrl, SKIN_IDS, isKernel38Host, kernel38WriteBanner};
+module.exports = {normalizeSettings, normalizeRecentSearchQueries, resolvePanelSize, formatStorageBytes, buildStorageUsageSummary, normalizeSkin, normalizeEssentials, normalizeSnippetGistSettings, redactSnippetGistSettings, normalizeSnippetGistUrl, SKIN_IDS, isKernel38Host, kernel38WriteBanner};

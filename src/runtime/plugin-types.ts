@@ -528,6 +528,7 @@ export const DEFAULT_SETTINGS: ISwSettings = {
     documentSetsCurrentId: "", // T-6800 当前工作区集 id（空=尚未激活任何集）
     favoriteSmartGroups: [], // T-6804 标签智能分组
     savedSearches: [], // T-6827 保存的搜索
+    recentSearchQueries: [], // R-03 近期搜索词（最近在前，最多 5 条）
     skin: "fusion", // T-6796 默认融合思源主题
     pinyinMatch: true, // T-6805 拼音辅助匹配默认开
     density: "comfortable", // T-6823 密度默认舒适
@@ -588,6 +589,7 @@ export interface ISwSettings {
     documentSetsCurrentId: string; // T-6800 当前工作区语义：最近一次恢复/激活的文档集 id
     favoriteSmartGroups: Array<{name: string; tag: string}>; // T-6804 标签智能分组（最多 4 组）
     savedSearches: Array<{id: string; name: string; query: string; notebook?: string}>; // T-6827 保存的搜索（最多 16 条）
+    recentSearchQueries: string[]; // R-03 近期搜索词（最多 5 条，随设置持久化）
     skin: PanelSkin; // T-6796 界面皮肤：fusion=跟随思源主题（默认）
     pinyinMatch: boolean; // T-6805 拼音辅助匹配（全拼/首字母），默认开
     showSearchModeChips: boolean; // 20261122-01 搜索模式筛选胶囊显隐（默认关）
@@ -1176,6 +1178,8 @@ export interface ISpeedSwitchHost extends Plugin {
     buildEmptyState(surfaceRoot?: Element | null): HTMLElement;
     handleTogglePin(tab: Tab, card: HTMLElement): any;
     recordRecentSearchQuery(query: string): any;
+    hydrateRecentSearchQueries(): any;
+    persistRecentSearchQueries(): any;
     copyToClipboard(text: string, options?: {successReceipt?: boolean}): Promise<boolean>;
     handleToggleFav(tab: Tab, card: HTMLElement): Promise<void>;
     closeActiveTabForAction(): Promise<boolean>;

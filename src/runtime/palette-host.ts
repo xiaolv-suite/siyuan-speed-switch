@@ -7,6 +7,7 @@ import {getBridgeSafely} from "../api/ecosystem-bridge-kit";
 import {MESSAGE_DEFAULT_MS, BLOCK_ID_RE} from "../constants";
 import {type Tab, type CardMenuHandlers, type IActionPaletteHandle, type ISpeedSwitchHost} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
+import {applyDynamicOverlayLayer} from "../platform-dom";
 import {classifyClipboardError, copyTextViaExecCommand, resolveClipboardFailureMessage} from "../libs/clipboard";
 
 export interface PaletteHostRuntime extends Omit<ISpeedSwitchHost, "openCardActionPalette" | "openCardMenu"> {}
@@ -21,6 +22,7 @@ export class PaletteHostRuntime {
     }): IActionPaletteHandle {
         const backdrop = document.createElement("div");
         backdrop.className = "sw__palette-backdrop";
+        if (typeof applyDynamicOverlayLayer === "function") applyDynamicOverlayLayer(backdrop);
         backdrop.setAttribute("role", "presentation");
         document.body.appendChild(backdrop);
 

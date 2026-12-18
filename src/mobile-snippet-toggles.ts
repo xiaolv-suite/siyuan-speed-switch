@@ -1,6 +1,7 @@
 // 手机端（390×844）极简片段开关列表：仅提供 CSS/JS 片段与总开关的启停切换，
 // 绝不引入桌面端重型代码编辑器、预览 iframe 或 diff/lint 依赖。
 import {isLvSyncLockError, lvSurfaceStack, lvWithSyncRetry} from "./libs/lv-notice-kit";
+import {applyDynamicOverlayLayer} from "./platform-dom";
 import {createSnippetFlagsShadow, projectSnippetListForWire, readNativeSnippetResponse} from "./snippet-kernel-core.js";
 
 export interface MobileSnippetRow {
@@ -62,6 +63,7 @@ export function openMobileSnippetToggleSheet(options: MobileSnippetTogglesOption
 
     const overlay = doc.createElement("div");
     overlay.className = "sw__mobile-sheet-overlay sw-mobile-snippet-overlay";
+    if (typeof applyDynamicOverlayLayer === "function") applyDynamicOverlayLayer(overlay, win);
 
     const sheet = doc.createElement("div");
     sheet.className = "sw__mobile-sheet sw-mobile-snippet-sheet";

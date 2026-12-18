@@ -1,4 +1,5 @@
 import {Dialog} from "siyuan";
+import {openDomConfirmDialog} from "../platform-dom";
 
 export interface ConfirmDialogOptions {
     title?: string;
@@ -7,12 +8,14 @@ export interface ConfirmDialogOptions {
     danger?: boolean;
 }
 
-export function openAsyncConfirmDialog(message: string, options: ConfirmDialogOptions = {}): Promise<boolean> {
-    if (typeof Dialog !== "function" || typeof document === "undefined") {
-        if (typeof confirm === "function") return Promise.resolve(Boolean(confirm(message)));
-        return Promise.resolve(false);
+export function openAsyncConfirmDialog(message: string, options: ConfirmDialogOptions = {}, docOverride?: Document): Promise<boolean> {
+    const doc = docOverride || (typeof document !== "undefined" ? document : null);
+    if (!doc) return Promise.resolve(false);
+    const active = doc.activeElement as HTMLElement | null;
+    const opener = active && typeof active.focus === "function" ? active : null;
+    if (typeof Dialog !== "function") {
+        return openDomConfirmDialog(message, options, opener, doc);
     }
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     return new Promise((resolve) => {
         let settled = false;
         const finish = (accepted: boolean) => {
@@ -78,7 +81,7 @@ export function openAsyncConfirmDialog(message: string, options: ConfirmDialogOp
                 const ring = [cancelBtn, okBtn].filter((btn): btn is HTMLButtonElement => Boolean(btn && !btn.disabled));
                 if (!ring.length) return;
                 e.preventDefault();
-                const current = ring.indexOf(document.activeElement as HTMLButtonElement);
+                const current = ring.indexOf(doc.activeElement as HTMLButtonElement);
                 const step = e.shiftKey ? -1 : 1;
                 ring[(current + step + ring.length) % ring.length].focus({preventScroll: true});
             }
@@ -99,12 +102,9 @@ export function confirmWithDialog(
     message: string,
     onConfirmed: () => void,
     options: ConfirmDialogOptions = {},
+    docOverride?: Document,
 ): void {
-    if (typeof Dialog !== "function" || typeof document === "undefined") {
-        if (typeof confirm === "function" && confirm(message)) onConfirmed();
-        return;
-    }
-    void openAsyncConfirmDialog(message, options).then((accepted) => {
+    void openAsyncConfirmDialog(message, options, docOverride).then((accepted) => {
         if (accepted) onConfirmed();
     });
 }

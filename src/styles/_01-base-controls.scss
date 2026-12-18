@@ -532,7 +532,8 @@
 .sw-quick-icon-picker-overlay {
     position: fixed;
     inset: 0;
-    z-index: 3100;
+    // R-02：动态层级内联由 JS 分配（window.siyuan.zIndex，上界 1349）；兜底低于 confirm 1350。
+    z-index: var(--lv-z-modal, 1300);
     display: flex;
     align-items: center;
     justify-content: center;

@@ -3544,7 +3544,8 @@
 .sw__mobile-sheet-overlay {
     position: fixed;
     inset: 0;
-    z-index: 3100;
+    // R-02：动态层级内联由 JS 分配；兜底低于 confirm 1350。
+    z-index: var(--lv-z-modal, 1300);
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -3560,10 +3561,9 @@
 .sw__mobile-sort-overlay {
     position: fixed;
     inset: 0;
-    // 思源移动端 Dialog 可能建立独立 stacking context；使用高层级保证排序面板位于 Dialog 之上。
-    // 排序层挂在 body 下，必须高于宿主 Dialog 的 stacking context，避免弹层落到卡片后面。
-    // 采用生态规范层级 3100：高于普通弹窗，且绝不遮挡全局紧急菜单与原生报错层。
-    z-index: 3100;
+    // 思源移动端 Dialog 可能建立独立 stacking context；动态层级由 JS 按宿主 zIndex 栈分配。
+    // R-02：兜底低于 confirm 1350 与管家/人脉确认框 2000，不再硬编码固定高值。
+    z-index: var(--lv-z-modal, 1300);
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -4174,8 +4174,8 @@
 // ==================== 分组·排序 一体化浮层（与最近下拉同模式：fixed + 弹窗内层级） ====================
 .sw__sort-menu {
     position: fixed;
-    // 生态规范层级 3100：高于普通弹窗，且绝不遮挡全局紧急菜单与原生报错层
-    z-index: 3100;
+    // R-02：动态层级由 JS 分配；兜底低于 confirm 1350
+    z-index: var(--lv-z-modal, 1300);
     display: flex;
     flex-direction: column;
     min-width: 200px;

@@ -1898,8 +1898,8 @@
 .sw__palette-backdrop {
     position: fixed;
     inset: 0;
-    // 生态规范层级 3100：高于普通弹窗，且绝不遮挡全局紧急菜单与原生报错层
-    z-index: 3100;
+    // R-02：动态层级由 JS 分配；兜底低于 confirm 1350
+    z-index: var(--lv-z-modal, 1300);
     display: flex;
     align-items: flex-start;
     justify-content: center;

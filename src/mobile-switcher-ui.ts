@@ -14,6 +14,7 @@ import {bindDocSearchFilter, disposeDocSearchSession, hasDocSearchFilter} from "
 import {groupTabsByMode} from "./util";
 import {getSiyuan} from "./types";
 import {resolveSearchNotebookId} from "./search-model";
+import {applyDynamicOverlayLayer} from "./platform-dom";
 import {
     buildDocTreeRows,
     docNodeKey,
@@ -527,9 +528,8 @@ export function bindMobileSwitcherToolbarActions(this: MobileSwitcherUiHost,
             sortTrigger = sortButton;
             const overlay = document.createElement("div");
             overlay.className = "sw__mobile-sort-overlay";
-            // 2026-11-21 走查修复：层高收敛到样式表既有规范值（.sw__mobile-sort-overlay z-index:3100，
-            // 高于宿主 Dialog stacking context、低于全局紧急菜单层）。原先内联 2147483647 兜底会连
-            // 生态通知层（lv-notice-host z≈999）一并盖住，sheet 打开期间全局通知被吞。
+            // R-02：接入宿主 zIndex 动态层级（上界低于 confirm 1350 / 管家与人脉确认框 2000）。
+            if (typeof applyDynamicOverlayLayer === "function") applyDynamicOverlayLayer(overlay);
             overlay.style.position = "fixed";
             overlay.style.inset = "0";
             const sheet = document.createElement("div");
@@ -952,6 +952,7 @@ export function closeAllMobileSheets(): void {
 export function openMobileGroupActions(this: MobileSwitcherUiHost, groupName: string, items: IFavoriteItem[], onChanged: () => void, returnFocus?: HTMLElement | null) {
         const overlay = document.createElement("div");
         overlay.className = "sw__mobile-sheet-overlay sw__mobile-sheet-overlay--nested";
+        if (typeof applyDynamicOverlayLayer === "function") applyDynamicOverlayLayer(overlay);
         overlay.innerHTML = `<div class="sw__mobile-sheet" role="dialog" aria-modal="true" aria-label="${this.escapeAttr(groupName)}">
     <div class="sw__mobile-sheet-handle"></div>
     <div class="sw__mobile-sheet-title">
@@ -1120,6 +1121,7 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
     const mountRoot = dialog.element.querySelector<HTMLElement>(".sw__mobile") || dialog.element || document.body;
     const overlay = document.createElement("div");
     overlay.className = "sw__mobile-sheet-overlay sw__mobile-sheet-overlay--doc-tree";
+    applyDynamicOverlayLayer(overlay);
     overlay.innerHTML = `<div class="sw__mobile-sheet sw__mobile-doc-tree-sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}">
     <div class="sw__mobile-sheet-handle"></div>
     <div class="sw__mobile-sheet-title">
@@ -1224,6 +1226,7 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
             || findRow(node.key);
         const previewOverlay = document.createElement("div");
         previewOverlay.className = "sw__mobile-sheet-overlay sw__mobile-sheet-overlay--nested sw__mobile-sheet-overlay--doc-preview sw__mobile-sheet-overlay--doc-tree-preview";
+        if (typeof applyDynamicOverlayLayer === "function") applyDynamicOverlayLayer(previewOverlay);
         const previewLabel = this.i18n.docSearchPreview || "文档速览";
         previewOverlay.innerHTML = `<div class="sw__mobile-sheet sw__mobile-doc-preview-sheet" role="dialog" aria-modal="true" aria-label="${esc(previewLabel)}">
     <div class="sw__mobile-sheet-handle"></div>

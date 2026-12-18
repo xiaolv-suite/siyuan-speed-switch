@@ -8,6 +8,7 @@ import {checkFloatingBallSettingsBudget} from "../floating-ball-settings-model";
 import {MESSAGE_DEFAULT_MS, QUICK_ACTIONS_KEY, QUICK_ACTIONS_MAX, ICON_CATALOG, ICON_CATEGORIES} from "../constants";
 import {type QuickActionTarget, type QuickActionKind, type QuickActionSupport, type IQuickAction, type IQuickActionPickerCandidate, type IQuickActionPluginCommand, type IQuickActionPluginLike, type ISpeedSwitchHost} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
+import {applyDynamicOverlayLayer} from "../platform-dom";
 
 export interface QuickActionsHostRuntime extends Omit<ISpeedSwitchHost, "getQuickActions" | "saveQuickActions" | "getPluginCommands" | "getQuickActionDeclaredTargets" | "getQuickActionSupport" | "hostCommandsAvailable" | "runHostCommand" | "getAvailableIconSymbols" | "renderQuickActionIcon" | "moduleActionEnabled" | "renderQuickActions" | "executeQuickAction" | "getQuickActionPickerCandidates" | "renderQuickActionIconButton" | "getAvailableQuickActionIcons" | "openQuickActionIconPicker"> {}
 export class QuickActionsHostRuntime {
@@ -598,6 +599,7 @@ export class QuickActionsHostRuntime {
         document.querySelector(".sw-quick-icon-picker-overlay")?.remove();
         const overlay = document.createElement("div");
         overlay.className = "sw-quick-icon-picker-overlay";
+        if (typeof applyDynamicOverlayLayer === "function") applyDynamicOverlayLayer(overlay);
         const sheet = document.createElement("div");
         sheet.className = "sw-quick-icon-picker";
         sheet.setAttribute("role", "dialog");

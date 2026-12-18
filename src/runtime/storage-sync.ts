@@ -73,6 +73,7 @@ export class StorageSyncRuntime {
             .map((k) => [k, this.data[k]] as const);
         await this.readTier1Keys();
         for (const [k, v] of preTier1) this.data[k] = v;
+        this.hydrateRecentSearchQueries?.();
         if (this.tier2Ready) {
             const preTier2 = PERSISTENT_TIER2_KEYS
                 .filter((k) => pendingKeys.has(k) && this.data?.[k] !== undefined)
@@ -107,6 +108,7 @@ export class StorageSyncRuntime {
     // 预加载 Tier 1 持久化 key：loadData 写入 this.data，让 getMru 等能读到旧值
     private async initPersistentData() {
         await this.loadTier1Keys();
+        this.hydrateRecentSearchQueries?.();
         // 加载期 sanitize：清理历史脏数据（0.16.5），仅在确实变化时回写，避免每次启动重写文件
         this.sanitizePersistentData();
         // 存储迁移演练快照（v0.20 数据连续性，D-386）：在宿主静默修复链之后运行

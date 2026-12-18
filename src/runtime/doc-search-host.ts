@@ -11,7 +11,8 @@ import {mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap, mountPlatfor
 import {getBridgeSafely} from "../api/ecosystem-bridge-kit";
 import {buildTagSmartGroupQuery, projectTagSmartGroupEntries} from "../favorite-actions";
 import {normalizeFloatingBallConfig, applyFloatingBallPreset} from "../floating-ball-model";
-import {SEARCH_DEBOUNCE_MS, MESSAGE_DEFAULT_MS, BLOCK_ID_RE, RELATED_SWR_KEY} from "../constants";
+import {SEARCH_DEBOUNCE_MS, MESSAGE_DEFAULT_MS, BLOCK_ID_RE, RELATED_SWR_KEY, SETTINGS_KEY} from "../constants";
+import {normalizeRecentSearchQueries} from "../settings-model";
 import {type IDocSearchFilters, type IOverlayClose, type QuickActionTarget, type IQuickAction, type ISpeedSwitchHost} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
 import {confirmWithDialog} from "./confirm-dialog";
@@ -133,6 +134,8 @@ export class DocSearchHostRuntime {
             }
             if (event.key === "Enter") {
                 if (composing || event.isComposing || event.keyCode === 229) return;
+                // R-03：仅在 Enter 提交检索时记录近期搜索（输入过程不记录，避免半成品词入库）
+                this.recordRecentSearchQuery?.(input.value);
                 if (inputDebounceTimer !== null) {
                     clearDebounceTimer();
                     onTrigger();
@@ -231,9 +234,6 @@ export class DocSearchHostRuntime {
     private applySearch(scrollElement: HTMLElement, searchInput: HTMLInputElement, onClose: IOverlayClose) {
         if (!scrollElement || scrollElement.isConnected === false) return;
         const keyword = searchInput.value.trim();
-        if (keyword.length >= 2) {
-            this.recordRecentSearchQuery?.(keyword);
-        }
         scrollElement.dataset.swDocSearchQuery = keyword;
         // SL-B1：输入查询词时隐藏「暂无打开的页签」空态（吉祥物/药丸/三按钮/近期搜索），
         // 避免空态整块把全库结果推到移动底栏之后；清空查询且无页签时恢复。
@@ -1169,9 +1169,37 @@ export class DocSearchHostRuntime {
     }
 
     private recordRecentSearchQuery(query: string) {
-        const clean = (query || "").trim();
+        const clean = String(query ?? "").trim().slice(0, 120);
         if (!clean || clean.length < 2) return;
-        this.recentSearchQueries = [clean, ...this.recentSearchQueries.filter((q) => q !== clean)].slice(0, 5);
+        const previous = Array.isArray(this.recentSearchQueries) ? this.recentSearchQueries : [];
+        const next = normalizeRecentSearchQueries([clean, ...previous]);
+        if (next.length === previous.length && next.every((q, index) => q === previous[index])) return;
+        this.recentSearchQueries = next;
+        this.persistRecentSearchQueries();
+    }
+
+    // R-03：近期搜索词随设置持久化（SETTINGS_KEY），重开/重启后可见；异常数据由 normalizeRecentSearchQueries 容错。
+    persistRecentSearchQueries() {
+        const normalized = normalizeRecentSearchQueries(this.recentSearchQueries);
+        this.recentSearchQueries = normalized;
+        const data = this.data;
+        if (data && typeof data === "object") {
+            const stored = data[SETTINGS_KEY];
+            const base = stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+            data[SETTINGS_KEY] = {...base, recentSearchQueries: normalized};
+            this.settingsCache = null;
+            if (typeof this.saveDataDebounced === "function") this.saveDataDebounced(SETTINGS_KEY);
+        } else if (typeof this.updateSettings === "function") {
+            this.updateSettings({recentSearchQueries: normalized});
+        }
+    }
+
+    hydrateRecentSearchQueries() {
+        let saved: unknown = null;
+        try {
+            saved = typeof this.getSettings === "function" ? this.getSettings()?.recentSearchQueries : null;
+        } catch (_) { /* ignore */ }
+        this.recentSearchQueries = normalizeRecentSearchQueries(saved);
     }
 
     private async copyToClipboard(text: string, options: {successReceipt?: boolean} = {}): Promise<boolean> {

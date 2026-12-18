@@ -6,7 +6,7 @@ import {logger} from "../logger";
 import {clampOversizedIcons} from "../util";
 import {bindDocSearchFilter, disposeDocSearchSession, hasDocSearchFilter} from "../doc-search-ui";
 import {encodeSurfaceFocusSource, resolveSurfaceFocusRestoreTarget} from "../platform-surface-model";
-import {mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap, isFramelessWindowHost} from "../platform-dom";
+import {applyDynamicOverlayLayer, mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap, isFramelessWindowHost} from "../platform-dom";
 import {BACK_TOP_THRESHOLD_PX, TabGroupMode} from "../constants";
 import {formatShortcutForPlatform} from "../action-palette-model.js";
 import {type Tab, type PlatformSurface, type PlatformSurfaceContext, type SortBy, type IOverlayClose, type ISwSettings, type ISpeedSwitchHost} from "./plugin-types";
@@ -90,6 +90,8 @@ export class SwitcherDialogRuntime {
                         scrollTop: sceneScroll.scrollTop,
                     };
                 }
+                // R-03：关面板时记录当前检索词并持久化（重开可见）
+                if (sceneInput) this.recordRecentSearchQuery?.(sceneInput.value);
                 releasePlatformDialog();
                 release.fn();
             },
@@ -691,6 +693,7 @@ export class SwitcherDialogRuntime {
             trigger.setAttribute("aria-expanded", "true");
             panel = document.createElement("div");
             panel.className = "sw__sort-menu";
+            if (typeof applyDynamicOverlayLayer === "function") applyDynamicOverlayLayer(panel);
             panel.setAttribute("role", "menu");
             panel.setAttribute("aria-label", this.i18n.setSortBy);
             const s = this.getSettings();
