@@ -2,19 +2,15 @@
   "source": {
     "repo": "siyuan-note/siyuan",
     "branch": "master",
-    "kernelVersion": "3.8.8",
-    "retrievedAt": "2026-11-10",
+    "kernelVersion": "3.9.0",
+    "retrievedAt": "2026-12-19",
     "note": "上游契约快照的有端子集；由 scripts/gen-api-contract.cjs 生成，勿手改。运行时真值以 docs/kernel-api-smoke-*.md 实测为准。",
-    "subsetSha256": "2b899c50aeec304c5201542d7c5cc0aa2949db59952a8e6560b7d678b9e672b0"
+    "subsetSha256": "b022f6171f4b67cb0440d1e5a64f7b05912bb1c697b320d222cbd2e6910fd285"
   },
   "nonKernel": [
     {
-      "path": "/api/0/buckets",
-      "reason": "ActivityWatch 第三方服务列桶路径（经思源正向代理访问，T-6689 桶选择）"
-    },
-    {
-      "path": "/api/0/query/",
-      "reason": "ActivityWatch 第三方服务查询路径（经思源正向代理访问）"
+      "path": "/api/ai/",
+      "reason": "AI 端点前缀判定（非独立内核端点；lv-ai-gate/lv-ai-router/lv-notice-kit 以前缀匹配 /api/ai/*）"
     },
     {
       "path": "/api/file/getFile",
@@ -25,15 +21,63 @@
       "reason": "思源原生私有文件写入端点（multipart/form-data，用于 durable JSON IO 落盘）"
     },
     {
-      "path": "/api/s",
-      "reason": "外部生活组件服务 URL 片段拼接来源，非独立内核端点"
+      "path": "/api/network/",
+      "reason": "网络代理端点前缀判定（非独立内核端点；lv-notice-kit 以前缀匹配 /api/network/*）"
     }
   ],
   "endpoints": [
     {
+      "path": "/api/ai/chat",
+      "usedBy": [
+        "src/libs/lv-ai-router.ts:1259"
+      ],
+      "method": "POST",
+      "handler": "aiChat",
+      "body": "json",
+      "request": {
+        "required": [
+          "msg"
+        ],
+        "properties": {
+          "builtinRequestKey": {
+            "type": "string",
+            "required": false
+          },
+          "modelId": {
+            "type": "string",
+            "required": false
+          },
+          "msg": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      "response": {
+        "successRequired": [
+          "code",
+          "data",
+          "msg"
+        ],
+        "successTopFields": [
+          "code",
+          "data",
+          "msg"
+        ],
+        "errorCodes": [
+          -1
+        ],
+        "data": {
+          "kind": "string"
+        }
+      }
+    },
+    {
       "path": "/api/ai/editor/chat",
       "usedBy": [
-        "src/snippet-studio-ai.js:164"
+        "src/libs/lv-ai-router.ts:1232",
+        "src/snippet-studio-ai.js:184",
+        "src/snippet-studio-ai.js:185"
       ],
       "method": "POST",
       "handler": "aiEditorChat",
@@ -45,6 +89,10 @@
             "type": "string|null",
             "required": false
           },
+          "builtinRequestKey": {
+            "type": "string",
+            "required": false
+          },
           "history": {
             "type": "array<AIEditorMessageInput>|null",
             "required": false
@@ -54,6 +102,14 @@
             "required": false
           },
           "input": {
+            "type": "string|null",
+            "required": false
+          },
+          "modelId": {
+            "type": "string|null",
+            "required": false
+          },
+          "reasoningEffort": {
             "type": "string|null",
             "required": false
           },
@@ -72,13 +128,85 @@
       }
     },
     {
+      "path": "/api/ai/testModel",
+      "usedBy": [
+        "src/libs/lv-ai-router.ts:1163"
+      ],
+      "method": "POST",
+      "handler": "testModel",
+      "body": "json",
+      "request": {
+        "required": [
+          "model"
+        ],
+        "properties": {
+          "builtinRequestKey": {
+            "type": "string",
+            "required": false
+          },
+          "model": {
+            "type": "string",
+            "required": true
+          },
+          "modelId": {
+            "type": "string",
+            "required": false
+          },
+          "provider": {
+            "type": "string|null",
+            "required": false
+          },
+          "providerConfig": {
+            "type": "SettingProviderInput|null",
+            "required": false
+          }
+        }
+      },
+      "response": {
+        "successRequired": [
+          "code",
+          "data",
+          "msg"
+        ],
+        "successTopFields": [
+          "code",
+          "data",
+          "msg"
+        ],
+        "errorCodes": [
+          -1
+        ],
+        "data": {
+          "kind": "object",
+          "fields": [
+            "available",
+            "matched",
+            "msg"
+          ],
+          "props": {
+            "available": {
+              "kind": "array",
+              "item": {
+                "kind": "string"
+              }
+            },
+            "matched": {
+              "kind": "boolean"
+            },
+            "msg": {
+              "kind": "string"
+            }
+          }
+        }
+      }
+    },
+    {
       "path": "/api/asset/getMissingAssets",
       "usedBy": [
-        "src/index.ts:8422",
-        "src/index.ts:8448",
-        "src/index.ts:8584",
-        "src/index.ts:8585",
-        "src/index.ts:9357"
+        "src/runtime/kernel-host.ts:33",
+        "src/runtime/kernel-host.ts:63",
+        "src/runtime/kernel-host.ts:202",
+        "src/runtime/kernel-host.ts:203"
       ],
       "method": "POST",
       "handler": "getMissingAssets",
@@ -133,13 +261,10 @@
     {
       "path": "/api/av/getAttributeView",
       "usedBy": [
-        "src/index.ts:8431",
-        "src/index.ts:8450",
-        "src/index.ts:8599",
-        "src/index.ts:8600",
-        "src/index.ts:9376",
-        "src/index.ts:9425",
-        "src/index.ts:9449"
+        "src/runtime/kernel-host.ts:42",
+        "src/runtime/kernel-host.ts:65",
+        "src/runtime/kernel-host.ts:217",
+        "src/runtime/kernel-host.ts:218"
       ],
       "method": "POST",
       "handler": "getAttributeView",
@@ -149,9 +274,21 @@
           "id"
         ],
         "properties": {
+          "blockID": {
+            "type": "string|null",
+            "required": false
+          },
           "id": {
             "type": "string",
             "required": true
+          },
+          "relationDependencyContext": {
+            "type": "AVRelationDependencyContextInput|null",
+            "required": false
+          },
+          "relationFieldContext": {
+            "type": "AVRelationFieldContextInput|null",
+            "required": false
           }
         }
       },
@@ -188,6 +325,7 @@
                 "name",
                 "newItemTemplates",
                 "spec",
+                "subItems",
                 "viewID",
                 "views"
               ],
@@ -232,6 +370,14 @@
                 "spec": {
                   "kind": "integer"
                 },
+                "subItems": {
+                  "kind": "object",
+                  "fields": [
+                    "childrenKeyID",
+                    "enabled",
+                    "parentKeyID"
+                  ]
+                },
                 "viewID": {
                   "kind": "string"
                 },
@@ -248,14 +394,10 @@
     {
       "path": "/api/av/renderAttributeView",
       "usedBy": [
-        "src/index.ts:8428",
-        "src/index.ts:8450",
-        "src/index.ts:8596",
-        "src/index.ts:8597",
-        "src/index.ts:9372",
-        "src/index.ts:9421",
-        "src/index.ts:9445",
-        "src/index.ts:9580"
+        "src/runtime/kernel-host.ts:39",
+        "src/runtime/kernel-host.ts:65",
+        "src/runtime/kernel-host.ts:214",
+        "src/runtime/kernel-host.ts:215"
       ],
       "method": "POST",
       "handler": "renderAttributeView",
@@ -265,6 +407,10 @@
           "id"
         ],
         "properties": {
+          "automaticRefresh": {
+            "type": "boolean|null",
+            "required": false
+          },
           "blockID": {
             "type": "string|null",
             "required": false
@@ -274,6 +420,10 @@
             "required": false
           },
           "createIfNotExist": {
+            "type": "boolean|null",
+            "required": false
+          },
+          "deferHTTPTemplates": {
             "type": "boolean|null",
             "required": false
           },
@@ -293,6 +443,10 @@
             "type": "string|null",
             "required": false
           },
+          "nested": {
+            "type": "AVNestedRequestInput|null",
+            "required": false
+          },
           "page": {
             "type": "number|null",
             "required": false
@@ -301,8 +455,16 @@
             "type": "number|null",
             "required": false
           },
+          "preserveHTTPResults": {
+            "type": "boolean|null",
+            "required": false
+          },
           "query": {
             "type": "string|null",
+            "required": false
+          },
+          "relationContext": {
+            "type": "AVRelationContextInput|null",
             "required": false
           },
           "targetGroupID": {
@@ -311,6 +473,10 @@
           },
           "targetItemID": {
             "type": "string|null",
+            "required": false
+          },
+          "temporaryFilters": {
+            "type": "array<AVViewFilterInput|null>|null",
             "required": false
           },
           "temporarySort": {
@@ -349,6 +515,8 @@
             "isMirror",
             "name",
             "newItemTemplates",
+            "pendingHTTPTemplates",
+            "subItems",
             "target",
             "usedCustomColorIndexes",
             "view",
@@ -428,15 +596,43 @@
                   "icon",
                   "id",
                   "name",
+                  "openAfterCreate",
+                  "openInCurrentTab",
                   "primaryKeyTemplate",
                   "saveLocation",
                   "targetType"
                 ]
               }
             },
+            "pendingHTTPTemplates": {
+              "kind": "array",
+              "item": {
+                "kind": "string"
+              }
+            },
+            "subItems": {
+              "kind": "object",
+              "fields": [
+                "childrenKeyID",
+                "enabled",
+                "parentKeyID"
+              ],
+              "props": {
+                "childrenKeyID": {
+                  "kind": "string"
+                },
+                "enabled": {
+                  "kind": "boolean"
+                },
+                "parentKeyID": {
+                  "kind": "string"
+                }
+              }
+            },
             "target": {
               "kind": "object",
               "fields": [
+                "ancestorIDs",
                 "groupID",
                 "index",
                 "itemID",
@@ -445,6 +641,10 @@
                 "status"
               ],
               "props": {
+                "ancestorIDs": {
+                  "kind": "array",
+                  "itemKind": "deferred"
+                },
                 "groupID": {
                   "kind": "string"
                 },
@@ -498,10 +698,12 @@
                 "icon",
                 "id",
                 "name",
+                "nested",
                 "pageSize",
                 "rowCount",
                 "rows",
                 "showIcon",
+                "showRelationIcon",
                 "sorts",
                 "wrapField"
               ],
@@ -511,6 +713,7 @@
                   "fields": [
                     "colorKeyID",
                     "dateKeyID",
+                    "displayFieldName",
                     "rowLimit",
                     "weekStart"
                   ]
@@ -632,6 +835,17 @@
                 "name": {
                   "kind": "string"
                 },
+                "nested": {
+                  "kind": "object",
+                  "fields": [
+                    "childPaging",
+                    "matchedCount",
+                    "page",
+                    "pageSize",
+                    "rootCount",
+                    "rootLoaded"
+                  ]
+                },
                 "pageSize": {
                   "kind": "integer"
                 },
@@ -643,6 +857,9 @@
                   "itemKind": "deferred"
                 },
                 "showIcon": {
+                  "kind": "boolean"
+                },
+                "showRelationIcon": {
                   "kind": "boolean"
                 },
                 "sorts": {
@@ -678,6 +895,7 @@
                   "id",
                   "name",
                   "pageSize",
+                  "subItemsDisplay",
                   "type"
                 ]
               }
@@ -689,15 +907,10 @@
     {
       "path": "/api/block/appendBlock",
       "usedBy": [
-        "src/index.ts:1763",
-        "src/index.ts:1862",
-        "src/index.ts:3633",
-        "src/index.ts:3675",
-        "src/index.ts:6983",
-        "src/index.ts:7025",
-        "src/index.ts:8413",
-        "src/index.ts:8563",
-        "src/index.ts:8564"
+        "src/runtime/capture-journal-host.ts:274",
+        "src/runtime/kernel-host.ts:18",
+        "src/runtime/kernel-host.ts:178",
+        "src/runtime/kernel-host.ts:179"
       ],
       "method": "POST",
       "handler": "appendBlock",
@@ -770,7 +983,7 @@
     {
       "path": "/api/block/getBlockKramdown",
       "usedBy": [
-        "src/snippet-stack-ui.js:216"
+        "public/lv-kit-ba-store.js（公共 kit 包字面量，不在 src 扫描面）"
       ],
       "method": "POST",
       "handler": "getBlockKramdown",
@@ -832,11 +1045,10 @@
     {
       "path": "/api/block/getRecentUpdatedBlocks",
       "usedBy": [
-        "src/index.ts:8421",
-        "src/index.ts:8447",
-        "src/index.ts:8581",
-        "src/index.ts:8582",
-        "src/index.ts:9347"
+        "src/runtime/kernel-host.ts:32",
+        "src/runtime/kernel-host.ts:62",
+        "src/runtime/kernel-host.ts:199",
+        "src/runtime/kernel-host.ts:200"
       ],
       "method": "POST",
       "handler": "getRecentUpdatedBlocks",
@@ -1009,9 +1221,12 @@
     {
       "path": "/api/block/insertBlock",
       "usedBy": [
-        "src/index.ts:8413",
-        "src/index.ts:8560",
-        "src/index.ts:8561"
+        "src/runtime/capture-journal-host.ts:333",
+        "src/runtime/capture-journal-host.ts:844",
+        "src/runtime/kernel-host.ts:18",
+        "src/runtime/kernel-host.ts:175",
+        "src/runtime/kernel-host.ts:176",
+        "src/runtime/lifecycle-commands.ts:564"
       ],
       "method": "POST",
       "handler": "insertBlock",
@@ -1091,12 +1306,11 @@
     {
       "path": "/api/block/updateBlock",
       "usedBy": [
-        "src/index.ts:1712",
-        "src/index.ts:1834",
-        "src/index.ts:8413",
-        "src/index.ts:8557",
-        "src/index.ts:8558",
-        "src/index.ts:9827"
+        "src/runtime/capture-journal-host.ts:813",
+        "src/runtime/kernel-host.ts:18",
+        "src/runtime/kernel-host.ts:172",
+        "src/runtime/kernel-host.ts:173",
+        "src/runtime/lifecycle-commands.ts:494"
       ],
       "method": "POST",
       "handler": "updateBlock",
@@ -1173,12 +1387,11 @@
     {
       "path": "/api/bookmark/getBookmark",
       "usedBy": [
-        "src/index.ts:8410",
-        "src/index.ts:8443",
-        "src/index.ts:8536",
-        "src/index.ts:8537",
-        "src/index.ts:8868",
-        "src/penetration-search-orchestration.js:186"
+        "src/penetration-search-orchestration.js:198",
+        "src/runtime/kernel-host.ts:15",
+        "src/runtime/kernel-host.ts:57",
+        "src/runtime/kernel-host.ts:151",
+        "src/runtime/kernel-host.ts:152"
       ],
       "method": "POST",
       "handler": "getBookmark",
@@ -1237,11 +1450,12 @@
     {
       "path": "/api/filetree/createDailyNote",
       "usedBy": [
-        "src/index.ts:8411",
-        "src/index.ts:8554",
-        "src/index.ts:8555",
-        "src/journal-actions.js:66",
-        "src/journal-actions.js:67"
+        "src/journal-actions.js:100",
+        "src/journal-actions.js:101",
+        "src/journal-actions.js:115",
+        "src/runtime/kernel-host.ts:16",
+        "src/runtime/kernel-host.ts:169",
+        "src/runtime/kernel-host.ts:170"
       ],
       "method": "POST",
       "handler": "createDailyNote",
@@ -1262,6 +1476,10 @@
           "notebook": {
             "type": "string",
             "required": true
+          },
+          "selection": {
+            "type": "DocumentSelectionInput",
+            "required": false
           }
         }
       },
@@ -1296,12 +1514,11 @@
     {
       "path": "/api/filetree/createDocWithMd",
       "usedBy": [
-        "src/index.ts:1735",
-        "src/index.ts:1845",
-        "src/index.ts:7057",
-        "src/index.ts:8411",
-        "src/index.ts:8551",
-        "src/index.ts:8552"
+        "src/runtime/capture-journal-host.ts:828",
+        "src/runtime/kernel-host.ts:16",
+        "src/runtime/kernel-host.ts:166",
+        "src/runtime/kernel-host.ts:167",
+        "src/runtime/lifecycle-commands.ts:520"
       ],
       "method": "POST",
       "handler": "createDocWithMd",
@@ -1382,20 +1599,50 @@
           -1
         ],
         "data": {
-          "kind": "string"
+          "kind": "object",
+          "fields": [
+            "cleanIDs",
+            "reason",
+            "unsupportedIDs"
+          ],
+          "props": {
+            "cleanIDs": {
+              "kind": "array",
+              "item": {
+                "kind": "string"
+              }
+            },
+            "reason": {
+              "kind": "string",
+              "enum": [
+                "legacyPathUnsupported",
+                "pathAmbiguous",
+                "indexUnavailable"
+              ]
+            },
+            "unsupportedIDs": {
+              "kind": "array",
+              "item": {
+                "kind": "string"
+              }
+            }
+          }
         }
       }
     },
     {
       "path": "/api/filetree/getDoc",
       "usedBy": [
-        "src/doc-search-ui.ts:1824",
-        "src/index.ts:8411",
-        "src/index.ts:8443",
-        "src/index.ts:8539",
-        "src/index.ts:8540",
-        "src/index.ts:10497",
-        "src/index.ts:15212"
+        "src/doc-search-ui.ts:1669",
+        "src/doc-search-ui.ts:2938",
+        "src/mobile-switcher-ui.ts:1317",
+        "src/runtime/document-sets-host.ts:166",
+        "src/runtime/hierarchy-nav-host.ts:172",
+        "src/runtime/kernel-host.ts:16",
+        "src/runtime/kernel-host.ts:57",
+        "src/runtime/kernel-host.ts:154",
+        "src/runtime/kernel-host.ts:155",
+        "src/runtime/protyle-sidebar-host.ts:609"
       ],
       "method": "POST",
       "handler": "getDoc",
@@ -1629,11 +1876,10 @@
     {
       "path": "/api/filetree/getPinnedDocs",
       "usedBy": [
-        "src/index.ts:8419",
-        "src/index.ts:8446",
-        "src/index.ts:8575",
-        "src/index.ts:8576",
-        "src/index.ts:9307"
+        "src/runtime/kernel-host.ts:30",
+        "src/runtime/kernel-host.ts:60",
+        "src/runtime/kernel-host.ts:193",
+        "src/runtime/kernel-host.ts:194"
       ],
       "method": "POST",
       "handler": "getPinnedDocs",
@@ -1674,6 +1920,7 @@
               "name1",
               "notebook",
               "path",
+              "specTooNew",
               "subFileCount",
               "unavailable"
             ],
@@ -1717,6 +1964,9 @@
               "path": {
                 "kind": "string"
               },
+              "specTooNew": {
+                "kind": "boolean"
+              },
               "subFileCount": {
                 "kind": "integer"
               },
@@ -1731,12 +1981,13 @@
     {
       "path": "/api/filetree/listDocsByPath",
       "usedBy": [
-        "src/doc-search-ui.ts:93",
-        "src/index.ts:8417",
-        "src/index.ts:8446",
-        "src/index.ts:8572",
-        "src/index.ts:8573",
-        "src/path-filter-model.js:29"
+        "src/doc-search-ui.ts:210",
+        "src/hierarchy-nav-model.js:123",
+        "src/path-filter-model.js:29",
+        "src/runtime/kernel-host.ts:26",
+        "src/runtime/kernel-host.ts:60",
+        "src/runtime/kernel-host.ts:187",
+        "src/runtime/kernel-host.ts:188"
       ],
       "method": "POST",
       "handler": "listDocsByPath",
@@ -1835,8 +2086,11 @@
                   "path",
                   "size",
                   "sort",
+                  "specTooNew",
                   "subFileCount",
-                  "titleEmpty"
+                  "titleEmpty",
+                  "titleFormat",
+                  "titleRevision"
                 ]
               }
             },
@@ -1850,15 +2104,15 @@
     {
       "path": "/api/filetree/searchDocs",
       "usedBy": [
-        "src/doc-search-ui.ts:966",
-        "src/index.ts:8412",
-        "src/index.ts:8444",
-        "src/index.ts:8542",
-        "src/index.ts:8543",
-        "src/index.ts:11033",
-        "src/penetration-search-orchestration.js:96",
-        "src/penetration-search-orchestration.js:160",
-        "src/penetration-search-orchestration.js:239"
+        "src/doc-search-ui.ts:1149",
+        "src/penetration-search-orchestration.js:108",
+        "src/penetration-search-orchestration.js:172",
+        "src/penetration-search-orchestration.js:251",
+        "src/runtime/agent-host.ts:422",
+        "src/runtime/kernel-host.ts:17",
+        "src/runtime/kernel-host.ts:58",
+        "src/runtime/kernel-host.ts:157",
+        "src/runtime/kernel-host.ts:158"
       ],
       "method": "POST",
       "handler": "searchDocs",
@@ -1909,7 +2163,8 @@
               "hPath",
               "name",
               "newFlashcardCount",
-              "path"
+              "path",
+              "title"
             ],
             "props": {
               "alias": {
@@ -1938,6 +2193,9 @@
               },
               "path": {
                 "kind": "string"
+              },
+              "title": {
+                "kind": "string"
               }
             }
           }
@@ -1947,11 +2205,10 @@
     {
       "path": "/api/inbox/getShorthands",
       "usedBy": [
-        "src/index.ts:8420",
-        "src/index.ts:8447",
-        "src/index.ts:8578",
-        "src/index.ts:8579",
-        "src/index.ts:9338"
+        "src/runtime/kernel-host.ts:31",
+        "src/runtime/kernel-host.ts:62",
+        "src/runtime/kernel-host.ts:196",
+        "src/runtime/kernel-host.ts:197"
       ],
       "method": "POST",
       "handler": "getShorthands",
@@ -2024,7 +2281,7 @@
     {
       "path": "/api/network/forwardProxy",
       "usedBy": [
-        "src/index.ts:8659"
+        "CONTRACT_FACTS 钉住的内核代理契约（src 无字面量，保留逐端点事实断言）"
       ],
       "method": "POST",
       "handler": "forwardProxy",
@@ -2138,7 +2395,14 @@
     {
       "path": "/api/notebook/lsNotebooks",
       "usedBy": [
-        "src/index.ts:3177"
+        "src/doc-search-ui.ts:59",
+        "src/libs/lv-notice-kit.ts:846",
+        "src/runtime/capture-journal-host.ts:48",
+        "src/runtime/kernel-host.ts:28",
+        "src/runtime/kernel-host.ts:61",
+        "src/runtime/kernel-host.ts:190",
+        "src/runtime/kernel-host.ts:191",
+        "src/runtime/kernel-host.ts:293"
       ],
       "method": "POST",
       "handler": "lsNotebooks",
@@ -2204,16 +2468,16 @@
     {
       "path": "/api/outline/getDocOutline",
       "usedBy": [
-        "src/doc-search-ui.ts:912",
-        "src/doc-search-ui.ts:1823",
-        "src/index.ts:8414",
-        "src/index.ts:8445",
-        "src/index.ts:8566",
-        "src/index.ts:8567",
-        "src/index.ts:9265",
-        "src/index.ts:10609",
-        "src/index.ts:10675",
-        "src/penetration-search-orchestration.js:146"
+        "src/doc-search-ui.ts:1095",
+        "src/doc-search-ui.ts:1668",
+        "src/doc-search-ui.ts:2937",
+        "src/penetration-search-orchestration.js:158",
+        "src/runtime/agent-host.ts:39",
+        "src/runtime/agent-host.ts:105",
+        "src/runtime/kernel-host.ts:23",
+        "src/runtime/kernel-host.ts:59",
+        "src/runtime/kernel-host.ts:181",
+        "src/runtime/kernel-host.ts:182"
       ],
       "method": "POST",
       "handler": "getDocOutline",
@@ -2331,51 +2595,35 @@
     {
       "path": "/api/query/sql",
       "usedBy": [
-        "src/index.ts:1705",
-        "src/index.ts:1743",
-        "src/index.ts:1828",
-        "src/index.ts:1855",
-        "src/index.ts:8333",
-        "src/index.ts:8410",
-        "src/index.ts:8511",
-        "src/index.ts:8530",
-        "src/index.ts:8531",
-        "src/index.ts:8726",
-        "src/index.ts:8739",
-        "src/index.ts:8766",
-        "src/index.ts:8793",
-        "src/index.ts:8838",
-        "src/index.ts:8841",
-        "src/index.ts:8890",
-        "src/index.ts:8915",
-        "src/index.ts:8921",
-        "src/index.ts:8958",
-        "src/index.ts:8982",
-        "src/index.ts:9025",
-        "src/index.ts:9046",
-        "src/index.ts:9061",
-        "src/index.ts:9079",
-        "src/index.ts:9110",
-        "src/index.ts:9204",
-        "src/index.ts:9224",
-        "src/index.ts:9242",
-        "src/index.ts:9280",
-        "src/index.ts:9317",
-        "src/index.ts:9394",
-        "src/index.ts:9521",
-        "src/index.ts:9553",
-        "src/index.ts:9820",
-        "src/index.ts:10553",
-        "src/index.ts:10659",
-        "src/index.ts:10847",
-        "src/index.ts:11695",
-        "src/index.ts:12259",
-        "src/index.ts:13421",
-        "src/journal-actions.js:119",
-        "src/journal-actions.js:120",
-        "src/penetration-search-orchestration.js:120",
-        "src/penetration-search-orchestration.js:226",
-        "src/second-panel-ui.ts:357"
+        "src/doc-search-ui.ts:50",
+        "src/doc-search-ui.ts:1620",
+        "src/doc-search-ui.ts:3267",
+        "src/doc-search-ui.ts:3318",
+        "src/journal-actions.js:116",
+        "src/journal-actions.js:225",
+        "src/journal-actions.js:276",
+        "src/journal-actions.js:277",
+        "src/libs/lv-notice-kit.ts:883",
+        "src/penetration-search-orchestration.js:132",
+        "src/penetration-search-orchestration.js:238",
+        "src/runtime/agent-host.ts:89",
+        "src/runtime/capture-journal-host.ts:39",
+        "src/runtime/capture-journal-host.ts:805",
+        "src/runtime/capture-journal-host.ts:833",
+        "src/runtime/doc-search-host.ts:1336",
+        "src/runtime/favorites-host.ts:409",
+        "src/runtime/favorites-host.ts:606",
+        "src/runtime/history-host.ts:279",
+        "src/runtime/kernel-host.ts:15",
+        "src/runtime/kernel-host.ts:125",
+        "src/runtime/kernel-host.ts:145",
+        "src/runtime/kernel-host.ts:146",
+        "src/runtime/kernel-host.ts:375",
+        "src/runtime/kernel-host.ts:404",
+        "src/runtime/lifecycle-commands.ts:484",
+        "src/runtime/lifecycle-commands.ts:531",
+        "src/runtime/mobile-switcher-host.ts:58",
+        "src/runtime/palette-host.ts:564"
       ],
       "method": "POST",
       "handler": "SQL",
@@ -2434,11 +2682,11 @@
     {
       "path": "/api/ref/getBacklink2",
       "usedBy": [
-        "src/index.ts:8244",
-        "src/index.ts:8424",
-        "src/index.ts:8448",
-        "src/index.ts:8587",
-        "src/index.ts:8588"
+        "src/runtime/doc-search-host.ts:1247",
+        "src/runtime/kernel-host.ts:35",
+        "src/runtime/kernel-host.ts:63",
+        "src/runtime/kernel-host.ts:205",
+        "src/runtime/kernel-host.ts:206"
       ],
       "method": "POST",
       "handler": "getBacklink2",
@@ -2603,14 +2851,10 @@
     {
       "path": "/api/riff/getNotebookRiffDueCards",
       "usedBy": [
-        "src/index.ts:8414",
-        "src/index.ts:8445",
-        "src/index.ts:8569",
-        "src/index.ts:8570",
-        "src/index.ts:8974",
-        "src/index.ts:9003",
-        "src/index.ts:9471",
-        "src/index.ts:9478"
+        "src/runtime/kernel-host.ts:23",
+        "src/runtime/kernel-host.ts:59",
+        "src/runtime/kernel-host.ts:184",
+        "src/runtime/kernel-host.ts:185"
       ],
       "method": "POST",
       "handler": "getNotebookRiffDueCards",
@@ -2685,11 +2929,11 @@
     {
       "path": "/api/search/fullTextSearchBlock",
       "usedBy": [
-        "src/index.ts:8412",
-        "src/index.ts:8444",
-        "src/index.ts:8548",
-        "src/index.ts:8549",
-        "src/search-model.js:1204"
+        "src/runtime/kernel-host.ts:17",
+        "src/runtime/kernel-host.ts:58",
+        "src/runtime/kernel-host.ts:163",
+        "src/runtime/kernel-host.ts:164",
+        "src/search-model.js:1205"
       ],
       "method": "POST",
       "handler": "fullTextSearchBlock",
@@ -2699,6 +2943,10 @@
         "properties": {
           "groupBy": {
             "type": "number|null",
+            "required": false
+          },
+          "mergeDatabaseMirrors": {
+            "type": "boolean",
             "required": false
           },
           "method": {
@@ -2761,6 +3009,7 @@
           "kind": "object",
           "fields": [
             "blocks",
+            "databaseMirrors",
             "docMode",
             "matchedBlockCount",
             "matchedRootCount",
@@ -2806,6 +3055,12 @@
                 ]
               }
             },
+            "databaseMirrors": {
+              "kind": "object",
+              "fields": [],
+              "props": {},
+              "itemKind": "freeformMap"
+            },
             "docMode": {
               "kind": "boolean"
             },
@@ -2825,11 +3080,11 @@
     {
       "path": "/api/search/semanticSearchBlock",
       "usedBy": [
-        "src/index.ts:8412",
-        "src/index.ts:8444",
-        "src/index.ts:8545",
-        "src/index.ts:8546",
-        "src/search-model.js:1204"
+        "src/runtime/kernel-host.ts:17",
+        "src/runtime/kernel-host.ts:58",
+        "src/runtime/kernel-host.ts:160",
+        "src/runtime/kernel-host.ts:161",
+        "src/search-model.js:1205"
       ],
       "method": "POST",
       "handler": "semanticSearchBlock",
@@ -3069,8 +3324,12 @@
     {
       "path": "/api/setting/setSecrets",
       "usedBy": [
-        "src/gist-secrets.ts:95",
-        "src/runtime/kernel-host.ts:221"
+        "src/gist-secrets.ts:106",
+        "src/gist-secrets.ts:115",
+        "src/libs/lv-ai-router.ts:1589",
+        "src/runtime/kernel-host.ts:53",
+        "src/runtime/kernel-host.ts:232",
+        "src/runtime/kernel-host.ts:233"
       ],
       "method": "POST",
       "handler": "setSecrets",
@@ -3079,7 +3338,7 @@
         "required": [],
         "properties": {
           "items": {
-            "type": "array<SettingSecretInput|null>",
+            "type": "array<SettingSecretInput|null>|null",
             "required": false
           }
         }
@@ -3102,17 +3361,32 @@
           "kind": "object",
           "fields": [
             "items"
-          ]
+          ],
+          "props": {
+            "items": {
+              "kind": "array",
+              "item": {
+                "kind": "object",
+                "fields": [
+                  "allowedHosts",
+                  "name",
+                  "value"
+                ]
+              }
+            }
+          }
         }
       }
     },
     {
       "path": "/api/setting/setSnippet",
       "usedBy": [
-        "src/snippet-studio-host.js:6",
-        "src/snippet-studio-host.js:92",
-        "src/snippet-studio-host.js:123",
-        "src/snippet-studio-host.js:146"
+        "src/mobile-snippet-toggles.ts:212",
+        "src/mobile-snippet-toggles.ts:291",
+        "src/snippet-studio-host.js:12",
+        "src/snippet-studio-host.js:107",
+        "src/snippet-studio-host.js:142",
+        "src/snippet-studio-host.js:165"
       ],
       "method": "POST",
       "handler": "setConfSnippet",
@@ -3164,13 +3438,15 @@
     {
       "path": "/api/snippet/getSnippet",
       "usedBy": [
-        "src/index.ts:7898",
-        "src/index.ts:8440",
-        "src/index.ts:8450",
-        "src/index.ts:8611",
-        "src/index.ts:8612",
-        "src/snippet-studio-host.js:4",
-        "src/snippet-studio-host.js:55"
+        "src/mobile-snippet-toggles.ts:283",
+        "src/mobile-snippet-toggles.ts:317",
+        "src/runtime/doc-search-host.ts:1112",
+        "src/runtime/kernel-host.ts:51",
+        "src/runtime/kernel-host.ts:65",
+        "src/runtime/kernel-host.ts:229",
+        "src/runtime/kernel-host.ts:230",
+        "src/snippet-studio-host.js:10",
+        "src/snippet-studio-host.js:79"
       ],
       "method": "POST",
       "handler": "getSnippet",
@@ -3240,10 +3516,11 @@
     {
       "path": "/api/snippet/setSnippet",
       "usedBy": [
-        "src/snippet-studio-host.js:5",
-        "src/snippet-studio-host.js:34",
-        "src/snippet-studio-host.js:115",
-        "src/snippet-studio-host.js:144"
+        "src/mobile-snippet-toggles.ts:287",
+        "src/snippet-studio-host.js:11",
+        "src/snippet-studio-host.js:38",
+        "src/snippet-studio-host.js:133",
+        "src/snippet-studio-host.js:163"
       ],
       "method": "POST",
       "handler": "setSnippet",
@@ -3285,11 +3562,10 @@
     {
       "path": "/api/storage/getCriteria",
       "usedBy": [
-        "src/index.ts:8426",
-        "src/index.ts:8449",
-        "src/index.ts:8593",
-        "src/index.ts:8594",
-        "src/index.ts:9405"
+        "src/runtime/kernel-host.ts:37",
+        "src/runtime/kernel-host.ts:64",
+        "src/runtime/kernel-host.ts:211",
+        "src/runtime/kernel-host.ts:212"
       ],
       "method": "POST",
       "handler": "getCriteria",
@@ -3433,12 +3709,11 @@
     {
       "path": "/api/storage/getRecentDocs",
       "usedBy": [
-        "src/index.ts:8425",
-        "src/index.ts:8449",
-        "src/index.ts:8590",
-        "src/index.ts:8591",
-        "src/index.ts:8715",
-        "src/index.ts:11712"
+        "src/runtime/history-host.ts:296",
+        "src/runtime/kernel-host.ts:36",
+        "src/runtime/kernel-host.ts:64",
+        "src/runtime/kernel-host.ts:208",
+        "src/runtime/kernel-host.ts:209"
       ],
       "method": "POST",
       "handler": "getRecentDocs",
@@ -3505,10 +3780,10 @@
     {
       "path": "/api/sync/performSync",
       "usedBy": [
-        "src/index.ts:7518",
-        "src/index.ts:8434",
-        "src/index.ts:8602",
-        "src/index.ts:8603"
+        "src/runtime/kernel-host.ts:45",
+        "src/runtime/kernel-host.ts:220",
+        "src/runtime/kernel-host.ts:221",
+        "src/runtime/storage-sync.ts:797"
       ],
       "method": "POST",
       "handler": "performSync",
@@ -3516,8 +3791,20 @@
       "request": {
         "required": [],
         "properties": {
+          "cloudID": {
+            "type": "string",
+            "required": false
+          },
+          "localID": {
+            "type": "string",
+            "required": false
+          },
           "mobileSwitch": {
             "type": "boolean|null",
+            "required": false
+          },
+          "source": {
+            "type": "string",
             "required": false
           },
           "upload": {
@@ -3538,7 +3825,8 @@
           "msg"
         ],
         "errorCodes": [
-          -1
+          -1,
+          2
         ],
         "data": {
           "kind": "null"
@@ -3546,15 +3834,583 @@
       }
     },
     {
+      "path": "/api/system/getConf",
+      "usedBy": [
+        "src/libs/lv-ai-router.ts:1128",
+        "src/libs/lv-ai-router.ts:1144"
+      ],
+      "method": "POST",
+      "handler": "getConf",
+      "body": "none",
+      "request": {
+        "required": [],
+        "properties": {}
+      },
+      "response": {
+        "successRequired": [
+          "code",
+          "data",
+          "msg"
+        ],
+        "successTopFields": [
+          "code",
+          "data",
+          "msg"
+        ],
+        "errorCodes": [
+          -1
+        ],
+        "data": {
+          "kind": "object",
+          "fields": [
+            "conf",
+            "isPublish",
+            "revision",
+            "settingTasks",
+            "start"
+          ],
+          "props": {
+            "conf": {
+              "kind": "object",
+              "fields": [
+                "accessAuthCode",
+                "ai",
+                "api",
+                "appearance",
+                "bazaar",
+                "cloudRegion",
+                "cookieKey",
+                "dataIndexState",
+                "editor",
+                "export",
+                "fileTree",
+                "flashcard",
+                "graph",
+                "keymap",
+                "lang",
+                "langs",
+                "logLevel",
+                "mcpOAuth",
+                "notebookCrypto",
+                "ocr",
+                "oidc",
+                "onboarding",
+                "publish",
+                "readonly",
+                "repo",
+                "search",
+                "secrets",
+                "serverAddrs",
+                "showChangelog",
+                "snippet",
+                "stat",
+                "sync",
+                "system",
+                "tag",
+                "uiLayout",
+                "userData",
+                "variables"
+              ],
+              "props": {
+                "accessAuthCode": {
+                  "kind": "string"
+                },
+                "ai": {
+                  "kind": "object",
+                  "fields": [
+                    "agent",
+                    "decision",
+                    "editing",
+                    "embedding",
+                    "imageGeneration",
+                    "mcp",
+                    "memory",
+                    "providers",
+                    "rerank",
+                    "web"
+                  ]
+                },
+                "api": {
+                  "kind": "object",
+                  "fields": [
+                    "token"
+                  ]
+                },
+                "appearance": {
+                  "kind": "object",
+                  "fields": [
+                    "bodyGradient",
+                    "closeButtonBehavior",
+                    "codeBlockThemeDark",
+                    "codeBlockThemeLight",
+                    "compactMode",
+                    "darkThemes",
+                    "entryVisibility",
+                    "globalFontFamilies",
+                    "hideStatusBar",
+                    "hideToolbar",
+                    "icon",
+                    "iconVer",
+                    "icons",
+                    "lang",
+                    "lightThemes",
+                    "lockScreenWallpaper",
+                    "menuMouseScroll",
+                    "mobileBars",
+                    "mode",
+                    "modeOS",
+                    "notifications",
+                    "outlineKeepCurrentExpand",
+                    "pdfTheme",
+                    "showFloatingDockBar",
+                    "showFloatingStatusBar",
+                    "statusBar",
+                    "themeDark",
+                    "themeJS",
+                    "themeLight",
+                    "themeVer"
+                  ]
+                },
+                "bazaar": {
+                  "kind": "object",
+                  "fields": [
+                    "batchUpdateExcluded",
+                    "compatibilityFilters",
+                    "petalDisabled",
+                    "trust"
+                  ]
+                },
+                "cloudRegion": {
+                  "kind": "integer"
+                },
+                "cookieKey": {
+                  "kind": "string"
+                },
+                "dataIndexState": {
+                  "kind": "integer"
+                },
+                "editor": {
+                  "kind": "object",
+                  "fields": [
+                    "allowHTMLBLockScript",
+                    "allowSVGScript",
+                    "assetOpen",
+                    "autoCloseRefBrackets",
+                    "autoDirection",
+                    "backlinkBlockSort",
+                    "backlinkContainChildren",
+                    "backlinkExpandCount",
+                    "backlinkGlobalSort",
+                    "backlinkHideReference",
+                    "backlinkMentionExclude",
+                    "backlinkShowBottom",
+                    "backlinkSort",
+                    "backmentionExpandCount",
+                    "backmentionSort",
+                    "blockGutterMode",
+                    "blockRefDynamicAnchorTextMaxLen",
+                    "checkBlockRef",
+                    "codeFontFamilies",
+                    "codeLigatures",
+                    "codeLineWrap",
+                    "codeSyntaxHighlightLineNum",
+                    "codeTabSpaces",
+                    "cursorSurroundingLines",
+                    "databaseAttrClickMode",
+                    "databaseAttrHideEmpty",
+                    "databaseAttrLayout",
+                    "databaseAttrShow",
+                    "databaseAttrUseTabs",
+                    "databaseAttrViewMode",
+                    "databaseShowIcon",
+                    "databaseShowRelationIcon",
+                    "displayBookmarkIcon",
+                    "displayImgAlt",
+                    "displayImgName",
+                    "displayImgTitleAbove",
+                    "displayNetImgMark",
+                    "dragHTMLFileToIframe",
+                    "dynamicLoadBlocks",
+                    "embedBlockBreadcrumb"
+                  ]
+                },
+                "export": {
+                  "kind": "object",
+                  "fields": [
+                    "addTitle",
+                    "blockEmbedMode",
+                    "blockRefMode",
+                    "blockRefTextLeft",
+                    "blockRefTextRight",
+                    "fileAnnotationRefMode",
+                    "headingNumber",
+                    "imageWatermarkDesc",
+                    "imageWatermarkStr",
+                    "includeRelatedDocs",
+                    "includeSubDocs",
+                    "inlineMemo",
+                    "markdownYFM",
+                    "pandocBin",
+                    "pandocParams",
+                    "paragraphBeginningSpace",
+                    "pdfFooter",
+                    "pdfWatermarkDesc",
+                    "pdfWatermarkStr",
+                    "removeAssetsID",
+                    "tagCloseMarker",
+                    "tagOpenMarker"
+                  ]
+                },
+                "fileTree": {
+                  "kind": "object",
+                  "fields": [
+                    "allowCreateDeeper",
+                    "alwaysSelectOpenedFile",
+                    "boxDocEnabled",
+                    "closeTabOnDoubleClick",
+                    "closeTabsOnStart",
+                    "closeWindowOnLastTabClosed",
+                    "createDocAtTop",
+                    "docCreateSaveBox",
+                    "docCreateSavePath",
+                    "docCreateTemplatePath",
+                    "docIconClickMode",
+                    "docTreeBatchSize",
+                    "largeFileWarningSize",
+                    "maxListCount",
+                    "maxOpenTabCount",
+                    "noSplitScreenWhenOpenTab",
+                    "openFilesUseCurrentTab",
+                    "parentDocTitleClickMode",
+                    "recentDocsMaxListCount",
+                    "recentDocsSort",
+                    "refCreateSaveBox",
+                    "refCreateSavePath",
+                    "removeDocWithoutConfirm",
+                    "restoreDocPosition",
+                    "shorthandSaveBox",
+                    "shorthandSavePath",
+                    "showLockedNotebooks",
+                    "sort",
+                    "tabStartupMode",
+                    "useSVGDefaultIcon",
+                    "useSingleLineSave"
+                  ]
+                },
+                "flashcard": {
+                  "kind": "object",
+                  "fields": [
+                    "ankiConnectEnabled",
+                    "ankiConnectLocalWithoutKey",
+                    "ankiConnectNotebook",
+                    "blockquote",
+                    "callout",
+                    "deck",
+                    "heading",
+                    "list",
+                    "mark",
+                    "maximumInterval",
+                    "newCardLimit",
+                    "openMode",
+                    "preferredReviewSetID",
+                    "requestRetention",
+                    "reviewCardLimit",
+                    "reviewMode",
+                    "showOtherImageMasks",
+                    "superBlock",
+                    "weights"
+                  ]
+                },
+                "graph": {
+                  "kind": "object",
+                  "fields": [
+                    "global",
+                    "local",
+                    "maxBlocks"
+                  ]
+                },
+                "keymap": {
+                  "kind": "object",
+                  "fields": [],
+                  "itemKind": "freeformMap"
+                },
+                "lang": {
+                  "kind": "string"
+                },
+                "langs": {
+                  "kind": "array",
+                  "itemKind": "deferred"
+                },
+                "logLevel": {
+                  "kind": "string"
+                },
+                "mcpOAuth": {
+                  "kind": "string"
+                },
+                "notebookCrypto": {
+                  "kind": "object",
+                  "fields": [
+                    "autoLockMinutes",
+                    "backupID",
+                    "checksum",
+                    "createdAt",
+                    "enabled",
+                    "historyKEKs",
+                    "kdfParams",
+                    "kekMAC",
+                    "kekVerifier",
+                    "masterSalt",
+                    "spec",
+                    "verifierNonce"
+                  ]
+                },
+                "ocr": {
+                  "kind": "object",
+                  "fields": [
+                    "aiModelId",
+                    "auto",
+                    "model",
+                    "provider",
+                    "reasoningEffort",
+                    "showEmpty",
+                    "showError",
+                    "showText",
+                    "thresholds"
+                  ]
+                },
+                "oidc": {
+                  "kind": "object",
+                  "fields": [
+                    "allowAll",
+                    "claimRules",
+                    "clientID",
+                    "clientSecret",
+                    "enabled",
+                    "issuerURL",
+                    "provider",
+                    "redirectURL",
+                    "scopes"
+                  ]
+                },
+                "onboarding": {
+                  "kind": "object",
+                  "fields": [
+                    "chooseAppearance",
+                    "dismissed",
+                    "documentID",
+                    "newUser",
+                    "notebookID",
+                    "state"
+                  ]
+                },
+                "publish": {
+                  "kind": "object",
+                  "fields": [
+                    "auth",
+                    "enable",
+                    "port"
+                  ]
+                },
+                "readonly": {
+                  "kind": "boolean"
+                },
+                "repo": {
+                  "kind": "object",
+                  "fields": [
+                    "indexRetentionDays",
+                    "key",
+                    "retentionIndexesDaily",
+                    "syncIndexTiming"
+                  ]
+                },
+                "search": {
+                  "kind": "object",
+                  "fields": [
+                    "alias",
+                    "audioBlock",
+                    "backlinkMentionAlias",
+                    "backlinkMentionAnchor",
+                    "backlinkMentionDoc",
+                    "backlinkMentionKeywordsLimit",
+                    "backlinkMentionName",
+                    "blockquote",
+                    "callout",
+                    "caseSensitive",
+                    "codeBlock",
+                    "customBlock",
+                    "databaseBlock",
+                    "document",
+                    "embedBlock",
+                    "groupFolded",
+                    "hanSensitive",
+                    "heading",
+                    "htmlBlock",
+                    "ial",
+                    "iframeBlock",
+                    "indexAssetPath",
+                    "limit",
+                    "list",
+                    "listItem",
+                    "mathBlock",
+                    "memo",
+                    "mindmap",
+                    "mindmapItem",
+                    "name",
+                    "paragraph",
+                    "superBlock",
+                    "tabItem",
+                    "table",
+                    "tabs",
+                    "videoBlock",
+                    "virtualRefAlias",
+                    "virtualRefAnchor",
+                    "virtualRefDoc",
+                    "virtualRefName"
+                  ]
+                },
+                "secrets": {
+                  "kind": "object",
+                  "fields": [
+                    "items"
+                  ]
+                },
+                "serverAddrs": {
+                  "kind": "array",
+                  "itemKind": "deferred"
+                },
+                "showChangelog": {
+                  "kind": "boolean"
+                },
+                "snippet": {
+                  "kind": "object",
+                  "fields": [
+                    "enabledCSS",
+                    "enabledJS"
+                  ]
+                },
+                "stat": {
+                  "kind": "object",
+                  "fields": [
+                    "assetsSize",
+                    "blockCount",
+                    "cAssetsSize",
+                    "cBlockCount",
+                    "cDataSize",
+                    "cTreeCount",
+                    "dataSize",
+                    "treeCount"
+                  ]
+                },
+                "sync": {
+                  "kind": "object",
+                  "fields": [
+                    "assetDownloadMode",
+                    "cloudName",
+                    "configured",
+                    "enabled",
+                    "generateConflictDoc",
+                    "interval",
+                    "lan",
+                    "lastResult",
+                    "local",
+                    "mode",
+                    "perception",
+                    "provider",
+                    "s3",
+                    "stat",
+                    "synced",
+                    "webdav"
+                  ]
+                },
+                "system": {
+                  "kind": "object",
+                  "fields": [
+                    "appDir",
+                    "autoLaunch2",
+                    "confDir",
+                    "container",
+                    "dataDir",
+                    "disabledFeatures",
+                    "downloadInstallPkg",
+                    "encryptedNotebookFollowSystemLock",
+                    "homeDir",
+                    "id",
+                    "isMicrosoftStore",
+                    "kernelVersion",
+                    "lockScreenMode",
+                    "microsoftDefenderExcluded",
+                    "name",
+                    "networkProxy",
+                    "networkServe",
+                    "networkServeTLS",
+                    "os",
+                    "osPlatform",
+                    "safeMode",
+                    "settingsWindow",
+                    "updateChannel",
+                    "workspaceDir"
+                  ]
+                },
+                "tag": {
+                  "kind": "object",
+                  "fields": [
+                    "sort"
+                  ]
+                },
+                "uiLayout": {
+                  "kind": "object",
+                  "fields": [],
+                  "itemKind": "freeformMap"
+                },
+                "userData": {
+                  "kind": "string"
+                },
+                "variables": {
+                  "kind": "object",
+                  "fields": [
+                    "items"
+                  ]
+                }
+              }
+            },
+            "isPublish": {
+              "kind": "boolean"
+            },
+            "revision": {
+              "kind": "integer"
+            },
+            "settingTasks": {
+              "kind": "object",
+              "fields": [
+                "revision",
+                "tasks"
+              ],
+              "props": {
+                "revision": {
+                  "kind": "integer"
+                },
+                "tasks": {
+                  "kind": "array",
+                  "itemKind": "deferred"
+                }
+              }
+            },
+            "start": {
+              "kind": "boolean"
+            }
+          }
+        }
+      }
+    },
+    {
       "path": "/api/tag/getTag",
       "usedBy": [
-        "src/index.ts:8410",
-        "src/index.ts:8443",
-        "src/index.ts:8533",
-        "src/index.ts:8534",
-        "src/index.ts:8857",
-        "src/index.ts:12438",
-        "src/penetration-search-orchestration.js:173"
+        "src/penetration-search-orchestration.js:185",
+        "src/runtime/favorites-host.ts:632",
+        "src/runtime/kernel-host.ts:15",
+        "src/runtime/kernel-host.ts:57",
+        "src/runtime/kernel-host.ts:148",
+        "src/runtime/kernel-host.ts:149"
       ],
       "method": "POST",
       "handler": "getTag",
@@ -3630,10 +4486,10 @@
     {
       "path": "/api/template/manage",
       "usedBy": [
-        "src/index.ts:7411",
-        "src/index.ts:8437",
-        "src/index.ts:8605",
-        "src/index.ts:8606"
+        "src/runtime/capture-journal-host.ts:637",
+        "src/runtime/kernel-host.ts:48",
+        "src/runtime/kernel-host.ts:223",
+        "src/runtime/kernel-host.ts:224"
       ],
       "method": "POST",
       "handler": "manageTemplateFiles",
@@ -3705,10 +4561,10 @@
     {
       "path": "/api/template/render",
       "usedBy": [
-        "src/index.ts:7497",
-        "src/index.ts:8438",
-        "src/index.ts:8608",
-        "src/index.ts:8609"
+        "src/runtime/capture-journal-host.ts:723",
+        "src/runtime/kernel-host.ts:49",
+        "src/runtime/kernel-host.ts:226",
+        "src/runtime/kernel-host.ts:227"
       ],
       "method": "POST",
       "handler": "renderTemplate",
@@ -3720,6 +4576,10 @@
         ],
         "properties": {
           "content": {
+            "type": "string",
+            "required": false
+          },
+          "httpConfirmToken": {
             "type": "string",
             "required": false
           },
@@ -3760,6 +4620,7 @@
           "fields": [
             "content",
             "docTreePlan",
+            "httpConfirmToken",
             "path"
           ],
           "props": {
@@ -3785,6 +4646,9 @@
                   "itemKind": "deferred"
                 }
               }
+            },
+            "httpConfirmToken": {
+              "kind": "string"
             },
             "path": {
               "kind": "string"

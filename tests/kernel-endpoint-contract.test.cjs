@@ -5,7 +5,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 
 // T-6477：把插件对内核端点的假设钉在官方契约快照上。
-// 契约来源：siyuan master（kernel 3.8.4）kernel/apicontract/schema.json，
+// 契约来源：siyuan master（kernel 3.9.0，tag v3.9.0）kernel/apicontract/schema.json，
 // 经 scripts/gen-api-contract.cjs 生成 tests/fixtures/siyuan-api-contract.json。
 // 边界声明：本门禁只保证"与上游契约快照一致"，不保证与用户运行时内核一致；
 // 运行时真值以 docs/kernel-api-smoke-*.md 实测为准，分歧登记在 MEASURED_DIVERGENCE。

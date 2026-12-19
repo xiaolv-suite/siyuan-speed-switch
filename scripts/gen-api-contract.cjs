@@ -17,11 +17,17 @@ const SRC = path.join(ROOT, "src");
 // 以 "/api/" 开头但不是思源内核端点的字面量：必须显式写明归属，否则视为漂移。
 // 本表只保留当前 src/ 真实命中的条目——出现僵尸归类会被下面的校验拦下。
 const NON_KERNEL = {
-    "/api/0/query/": "ActivityWatch 第三方服务查询路径（经思源正向代理访问）",
-    "/api/s": "外部生活组件服务 URL 片段拼接来源，非独立内核端点",
-    "/api/0/buckets": "ActivityWatch 第三方服务列桶路径（经思源正向代理访问，T-6689 桶选择）",
     "/api/file/getFile": "思源原生私有文件读取端点（非 JSON-RPC，用于 durable JSON IO 独立回读）",
     "/api/file/putFile": "思源原生私有文件写入端点（multipart/form-data，用于 durable JSON IO 落盘）",
+    "/api/ai/": "AI 端点前缀判定（非独立内核端点；lv-ai-gate/lv-ai-router/lv-notice-kit 以前缀匹配 /api/ai/*）",
+    "/api/network/": "网络代理端点前缀判定（非独立内核端点；lv-notice-kit 以前缀匹配 /api/network/*）",
+};
+
+// src/ 字面量扫描未命中、但属于插件运行时契约事实或公共 kit 包实际调用的端点。
+// 仍从上游 schema 提取形状，不手写副本；新增/删除前需同步 tests/kernel-endpoint-contract.test.cjs。
+const EXTRA_KERNEL = {
+    "/api/block/getBlockKramdown": ["public/lv-kit-ba-store.js（公共 kit 包字面量，不在 src 扫描面）"],
+    "/api/network/forwardProxy": ["CONTRACT_FACTS 钉住的内核代理契约（src 无字面量，保留逐端点事实断言）"],
 };
 
 function scanKernelLiterals() {
@@ -155,6 +161,16 @@ function main() {
         }
         kernel.push(Object.assign({ path: literal, usedBy: sites }, extract(schema, entry)));
     }
+    for (const [path, usedBy] of Object.entries(EXTRA_KERNEL)) {
+        if (kernel.some((k) => k.path === path)) continue;
+        const entry = byPath.get(path);
+        if (!entry) {
+            console.error(`EXTRA_KERNEL 端点不在上游契约中：${path}`);
+            process.exit(1);
+        }
+        kernel.push(Object.assign({ path, usedBy }, extract(schema, entry)));
+    }
+    kernel.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
     // 归类表不得留僵尸条目：否则将来同名内核端点会被静默当作外部路径放过。
     const usedRejections = new Set(rejected.map((r) => r.path));
     const stale = Object.keys(NON_KERNEL).filter((k) => !usedRejections.has(k));
