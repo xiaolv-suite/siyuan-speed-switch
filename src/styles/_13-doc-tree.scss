@@ -982,6 +982,9 @@
 }
 
 // 折叠窄轨（40px）：中间卡片拿回整行宽度；窄轨上只保留明确的速览展开入口。
+// topic#147 雷切-速览：_03/_12 对 .sw__doc-preview-body 与头部按钮的展示规则特异性到
+// 5–6 个类选择器（.speed-switch :is(...).sw--with-preview .sw__doc-preview ...），
+// 折叠态覆盖必须同级或更高，否则插件页聚焦时 hint 正文仍会在 40px 窄轨里竖排渲染。
 .speed-switch .sw__tab-preview.sw--with-preview.sw--preview-collapsed {
     grid-template-columns: minmax(0, 1fr) 40px;
     column-gap: 10px;
@@ -998,18 +1001,19 @@
     background: var(--sw-card-float-bg, var(--sw-color-surface));
 }
 
-.speed-switch .sw__tab-preview.sw--preview-collapsed .sw__doc-preview-header {
+.speed-switch .sw__tab-preview.sw--with-preview.sw--preview-collapsed .sw__doc-preview .sw__doc-preview-header {
     margin: 0;
     padding: 0;
     border: 0;
     gap: 0;
+    background: transparent;
 }
 
-.speed-switch .sw__tab-preview.sw--preview-collapsed .sw__doc-preview-header > :not(.sw__doc-preview-rail-toggle) {
-    display: none;
+.speed-switch .sw__tab-preview.sw--with-preview.sw--preview-collapsed .sw__doc-preview .sw__doc-preview-header > :not(.sw__doc-preview-rail-toggle) {
+    display: none !important;
 }
 
-.speed-switch .sw__tab-preview.sw--preview-collapsed .sw__doc-preview-rail-toggle {
+.speed-switch .sw__tab-preview.sw--with-preview.sw--preview-collapsed .sw__doc-preview .sw__doc-preview-header .sw__doc-preview-rail-toggle {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1024,6 +1028,7 @@
     background: transparent;
     color: var(--sw-color-text-muted);
     font-size: var(--sw-font-sm, 12px);
+    line-height: 1.5;
     writing-mode: vertical-rl;
     text-orientation: mixed;
     letter-spacing: 2px;
@@ -1034,9 +1039,9 @@
     }
 }
 
-.speed-switch .sw__tab-preview.sw--preview-collapsed .sw__doc-preview-body,
-.speed-switch .sw__tab-preview.sw--preview-collapsed .sw__doc-preview-find {
-    display: none;
+.speed-switch .sw__tab-preview.sw--with-preview.sw--preview-collapsed .sw__doc-preview .sw__doc-preview-find,
+.speed-switch .sw__tab-preview.sw--with-preview.sw--preview-collapsed .sw__doc-preview .sw__doc-preview-body {
+    display: none !important;
 }
 
 // 排除与平台头重复的桌面工具栏设置入口（保留移动端/侧栏与 DOM/事件，快捷键与命令不变）。
