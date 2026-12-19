@@ -2969,7 +2969,7 @@
                     grid-template-columns: 1fr 1fr;
 
                     .sw__mobile-card {
-                        padding-bottom: 30px;
+                        padding-bottom: 48px;
 
                         .sw__meta {
                             padding-right: var(--sw-space-md, 8px);
@@ -2984,7 +2984,7 @@
                         grid-template-columns: 1fr 1fr;
 
                         .sw__mobile-card {
-                            padding-bottom: 30px;
+                            padding-bottom: 48px;
 
                             .sw__meta {
                                 padding-right: var(--sw-space-md, 8px);
@@ -2995,6 +2995,8 @@
             }
 
             // 手机端卡片：缩略图更紧凑，卡片间距更小
+            // topic#147 雷切-13：底部预留 48px 独立动作行（4×44px 热区），meta 不再被
+            // padding-right:180px 横向挤压，单列/双列标题与 meta 都拿到整行宽度。
             .sw__mobile-card {
                 border-radius: $sw-radius-md;
                 border: 1px solid var(--sw-color-line);
@@ -3003,6 +3005,7 @@
                 transition: border-color $sw-dur-base;
                 display: flex;
                 flex-direction: column;
+                padding-bottom: 48px;
                 -webkit-tap-highlight-color: transparent;
                 position: relative;
 
@@ -3138,7 +3141,7 @@
                 }
 
                 .sw__meta {
-                    padding: var(--sw-space-xs, 4px) 114px var(--sw-space-xs, 4px) var(--sw-space-md, 8px);
+                    padding: var(--sw-space-xs, 4px) var(--sw-space-md, 8px);
                     font-size: var(--sw-font-sm, 12px);
                     gap: var(--sw-space-xs, 4px);
 
@@ -3385,7 +3388,7 @@
 
             .sw__meta {
                 min-height: 36px;
-                padding: var(--sw-space-xs, 4px) 114px var(--sw-space-xs, 4px) 10px;
+                padding: var(--sw-space-xs, 4px) var(--sw-space-md, 8px) var(--sw-space-xs, 4px) 10px;
             }
         }
 
@@ -4429,7 +4432,9 @@
 
 // topic#83 P1：390 切换器视觉走查修复。
 // 1) 搜索框独占一行（覆盖 12-r54 适配层的移动工具栏精简），文字不被按钮挤压；
-// 2) 「复制块超链接」移到 meta 行，与置顶/收藏/关闭并排，不再压住摘要；
+// 2) 「复制块超链接」移到缩略图下方动作行，与置顶/收藏/关闭并排，不再压住摘要；
+//    topic#147 雷切-13：四个动作统一落在卡片底部独立动作行（见上方卡片 padding-bottom:48px），
+//    meta 不再为动作区让出 180px 横向宽度；
 // 3) 手机端关闭按钮改中性样式。
 .sw__mobile .sw__mobile-card .sw__copy-btn {
     position: absolute;
@@ -4458,10 +4463,6 @@
     content: "";
     position: absolute;
     inset: -8px;
-}
-
-.sw__mobile .sw__mobile-card .sw__meta {
-    padding-right: 180px;
 }
 
 // ============================================================

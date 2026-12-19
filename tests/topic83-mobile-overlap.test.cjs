@@ -1,10 +1,10 @@
 "use strict";
 // topic#83 P1：雷切 390 搜索文字与预览卡「链接」按钮重叠回归。
-// 用编译后的真实 index.scss + 系统 Chrome，断言搜索输入可用宽度、复制按钮
-// 不再覆盖缩略图内容、meta 为四个动作预留独立槽位、无横向溢出。
+// 用编译后的真实 index.scss + Playwright 自带 headless shell，断言搜索输入可用宽度、复制按钮
+// 不再覆盖缩略图内容、四个动作落在缩略图下方独立动作行（topic#147 雷切-13 起不再横向挤占
+// meta 宽度）、无横向溢出。
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
 const path = require("node:path");
 const {readSourceText} = require("./source-scan.cjs");
 const sass = require("sass");
@@ -26,18 +26,6 @@ const {chromium} = (() => {
 })();
 
 const root = path.resolve(__dirname, "..");
-
-function systemChrome() {
-    return [
-        process.env.CHROME_PATH,
-        "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-        "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-        process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "Google", "Chrome", "Application", "chrome.exe") : "",
-        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-        "/usr/bin/google-chrome",
-        "/usr/bin/google-chrome-stable",
-    ].filter(Boolean).find((candidate) => fs.existsSync(candidate));
-}
 
 function fixture(css) {
     return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}</style>
@@ -66,17 +54,12 @@ function fixture(css) {
 </div></div></body></html>`;
 }
 
-test("雷切 390 搜索框文字不被按钮挤压、预览复制按钮不压摘要", {timeout: 60_000}, async (t) => {
-    const chrome = systemChrome();
-    if (!chrome) {
-        t.skip("本机未安装系统 Chrome，跳过真实计算回归");
-        return;
-    }
+test("雷切 390 搜索框文字不被按钮挤压、预览复制按钮不压摘要", {timeout: 60_000}, async () => {
     const css = sass.compile(path.join(root, "src", "index.scss"), {
         style: "expanded",
         loadPaths: [path.join(root, "src"), path.join(root, "src", "styles")],
     }).css;
-    const browser = await chromium.launch({channel: "chrome", headless: true});
+    const browser = await chromium.launch({headless: true});
     try {
         const context = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, deviceScaleFactor: 2});
         const page = await context.newPage();
@@ -120,8 +103,11 @@ test("雷切 390 搜索框文字不被按钮挤压、预览复制按钮不压摘
                 copyInsideThumb: cr.top < tr.bottom - 1 && cr.bottom > tr.top + 1,
                 copyInMetaRow: cr.top >= tr.bottom - 1,
                 metaPaddingRight: Math.round(parseFloat(getComputedStyle(meta).paddingRight)),
+                metaContentWidth: Math.round(mr.width - parseFloat(getComputedStyle(meta).paddingLeft) - parseFloat(getComputedStyle(meta).paddingRight)),
+                metaBottom: Math.round(mr.bottom),
                 metaRight: Math.round(mr.right),
                 copyRight: Math.round(cr.right),
+                actionsBelowMeta: hitRects.every((hit) => hit.top >= mr.bottom - 1),
                 hitRects,
                 scrollWidth: document.documentElement.scrollWidth,
                 innerWidth: window.innerWidth,
@@ -132,8 +118,11 @@ test("雷切 390 搜索框文字不被按钮挤压、预览复制按钮不压摘
         assert.ok(Number(metrics.copyOpacity) >= 0.8, `复制块超链接按钮在手机端应常显，实际 opacity=${metrics.copyOpacity}`);
         assert.equal(metrics.copyPointer, "auto", "复制块超链接按钮必须可点击");
         assert.equal(metrics.copyInsideThumb, false, "复制按钮不得覆盖缩略图摘要文字");
-        assert.equal(metrics.copyInMetaRow, true, "复制按钮应落在缩略图下方的 meta 动作行");
-        assert.ok(metrics.metaPaddingRight >= 140, `meta 需为四个动作预留右侧槽位，实际 ${metrics.metaPaddingRight}px`);
+        assert.equal(metrics.copyInMetaRow, true, "复制按钮应落在缩略图下方的动作行");
+        // topic#147 雷切-13：四个动作改为卡片底部独立动作行，meta 不再被固定 140/180px 横向挤压。
+        assert.ok(metrics.metaPaddingRight <= 16, `meta 不得再为动作区预留固定水平槽位，实际 padding-right=${metrics.metaPaddingRight}px`);
+        assert.ok(metrics.metaContentWidth >= 300, `390 单列 meta 可用文字宽度应 ≥300px，实际 ${metrics.metaContentWidth}px`);
+        assert.equal(metrics.actionsBelowMeta, true, "四个动作应位于 meta 文字区域下方，不与标题/meta 同行抢宽");
         assert.ok(metrics.copyRight <= metrics.metaRight, "复制按钮不得超出卡片右边界");
         assert.equal(metrics.scrollWidth, metrics.innerWidth, "390 下不得出现横向溢出");
 

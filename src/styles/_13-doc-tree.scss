@@ -551,10 +551,13 @@
         }
 
         // 卡片操作：视觉图标不变，实际点击盒 44×44（原 28/30 + 伪元素热区）
+        // topic#147 雷切-13：四个 44×44 动作落在卡片底部 48px 独立动作行（bottom:2px 居中），
+        // 不再与 meta 文字同排抢宽；动作行宽 4×44=176px，390 双列 180px 卡片内也完整可见。
         .sw__mobile-card {
             .sw__pin,
             .sw__fav-btn,
             .sw__close {
+                bottom: 2px !important;
                 width: 44px !important;
                 height: 44px !important;
                 min-width: 44px !important;
@@ -577,6 +580,7 @@
             .sw__close { right: 2px !important; }
 
             .sw__copy-btn {
+                bottom: 2px !important;
                 width: 44px !important;
                 height: 44px !important;
                 min-width: 44px !important;
