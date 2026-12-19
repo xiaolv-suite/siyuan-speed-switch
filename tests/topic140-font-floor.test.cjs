@@ -68,7 +68,84 @@ test("topic#140: _03 手机 10px 组内非角标（历史分区标题/历史 met
     ]) {
         assert.equal(declaresIn(mobile, selector, /font-size:\s*var\(--sw-font-2xs,\s*10px\)/), true, `${selector} 角标应保留 10px token`);
     }
-    assert.equal(declaresIn(docTree, ".speed-switch .sw__doc-tree-badge", /font-size:\s*10px/), true, "文档树徽标保持 10px 豁免");
+    // topic#149 雷切 P3（doc#194 遗留）：文档树计数/徽标两处字面 10px 已抬到 12px token；角标豁免仅剩 --sw-font-2xs 登记项。
+    assert.equal(declaresIn(docTree, ".speed-switch .sw__doc-tree-count", xs), true, "文档树计数必须为 12px token");
+    assert.equal(declaresIn(docTree, ".speed-switch .sw__doc-tree-badge", xs), true, "文档树徽标必须为 12px token");
+});
+
+// topic#149 雷切 P3（doc#194 遗留）：静态字号地板门禁 —— 插件自有样式与 TS/JS 内联模板不得再出现 <12px 字面量。
+// 明确豁免及依据：
+//  - src/libs/**、public/lv-kit-*.js：8 仓共享 lv-kit 资产/同步副本，字号由 kit 源统一治理，不在雷切单仓改；
+//  - src/snippet-studio-model.js、src/snippet-studio-preview.js：内置片段「内容」文本与片段工坊预览模拟 DOM 演示字体，不是插件界面控件字号；
+//  - --sw-font-2xs: 10px 及 var(--sw-font-2xs, 10px)：topic#140 登记的角标/徽标 10px 豁免，由本文件前序断言守护，不属字面量；
+//  - 本仓无 .svelte 文件（界面为 TS DOM 渲染）；扫描器仍覆盖 .svelte 以防后续新增。
+const fs = require("node:fs");
+const path = require("node:path");
+const REPO_ROOT = path.resolve(__dirname, "..");
+const INLINE_EXEMPT_FILES = new Set(["src/snippet-studio-model.js", "src/snippet-studio-preview.js"]);
+
+function stripCssJsComments(source) {
+    return source
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/^[ \t]*\/\/[^\n]*/gm, "");
+}
+
+function literalSub12FontHits(source) {
+    const cleaned = stripCssJsComments(source);
+    const hits = new Set();
+    for (const re of [
+        /font-size\s*:\s*(\d+(?:\.\d+)?)px/g,
+        /font-size\s*[:=]\s*['"`]?\s*(\d+(?:\.\d+)?)px/g,
+    ]) {
+        let m;
+        while ((m = re.exec(cleaned)) !== null) {
+            if (Number.parseFloat(m[1]) < 12) hits.add(m[0].replace(/\s+/g, " ").trim());
+        }
+    }
+    return [...hits];
+}
+
+function collectFontFloorSources() {
+    const stylesDir = path.join(REPO_ROOT, "src", "styles");
+    const styleFiles = fs.readdirSync(stylesDir).filter((f) => f.endsWith(".scss")).map((f) => path.join(stylesDir, f));
+    styleFiles.push(path.join(REPO_ROOT, "src", "index.scss"));
+    const inlineFiles = [];
+    const walk = (dir) => {
+        for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+            const full = path.join(dir, entry.name);
+            const rel = path.relative(REPO_ROOT, full).replace(/\\/g, "/");
+            if (entry.isDirectory()) {
+                if (rel === "src/libs" || rel.startsWith("src/libs/")) continue;
+                walk(full);
+                continue;
+            }
+            if (!/\.(?:ts|tsx|js|svelte)$/i.test(entry.name)) continue;
+            if (INLINE_EXEMPT_FILES.has(rel)) continue;
+            inlineFiles.push(full);
+        }
+    };
+    walk(path.join(REPO_ROOT, "src"));
+    return [...styleFiles, ...inlineFiles].map((file) => ({
+        file: path.relative(REPO_ROOT, file).replace(/\\/g, "/"),
+        source: fs.readFileSync(file, "utf8"),
+    }));
+}
+
+test("topic#149 雷切 P3：自有样式与 TS/JS 内联模板无 <12px 字面字号（字面 10px 清零，豁免登记明确）", () => {
+    const sources = collectFontFloorSources();
+    assert.ok(sources.length > 10, "扫描集合应覆盖 src/styles/*.scss、src/index.scss 与 src/**/*.ts|js|svelte");
+    const violations = [];
+    for (const {file, source} of sources) {
+        for (const hit of literalSub12FontHits(source)) violations.push(`${file}: ${hit}`);
+    }
+    assert.deepEqual(violations, [], `发现未登记的 <12px 字面字号（请改用 var(--sw-font-xs, 12px) 或登记理由）：\n${violations.join("\n")}`);
+    // 负向自检：注入样例必须被检出；token 12px 不得误报。
+    assert.equal(literalSub12FontHits(".probe { font-size: 10px; }").length, 1, "静态探针必须检出 10px 字面量");
+    assert.equal(literalSub12FontHits('el.style.cssText = "font-size: 11px;";').length, 1, "静态探针必须检出内联 11px");
+    assert.equal(literalSub12FontHits(".ok { font-size: var(--sw-font-xs, 12px); }").length, 0, "token 12px 不得误报");
+    assert.equal(literalSub12FontHits(".ok { /* font-size: 10px; */ }").length, 0, "注释中的字号不得误报");
+    // 现有豁免 JSON 中 token 仍是 10px（角标/徽标登记豁免），而文档树两处字面 10px 已清零。
+    assert.match(readSourceFile("src/styles/_00-tokens.scss"), /--sw-font-2xs:\s*10px;/);
 });
 
 test("topic#140 负向验证探针: token/空态药丸/非角标回退或注入 11px 字号必须精准失败", () => {

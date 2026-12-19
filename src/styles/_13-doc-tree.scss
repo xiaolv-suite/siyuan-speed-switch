@@ -244,10 +244,12 @@
         border-radius: var(--sw-platform-radius-pill, 999px);
         background: var(--sw-color-bg);
         color: var(--sw-color-text-muted);
-        font-size: 10px;
+        // topic#149 雷切 P3（doc#194 遗留）：字面 10px 清零，与文档树标题/移动 sheet 同步落到 12px 可读下限。
+        font-size: var(--sw-font-xs, 12px);
         line-height: 16px;
         text-align: center;
         font-variant-numeric: tabular-nums;
+        white-space: nowrap;
     }
 
     .sw__doc-tree-badge {
@@ -255,7 +257,7 @@
         border-radius: 4px;
         background: var(--sw-accent-soft);
         color: var(--sw-color-accent);
-        font-size: 10px;
+        font-size: var(--sw-font-xs, 12px);
         line-height: 16px;
         white-space: nowrap;
     }
