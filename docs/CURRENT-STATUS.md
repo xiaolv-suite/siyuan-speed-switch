@@ -1,10 +1,32 @@
 # 当前状态与开放待办指针
 
-更新：2026-12-18（v2026.12.28，G0-3）。
+更新：2026-12-19（已发布 `v2026.12.28`；本地 HEAD 为下一版本本地候选，未发布）。
+
+> **发布状态口径（2026-12-19）**：已发布的是 `v2026.12.28`（GitHub Release；本机 live 仍为 `v2026.12.28`）。当前本地 HEAD（本轮文档提交前为 `d34daed7`）领先 `v2026.12.28` tag 的提交属于**下一版本本地候选**：未发布、未 push、未打新 tag、未同步 live；`package.json` / `plugin.json` 版本号仍为 `2026.12.28`（未升版）。下文归档条目与 12-18 记录描述已发布基线与历史；本地候选增量单列见下节。
+
+## 下一版本本地候选（未发布，版本号仍 2026.12.28）
+
+- tag `v2026.12.28` 之后的本地提交：Release 状态/readiness 回写与 Linux zip preflight CI；topic#139 切换器中间卡片与自适应预览栏、64–72px 插件行与无文档时隐藏预览栏、readiness 本地快照刷新；Wave1 kit 同步（共享 K-03~K-06 与 sponsor-card 无损重压）；阶段 1 R-01/R-02/R-03（4 处原生 `confirm` 降级清零、动态浮层层级、近期搜索 Enter/关面板记录并持久化 + 焦点陷阱清理挂销毁回调）；Q-01 收藏/历史面板、FAB、片段浮层收敛到令牌与动态上限。
+- 测试夹具更新（2026-12-19，本地候选）：`tests/fixtures/siyuan-api-contract.json` 从 SiYuan `3.8.8` 刷到 `3.9.0`（上游 tag `v3.9.0` 的 `kernel/apicontract/schema.json`，39 条内核端点、4 条非内核字面量，`subsetSha256` 见夹具 `source`）；`scripts/gen-api-contract.cjs` 补 `/api/ai/`、`/api/network/` 前缀归类与公共包/契约事实端点清单，移除不再命中的旧归类。仅测试夹具与生成脚本，不改产品行为，雷切冻结面未动。
+- 以上仅为本地提交与本地验证记录，不代表已发布或已同步 live；发版仍需门禁、构建与验收复核。
+
+## 遗留编号速查（本仓相关）
+
+- 已发布 `v2026.12.28`：`K-01` 通知套件零行为瘦身、`K-02` 罗盘拆 `lv-kit-capture.js` 懒分包（备份/恢复归 `lv-kit-vault.js`）；雷切维持冻结，只修缺陷。
+- 本地候选（未发布）：`R-01` 4 处原生 `confirm` 降级清零（返回 false 或自建 DOM 确认框）；`R-02` `3100` 家族 6 处接动态层级；`R-03` 近期搜索改 Enter/关面板记录并持久化 + 焦点陷阱清理挂销毁回调；`Q-01` 层级令牌统一。
+- 后移/冻结面：`R-05`/`R-06` 本仓后移项；`R-08` 等属冻结面不碰；`P-08`（人脉）、`F-07`（闪卡）、`X-04`（常用）、`E-06`（考试）为其他仓后移项；完整清单见根仓方案 §六《12.22 遗留与验证债（逐项验收清单）》。
+
+## 12.22 NOT_TESTED 与已知验证边界
+
+以下均为验证债，**不得写成 PASS**：
+- 12.22 走查 NOT_TESTED 清单（闪卡移动复习空态、管家引导横滑、桌面 3 子项）无雷切专属夹具项；本仓 12.22 隔离真机走查未执行。
+- 真机/Android 模拟器：软键盘、返回键、旋转/安全区、`(hover:none)`、真实触摸惯性未验收（AVD `coolapk` 可用，Chrome 访问评审内核待试）。
+- 真实服务与多端：真实 AI provider/额度、真实高德 Key（按既有裁定暂缓）、跨设备同步冲突、双物理设备验证未验收；不得用自动化/浏览器夹具替代。
+- API 契约夹具边界：v3.9.0 夹具只保证与上游契约快照一致，不保证与运行时内核一致；运行时真值以 `docs/kernel-api-smoke-*.md` 实测为准，历史实测分歧仍登记在 `tests/kernel-endpoint-contract.test.cjs` 的 `MEASURED_DIVERGENCE`（3.8.4 实测）。
 
 ## 开放待办与历史归档
 
 - 当前开放待办只在本文件维护。
 - 历史 TODO/ROADMAP/backlog 池已移至 [docs/archive/README.md](archive/README.md)，原路径（除特殊说明外）保留短指针。
 - 归档注记：已落地旧项：「Style Settings 可视化调参」「LCS 双栏差异」已落地，不再重复排期；根目录 ROADMAP.md（基线 v2026.12.28）与 BLOCKERS.md 为当前有效文档（ROADMAP 同时被 root-doc-budget.test.cjs 的根文档预算/归档契约保留，不移动）；历史 TODO/DECISIONS/PROGRESS 已在 docs/archive/；开放待办只维护在 docs/CURRENT-STATUS.md（指针到 docs/current-status-index.json）。
-- 版本与发布状态以 README/CHANGELOG 与 docs/releases/ 为准（v2026.12.28 已发布 GitHub Release）；本版为共享底座 K-01/K-02 分包同步与契约夹具更新，无行为变化。
+- 版本与发布状态以 README/CHANGELOG 与 docs/releases/ 为准：已发布 `v2026.12.28`（GitHub Release）为共享底座 K-01/K-02 分包同步与契约夹具更新，无行为变化；本地候选见文首。
