@@ -1,9 +1,9 @@
 // tests/chips-touch-feedback-and-scrollbar-contract.test.cjs
 // 契约测试：多模态 Chips 触感微反馈、粗指针触控热区提量与主滚动条滑块主题色悬浮（T-7730~T-7733）
 // 1. 验证 .sw__mode-chip 声明 var(--sw-card-float-bg)、:active 微缩放与 :focus-visible 发光环；
-// 2. 验证 @media (pointer: coarse) 下 .sw__mode-chip 声明 30px 触控高保真热区；
+// 2. 验证 @media (pointer: coarse) 下 .sw__mode-chip 声明 ≥44px 触控高保真热区（topic#140 收口）；
 // 3. 验证 .sw__scroll::-webkit-scrollbar-thumb:hover 声明 var(--sw-color-accent) 悬停主色微光；
-// 4. 负向验证探针：若破坏粗指针 30px 触控热区或丢失 active 触感反馈，必精准拦截报错。
+// 4. 负向验证探针：若破坏粗指针 44px 触控热区或丢失 active 触感反馈，必精准拦截报错。
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -31,11 +31,11 @@ test("T-7730: 多模态 Chips 触感微反馈与双层微底白卡浮起加固",
     );
 });
 
-test("T-7731: 粗指针触控模式下 Chips 30px 热区与内边距自适应提升", () => {
+test("T-7731: 粗指针触控模式下 Chips ≥44px 热区与内边距自适应提升", () => {
     assert.match(
         polishScss,
-        /@media\s*\(pointer:\s*coarse\)\s*\{[^{}]*?\.sw__mode-chips-bar[\s\S]*?\.sw__mode-chip\s*\{[^}]*min-height:\s*30px;[^}]*height:\s*30px;/s,
-        "@media (pointer: coarse) 下 .sw__mode-chip 必须声明 30px 触控热区"
+        /@media\s*\(pointer:\s*coarse\)\s*\{[^{}]*?\.sw__mode-chips-bar[\s\S]*?\.sw__mode-chip\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px;[^}]*height:\s*44px;/s,
+        "@media (pointer: coarse) 下 .sw__mode-chip 必须声明 44px 触控热区"
     );
 });
 
@@ -47,16 +47,17 @@ test("T-7732: 切换器主滚动条滑块主题色悬浮微透高亮加固", () 
     );
 });
 
-test("T-7733 负向验证探针：若破坏粗指针 30px 触控热区或丢失 active 触感反馈必精准拦截", () => {
+test("T-7733 负向验证探针：若破坏粗指针 44px 触控热区或丢失 active 触感反馈必精准拦截", () => {
     // 探针 1：验证粗指针触控热区
     function checkTouchTarget(css) {
-        return /@media\s*\(pointer:\s*coarse\)\s*\{[^{}]*?\.sw__mode-chips-bar[\s\S]*?\.sw__mode-chip\s*\{[^}]*height:\s*30px;/s.test(css);
+        return /@media\s*\(pointer:\s*coarse\)\s*\{[^{}]*?\.sw__mode-chips-bar[\s\S]*?\.sw__mode-chip\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px;[^}]*height:\s*44px;/s.test(css);
     }
     assert.equal(checkTouchTarget(polishScss), true);
 
+    const degradedCss = polishScss.replace("min-width: 44px;\n            min-height: 44px;\n            height: 44px;", "min-width: 30px;\n            min-height: 30px;\n            height: 30px;");
+    assert.notEqual(degradedCss, polishScss, "负向探针必须命中当前粗指针 chip 规则");
     assert.throws(() => {
-        const brokenCss = polishScss.replace("min-height: 30px;\n            height: 30px;", "height: 20px;");
-        if (!checkTouchTarget(brokenCss)) {
+        if (!checkTouchTarget(degradedCss)) {
             throw new Error("PROBE_DETECTED_DEGRADED_TOUCH_CHIP: 粗指针触控模式下模式药丸热区被非法篡改压缩");
         }
     }, /PROBE_DETECTED_DEGRADED_TOUCH_CHIP/, "破坏性负向探针必须精准捕获触控热区压缩缺陷");

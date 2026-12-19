@@ -542,7 +542,16 @@
             top: 4px;
             right: 86px;
 
-            &::after { inset: -8px; }
+            // 32px 视觉尺寸不变；显式 48×48 伪元素外扩命中盒（≥44 触控门禁）。
+            &::after {
+                content: "";
+                position: absolute;
+                inset: auto;
+                top: -8px;
+                left: -8px;
+                width: 48px;
+                height: 48px;
+            }
         }
 
         // 粗指针：24px 视觉按钮保持间距，透明伪元素把命中盒扩到 44×44。
@@ -1520,13 +1529,14 @@
 
     @media (pointer: coarse) {
         .sw__mode-chips-bar {
-            min-height: 32px;
+            min-height: 48px;
             padding-block: var(--sw-space-2xs, 2px);
         }
 
         .sw__mode-chip {
-            min-height: 30px;
-            height: 30px;
+            min-width: 44px;
+            min-height: 44px;
+            height: 44px;
             padding-inline: var(--sw-space-md, 8px);
         }
     }
