@@ -5,6 +5,18 @@
 
 ## Changelog (full history)
 
+### v2026.12.29 (2026-12-19)
+
+> Follows `v2026.12.28` (suite bump to `2026.12.29`). Switcher surface polish (topic#139) and Q-wave UX fixes (topic#140); user Markdown is unchanged and Stage 1 items are deferred by the cut line.
+
+- **Switcher middle surface (topic#139)**: refined middle-surface cards and adaptive preview rail; 64-72px plugin rows preserved, preview rail hidden when no docs match.
+- **Dynamic overlay governance (topic#140)**: native confirm fallbacks cleared, dynamic overlay layers converged, recent searches persisted.
+- **Q-01 layer tokens**: favorite/history panels, FAB and snippet overlays converge on tokens/caps.
+- **Mobile usability**: font floor raised to 12px; copy button and mode chip coarse-pointer touch targets.
+- **Contract fixtures (Q-10)**: SiYuan API contract fixture refreshed to 3.9.0.
+- **Shared base**: lv-kit Wave1 K-03~K-06 sync; new read-only Linux zip preflight workflow.
+- **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:release`, `readiness:snapshot` and full test results per release record.
+
 ### v2026.12.28 (2026-12-18)
 
 > Follows `v2026.12.22` (unified `2026.12.28` across all 8 plugins). No new features: syncs the shared lv-kit K-01 notice-kit zero-behavior slimming and the K-02 Compass `lv-kit-capture.js` lazy chunk (backup/restore moved into `lv-kit-vault.js`), and updates the disaster-recovery/release contract fixtures and readiness snapshot; user Markdown is unchanged and Stage 1 items are deferred by the cut line.

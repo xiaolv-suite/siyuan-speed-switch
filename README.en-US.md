@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.28-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.29-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.28 (2026-12-18)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.29 (2026-12-19)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -28,8 +28,19 @@ When working with dozens of opened tabs and multiple projects in SiYuan Note, he
 
 ---
 
-## What's New In v2026.12.28 (2026-12-18)
+## What's New In v2026.12.29 (2026-12-19)
 
+> Follows `v2026.12.28` (suite bump to `2026.12.29`). This release focuses on switcher surface polish (topic#139) and Q-wave UX fixes (topic#140): refined middle-surface cards with an adaptive preview rail, native confirm fallback removal with dynamic overlay governance, Q-01 favorite/history panel and FAB/snippet overlay token convergence, a 12px mobile font floor and coarse-pointer touch targets; user Markdown is unchanged and Stage 1 items are deferred by the cut line.
+
+- **Switcher middle surface (topic#139)**: refined middle-surface cards and adaptive preview rail; 64-72px plugin rows preserved and the preview rail hidden when no docs match.
+- **Dynamic overlay governance (topic#140)**: native confirm fallbacks cleared, dynamic overlay layers converged, recent searches persisted.
+- **Q-01 layer tokens**: favorite/history panels, FAB and snippet overlays converge on tokens/caps.
+- **Mobile usability**: font floor raised to 12px; copy button and mode chip coarse-pointer touch targets.
+- **Contract fixtures (Q-10)**: SiYuan API contract fixture refreshed to 3.9.0.
+- **Shared base**: lv-kit Wave1 K-03~K-06 sync; new read-only Linux zip preflight workflow.
+- **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:release`, `readiness:snapshot` and full test results per release record.
+
+## Previous Release · v2026.12.28 (2026-12-18)
 > Follows `v2026.12.22` (unified `2026.12.28` across all 8 plugins). No new features: syncs the shared lv-kit K-01 notice-kit zero-behavior slimming and the K-02 Compass `lv-kit-capture.js` lazy chunk (backup/restore moved into `lv-kit-vault.js`), and updates Lv Speed Switch disaster-recovery/release contract fixtures and the readiness snapshot; user Markdown is unchanged and Stage 1 items are deferred by the cut line.
 
 - **Shared base (K-01/K-02)**: zero-behavior slimming of `lv-notice-kit` (minified 184,122→178,050 B); Compass splits out `lv-kit-capture.js` with backup/restore in `lv-kit-vault.js`; `publish.resources` registers `lv-kit-capture.js` and K-01 type predicates are synced.
@@ -282,4 +293,4 @@ The project enforces strict local-first verification and a comprehensive Release
 - Host compatibility verification across desktop and mobile platforms (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published candidate builds must satisfy all offline gating tests and retain the previous rollback archive before sealing.
 
-> The current version is `v2026.12.28`
+> The current version is `v2026.12.29`
