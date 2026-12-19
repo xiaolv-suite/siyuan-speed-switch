@@ -203,6 +203,8 @@ module.exports = (env, argv) => {
                 // legalComments:none 剥离压缩产物中保留的许可证注释；
                 // LICENSE 仍由 BannerPlugin 以完整文本形式附在产物头部。
                 new TerserPlugin({
+                    // topic#149：共享 lv-kit 由 public/ 原字节随包发布（8 仓同哈希）；不得被 Terser 重压缩改哈希。
+                    exclude: /^lv-kit-.*\.js$/,
                     parallel: 2,
                     extractComments: false,
                     terserOptions: {
