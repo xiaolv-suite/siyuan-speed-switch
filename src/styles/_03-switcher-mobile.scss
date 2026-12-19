@@ -2930,33 +2930,6 @@
                     }
                 }
 
-                .sw__mobile-fav-btn,
-                .sw__journal-btn,
-                .sw__settings-btn {
-                    position: relative;
-                    flex: none;
-                    width: 34px;
-                    height: 32px;
-                    color: var(--sw-color-text-subtle);
-                    -webkit-tap-highlight-color: transparent;
-                    touch-action: manipulation;
-                    border: 0;
-                    padding: 0;
-                    background: transparent;
-                    appearance: none;
-                    -webkit-appearance: none;
-
-                    // 透明伪元素扩大触控热区（34×32 → 44×42），视觉尺寸不变保持极简
-                    &::after {
-                        content: "";
-                        position: absolute;
-                        inset: -5px;
-                    }
-
-                    &:active {
-                        color: var(--sw-color-accent);
-                    }
-                }
             }
 
             // 手机端网格：默认单列，双列模式双列，自动模式竖屏单列横屏双列
@@ -2969,8 +2942,6 @@
                     grid-template-columns: 1fr 1fr;
 
                     .sw__mobile-card {
-                        padding-bottom: 48px;
-
                         .sw__meta {
                             padding-right: var(--sw-space-md, 8px);
                         }
@@ -2984,8 +2955,6 @@
                         grid-template-columns: 1fr 1fr;
 
                         .sw__mobile-card {
-                            padding-bottom: 48px;
-
                             .sw__meta {
                                 padding-right: var(--sw-space-md, 8px);
                             }
@@ -3380,16 +3349,6 @@
 
         .sw__scroll {
             padding: var(--sw-space-lg, 12px) 10px calc(16px + env(safe-area-inset-bottom, 0px));
-        }
-
-        .sw__mobile-card {
-            border-radius: 14px;
-            box-shadow: var(--sw-shadow-sm);
-
-            .sw__meta {
-                min-height: 36px;
-                padding: var(--sw-space-xs, 4px) var(--sw-space-md, 8px) var(--sw-space-xs, 4px) 10px;
-            }
         }
 
         .sw__mobile-grid { gap: var(--sw-space-lg, 12px); }
@@ -4122,26 +4081,11 @@
         max-width: 72px;
     }
 
+    // 行2 历史按钮/图标芯片的统一外观（软胶囊白卡）见 _11-ui-polish.scss；
+    // 移动对话框内 44×44 触控尺寸见 _13-doc-tree.scss，本切片只负责行2 布局与标签。
     .sw__history-trigger {
         min-width: 0;
-        height: 30px;
-        padding: 0 var(--sw-space-md, 8px);
         font-size: var(--sw-font-xs, 12px);
-        border: 1px solid var(--sw-color-line);
-        border-radius: 16px;
-        background: var(--sw-color-surface);
-    }
-
-    .sw__mobile-fav-btn,
-    .sw__settings-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--sw-space-xs, 4px);
-        height: 30px;
-        padding: 0 var(--sw-space-md, 8px);
-        border: 1px solid var(--sw-color-line);
-        border-radius: 16px;
-        background: var(--sw-color-surface);
     }
 }
 

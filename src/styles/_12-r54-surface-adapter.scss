@@ -326,16 +326,7 @@
                 display: inline-flex;
                 flex: 0 0 auto;
             }
-            .sw__history-trigger,
-            .sw__journal-btn,
-            .sw__help-guide-btn {
-                width: 38px;
-                min-width: 38px;
-                height: 38px;
-                min-height: 38px;
-                padding: 0;
-                justify-content: center;
-            }
+            // 行2 按钮 44×44 触控尺寸统一由 _13-doc-tree.scss 定义（不再在此重复 38px 覆盖）。
         }
     }
 
@@ -1120,10 +1111,12 @@
         background: color-mix(in srgb, var(--sw-color-accent) 4%, var(--sw-color-surface-muted));
     }
 
-    .sw__card .sw__pin,
-    .sw__card .sw__fav-btn,
-    .sw__card .sw__close,
-    .sw__card .sw__copy-btn {
+    // topic#147 雷切-14：桌面卡片的方形白底动作钮外观只作用于非移动表面；
+    // 移动卡片（.sw__mobile-card）保持 _03 的透明无边框图标动作行，不再被本规则覆盖成四个白框。
+    &:not(.sw__mobile) .sw__card .sw__pin,
+    &:not(.sw__mobile) .sw__card .sw__fav-btn,
+    &:not(.sw__mobile) .sw__card .sw__close,
+    &:not(.sw__mobile) .sw__card .sw__copy-btn {
         background: var(--sw-color-surface) !important;
         border: 1px solid var(--sw-color-line) !important;
         border-radius: var(--sw-radius-sm, 6px);
@@ -1755,16 +1748,11 @@
     }
 
     .sw__mobile-toolbar {
+        // 第一行搜索/排序控件 44px 触控尺寸；第二行 7 个图标按钮（历史/收藏/日记/文档树/片段/设置/指南）
+        // 的 44×44 触控尺寸统一由 _13-doc-tree.scss 的 .sw__toolbar-row2 规则定义，避免两处重复。
         .sw__search-clear,
         .sw__search-filter-btn,
-        .sw__sort-btn,
-        .sw__history-trigger,
-        .sw__mobile-fav-btn,
-        .sw__journal-btn,
-        .sw__mobile-doc-tree-btn,
-        .sw__mobile-snippet-toggle-btn,
-        .sw__settings-btn,
-        .sw__help-guide-btn {
+        .sw__sort-btn {
             min-width: 44px;
             min-height: 44px;
             width: 44px;

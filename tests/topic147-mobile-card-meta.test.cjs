@@ -85,8 +85,8 @@ test("雷切-13 静态：移动卡片 meta 不再预留 114/180px 横向槽位�
     assert.doesNotMatch(adapterCss, /\.sw-mobile-switcher-dialog \.sw__mobile \.sw__mobile-card \.sw__meta\s*\{/, "_12 的移动卡片 meta 覆写规则应已删除");
 
     const actionRowReservations = mobileCss.match(/padding-bottom:\s*48px;/g) || [];
-    assert.ok(actionRowReservations.length >= 3, `_03 基础卡片与双列/自动双列都应预留 48px 动作行，实际 ${actionRowReservations.length} 处`);
-    assert.match(mobileCss, /\.sw__mobile-card\s*\{\s*padding-bottom:\s*48px;/, "基础 .sw__mobile-card 应预留 48px 底部动作行");
+    assert.equal(actionRowReservations.length, 1, `48px 动作行内边距只应在基础 .sw__mobile-card 定义一处（双列/自动双列继承），实际 ${actionRowReservations.length} 处`);
+    assert.match(mobileCss, /\.sw__mobile-card\s*\{[^}]*padding-bottom:\s*48px;/, "基础 .sw__mobile-card 应预留 48px 底部动作行");
 
     assert.match(docTreeCss, /\.sw__copy-btn\s*\{\s*bottom:\s*2px\s*!important;/, "移动对话框复制按钮应落在底部动作行内居中");
     assert.ok((docTreeCss.match(/bottom:\s*2px\s*!important;/g) || []).length >= 2, "移动对话框卡片动作（置顶/收藏/关闭 + 复制）应统一 bottom:2px");

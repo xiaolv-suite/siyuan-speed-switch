@@ -485,28 +485,41 @@
             .sw__toolbar-row2 {
                 gap: var(--sw-space-xs, 4px);
 
+                // topic#147 雷切-14：第二行 7 个按钮的 44×44 触控尺寸唯一来源；
+                // 外观（软胶囊白卡 + 1px 细边 + 微阴影）唯一来源在 _11-ui-polish.scss。
                 .sw__history-trigger,
+                .sw__mobile-fav-btn,
                 .sw__journal-btn,
-                .sw__help-guide-btn,
                 .sw__mobile-doc-tree-btn,
                 .sw__mobile-snippet-toggle-btn,
-                .sw__icon-btn {
+                .sw__settings-btn,
+                .sw__help-guide-btn {
                     width: 44px !important;
                     min-width: 44px !important;
                     height: 44px !important;
                     min-height: 44px !important;
+                    max-width: 44px !important;
                     padding: 0 !important;
+                    box-sizing: border-box !important;
+                    flex: 0 0 auto;
                     justify-content: center;
                     overflow: hidden;
+                    touch-action: manipulation;
+
+                    // 旧版 34×32 按钮用 ::after -5px 外扩热区；44×44 实体热区下取消，避免相邻按钮热区互相侵占。
+                    &::after {
+                        content: none !important;
+                    }
+
+                    > svg {
+                        width: var(--sw-icon-sm, 16px) !important;
+                        height: 16px !important;
+                        flex: 0 0 auto;
+                    }
                 }
 
                 .sw__history-trigger {
                     font-size: 12px !important;
-                }
-
-                .sw__icon-btn svg {
-                    width: 18px;
-                    height: 18px;
                 }
             }
         }

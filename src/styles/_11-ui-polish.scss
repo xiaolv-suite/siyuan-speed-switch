@@ -878,6 +878,11 @@
         }
 
         .sw__mobile-toolbar {
+            // topic#147 雷切-14：第二行全部图标按钮（历史/文档树/片段 + 收藏/日记/设置/指南）
+            // 的唯一外观来源——软胶囊白卡 + 1px 细边 + 微阴影；44×44 触控尺寸由 _13 移动切片统一定义。
+            .sw__history-trigger,
+            .sw__mobile-doc-tree-btn,
+            .sw__mobile-snippet-toggle-btn,
             .sw__mobile-fav-btn,
             .sw__journal-btn,
             .sw__settings-btn,
@@ -920,7 +925,8 @@
                 }
 
                 &.is-active,
-                &[aria-pressed="true"] {
+                &[aria-pressed="true"],
+                &[aria-expanded="true"] {
                     background: var(--sw-color-accent-soft, var(--sw-accent-soft));
                     border-color: var(--sw-color-accent, var(--sw-color-accent));
                     color: var(--sw-color-accent, var(--sw-color-accent));
