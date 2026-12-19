@@ -69,8 +69,8 @@ $sw-space-2xl: 24px;
 .sw__palette-backdrop,
 .sw-home__size-menu,
 .b3-menu.sw-home__presets-menu {
-    --sw-font-2xs: 10px;  // 徽标/角标下限（10px 以下仅限登记豁免）
-    --sw-font-xs: 11px;   // 元信息/时间戳/识别行
+    --sw-font-2xs: 10px;  // 徽标/角标下限（topic#140 登记豁免：角标/徽标保留 10px；10px 以下仅限登记豁免）
+    --sw-font-xs: 12px;   // 元信息/时间戳/识别行（topic#140：原 11px 抬至 12px 可读下限）
     --sw-font-sm: 12px;   // 辅助说明/状态行
     --sw-font-md: 13px;   // 正文/列表行/表单
     --sw-font-lg: 15px;   // 小标题

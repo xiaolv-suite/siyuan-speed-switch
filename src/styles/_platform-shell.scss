@@ -414,7 +414,7 @@ html.window-controls-overlay :is(.sw-platform-surface, .sw-studio, .sw-home, .sp
     align-items: center;
     gap: var(--sw-space-xs, 4px);
     color: var(--sw-platform-text-muted);
-    font-size: var(--sw-font-xs, 11px);
+    font-size: var(--sw-font-xs, 12px);
     line-height: var(--sw-leading-compact, 1.2);
     user-select: none;
     white-space: nowrap;
@@ -630,7 +630,7 @@ html.window-controls-overlay :is(.sw-platform-surface, .sw-studio, .sw-home, .sp
     border-bottom: 1px solid color-mix(in srgb, var(--sw-platform-line) 72%, transparent);
     color: var(--sw-platform-text-muted);
     background: color-mix(in srgb, var(--sw-platform-surface) 64%, var(--sw-platform-bg));
-    font-size: var(--sw-font-xs, 11px);
+    font-size: var(--sw-font-xs, 12px);
 }
 
 // 工作台表面隐藏面包屑栏，让位给沉浸小组件桌面 (Bento 3.0)
@@ -664,7 +664,7 @@ html.window-controls-overlay :is(.sw-platform-surface, .sw-studio, .sw-home, .sp
     border-radius: var(--sw-platform-radius-pill);
     color: var(--sw-platform-text-muted);
     background: var(--sw-platform-surface-muted);
-    font-size: var(--sw-font-xs, 11px);
+    font-size: var(--sw-font-xs, 12px);
     line-height: 1.25;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -904,7 +904,7 @@ html.window-controls-overlay :is(.sw-platform-surface, .sw-studio, .sw-home, .sp
     .sw-platform-dialog__close-hint .sw-platform-kbd { min-width: 26px; }
     .sw-platform-surface-nav__icon { display: none; }
     .sw-platform-surface-nav__item { min-width: 44px; gap: var(--sw-space-xs, 4px); padding-inline: var(--sw-space-sm, 6px); }
-    .sw-platform-surface-nav__label { font-size: var(--sw-font-xs, 11px); }
+    .sw-platform-surface-nav__label { font-size: var(--sw-font-xs, 12px); }
     .sw-platform-header__close,
     .sw-platform-header__icon-action { width: 44px; height: 44px; min-width: 44px; }
     .sw__mobile > .sw-platform-chrome .sw-platform-header {
@@ -950,7 +950,7 @@ html.window-controls-overlay :is(.sw-platform-surface, .sw-studio, .sw-home, .sp
     .sw-platform-surface:not(.sw--sidebar) > .sw-platform-chrome .sw-platform-surface-nav__icon { display: none; }
     .sw-platform-surface:not(.sw--sidebar) > .sw-platform-chrome .sw-platform-status { display: none; }
     .sw-platform-surface:not(.sw--sidebar) > .sw-platform-chrome .sw-platform-surface-nav__item { gap: var(--sw-space-xs, 4px); padding-inline: var(--sw-space-sm, 6px); }
-    .sw-platform-surface:not(.sw--sidebar) > .sw-platform-chrome .sw-platform-surface-nav__label { font-size: var(--sw-font-xs, 11px); }
+    .sw-platform-surface:not(.sw--sidebar) > .sw-platform-chrome .sw-platform-surface-nav__label { font-size: var(--sw-font-xs, 12px); }
     .sw-platform-surface:not(.sw--sidebar) > .sw-platform-chrome .sw-platform-header__close,
     .sw-platform-surface:not(.sw--sidebar) > .sw-platform-chrome .sw-platform-header__icon-action {
         width: 44px;
@@ -962,7 +962,7 @@ html.window-controls-overlay :is(.sw-platform-surface, .sw-studio, .sw-home, .sp
 @container sw-platform (max-width: 300px) {
     .sw--sidebar > .sw-platform-chrome .sw-platform-surface-nav__icon { display: none; }
     .sw--sidebar > .sw-platform-chrome .sw-platform-surface-nav__item { padding-inline: var(--sw-space-xs, 4px); }
-    .sw--sidebar > .sw-platform-chrome .sw-platform-surface-nav__label { font-size: var(--sw-font-xs, 11px); }
+    .sw--sidebar > .sw-platform-chrome .sw-platform-surface-nav__label { font-size: var(--sw-font-xs, 12px); }
 }
 
 // LQ2（窄屏通知坞避让）：lv-notice-kit 在 ≤640px 把通知坞固定在顶部
@@ -1073,7 +1073,7 @@ html.window-controls-overlay :is(.sw-platform-surface, .sw-studio, .sw-home, .sp
         }
 
         .sw-platform-metric-label {
-            font-size: var(--sw-font-xs, 11px);
+            font-size: var(--sw-font-xs, 12px);
             font-weight: var(--sw-weight-medium, 500);
             color: var(--sw-color-text-muted, var(--sw-color-text-muted));
             margin-top: var(--sw-space-2xs, 2px);
@@ -1205,7 +1205,7 @@ html.window-controls-overlay :is(.sw-platform-surface, .sw-studio, .sw-home, .sp
 
     &__hint {
         min-height: 18px;
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         line-height: var(--sw-leading-ui, 1.4);
         color: var(--sw-platform-warning, var(--b3-theme-error, #d97706));
 

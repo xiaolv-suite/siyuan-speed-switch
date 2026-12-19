@@ -814,7 +814,7 @@
     .sw__dock-label {
         margin: var(--sw-space-2xs, 2px) var(--sw-space-md, 8px) var(--sw-space-md, 8px);
         color: var(--sw-color-text-muted);
-        font-size: var(--sw-font-2xs, 10px);
+        font-size: var(--sw-font-xs, 12px);
         font-weight: var(--sw-weight-semibold, 600);
         letter-spacing: .08em;
         text-transform: uppercase;
@@ -852,7 +852,7 @@
     .sw__window-label {
         margin: var(--sw-space-sm, 6px) var(--sw-space-xs, 4px) 10px;
         color: var(--sw-color-text-muted);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         font-weight: var(--sw-weight-semibold, 600);
         letter-spacing: .06em;
     }

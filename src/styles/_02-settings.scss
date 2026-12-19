@@ -391,7 +391,7 @@
         border-radius: 999px;
         background: var(--sw-color-surface, var(--sw-color-bg-soft));
         color: var(--sw-color-text-muted);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         line-height: var(--sw-leading-reading, 1.6);
         cursor: pointer;
 
@@ -474,7 +474,7 @@
             margin-top: var(--sw-space-2xs, 2px);
             overflow: hidden;
             color: var(--sw-color-text-muted);
-            font-size: var(--sw-font-xs, 11px);
+            font-size: var(--sw-font-xs, 12px);
             text-overflow: ellipsis;
             white-space: nowrap;
         }
@@ -490,7 +490,7 @@
     .sw-settings__storage-group {
         margin: 10px 0 var(--sw-space-2xs, 2px);
         color: var(--sw-color-text-muted);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         letter-spacing: .04em;
         text-transform: uppercase;
     }
@@ -592,7 +592,7 @@
         border-radius: 999px;
         background: transparent;
         color: var(--sw-color-text-muted);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         line-height: var(--sw-leading-ui, 1.4);
         cursor: pointer;
 
@@ -638,7 +638,7 @@
     // （组内行的 hairline 分隔与 hover 提亮沿用条目自身规则，只收敛内边距到卡片内）。
     .sw-settings__group-title {
         margin: 14px var(--sw-space-2xs, 2px) var(--sw-space-md, 8px);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         font-weight: var(--sw-weight-bold, 700);
         letter-spacing: .08em;
         text-transform: uppercase;
@@ -1272,7 +1272,7 @@
             border-radius: 999px;
             background: color-mix(in srgb, var(--sw-color-accent) 12%, transparent);
             color: var(--sw-color-accent);
-            font-size: var(--sw-font-xs, 11px);
+            font-size: var(--sw-font-xs, 12px);
             line-height: var(--sw-leading-body, 1.5);
         }
 
@@ -1577,7 +1577,7 @@
 .sw-quick-icon-picker__group-title {
     grid-column: 1 / -1;
     margin: var(--sw-space-sm, 6px) var(--sw-space-2xs, 2px) var(--sw-space-2xs, 2px);
-    font-size: var(--sw-font-xs, 11px);
+    font-size: var(--sw-font-xs, 12px);
     letter-spacing: 0.05em;
     color: var(--sw-color-text-muted);
 }
@@ -1631,7 +1631,7 @@
     margin: var(--sw-space-xs, 4px) var(--sw-space-2xs, 2px) var(--sw-space-xs, 4px);
     padding-left: 10px;
     border-left: 3px solid var(--sw-color-line);
-    font-size: var(--sw-font-xs, 11px);
+    font-size: var(--sw-font-xs, 12px);
     font-weight: var(--sw-weight-bold, 700);
     letter-spacing: .08em;
     text-transform: uppercase;
@@ -1775,7 +1775,7 @@
         grid-template-columns: auto 1fr;
         gap: var(--sw-space-sm, 6px) var(--sw-space-lg, 12px);
         margin: 0;
-        font-size: 11px;
+        font-size: 12px;
     }
     &__key { margin: 0; }
     &__desc { margin: 0; color: var(--sw-platform-text-muted, var(--sw-color-text-muted)); }
@@ -1857,7 +1857,7 @@
 .sw__ecosystem-status {
     padding: var(--sw-space-2xs, 2px) var(--sw-space-md, 8px);
     margin: var(--sw-space-xs, 4px) var(--sw-space-md, 8px);
-    font-size: var(--sw-font-xs, 11px);
+    font-size: var(--sw-font-xs, 12px);
     border-radius: var(--sw-platform-radius-pill, 999px);
     background: color-mix(in srgb, var(--sw-color-accent, #4285f4) 8%, transparent);
     color: var(--sw-color-text-muted, rgba(0, 0, 0, 0.5));

@@ -41,7 +41,7 @@
 
 .sw-platform-header__brand-name { font-size: var(--sw-font-md, 13px); font-weight: 720; }
 .sw-platform-header__close-hint { opacity: .92; pointer-events: none; }
-.sw-platform-header__close-hint-label { font-size: var(--sw-font-xs, 11px); }
+.sw-platform-header__close-hint-label { font-size: var(--sw-font-xs, 12px); }
 
 // 20261122-01 实机反馈 (需求③): 顶栏关闭按钮采用全圆角胶囊形态与醒目红柔和底色/红边框，
 // 与思源笔记窗口右上角的系统方块关闭按钮在轮廓形态与语义色彩上形成强烈对比，杜绝误认。
@@ -328,7 +328,7 @@
     .sw__dock-label,
     .sw__window-label,
     .sw__workbench-row-label {
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         font-weight: var(--sw-weight-emphasis, 650);
         letter-spacing: .07em;
         text-transform: uppercase;
@@ -799,7 +799,7 @@
             transition: transform $sw-dur-fast $sw-ease, background-color $sw-dur-fast $sw-ease, border-color $sw-dur-fast $sw-ease, box-shadow $sw-dur-fast $sw-ease, color $sw-dur-fast $sw-ease;
 
             .sw__quick-action-label {
-                font-size: var(--sw-font-2xs, 10px);
+                font-size: var(--sw-font-sm, 12px);
                 font-weight: var(--sw-weight-medium, 500);
                 letter-spacing: -0.01em;
                 max-width: 5.6em;
@@ -1053,7 +1053,7 @@
         overflow: hidden !important;
         box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.05);
         font-family: var(--b3-font-family-code, monospace) !important;
-        font-size: var(--sw-font-xs, 11px) !important;
+        font-size: var(--sw-font-xs, 12px) !important;
         line-height: 1.55 !important;
         font-variant-numeric: tabular-nums;
         user-select: none;
@@ -1073,7 +1073,7 @@
         overflow-wrap: normal !important;
         overflow: auto !important;
         font-family: var(--b3-font-family-code, monospace) !important;
-        font-size: var(--sw-font-xs, 11px) !important;
+        font-size: var(--sw-font-xs, 12px) !important;
         line-height: 1.55 !important;
         resize: none !important;
         outline: none !important;
@@ -1168,7 +1168,7 @@
         background: color-mix(in srgb, var(--sw-color-surface) 76%, transparent);
         color: var(--sw-color-text-muted);
         cursor: pointer;
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         list-style: none;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -1235,7 +1235,7 @@
         min-height: 32px;
         padding: var(--sw-space-xs, 4px) var(--sw-space-2xs, 2px);
         color: var(--sw-color-text-subtle);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         font-weight: var(--sw-weight-emphasis, 650);
         cursor: pointer;
     }
@@ -1386,7 +1386,7 @@
     }
     .sw__search-empty-hints-label {
         color: var(--sw-color-text-muted);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         opacity: 0.85;
     }
     .sw__search-empty-chip {
@@ -1397,7 +1397,7 @@
         border-radius: var(--sw-platform-radius-pill, 999px);
         background: var(--sw-color-surface);
         color: var(--sw-color-accent);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         font-variant-numeric: tabular-nums;
         cursor: pointer;
         transition: transform $sw-dur-fast $sw-ease, background $sw-dur-fast $sw-ease;
@@ -1418,7 +1418,7 @@
         padding: var(--sw-space-2xs, 2px) var(--sw-space-sm, 6px);
     }
     .sw__recent-query-label {
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         color: var(--sw-color-text-muted);
         opacity: 0.85;
     }
@@ -1431,7 +1431,7 @@
         border-radius: var(--sw-platform-radius-pill, 999px);
         background: var(--sw-color-surface);
         color: var(--sw-color-text-subtle);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         cursor: pointer;
         transition: border-color $sw-dur-fast $sw-ease, color $sw-dur-fast $sw-ease, background $sw-dur-fast $sw-ease;
 
@@ -1445,7 +1445,7 @@
     .sw__recent-query-clear {
         padding: var(--sw-space-2xs, 2px) var(--sw-space-xs, 4px);
         color: var(--sw-color-text-muted);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         opacity: 0.7;
         cursor: pointer;
         border-radius: var(--sw-platform-radius-sm, 6px);
@@ -1824,7 +1824,7 @@
     .sw-studio .sw-studio__preview-section > .sw-studio__section-bar > :is(button, select) {
         min-height: 32px;
         padding-inline: var(--sw-space-md, 8px);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
     }
 }
 
@@ -1955,7 +1955,7 @@
 
     .sw__palette-hint {
         flex: 0 0 auto;
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         color: var(--sw-color-text-muted);
         white-space: nowrap;
     }
@@ -2122,7 +2122,7 @@
         box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.15);
         color: var(--sw-color-text-muted, rgba(128, 128, 128, 0.9));
         font-family: var(--sw-font-mono, monospace);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         letter-spacing: 0.04em;
@@ -2364,7 +2364,7 @@ mark.sw__search-mark,
         border-radius: var(--sw-platform-radius-pill, 999px);
         border: 1px solid var(--sw-polish-line-soft);
         background: color-mix(in srgb, var(--sw-color-surface) 75%, transparent);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         color: var(--sw-color-text-muted);
         cursor: pointer;
         transition: border-color $sw-dur-fast $sw-ease, color $sw-dur-fast $sw-ease, background-color $sw-dur-fast $sw-ease, transform $sw-dur-fast $sw-ease;
@@ -2729,7 +2729,7 @@ mark.sw__search-mark,
     display: inline-flex;
     align-items: center;
     gap: var(--sw-space-xs, 4px);
-    font-size: var(--sw-font-xs, 11px);
+    font-size: var(--sw-font-xs, 12px);
     font-weight: var(--sw-weight-semibold, 600);
     line-height: 1.25;
     padding: var(--sw-space-2xs, 2px) var(--sw-space-sm, 6px);
@@ -2846,7 +2846,7 @@ mark.sw__search-mark,
 .sw-activity-stream-list { display: flex; flex-direction: column; gap: var(--sw-space-md, 8px); }
 .sw-activity-stream-empty { text-align: center; color: var(--sw-color-text-muted); padding: var(--sw-space-2xl, 24px) 0; }
 .sw-activity-stream-item { display: flex; align-items: baseline; gap: var(--sw-space-md, 8px); font-size: var(--sw-font-md, 13px); padding: var(--sw-space-md, 8px) 10px; border-radius: $sw-radius-md; background: var(--sw-color-surface-muted, rgba(0, 0, 0, 0.03)); }
-.sw-activity-stream-time { font-size: 11px; font-weight: 600; color: var(--sw-color-accent); font-family: monospace; }
-.sw-activity-stream-source { font-size: 11px; padding: 1px var(--sw-space-sm, 6px); border-radius: $sw-radius-sm; background: var(--sw-color-bg-soft, rgba(0, 0, 0, 0.06)); font-weight: 500; }
+.sw-activity-stream-time { font-size: 12px; font-weight: 600; color: var(--sw-color-accent); font-family: monospace; }
+.sw-activity-stream-source { font-size: 12px; padding: 1px var(--sw-space-sm, 6px); border-radius: $sw-radius-sm; background: var(--sw-color-bg-soft, rgba(0, 0, 0, 0.06)); font-weight: 500; }
 .sw-activity-stream-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sw-activity-stream-link { font-size: 11px; }
+.sw-activity-stream-link { font-size: 12px; }

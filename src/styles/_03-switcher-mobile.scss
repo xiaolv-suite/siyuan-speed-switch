@@ -696,7 +696,7 @@
 
     .sw__dock-label {
         margin: 0 0 var(--sw-space-sm, 6px);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         letter-spacing: 0.05em;
         color: var(--sw-color-text-muted);
     }
@@ -969,7 +969,7 @@
             border-radius: $sw-radius-md;
             background: var(--sw-color-surface-muted, var(--sw-color-surface));
             color: var(--sw-color-text-muted);
-            font-size: var(--sw-font-xs, 11px);
+            font-size: var(--sw-font-xs, 12px);
             font-weight: var(--sw-weight-medium, 500);
             line-height: 18px;
             text-align: center;
@@ -985,7 +985,7 @@
         align-items: center;
         gap: var(--sw-space-md, 8px);
         margin: var(--sw-space-xs, 4px) var(--sw-space-2xs, 2px) var(--sw-space-md, 8px);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         letter-spacing: 0.05em;
         color: var(--sw-color-text-muted);
 
@@ -993,7 +993,7 @@
             min-width: 0;
             overflow: hidden;
             color: var(--sw-color-text-muted);
-            font-size: var(--sw-font-xs, 11px);
+            font-size: var(--sw-font-xs, 12px);
             font-weight: var(--sw-weight-regular, 400);
             letter-spacing: 0;
             line-height: 1.35;
@@ -1068,7 +1068,7 @@
 
     .sw__workbench-row-label {
         margin: var(--sw-space-md, 8px) var(--sw-space-2xs, 2px) var(--sw-space-xs, 4px);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         letter-spacing: 0.05em;
         color: var(--sw-color-text-muted);
     }
@@ -1162,7 +1162,7 @@
             .sw__command-kind {
                 flex-shrink: 0;
                 color: var(--sw-color-text-muted);
-                font-size: var(--sw-font-xs, 11px);
+                font-size: var(--sw-font-xs, 12px);
                 opacity: .8;
             }
         }
@@ -1322,7 +1322,7 @@
             .sw__doc-source {
                 align-self: flex-start;
                 color: var(--sw-color-accent);
-                font-size: var(--sw-font-xs, 11px);
+                font-size: var(--sw-font-xs, 12px);
                 line-height: var(--sw-leading-compact, 1.2);
                 opacity: .86;
             }
@@ -1461,7 +1461,7 @@
                     border-radius: var(--sw-radius-sm, 6px);
                     background: color-mix(in srgb, var(--sw-color-accent) 8%, var(--sw-color-surface));
                     color: var(--sw-color-text-muted);
-                    font-size: var(--sw-font-xs, 11px);
+                    font-size: var(--sw-font-xs, 12px);
                 }
 
                 .sw__doc-preview-actions {
@@ -1473,7 +1473,7 @@
 
                 .sw__doc-preview-act-btn {
                     padding: var(--sw-space-2xs, 2px) var(--sw-space-sm, 6px);
-                    font-size: var(--sw-font-xs, 11px);
+                    font-size: var(--sw-font-xs, 12px);
                     border-radius: var(--sw-radius-sm, 6px);
                     border: 1px solid var(--sw-color-line-soft, color-mix(in srgb, var(--sw-color-line) 50%, transparent));
                     background: var(--sw-card-float-bg, var(--sw-color-surface));
@@ -1500,7 +1500,7 @@
                     background: color-mix(in srgb, var(--sw-color-surface) 92%, var(--sw-color-bg));
 
                     .sw__doc-preview-empty-text { font-size: 13px; font-weight: 500; color: var(--sw-color-text-subtle); }
-                    .sw__doc-preview-empty-sub { font-size: 11px; color: var(--sw-color-text-muted); margin-top: var(--sw-space-xs, 4px); }
+                    .sw__doc-preview-empty-sub { font-size: 12px; color: var(--sw-color-text-muted); margin-top: var(--sw-space-xs, 4px); }
                 }
 
                 // 审查轮 P-C：常驻头部与内容区分离，轮换不清掉标题
@@ -1514,7 +1514,7 @@
                     padding-bottom: 10px;
                     border-bottom: 1px solid var(--sw-color-line-soft, color-mix(in srgb, var(--sw-color-line) 45%, transparent));
                     color: var(--sw-color-text-muted);
-                    font-size: var(--sw-font-xs, 11px);
+                    font-size: var(--sw-font-xs, 12px);
                     letter-spacing: 0;
 
                     .sw__doc-preview-status {
@@ -1648,7 +1648,7 @@
                         min-width: 36px;
                         text-align: center;
                         color: var(--sw-color-text-muted);
-                        font-size: var(--sw-font-xs, 11px);
+                        font-size: var(--sw-font-xs, 12px);
                         font-variant-numeric: tabular-nums;
                     }
 
@@ -1660,7 +1660,7 @@
                         border-radius: $sw-radius-sm;
                         background: transparent;
                         color: var(--sw-color-text-muted);
-                        font-size: var(--sw-font-xs, 11px);
+                        font-size: var(--sw-font-xs, 12px);
                         line-height: var(--sw-leading-body, 1.5);
                         cursor: pointer;
 
@@ -1713,7 +1713,7 @@
                     gap: var(--sw-space-xs);
                     min-width: 0;
                     overflow: hidden;
-                    font-size: var(--sw-font-xs, 11px);
+                    font-size: var(--sw-font-xs, 12px);
                     color: var(--sw-color-text-muted);
                 }
 
@@ -1776,7 +1776,7 @@
                     border-radius: var(--sw-radius-sm, 6px);
                     background: var(--sw-card-float-bg, var(--sw-color-surface));
                     color: var(--sw-color-text-subtle);
-                    font-size: var(--sw-font-xs, 11px);
+                    font-size: var(--sw-font-xs, 12px);
                     white-space: nowrap;
                     overflow: hidden;
                     text-overflow: ellipsis;
@@ -1867,7 +1867,7 @@
                     border-radius: var(--sw-radius-sm, 6px);
                     background: transparent;
                     color: var(--sw-color-text-muted);
-                    font-size: var(--sw-font-xs, 11px);
+                    font-size: var(--sw-font-xs, 12px);
                     cursor: pointer;
 
                     &:hover {
@@ -1884,7 +1884,7 @@
                     border-radius: var(--sw-radius-sm, 6px);
                     background: transparent;
                     color: var(--sw-color-text-muted);
-                    font-size: var(--sw-font-xs, 11px);
+                    font-size: var(--sw-font-xs, 12px);
                     cursor: pointer;
 
                     &:hover {
@@ -1902,7 +1902,7 @@
                 .sw__doc-preview-section-title {
                     margin: 0 0 var(--sw-space-md, 8px);
                     color: var(--sw-color-text-muted);
-                    font-size: var(--sw-font-xs, 11px);
+                    font-size: var(--sw-font-xs, 12px);
                     font-weight: var(--sw-weight-semibold, 600);
                     line-height: var(--sw-leading-ui, 1.4);
                 }
@@ -2198,7 +2198,7 @@
         border-radius: var(--sw-radius-sm, 6px);
         background: var(--sw-color-surface);
         color: var(--sw-color-text);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         line-height: var(--sw-leading-normal, 1.4);
         @supports (background: color-mix(in srgb, red, blue)) {
             border-color: color-mix(in srgb, var(--sw-color-error) 45%, var(--sw-color-line));
@@ -2209,7 +2209,7 @@
     .sw__history-section-title {
         padding: var(--sw-space-md, 8px) var(--sw-space-md, 8px) var(--sw-space-xs, 4px);
         color: var(--sw-color-text-muted);
-        font-size: var(--sw-font-2xs, 10px);
+        font-size: var(--sw-font-xs, 12px);
         font-weight: var(--sw-weight-semibold, 600);
         letter-spacing: .04em;
         text-transform: uppercase;
@@ -2222,7 +2222,7 @@
         border-bottom: 1px solid var(--sw-color-line);
         background: transparent;
         color: var(--sw-color-text-muted);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         text-align: right;
         cursor: pointer;
         &:hover { color: var(--sw-color-accent); }
@@ -2248,7 +2248,7 @@
         > svg { width: var(--sw-icon-xs, 14px); height: 14px; flex: none; color: var(--sw-color-text-muted); }
         .sw__history-copy { display: flex; flex-direction: column; min-width: 0; gap: var(--sw-space-2xs, 2px); }
         .sw__history-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sw-font-sm, 12px); }
-        .sw__history-meta { color: var(--sw-color-text-muted); font-size: var(--sw-font-2xs, 10px); }
+        .sw__history-meta { color: var(--sw-color-text-muted); font-size: var(--sw-font-xs, 12px); }
     }
 
     // 桌面端快捷入口：固定在内容区底部，不压缩中央卡片的横向宽度
@@ -2445,7 +2445,7 @@
             padding: var(--sw-space-xs, 4px) var(--sw-space-md, 8px);
 
             .sw__quick-action-label {
-                font-size: var(--sw-font-2xs, 10px);
+                font-size: var(--sw-font-sm, 12px);
             }
 
             .sw__quick-action-icon,
@@ -2622,7 +2622,7 @@
         .sw__updated-badge {
             flex: none;
             margin-left: auto;
-            font-size: var(--sw-font-xs, 11px);
+            font-size: var(--sw-font-xs, 12px);
             font-weight: var(--sw-weight-semibold, 600);
             color: var(--sw-color-text-muted);
             white-space: nowrap;
@@ -2803,7 +2803,7 @@
                 border-radius: var(--sw-radius-sm, 6px);
                 background: transparent;
                 color: var(--sw-color-text-subtle);
-                font-size: var(--sw-font-xs, 11px);
+                font-size: var(--sw-font-xs, 12px);
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -3485,7 +3485,7 @@
         border-radius: var(--sw-platform-radius-pill, 999px);
         background: var(--sw-color-surface-muted);
         color: var(--sw-color-text-subtle);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
 
         &:hover {
             color: var(--sw-color-accent);
@@ -3495,7 +3495,7 @@
 
     &__preview {
         margin: 0;
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         line-height: var(--sw-leading-ui, 1.4);
         color: var(--sw-color-text-muted);
         word-break: break-word;
@@ -3514,7 +3514,7 @@
         display: inline-flex;
         align-items: center;
         color: var(--sw-color-text-muted);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
     }
 
     &__save {
@@ -3651,7 +3651,7 @@
     align-items: center;
     gap: var(--sw-space-xs, 4px);
     color: var(--sw-color-text-muted);
-    font-size: var(--sw-font-xs, 11px);
+    font-size: var(--sw-font-xs, 12px);
     line-height: var(--sw-leading-compact, 1.2);
     user-select: none;
     white-space: nowrap;
@@ -4084,7 +4084,7 @@
 .sw__mobile-sheet-section {
     margin: 10px var(--sw-space-xl, 16px) var(--sw-space-xs, 4px);
     color: var(--sw-color-text-muted);
-    font-size: var(--sw-font-xs, 11px);
+    font-size: var(--sw-font-xs, 12px);
     letter-spacing: 0.05em;
 }
 
@@ -4110,7 +4110,7 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
     }
 
     // 行2 条目恢复文字标签（覆盖旧版"手机端隐藏历史文字"规则）
@@ -4123,7 +4123,7 @@
         min-width: 0;
         height: 30px;
         padding: 0 var(--sw-space-md, 8px);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         border: 1px solid var(--sw-color-line);
         border-radius: 16px;
         background: var(--sw-color-surface);
@@ -4193,7 +4193,7 @@
     .sw__sort-menu-section {
         margin: var(--sw-space-sm, 6px) var(--sw-space-sm, 6px) var(--sw-space-2xs, 2px);
         color: var(--sw-color-text-muted);
-        font-size: var(--sw-font-xs, 11px);
+        font-size: var(--sw-font-xs, 12px);
         letter-spacing: 0.05em;
     }
 
@@ -4340,7 +4340,7 @@
     border: 1px solid color-mix(in srgb, var(--sw-color-line) 80%, transparent);
     background: var(--sw-color-surface);
     color: var(--sw-color-text-muted);
-    font-size: var(--sw-font-xs, 11px);
+    font-size: var(--sw-font-xs, 12px);
     font-weight: var(--sw-weight-medium, 500);
     cursor: pointer;
     white-space: nowrap;
