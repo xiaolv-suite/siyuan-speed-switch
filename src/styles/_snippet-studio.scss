@@ -377,7 +377,7 @@
         .sw-studio__catalog-kind {
             padding: var(--sw-space-2xs, 2px) var(--sw-space-sm, 6px);
             border-radius: var(--sw-radius-sm, 6px);
-            font-size: var(--sw-font-2xs, 10px);
+            font-size: var(--sw-font-xs, 12px);
             line-height: 1.2;
             align-self: center;
             flex-shrink: 0;
@@ -1309,7 +1309,7 @@
         background: color-mix(in srgb, var(--studio-accent) 14%, var(--studio-surface));
         border: 1px solid color-mix(in srgb, var(--studio-accent) 28%, transparent);
         font-family: var(--sw-font-mono, monospace);
-        font-size: var(--sw-font-2xs, 10px);
+        font-size: var(--sw-font-xs, 12px);
         font-weight: var(--sw-weight-bold, 700);
         letter-spacing: 0.05em;
         color: var(--studio-accent);

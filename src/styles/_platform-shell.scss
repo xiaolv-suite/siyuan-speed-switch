@@ -151,7 +151,7 @@
 .sw-platform-header__brand-subtitle {
     overflow: hidden;
     color: var(--sw-platform-text-muted);
-    font-size: var(--sw-font-2xs, 10px);
+    font-size: var(--sw-font-xs, 12px);
     font-weight: var(--sw-weight-medium, 500);
     line-height: var(--sw-leading-compact, 1.2);
     text-overflow: ellipsis;
@@ -425,7 +425,7 @@ html.window-controls-overlay :is(.sw-platform-surface, .sw-studio, .sw-home, .sp
     min-width: 28px;
     height: var(--sw-control-h-sm, 20px);
     padding-inline: var(--sw-space-sm, 6px);
-    font-size: var(--sw-font-2xs, 10px);
+    font-size: var(--sw-font-xs, 12px);
 }
 
 .sw-platform-header__close-hint-label,
@@ -781,7 +781,7 @@ html.window-controls-overlay :is(.sw-platform-surface, .sw-studio, .sw-home, .sp
     background: var(--sw-platform-surface);
     box-shadow: inset 0 1px 0 0 color-mix(in srgb, var(--sw-platform-text-on-accent) 18%, transparent), 0 1px 2px rgba(0, 0, 0, 0.08);
     font-family: var(--b3-font-family-code, ui-monospace, Consolas, monospace);
-    font-size: var(--sw-font-2xs, 10px);
+    font-size: var(--sw-font-xs, 12px);
     font-weight: var(--sw-weight-semibold, 600);
     font-variant-numeric: tabular-nums;
     line-height: 1;

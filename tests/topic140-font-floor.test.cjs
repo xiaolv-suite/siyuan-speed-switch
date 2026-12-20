@@ -8,7 +8,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {readSourceFile} = require("./source-scan.cjs");
-const {declaresIn} = require("./css-block-scan.cjs");
+const {declaresIn, findRules} = require("./css-block-scan.cjs");
 
 const tokens = readSourceFile("src/styles/_00-tokens.scss");
 const polish = readSourceFile("src/styles/_11-ui-polish.scss");
@@ -146,6 +146,58 @@ test("topic#149 雷切 P3：自有样式与 TS/JS 内联模板无 <12px 字面�
     assert.equal(literalSub12FontHits(".ok { /* font-size: 10px; */ }").length, 0, "注释中的字号不得误报");
     // 现有豁免 JSON 中 token 仍是 10px（角标/徽标登记豁免），而文档树两处字面 10px 已清零。
     assert.match(readSourceFile("src/styles/_00-tokens.scss"), /--sw-font-2xs:\s*10px;/);
+});
+
+test("topic#149 真机扫描 10px 选择器抬到 12px：平台副标题/kbd/文档速览状态/片段工坊分类", () => {
+    const xs = /font-size:\s*var\(--sw-font-xs,\s*12px\)/;
+    const ten = /font-size:\s*var\(--sw-font-2xs,\s*10px\)/;
+    const studio = readSourceFile("src/styles/_snippet-studio.scss");
+    assert.equal(declaresIn(platform, ".sw-platform-header__brand-subtitle", xs, {topLevel: true}), true,
+        ".sw-platform-header__brand-subtitle 必须为 12px token");
+    assert.equal(declaresIn(platform, ".sw-platform-kbd", xs, {topLevel: true}), true,
+        ".sw-platform-kbd 基础规则必须为 12px token");
+    assert.equal(declaresIn(platform, ".sw-platform-header__close-hint .sw-platform-kbd", xs, {topLevel: true}), true,
+        "顶栏关闭提示 Esc kbd 必须为 12px token");
+    assert.equal(declaresIn(platform, ".sw-platform-dialog__close-hint .sw-platform-kbd", xs, {topLevel: true}), true,
+        "对话框关闭提示 Esc kbd 必须为 12px token");
+    assert.equal(declaresIn(studio, /\.sw-studio__catalog-kind$/, xs), true,
+        ".sw-studio__catalog-kind 必须为 12px token");
+    for (const rule of findRules(studio, /\.sw-studio__catalog-kind$/)) {
+        assert.equal(ten.test(rule.declarations), false, "任一 .sw-studio__catalog-kind 规则不得退回 10px token");
+    }
+    assert.equal(declaresIn(mobile, /\.sw__doc-preview-status$/, xs), true,
+        ".sw__doc-preview-status 必须为 12px token");
+
+    // 负向回退探针：4 个真机 10px 选择器任一退回 --sw-font-2xs 必须精准失败
+    const brokenBrand = platform.replace(
+        /(^\.sw-platform-header__brand-subtitle\s*\{[^}]*?)font-size:\s*var\(--sw-font-xs,\s*12px\)/m,
+        "$1font-size: var(--sw-font-2xs, 10px)",
+    );
+    assert.notEqual(brokenBrand, platform, "副标题回退探针必须命中当前规则");
+    assert.equal(declaresIn(brokenBrand, ".sw-platform-header__brand-subtitle", xs, {topLevel: true}), false);
+    assert.equal(declaresIn(brokenBrand, ".sw-platform-header__brand-subtitle", ten, {topLevel: true}), true);
+
+    const brokenKbd = platform.replace(
+        /(^\.sw-platform-kbd\s*\{[^}]*?)font-size:\s*var\(--sw-font-xs,\s*12px\)/m,
+        "$1font-size: var(--sw-font-2xs, 10px)",
+    );
+    assert.notEqual(brokenKbd, platform, "kbd 回退探针必须命中当前规则");
+    assert.equal(declaresIn(brokenKbd, ".sw-platform-kbd", xs, {topLevel: true}), false);
+
+    const brokenKind = studio.replaceAll(
+        /((?:\.sw-studio__catalog-kind|&__catalog-kind)\s*\{[^}]*?)font-size:\s*var\(--sw-font-xs,\s*12px\)/g,
+        "$1font-size: var(--sw-font-2xs, 10px)",
+    );
+    assert.notEqual(brokenKind, studio, "片段分类回退探针必须命中当前规则");
+    assert.equal(declaresIn(brokenKind, /\.sw-studio__catalog-kind$/, xs), false);
+    assert.equal(declaresIn(brokenKind, /\.sw-studio__catalog-kind$/, ten), true);
+
+    const brokenPreview = mobile.replace(
+        /(\.sw__doc-preview-status\s*\{[^}]*?)font-size:\s*var\(--sw-font-xs,\s*12px\)/,
+        "$1font-size: var(--sw-font-2xs, 10px)",
+    );
+    assert.notEqual(brokenPreview, mobile, "速览状态回退探针必须命中当前规则");
+    assert.equal(declaresIn(brokenPreview, /\.sw__doc-preview-status$/, xs), false);
 });
 
 test("topic#140 负向验证探针: token/空态药丸/非角标回退或注入 11px 字号必须精准失败", () => {
