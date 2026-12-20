@@ -4,6 +4,14 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.31（2026-12-20）
+
+> 承接 `v2026.12.30`（八仓统一 `2026.12.31`）。本版为代码审查 P1 快修轮：同步共享 lv-kit KIT-02 快照/DR 无损化（不再误伤普通文本与字段），并收口 SS-02 用户可见硬编码中文（39 个新键，中英词典对齐）；不改用户 Markdown。
+
+- **KIT-02 无损快照 / DR**：共享 `lv-kit-vault` 快照与灾备导出改无损序列化，雷切 vault 适配层同步对齐并补回归测试。
+- **SS-02 i18n 收口**：`palette-host`、`doc-search-ui`、`settings-sections`、`quick-actions-host`、`doc-search-host`、`doc-tree-host`、`lifecycle-commands` 的用户可见中文改为 i18n 键；双语词典各 1479→1518 键，键集一致、en 无 CJK、占位符一致。
+- **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`readiness:snapshot`、`release:check` 与 i18n/契约测试结果见发版记录。
+
 ### v2026.12.30（2026-12-20）
 
 > 承接 `v2026.12.29`（八仓统一 `2026.12.30`）。本版为二轮全生态 UI 走查修复轮（topic#147 / topic#149）：雷切移动切换器卡片内容区与工具栏第二行统一收口、速览折叠隐藏多余 chrome；共享 lv-kit B 方案浮层/控件重做并补齐移动与粗指针 44px（含 sheet 搜索历史/最近 chip、设置静音分类展示名）；文档树计数与平台副标题/kbd/片段分类/速览状态字号抬到 12px 并新增全仓字面字号门禁；生产构建 Terser 排除 lv-kit-*.js 使产物与 public 逐字节一致；不改用户 Markdown，阶段 1 项按 cut line 顺延。

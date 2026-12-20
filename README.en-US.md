@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.30-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.31-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.30 (2026-12-20)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.31 (2026-12-20)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -28,7 +28,15 @@ When working with dozens of opened tabs and multiple projects in SiYuan Note, he
 
 ---
 
-## What's New In v2026.12.30 (2026-12-20)
+## What's New In v2026.12.31 (2026-12-20)
+
+> Follows `v2026.12.30` (unified `2026.12.31` across all 8 plugins). This code-review P1 fix round syncs the shared lv-kit KIT-02 lossless snapshot/DR changes (no more lossy redaction or accidental changes to ordinary text/fields) and closes SS-02 user-visible hardcoded Chinese (action palette, doc-search preview, settings dual-ball copy, quick-action feedback, doc-tree preview badge, external bridge save failure, etc.) with 39 new aligned zh/en keys; user Markdown is unchanged.
+
+- **KIT-02 lossless snapshot / DR**: shared `lv-kit-vault` snapshots and DR exports now serialize losslessly instead of lossy redaction or touching ordinary text/fields; the Lv Speed Switch vault adapter is aligned with regression tests.
+- **SS-02 i18n cleanup**: user-visible Chinese in `palette-host`, `doc-search-ui`, `settings-sections`, `quick-actions-host`, `doc-search-host`, `doc-tree-host` and `lifecycle-commands` now goes through i18n keys; `zh-CN.json`/`en.json` grow from 1479 to 1518 keys with identical key sets, no CJK in English and matching placeholders.
+- **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `readiness:snapshot`, `release:check` and i18n/contract tests per release record.
+
+## Previous Release · v2026.12.30 (2026-12-20)
 
 > Follows `v2026.12.29` (unified `2026.12.30` across all 8 plugins). This second UI walkthrough fix round (topic#147 / topic#149) delivers: Lv Speed Switch mobile card meta no longer squeezed by the 180px action column, unified mobile toolbar second-row buttons, and collapsed preview rail hiding redundant chrome; shared lv-kit B overlay/control refresh with 44px mobile and coarse-pointer targets (including sheet search history/recent chips and display labels for muted notification categories); doc-tree counters and platform subtitle/kbd/snippet kind/status font sizes raised to 12px with a repo-wide literal font-size gate; production Terser now excludes lv-kit-*.js so artifacts match public byte-for-byte. User Markdown is unchanged and Stage 1 items are deferred by the cut line.
 
@@ -303,4 +311,4 @@ The project enforces strict local-first verification and a comprehensive Release
 - Host compatibility verification across desktop and mobile platforms (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published candidate builds must satisfy all offline gating tests and retain the previous rollback archive before sealing.
 
-> The current version is `v2026.12.30`
+> The current version is `v2026.12.31`

@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.30** ｜ 最近正式版：v2026.12.30（2026-12-20） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.31** ｜ 最近正式版：v2026.12.31（2026-12-20） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.30-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.31-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,7 +25,15 @@
 
 ---
 
-## 本次更新（v2026.12.30 · 2026-12-20）
+## 本次更新（v2026.12.31 · 2026-12-20）
+
+> 承接 `v2026.12.30`（八仓统一 `2026.12.31`）。本版为代码审查清单 P1 快修轮：同步共享 lv-kit KIT-02 快照/DR 无损化（不再误伤普通文本与密钥字段），并收口 SS-02 用户可见硬编码中文（动作画板/文档搜索预览/设置双球说明/快捷动作反馈/文档树速览徽标/外部命令桥保存失败提示等 39 个新键，中英词典对齐）；不改用户 Markdown。
+
+- **KIT-02 无损快照 / DR**：共享 `lv-kit-vault` 快照与灾备导出改为无损序列化，不再做有损脱敏/误改普通文本与字段；雷切私有 vault 适配层同步对齐，并新增回归测试。
+- **SS-02 i18n 收口**：`palette-host`、`doc-search-ui`、`settings-sections`、`quick-actions-host`、`doc-search-host`、`doc-tree-host`、`lifecycle-commands` 7 处用户可见中文改为 i18n 键引用；`zh-CN.json`/`en.json` 各 1479→1518 键，中英键集一致、en 无中文、占位符一致。
+- **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`readiness:snapshot`、`release:check` 与 i18n/契约测试结果见发版记录。
+
+## 上一版更新（v2026.12.30 · 2026-12-20）
 
 > 承接 `v2026.12.29`（八仓统一 `2026.12.30`）。本版为二轮全生态 UI 走查修复轮（topic#147 / topic#149）：雷切移动切换器卡片内容区与工具栏第二行统一收口、速览折叠隐藏多余 chrome；共享 lv-kit B 方案浮层/控件重做并补齐移动与粗指针 44px（含 sheet 搜索历史/最近 chip、设置静音分类展示名）；文档树计数与平台副标题/kbd/片段分类/速览状态字号抬到 12px 并新增全仓字面字号门禁；生产构建 Terser 排除 lv-kit-*.js 使产物与 public 逐字节一致；不改用户 Markdown，阶段 1 项按 cut line 顺延。
 
@@ -318,10 +326,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.30`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.31`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.30`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.31`

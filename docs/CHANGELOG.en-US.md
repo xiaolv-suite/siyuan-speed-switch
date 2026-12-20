@@ -5,6 +5,14 @@
 
 ## Changelog (full history)
 
+### v2026.12.31 (2026-12-20)
+
+> Follows `v2026.12.30` (unified `2026.12.31` across all 8 plugins). This code-review P1 fix round syncs the shared lv-kit KIT-02 lossless snapshot/DR changes and closes SS-02 user-visible hardcoded Chinese with 39 aligned zh/en keys; user Markdown is unchanged.
+
+- **KIT-02 lossless snapshot / DR**: shared `lv-kit-vault` snapshots and DR exports serialize losslessly; the Lv Speed Switch vault adapter is aligned with regression tests.
+- **SS-02 i18n cleanup**: user-visible Chinese in palette-host, doc-search-ui, settings-sections, quick-actions-host, doc-search-host, doc-tree-host and lifecycle-commands now uses i18n keys; both dictionaries grow from 1479 to 1518 keys with identical key sets, no CJK in English and matching placeholders.
+- **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `readiness:snapshot`, `release:check` and i18n/contract tests per release record.
+
 ### v2026.12.30 (2026-12-20)
 
 > Follows `v2026.12.29` (unified `2026.12.30` across all 8 plugins). This second UI walkthrough fix round (topic#147 / topic#149) covers: Lv Speed Switch mobile card meta no longer squeezed by the 180px action column, unified mobile toolbar second-row buttons, and collapsed preview rail hiding redundant chrome; shared lv-kit B overlay/control refresh with 44px mobile and coarse-pointer targets (including sheet search history/recent chips and display labels for muted notification categories); doc-tree counters and platform subtitle/kbd/snippet kind/status font sizes raised to 12px with a repo-wide literal font-size gate; production Terser excludes lv-kit-*.js so artifacts match public byte-for-byte. User Markdown is unchanged and Stage 1 items are deferred by the cut line.
