@@ -450,12 +450,12 @@ export class PaletteHostRuntime {
                         const fn = checkin.openDefaultEntry || checkin.open;
                         try {
                             fn.call(checkin);
-                            showMessage("已打开小驴打卡 ✓", 2000, "info");
+                            showMessage(this.i18n.paletteCheckinOpened || "已打开小驴打卡 ✓", 2000, "info");
                             break;
                         } catch (_) {}
                     }
                     void this.openJournal();
-                    showMessage("未安装小驴打卡插件，已打开今日日记", 3000, "info");
+                    showMessage(this.i18n.paletteCheckinMissingJournal || "未安装小驴打卡插件，已打开今日日记", 3000, "info");
                 }
                 break;
             case "xlc-contacts-interaction":
@@ -466,7 +466,7 @@ export class PaletteHostRuntime {
                         const fn = contacts.openQuickInteraction || contacts.open;
                         try {
                             fn.call(contacts);
-                            showMessage("已打开小驴人脉 👥", 2000, "info");
+                            showMessage(this.i18n.paletteContactsOpened || "已打开小驴人脉 👥", 2000, "info");
                             break;
                         } catch (_) {}
                     }
@@ -478,7 +478,7 @@ export class PaletteHostRuntime {
                         `> - ⚠️ **敏感雷区**: \n` +
                         `> - 📌 **后续跟进**: \n` +
                         `{: custom-type="meeting-brief" custom-person="联系人" }\n`;
-                    copyToClipboardWithNotice(template, "未安装小驴人脉插件，已复制交往记录模板到剪贴板");
+                    copyToClipboardWithNotice(template, this.i18n.paletteContactsMissingTemplate || "未安装小驴人脉插件，已复制交往记录模板到剪贴板");
                 }
                 break;
             case "xlc-cards-review":
@@ -489,7 +489,7 @@ export class PaletteHostRuntime {
                         const fn = cards.openReview || cards.openHub;
                         try {
                             void fn.call(cards);
-                            showMessage("已开启小驴闪卡复习 🎴", 2000, "info");
+                            showMessage(this.i18n.paletteCardsReviewOpened || "已开启小驴闪卡复习 🎴", 2000, "info");
                             break;
                         } catch (_) {}
                     }
@@ -497,11 +497,11 @@ export class PaletteHostRuntime {
                         const globalCommand = (window as any).siyuan?.globalCommand;
                         if (globalCommand?.riffCard) {
                             globalCommand.riffCard();
-                            showMessage("未安装小驴闪卡插件，已唤起思源原生闪卡复习", 3000, "info");
+                            showMessage(this.i18n.paletteCardsMissingNativeReview || "未安装小驴闪卡插件，已唤起思源原生闪卡复习", 3000, "info");
                             break;
                         }
                     } catch (_) {}
-                    showMessage("未安装小驴闪卡插件，可打开闪卡面板制卡复习", 3000, "info");
+                    showMessage(this.i18n.paletteCardsMissingHub || "未安装小驴闪卡插件，可打开闪卡面板制卡复习", 3000, "info");
                 }
                 break;
             case "xlc-home-expiry":
@@ -512,14 +512,14 @@ export class PaletteHostRuntime {
                         const fn = home.openReminders || home.openButler;
                         try {
                             fn.call(home);
-                            showMessage("已打开小驴管家 🏠", 2000, "info");
+                            showMessage(this.i18n.paletteHomeOpened || "已打开小驴管家 🏠", 2000, "info");
                             break;
                         } catch (_) {}
                     }
                     if (typeof this.executeTaskHorizonTodayQuiet === "function") {
                         void this.executeTaskHorizonTodayQuiet(destroySwitcher).then((ok) => {
                             showMessage(
-                                ok ? "未安装小驴管家插件，已为您展示今日任务" : "未安装小驴管家插件，可先在集市安装后开启到期提醒",
+                                ok ? (this.i18n.paletteHomeMissingShownToday || "未安装小驴管家插件，已为您展示今日任务") : (this.i18n.paletteHomeMissingInstallHint || "未安装小驴管家插件，可先在集市安装后开启到期提醒"),
                                 3000,
                                 "info",
                             );
@@ -537,7 +537,7 @@ export class PaletteHostRuntime {
                         const fn = exam.wrongbook || exam.practice;
                         try {
                             fn.call(exam);
-                            showMessage("已进入小驴考试错题攻坚 📝", 2000, "info");
+                            showMessage(this.i18n.paletteExamWrongbookOpened || "已进入小驴考试错题攻坚 📝", 2000, "info");
                             break;
                         } catch (_) {}
                     }
@@ -546,7 +546,7 @@ export class PaletteHostRuntime {
                         `>\n` +
                         `> - [ ] 错题 1 —— 考点: \`核心概念\` | 易错陷阱: \`混淆概念\`\n` +
                         `{: custom-type="exam-wrongbook" }\n`;
-                    copyToClipboardWithNotice(template, "未安装小驴考试插件，已复制错题复盘卡模板到剪贴板");
+                    copyToClipboardWithNotice(template, this.i18n.paletteExamMissingTemplate || "未安装小驴考试插件，已复制错题复盘卡模板到剪贴板");
                 }
                 break;
             case "glean-clip":
@@ -573,7 +573,7 @@ export class PaletteHostRuntime {
                         if (nbId && rootId) {
                             void showDocTreeNativeMenu({ notebookId: nbId, docId: rootId });
                         } else {
-                            showMessage("未检测到有效的文档笔记本关联", 2000, "info");
+                            showMessage(this.i18n.paletteNoNotebookDoc || "未检测到有效的文档笔记本关联", 2000, "info");
                         }
                     })();
                 }

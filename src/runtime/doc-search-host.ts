@@ -627,7 +627,7 @@ export class DocSearchHostRuntime {
                     commonGroup.className = "sw__command-group sw__command-group--common";
                     const commonHeading = document.createElement("div");
                     commonHeading.className = "sw__window-label";
-                    commonHeading.textContent = `小驴常用 · ${Math.min(5, res.data.length)}`;
+                    commonHeading.textContent = `${this.i18n.commonCommandGroupName || "小驴常用"} · ${Math.min(5, res.data.length)}`;
                     const commonList = document.createElement("div");
                     commonList.className = "sw__command-group-list";
                     res.data.slice(0, 5).forEach((snippet: any) => {

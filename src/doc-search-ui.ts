@@ -2390,7 +2390,7 @@ const docPreviewRenderSkeleton = function(this: DocSearchUiHost, pane: HTMLEleme
         titleEl.textContent = this.i18n.docSearchPreviewLoading || "加载大纲与正文...";
         const hintEl = document.createElement("span");
         hintEl.className = "sw__doc-status-hint";
-        hintEl.textContent = "即时流式加载预览中";
+        hintEl.textContent = this.i18n.docSearchPreviewStreaming || "即时流式加载预览中";
         copy.append(titleEl, hintEl);
         status.appendChild(copy);
         const skeleton = document.createElement("div");
@@ -2736,7 +2736,7 @@ const docPreviewRenderContent = function(this: DocSearchUiHost, pane: HTMLElemen
             const emptyCard = document.createElement("div");
             emptyCard.className = "sw__doc-preview-empty-card";
             emptyCard.innerHTML = `<div class="sw__doc-preview-empty-text">${failed ? this.i18n.docSearchPreviewFailed : (this.i18n.docSearchPreviewNoContent || "该文档暂无长文本或子级大纲")}</div>`
-                + `<div class="sw__doc-preview-empty-sub">可通过下方快捷按钮复制引用或超链接</div>`;
+                + `<div class="sw__doc-preview-empty-sub">${this.i18n.docSearchPreviewEmptyHint || "可通过下方快捷按钮复制引用或超链接"}</div>`;
             body.appendChild(emptyCard);
         } else if (snapshot.items.length > 0) {
             const section = document.createElement("section");
@@ -2856,13 +2856,13 @@ const docPreviewRenderContent = function(this: DocSearchUiHost, pane: HTMLElemen
         metaSection.className = "sw__doc-preview-section sw__doc-preview-meta";
         const metaTitle = document.createElement("h4");
         metaTitle.className = "sw__doc-preview-section-title";
-        metaTitle.textContent = "文档概览与快捷操作";
+        metaTitle.textContent = this.i18n.docSearchPreviewMetaTitle || "文档概览与快捷操作";
         const metaGrid = document.createElement("div");
         metaGrid.className = "sw__doc-preview-meta-grid";
         const wordCount = (docPayload?.data?.content || "").replace(/<[^>]+>/g, "").trim().length;
         const blockCount = rows.length;
-        metaGrid.innerHTML = `<span class="sw__doc-preview-meta-pill">字数约 ${wordCount}</span>`
-            + `<span class="sw__doc-preview-meta-pill">块数 ${blockCount}</span>`;
+        metaGrid.innerHTML = `<span class="sw__doc-preview-meta-pill">${(this.i18n.docSearchPreviewWordCount || "字数约 {n}").replace("{n}", String(wordCount))}</span>`
+            + `<span class="sw__doc-preview-meta-pill">${(this.i18n.docSearchPreviewBlockCount || "块数 {n}").replace("{n}", String(blockCount))}</span>`;
 
         const actionsDiv = document.createElement("div");
         actionsDiv.className = "sw__doc-preview-actions";
@@ -2890,13 +2890,13 @@ const docPreviewRenderContent = function(this: DocSearchUiHost, pane: HTMLElemen
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
         copyBtn.className = "sw__doc-preview-act-btn";
-        copyBtn.textContent = "复制块引用";
-        copyBtn.addEventListener("click", (): void => copyToClip(`((${currentRootId} "${escapeBlockRefAnchor(title) || currentRootId}"))`, "已复制块引用代码"));
+        copyBtn.textContent = this.i18n.docSearchCopyBlockRef || "复制块引用";
+        copyBtn.addEventListener("click", (): void => copyToClip(`((${currentRootId} "${escapeBlockRefAnchor(title) || currentRootId}"))`, this.i18n.docSearchCopyBlockRefDone || "已复制块引用代码"));
         const copyLinkBtn = document.createElement("button");
         copyLinkBtn.type = "button";
         copyLinkBtn.className = "sw__doc-preview-act-btn";
-        copyLinkBtn.textContent = "复制超链接";
-        copyLinkBtn.addEventListener("click", (): void => copyToClip(`siyuan://blocks/${currentRootId}`, "已复制思源协议超链接"));
+        copyLinkBtn.textContent = this.i18n.docSearchCopyLink || "复制超链接";
+        copyLinkBtn.addEventListener("click", (): void => copyToClip(`siyuan://blocks/${currentRootId}`, this.i18n.docSearchCopyLinkDone || "已复制思源协议超链接"));
         actionsDiv.append(copyBtn, copyLinkBtn);
         metaSection.append(metaTitle, metaGrid, actionsDiv);
         body.appendChild(metaSection);
@@ -3325,7 +3325,7 @@ export function buildDocResultItem(this: DocSearchUiHost, doc: IDocSearchResult,
             if (nbId) {
                 void showDocTreeNativeMenu({notebookId: nbId, docId: id, position});
             } else {
-                showMessage("未检测到有效的文档笔记本关联", 2000, "info");
+                showMessage(this.i18n.docSearchNoValidNotebookDoc || "未检测到有效的文档笔记本关联", 2000, "info");
             }
         };
         const writeBlockLinkClipboard = (targetEl: HTMLElement, textToCopy: string): void => {
@@ -3422,7 +3422,7 @@ export function buildDocResultItem(this: DocSearchUiHost, doc: IDocSearchResult,
             item.title = (item.title ? item.title + " · " : "") + this.i18n.docSearchSplitHint
                 + " · " + this.i18n.docSearchPreviewHint
                 + " · " + (this.i18n.actionPaletteCopyBlockLink || "复制块超链接") + " (Alt+C)"
-                + " · ⇧右键 原生菜单"
+                + " · " + (this.i18n.docSearchNativeMenuHint || "⇧右键 原生菜单")
                 + " · ⌘K " + (this.i18n.actionPaletteTitle || "动作画板");
             item.addEventListener("contextmenu", (event) => {
                 event.preventDefault();
@@ -3537,7 +3537,7 @@ export function activateDocResultItem(this: DocSearchUiHost, item: HTMLElement |
             }
             return;
         }
-        showMessage(item.getAttribute("aria-label") || item.title || "已选择符号指引");
+        showMessage(item.getAttribute("aria-label") || item.title || this.i18n.symbolGuideSelected || "已选择符号指引");
         return;
     }
     const query = String(options.query || "");

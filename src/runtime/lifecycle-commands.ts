@@ -1109,7 +1109,7 @@ export class LifecycleCommandsRuntime {
                 this.externalCommandPolicy = next;
                 this.mountExternalCommands();
                 dialog.destroy();
-            } catch { showMessage("外部命令桥设置保存失败 / Save failed", 4000, "error"); }
+            } catch { const i18n: any = this.i18n; showMessage((i18n && i18n.externalPolicySaveFailed) || "外部命令桥设置保存失败", 4000, "error"); }
         };
     }
 

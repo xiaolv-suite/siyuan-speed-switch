@@ -567,12 +567,12 @@ function selectRow(host: ISpeedSwitchHost, state: DocTreeState, key: string): vo
     state.selectedKey = key;
     state.previewKey = key;
     state.statusText = "";
-    markSelection(state, key);
+    markSelection(host, state, key);
     focusRow(state, key);
     previewNode(host, state, node);
 }
 
-function markSelection(state: DocTreeState, key: string): void {
+function markSelection(host: ISpeedSwitchHost, state: DocTreeState, key: string): void {
     if (!state.listEl) return;
     state.listEl.querySelectorAll<HTMLElement>(".sw__doc-tree-row").forEach((row) => {
         const selected = row.dataset.key === key;
@@ -586,7 +586,7 @@ function markSelection(state: DocTreeState, key: string): void {
         if (selected) {
             const badge = document.createElement("span");
             badge.className = "sw__doc-tree-badge";
-            badge.textContent = "速览";
+            badge.textContent = host.i18n?.docTreePreviewing || "速览";
             meta.appendChild(badge);
         }
     });

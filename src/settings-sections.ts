@@ -2161,19 +2161,19 @@ export function buildSettingsFloatingBall(this: SettingsSectionsHost, s: ISwSett
     dualBallHead.className = "fn__flex-1";
     const dualBallTitle = makeSettingEl("div");
     dualBallTitle.className = "b3-label__text";
-    dualBallTitle.textContent = "🐴 小驴全家桶 · 手机端双球分工与入口模式";
+    dualBallTitle.textContent = this.i18n.dualBallSectionTitle || "🐴 小驴全家桶 · 手机端双球分工与入口模式";
     const dualBallDesc = makeSettingEl("div");
     dualBallDesc.className = "b3-label__tips";
-    dualBallDesc.innerHTML = "雷切<strong>动作悬浮球</strong>负责面板切换、快捷记录与选区生态动作；小驴<strong>罗盘悬浮球</strong>负责全家桶插件极速弹射、全生态穿透检索与跨插件协同。<br><span style=\"color: var(--sw-color-accent); font-weight: 500;\">罗盘球管全家桶直达，动作球管快捷操作，可在罗盘设置中改为单球模式</span>";
+    dualBallDesc.innerHTML = this.i18n.dualBallSectionDesc || "雷切<strong>动作悬浮球</strong>负责面板切换、快捷记录与选区生态动作；小驴<strong>罗盘悬浮球</strong>负责全家桶插件极速弹射、全生态穿透检索与跨插件协同。<br><span style=\"color: var(--sw-color-accent); font-weight: 500;\">罗盘球管全家桶直达，动作球管快捷操作，可在罗盘设置中改为单球模式</span>";
     dualBallHead.append(dualBallTitle, dualBallDesc);
 
     const modeSelect = makeSettingEl("select") as HTMLSelectElement;
     modeSelect.className = "b3-select fn__flex-center";
     modeSelect.append(
-        new Option("双球并行 (顶栏按钮 + 罗盘球，默认)", "both"),
-        new Option("仅罗盘悬浮球 (收纳顶栏)", "ball"),
-        new Option("仅罗盘顶栏按钮 (避免双球重叠)", "topbar"),
-        new Option("单机模式 (不显示罗盘球与顶栏)", "none"),
+        new Option(this.i18n.dualBallModeBoth || "双球并行 (顶栏按钮 + 罗盘球，默认)", "both"),
+        new Option(this.i18n.dualBallModeBall || "仅罗盘悬浮球 (收纳顶栏)", "ball"),
+        new Option(this.i18n.dualBallModeTopbar || "仅罗盘顶栏按钮 (避免双球重叠)", "topbar"),
+        new Option(this.i18n.dualBallModeNone || "单机模式 (不显示罗盘球与顶栏)", "none"),
     );
     try {
         modeSelect.value = lvLaunchpad.getMobileEntryMode();
