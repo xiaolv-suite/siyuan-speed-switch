@@ -3,7 +3,7 @@ import {Dialog, getFrontend, getActiveTab, openTab, fetchSyncPost} from "siyuan"
 import {type DisposerRegistry} from "../core/disposer/disposer-registry";
 import {runPluginCommand} from "../api/plugin-command";
 import {createExternalCommandReceiver, mountExternalCommandTransport, publishExternalReceipt, isExternalNavigationCommand, type ExternalCommandPolicy} from "../api/external-command-receiver";
-import {lvNotify, lvBackup, lvSnapshotVault, lvLaunchpad, lvOmnisearch, lvTicker, ensureXiaolvDiaryZone, buildXiaolvLifeLogAttrs, sanitizeFileNameSegment} from "../libs/lv-notice-kit";
+import {installLvNoticeRuntime, lvNotify, lvBackup, lvSnapshotVault, lvLaunchpad, lvOmnisearch, lvTicker, ensureXiaolvDiaryZone, buildXiaolvLifeLogAttrs, sanitizeFileNameSegment} from "../libs/lv-notice-kit";
 import {installLvAiGateRuntime} from "../libs/lv-ai-gate";
 import {installLvAiRouterRuntime} from "../libs/lv-ai-router";
 import {installLvUiPrefsRuntime} from "../libs/lv-ui-prefs";
@@ -85,6 +85,7 @@ export class LifecycleCommandsRuntime {
         this.disposer.registerFn(installLvAiGateRuntime("siyuan-speed-switch"));
         this.disposer.registerFn(installLvAiRouterRuntime("siyuan-speed-switch"));
         this.disposer.registerFn(installLvUiPrefsRuntime("siyuan-speed-switch"));
+        this.disposer.registerFn(installLvNoticeRuntime("siyuan-speed-switch"));
         this.bridgeCallerProofSession?.dispose();
         this.bridgeCallerProofSession = createBridgeCallerProofSession(this, { source: "raikiri" });
         this.bridgeCallerProofSession.ensureBound();
