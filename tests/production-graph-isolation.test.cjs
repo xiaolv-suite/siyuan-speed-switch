@@ -211,6 +211,7 @@ test('production graph size stays within the audited budget envelope', (t) => {
     // （core/storage/durable-json-io.ts、core/storage/storage-migration.ts、surfaces/types.ts）。
     // 实测 154→143；按"先做减法"口径把观测上限从 154 收紧到 145（保留 1 个模块余量，
     // 下一个功能仍须一进一出，禁止只调大这个数字）。
+    // 2026-12-20 经批准 145→146：KIT-07/08 阶段1 新增共享 src/libs/lv-secret-host.ts 静态入图。
     t.diagnostic(`production import graph modules: ${graph.size}`);
-    assert.ok(graph.size <= 145, `production graph grew to ${graph.size} modules; audited ceiling is 145`);
+    assert.ok(graph.size <= 146, `production graph grew to ${graph.size} modules; audited ceiling is 146`);
 });
