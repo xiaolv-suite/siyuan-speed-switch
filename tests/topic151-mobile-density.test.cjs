@@ -27,6 +27,10 @@ test("topic#151 雷切：手机覆盖块在 @use 之后且保留旧契约原文"
     const lastUse = scss.lastIndexOf("@use ");
     assert.ok(lastUse < start, "覆盖块必须位于全部 @use 之后");
     const block = scss.slice(start);
+    const base = block.slice(0, block.indexOf("@media"));
+    assert.match(base, /\.sw-settings \.sw-document-set-guide > summary \{[\s\S]*?list-style: none;[\s\S]*?font-weight: 700;/);
+    assert.match(base, /summary::-webkit-details-marker \{ display: none; \}/);
+    assert.match(base, /summary::marker \{ content: ""; display: none; \}/);
     assert.match(block, /@media \(max-width: 560px\)/);
     assert.match(block, /\.sw-settings \.sw-settings__tab::after \{[\s\S]*?inset: -8px 0;/);
     assert.match(block, /\.sw-settings__statusbar \{[\s\S]*?min-height: 44px;[\s\S]*?height: 44px;/);

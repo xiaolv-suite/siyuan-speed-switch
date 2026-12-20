@@ -28,6 +28,15 @@
 
 /* ===== topic#151 移动端空间与密度 v1（雷切）=====
    仅手机断点生效：桌面 1440 设置侧栏/表单横排/说明展开保持原样；原 _02/_01/_04/_11/_12 声明原文保留供旧测试匹配。 */
+/* 桌面 1440：隐藏 details 原生 ▼ 标记并对齐原 strong 标题字重；自定义 ▾ 仅 ≤560 手机断点显示。 */
+.sw-settings .sw-document-set-guide > summary {
+    display: block;
+    list-style: none;
+    font-weight: 700;
+}
+.sw-settings .sw-document-set-guide > summary::-webkit-details-marker { display: none; }
+.sw-settings .sw-document-set-guide > summary::marker { content: ""; display: none; }
+
 @media (max-width: 560px) {
     /* 标签页：保持横滚；视觉 34 + 纵向透明外扩 6px = 46 热区（容器 46 吸收，避免被 overflow-y 裁切） */
     .sw-settings .sw-settings__tabs {
