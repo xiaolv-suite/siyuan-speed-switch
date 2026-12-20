@@ -11,7 +11,7 @@ import {disposeSearchSession} from "../search-session";
 import {docPreviewClearCache} from "../doc-search-ui";
 import {resolveSearchNotebookId} from "../search-model";
 import {mountRaikiriBridge} from "../api/external-bridge";
-import {getBridgeSafely, bindTrustedBridgeCaller, unbindTrustedBridgeCaller} from "../api/ecosystem-bridge-kit";
+import {getBridgeSafely, createBridgeCallerProofSession, type BridgeCallerProofSession} from "../api/ecosystem-bridge-kit";
 import {FloatingBallPosition} from "../floating-ball-ui";
 import {AGENT_CAPABILITY_SPECS, flipTaskMarkdown, sanitizeJournalAppend, normalizeAgentDocumentId, normalizeAgentDocumentIds, normalizeAgentNotebookId, registerAgentActionCapability} from "../agent-capabilities";
 import {buildAgentReadOnlyAuditSnapshot, createAgentReadOnlyAuditHistory} from "../agent-readonly-audit";
@@ -29,6 +29,8 @@ declare let __webpack_public_path__: string;
 
 export interface LifecycleCommandsRuntime extends Omit<ISpeedSwitchHost, "clampTaskWritePayload" | "exposePublicApi" | "registerDesktopDock" | "registerMobileEntries" | "bindGlobalEvents" | "bindEcosystemEventSubscriptions" | "unbindEcosystemEventSubscriptions" | "setSyncPresentation" | "clearSyncWatchdog" | "armSyncWatchdog" | "setupBreadcrumbEntry" | "teardownBreadcrumbEntry" | "registerSwitcherRefresh" | "refreshOpenSwitchers" | "scheduleOpenSwitchersRefresh" | "scheduleAnimationFrame" | "configureExternalCommands" | "mountExternalCommands"> {}
 export class LifecycleCommandsRuntime {
+    private bridgeCallerProofSession?: BridgeCallerProofSession;
+
     private clampTaskWritePayload(markdown: string): string {
         return String(markdown).replace(/\u0000/g, "");
     }
@@ -76,7 +78,13 @@ export class LifecycleCommandsRuntime {
         }
         this.isUnloading = false;
         this.lifecycleGeneration += 1;
-        try { bindTrustedBridgeCaller(this); } catch { /* ignore in headless test */ }
+        this.bridgeCallerProofSession?.dispose();
+        this.bridgeCallerProofSession = createBridgeCallerProofSession(this, { source: "raikiri" });
+        this.bridgeCallerProofSession.ensureBound();
+        this.disposer.registerFn(() => {
+            this.bridgeCallerProofSession?.dispose();
+            this.bridgeCallerProofSession = undefined;
+        });
         // 允许同一插件实例在宿主热重载后重新开始一段独立的审计历史。
         if (this.agentReadOnlyAuditHistory.status().disposed) {
             this.agentReadOnlyAuditHistory = createAgentReadOnlyAuditHistory(8);
