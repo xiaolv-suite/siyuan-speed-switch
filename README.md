@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.32** ｜ 最近正式版：v2026.12.32（2026-12-20） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.33** ｜ 最近正式版：v2026.12.33（2026-12-20） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.32-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.33-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,7 +25,15 @@
 
 ---
 
-## 本次更新（v2026.12.32 · 2026-12-20）
+## 本次更新（v2026.12.33 · 2026-12-20）
+
+> 承接 `v2026.12.32`（八仓统一 `2026.12.33`）。本版为移动端空间与密度规范 v1 第一批（小驴雷切）：设置页标签栏 57→46px、状态行 52→44px、内容起点 226→201px、文档集表单 200→96px（保存/导出/导入三键同行）、文档集说明 418→46px 手机默认折叠（原生 details/summary，桌面仍展开，`open = innerWidth > 560`）；桌面隐藏原生 ▼ 标记并对齐标题字重；桌面 1440×900 零回归，深色/320×568/字体 130% 已回归；不改用户 Markdown。
+
+- **移动端密度 v1（设置页）**：标签栏 46px 单行横滚（标签视觉 34 + 透明外扩 46 热区）；状态行 44px 单行（保存回执 + 撤销 44 真实热区）；搜索行 61→55px；文档集说明改 `<details>`/`<summary>` 手机默认折叠、展开保留全部原文与 Essentials；文档集表单 input 全宽 44 + 三按钮同行 44；Essentials 卡收紧。
+- **桌面 1440 回归**：`summary` 基础规则隐藏原生 marker（`list-style:none`/`::-webkit-details-marker`/`::marker`）并对齐原 `strong` 字重 700，自定义 ▾ 仅 ≤560 显示；桌面侧栏标签、表单横排与说明展开保持原样。
+- **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`readiness:snapshot`、`release:check`、全量 `pnpm test` 与契约测试结果见发版记录。
+
+## 上一版更新（v2026.12.32 · 2026-12-20）
 
 > 承接 `v2026.12.31`（八仓统一 `2026.12.32`）。本版为 KIT P1 批次与补充小批（KIT-09/10/11/04/05）：统一 secret-host 单写入口与 gate 默认拒绝、顶栏收敛精确 8 插件白名单与恢复、bridge 循环/重入防护、AI 路由策略拒绝降级与 source 感知、显式 install 生命周期与全局别名可恢复、notice 监听随 owner 启停、流式 reader 释放、snackbar 先投递后隐藏、外部弹窗收拢默认关闭/只隐藏不代点；不改用户 Markdown。
 
@@ -335,10 +343,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.32`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.33`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.32`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.33`

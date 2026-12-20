@@ -5,6 +5,14 @@
 
 ## Changelog (full history)
 
+### v2026.12.33 (2026-12-20)
+
+> Follows `v2026.12.32` (unified `2026.12.33` across all 8 plugins). This release ships the first batch of Mobile Space & Density Spec v1 for Lv Speed Switch: settings tabs 57→46px, status row 52→44px, content start 226→201, document-set form 200→96px with three buttons on one row, and guide 418→46px collapsed by default on phones (still expanded on desktop, `open = innerWidth > 560`); includes `4ed1490` hiding the native desktop details marker and aligning the title weight. User Markdown is unchanged.
+
+- **Mobile density v1 (settings)**: 46px single-row scrollable tabs (34px visual tabs with transparent 46px hit areas); 44px single-line status bar with a real 44px undo target; search 61→55px; document-set guide uses native details/summary collapsed on phones while preserving all content and Essentials when expanded; document-set form uses a full-width 44px input plus three 44px buttons in one row.
+- **Desktop 1440 parity**: base rules hide summary native markers (list-style / ::-webkit-details-marker / ::marker) and match the former strong weight 700; the custom ▾ only shows at ≤560px; desktop sidebar, horizontal form and expanded guide are unchanged.
+- **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+
 ### v2026.12.32 (2026-12-20)
 
 > Follows `v2026.12.31` (unified `2026.12.32` across all 8 plugins). This KIT P1 + follow-up batch (KIT-09/10/11/04/05) ships the unified secret-host single write path and default-deny gate, exact 8-plugin topbar allowlist and recovery, bridge cycle/re-entrancy guards, AI router policy-rejection fallback and source-aware configuration, explicit install lifecycles, notice listeners tied to owner lifecycle, streaming reader release, post-receipt snackbar delivery, and external popup collection that defaults to closed and only hides compressed blocks. User Markdown is unchanged.

@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.32-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.33-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.32 (2026-12-20)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.33 (2026-12-20)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -28,7 +28,15 @@ When working with dozens of opened tabs and multiple projects in SiYuan Note, he
 
 ---
 
-## What's New In v2026.12.32 (2026-12-20)
+## What's New In v2026.12.33 (2026-12-20)
+
+> Follows `v2026.12.32` (unified `2026.12.33` across all 8 plugins). This release ships the first batch of Mobile Space & Density Spec v1 for Lv Speed Switch: the settings tab strip shrinks 57→46px, the status row 52→44px, content starts at y=201 (was 226), the document-set form 200→96px with save/export/import on one row, and the document-set guide collapses 418→46px by default on phones via native details/summary while staying expanded on desktop (`open = innerWidth > 560`). The native ▼ marker is hidden on desktop and the title weight matches the former strong heading. Desktop 1440×900 has zero regression; dark, 320×568 and 130% font were re-checked. User Markdown is unchanged.
+
+- **Mobile density v1 (settings)**: 46px single-row scrollable tabs (34px visual tabs with transparent 46px hit areas); 44px single-line status bar with a real 44px undo target; search row 61→55px; document-set guide uses `<details>`/`<summary>` collapsed by default on phones and preserves all original content plus Essentials when expanded; document-set form uses a full-width 44px input plus three 44px buttons in one row; Essentials card tightened.
+- **Desktop 1440 parity**: base summary rules hide native markers (`list-style:none`/`::-webkit-details-marker`/`::marker`) and match the former `strong` weight 700; the custom ▾ only appears at ≤560px; desktop sidebar tabs, horizontal form and expanded guide are unchanged.
+- **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+
+## Previous Release · v2026.12.32 (2026-12-20)
 
 > Follows `v2026.12.31` (unified `2026.12.32` across all 8 plugins). This KIT P1 + follow-up batch (KIT-09/10/11/04/05) ships the unified secret-host single write path and default-deny gate, exact 8-plugin topbar allowlist and close/last-owner recovery, bridge cycle/re-entrancy guards, AI router policy-rejection fallback and source-aware configuration, explicit install lifecycles with restorable global aliases, notice listeners tied to owner lifecycle, streaming reader release, post-receipt snackbar delivery, and external popup collection that defaults to closed and only hides compressed blocks. User Markdown is unchanged.
 
@@ -320,4 +328,4 @@ The project enforces strict local-first verification and a comprehensive Release
 - Host compatibility verification across desktop and mobile platforms (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published candidate builds must satisfy all offline gating tests and retain the previous rollback archive before sealing.
 
-> The current version is `v2026.12.32`
+> The current version is `v2026.12.33`
