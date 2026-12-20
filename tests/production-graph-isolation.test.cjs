@@ -212,6 +212,7 @@ test('production graph size stays within the audited budget envelope', (t) => {
     // 实测 154→143；按"先做减法"口径把观测上限从 154 收紧到 145（保留 1 个模块余量，
     // 下一个功能仍须一进一出，禁止只调大这个数字）。
     // 2026-12-20 经批准 145→146：KIT-07/08 阶段1 新增共享 src/libs/lv-secret-host.ts 静态入图。
+    // 2026-12-20 经孙堃批准 146→148：KIT-10 显式 install 在 src/runtime/lifecycle-commands.ts 新增静态引入 src/libs/lv-ai-gate.ts、src/libs/lv-ai-router.ts 两个共享模块，无自建新模块。
     t.diagnostic(`production import graph modules: ${graph.size}`);
-    assert.ok(graph.size <= 146, `production graph grew to ${graph.size} modules; audited ceiling is 146`);
+    assert.ok(graph.size <= 148, `production graph grew to ${graph.size} modules; audited ceiling is 148`);
 });
