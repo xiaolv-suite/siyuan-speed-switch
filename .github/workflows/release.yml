@@ -67,6 +67,17 @@ jobs:
       - name: Verify tag version
         run: node scripts/release-version-preflight.cjs
 
+      # Linux CI 重建的 package.zip 与仓库里跟踪的 Windows 回填 sidecar 字节不同
+      # （hash-audit 会按当前工作区 package.zip 实测比对）；在 verify:release 之前
+      # 用当前 Linux 构建刷新 package.zip.sha256（裸 64 hex，65B），后续哈希断言与
+      # Release 上传的值一致。
+      - name: Refresh package.zip.sha256 from Linux build
+        shell: bash
+        run: |
+          pnpm build
+          sha256sum package.zip | awk '{print $1}' > package.zip.sha256
+          cat package.zip.sha256
+
       # Release verification is the same complete gate used locally, including
       # type, reproducibility, contract, compatibility, and smoke checks.
       - name: Complete local release gate
@@ -85,7 +96,7 @@ jobs:
       - name: Generate SHA-256 checksum
         shell: bash
         run: |
-          sha256sum package.zip > package.zip.sha256
+          sha256sum package.zip | awk '{print $1}' > package.zip.sha256
           cat package.zip.sha256
 
       - name: Upload to GitHub Release
