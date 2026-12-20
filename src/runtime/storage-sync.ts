@@ -14,21 +14,18 @@ import {buildConfigPack, normalizeConfigPackImport} from "../config-pack-model";
 import {SAVE_DEBOUNCE_MS, MESSAGE_DEFAULT_MS, THUMB_CACHE_MAX, THUMB_HTML_MAX, THUMB_CACHE_MAX_MOBILE, THUMB_HTML_MAX_MOBILE, HISTORY_MAX, FAVORITES_MAX, PINNED_MAX, FAVORITE_GROUPS_MAX, HISTORY_KEY, CLOSED_HISTORY_KEY, PINNED_KEY, FAV_KEY, FAV_GROUPS_KEY, FAV_COLLAPSED_KEY, SETTINGS_KEY, THUMB_CACHE_KEY, RELATED_SWR_KEY, SNIPPET_GROUPS_KEY, SNIPPET_RECYCLE_KEY, QUICK_ACTIONS_KEY, QUICK_ACTIONS_DEFAULTS_KEY, HOME_STATE_KEY, DOCUMENT_SETS_KEY, QUICK_ACTIONS_MAX, PERSISTENT_KEYS, PERSISTENT_TIER1_KEYS, PERSISTENT_TIER2_KEYS, SCHEMA_VERSION_KEY} from "../constants";
 
 const VAULT_CORE_KEYS = new Set([FAV_KEY, FAV_GROUPS_KEY, FAV_COLLAPSED_KEY, PINNED_KEY, QUICK_ACTIONS_KEY, DOCUMENT_SETS_KEY, HOME_STATE_KEY, SETTINGS_KEY, SNIPPET_GROUPS_KEY, SNIPPET_RECYCLE_KEY]);
-const VAULT_SECRET_KEY_RE = /^(?:api[-_]?key|fallback[-_]?key|access[-_]?token|refresh[-_]?token|auth[-_]?token|bearer[-_]?token|gist[-_]?token|bot[-_]?token|client[-_]?secret|app[-_]?secret|secret[-_]?key|private[-_]?key|password|passwd|credential|ai[-_]?key|tmdb[-_]?key|backup[-_]?key|webhook[-_]?url|bark[-_]?url|token|secret|x[-_]?auth[-_]?token)$/i;
-const VAULT_SECRET_VALUE_RE = /^(?:sk-[A-Za-z0-9_-]{8,}|ghp_[A-Za-z0-9]{10,}|Bearer\s+[A-Za-z0-9._-]{6,}|xox[baprs]-[A-Za-z0-9-]{8,})$/i;
 
+/**
+ * KIT-02：保留旧函数名兼容（storage-key-audit 白名单与迁移调用），改为递归无损副本。
+ * 不再按字段名/文本模式剥离普通字段或密钥文本；Gist Token 仍由显式安全槽逻辑单独处理。
+ */
 function stripVaultSecrets(value: unknown): any {
     if (value == null) return value;
-    if (typeof value === "string") return VAULT_SECRET_VALUE_RE.test(value.trim()) ? "" : value;
     if (Array.isArray(value)) return value.map((item) => stripVaultSecrets(item));
     if (typeof value === "object") {
         const out: Record<string, unknown> = {};
         for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-            if (VAULT_SECRET_KEY_RE.test(k) && typeof v !== "number" && typeof v !== "boolean") {
-                out[k] = "";
-            } else {
-                out[k] = stripVaultSecrets(v);
-            }
+            out[k] = stripVaultSecrets(v);
         }
         return out;
     }

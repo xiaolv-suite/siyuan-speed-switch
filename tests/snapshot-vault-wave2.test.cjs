@@ -81,7 +81,7 @@ function createRuntimeHost(StorageSyncRuntime, initialData = {}) {
     return {host, saved};
 }
 
-test("Wave2: lvSnapshotVault 注册、全量导出、零 Token/Secret 泄漏与空库计数 0", async (t) => {
+test("Wave2: lvSnapshotVault 注册、全量无损导出、显式 Gist 槽保护与空库计数 0", async (t) => {
     withSiyuanStub(t);
     const {lvSnapshotVault} = require("../src/libs/lv-notice-kit.ts");
     const {StorageSyncRuntime} = require("../src/runtime/storage-sync.ts");
@@ -102,7 +102,7 @@ test("Wave2: lvSnapshotVault 注册、全量导出、零 Token/Secret 泄漏与�
     assert.equal(emptyAdapter.countRecords(emptySnap), 0);
     assert.equal(emptyAdapter.countRecords({}), 0);
 
-    // 2. 含多类数据与敏感凭据时，完整导出非密工作上下文并严格剔除全部 Token / Secret
+    // 2. 含多类数据与显式 Gist 凭据时，完整导出工作上下文（KIT-02 无损；仅显式 Gist 槽置空）
     const {host, saved} = createRuntimeHost(StorageSyncRuntime, {
         sw_schema_version: 1,
         sw_favorites: [
@@ -185,18 +185,26 @@ test("Wave2: lvSnapshotVault 注册、全量导出、零 Token/Secret 泄漏与�
     // 精确计数：2 收藏 + 1 快捷 + 1 文档集 + 3 主页组件 = 7
     assert.equal(adapter.countRecords(snap), 7);
 
-    // 严禁任何 Secret / Token 泄漏
-    for (const leaked of [
+    // KIT-02：显式 Gist 槽仍不导出；homeState/settings 普通字段与文本改为无损保留
+    assert.equal(snap.settings.snippetGist.token, "", "显式 Gist Token 槽仍置空");
+    assert.equal(serialized.includes("ghp_gistSecretToken12345"), false, "显式 Gist Token 不得进入快照");
+    assert.equal(snap.settings.aiKey, "sk-settingsSecret999999", "settings 普通 aiKey 字段无损保留");
+    assert.equal(snap.homeState.instances[0].config.token, "mf_secret_token", "homeState 普通配置文本无损保留");
+    assert.equal(snap.homeState.instances[0].config["X-Auth-Token"], "x_auth_secret_123");
+    assert.equal(snap.homeState.instances[1].config.token, "ghp_1234567890abcdef");
+    assert.equal(snap.homeState.instances[2].config.tmdbKey, "tmdb_key_999");
+    assert.equal(snap.homeState.instances[2].config.apiKey, "sk-1234567890abcdef");
+    assert.equal(snap.homeState.instances[2].config.aiKey, "sk-ai99999999");
+    for (const preserved of [
         "mf_secret_token",
         "x_auth_secret_123",
         "ghp_1234567890abcdef",
         "tmdb_key_999",
         "sk-1234567890abcdef",
         "sk-ai99999999",
-        "ghp_gistSecretToken12345",
         "sk-settingsSecret999999",
     ]) {
-        assert.equal(serialized.includes(leaked), false, `snapshot must not leak secret: ${leaked}`);
+        assert.ok(serialized.includes(preserved), `KIT-02 snapshot must preserve ordinary text/field: ${preserved}`);
     }
 
     // 3. previewDiff 可读摘要

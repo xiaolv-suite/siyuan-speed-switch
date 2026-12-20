@@ -31,7 +31,7 @@ function withSiyuanStub(t) {
 // ---------------------------------------------------------------------------
 // P1-1: dumpData() / restoreData() 脱敏敏感字段并保留本地密钥
 // ---------------------------------------------------------------------------
-test("P1-1: dumpData 脱敏敏感字段且不污染内存", async () => {
+test("P1-1: dumpData 保留 homeState 普通字段/密钥文本且显式 Gist 槽置空、不污染内存", async () => {
     const {StorageSyncRuntime} = require("../src/runtime/storage-sync.ts");
     const host = Object.assign(Object.create(StorageSyncRuntime.prototype), {
         ensureTier2Loaded: async () => {},
@@ -45,8 +45,8 @@ test("P1-1: dumpData 脱敏敏感字段且不污染内存", async () => {
         },
     });
     const dumped = await host.dumpData();
-    assert.equal(dumped.settings.snippetGist.token, "");
-    assert.equal(dumped.homeState.instances[0].config.token, "");
+    assert.equal(dumped.settings.snippetGist.token, "", "显式 Gist 槽仍置空");
+    assert.equal(dumped.homeState.instances[0].config.token, "mf_secret_token_123", "KIT-02 homeState 普通字段无损保留");
     assert.equal(host.data.sw_home_state.instances[0].config.token, "mf_secret_token_123");
 });
 
