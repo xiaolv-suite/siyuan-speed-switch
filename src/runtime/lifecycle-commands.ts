@@ -4,6 +4,9 @@ import {type DisposerRegistry} from "../core/disposer/disposer-registry";
 import {runPluginCommand} from "../api/plugin-command";
 import {createExternalCommandReceiver, mountExternalCommandTransport, publishExternalReceipt, isExternalNavigationCommand, type ExternalCommandPolicy} from "../api/external-command-receiver";
 import {lvNotify, lvBackup, lvSnapshotVault, lvLaunchpad, lvOmnisearch, lvTicker, ensureXiaolvDiaryZone, buildXiaolvLifeLogAttrs, sanitizeFileNameSegment} from "../libs/lv-notice-kit";
+import {installLvAiGateRuntime} from "../libs/lv-ai-gate";
+import {installLvAiRouterRuntime} from "../libs/lv-ai-router";
+import {installLvUiPrefsRuntime} from "../libs/lv-ui-prefs";
 import {attachXiaolvLifeLogIal} from "../journal-actions";
 import {logger} from "../logger";
 import {isGlobalShortcutHostReady, safeRegisterPluginCommand} from "../util";
@@ -78,6 +81,10 @@ export class LifecycleCommandsRuntime {
         }
         this.isUnloading = false;
         this.lifecycleGeneration += 1;
+        // KIT-10：共享 kit 显式 owner 安装（随 disposer 统一释放）
+        this.disposer.registerFn(installLvAiGateRuntime("siyuan-speed-switch"));
+        this.disposer.registerFn(installLvAiRouterRuntime("siyuan-speed-switch"));
+        this.disposer.registerFn(installLvUiPrefsRuntime("siyuan-speed-switch"));
         this.bridgeCallerProofSession?.dispose();
         this.bridgeCallerProofSession = createBridgeCallerProofSession(this, { source: "raikiri" });
         this.bridgeCallerProofSession.ensureBound();
