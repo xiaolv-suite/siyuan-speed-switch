@@ -5,6 +5,16 @@
 
 ## Changelog (full history)
 
+### v2026.12.30 (2026-12-20)
+
+> Follows `v2026.12.29` (unified `2026.12.30` across all 8 plugins). This second UI walkthrough fix round (topic#147 / topic#149) covers: Lv Speed Switch mobile card meta no longer squeezed by the 180px action column, unified mobile toolbar second-row buttons, and collapsed preview rail hiding redundant chrome; shared lv-kit B overlay/control refresh with 44px mobile and coarse-pointer targets (including sheet search history/recent chips and display labels for muted notification categories); doc-tree counters and platform subtitle/kbd/snippet kind/status font sizes raised to 12px with a repo-wide literal font-size gate; production Terser excludes lv-kit-*.js so artifacts match public byte-for-byte. User Markdown is unchanged and Stage 1 items are deferred by the cut line.
+
+- **Mobile switcher (topic#147)**: mobile card meta is no longer squeezed by the 180px action column and keeps a 48px bottom action row; mobile toolbar second-row buttons share one appearance/size and duplicate card-action/padding conflicts are removed; collapsed preview rail hides body/header chrome.
+- **Shared kit B (topic#149)**: Compass/dock/settings/capture overlay buttons and controls refreshed to modern cards; mobile/coarse-pointer attachments and document picker gain 44px hit areas; mobile sheet search history/recent chips reach 44px; unified settings shows friendly display names for muted categories while mute/unmute still uses the original IDs.
+- **Font floor (topic#149)**: doc-tree counters/badges 10px→12px plus a repo-wide literal font-size gate; platform subtitle, kbd, snippet kind and preview status (6 places) 10px→12px.
+- **Build contract**: webpack production Terser excludes lv-kit-*.js so dist/lv-kit-* matches public/ byte-for-byte.
+- **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `readiness:snapshot`, `release:check` and full test results per release record.
+
 ### v2026.12.29 (2026-12-19)
 
 > Follows `v2026.12.28` (suite bump to `2026.12.29`). Switcher surface polish (topic#139) and Q-wave UX fixes (topic#140); user Markdown is unchanged and Stage 1 items are deferred by the cut line.

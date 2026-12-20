@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.29** ｜ 最近正式版：v2026.12.29（2026-12-19） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.30** ｜ 最近正式版：v2026.12.30（2026-12-20） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.29-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.30-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,7 +25,17 @@
 
 ---
 
-## 本次更新（v2026.12.29 · 2026-12-19）
+## 本次更新（v2026.12.30 · 2026-12-20）
+
+> 承接 `v2026.12.29`（八仓统一 `2026.12.30`）。本版为二轮全生态 UI 走查修复轮（topic#147 / topic#149）：雷切移动切换器卡片内容区与工具栏第二行统一收口、速览折叠隐藏多余 chrome；共享 lv-kit B 方案浮层/控件重做并补齐移动与粗指针 44px（含 sheet 搜索历史/最近 chip、设置静音分类展示名）；文档树计数与平台副标题/kbd/片段分类/速览状态字号抬到 12px 并新增全仓字面字号门禁；生产构建 Terser 排除 lv-kit-*.js 使产物与 public 逐字节一致；不改用户 Markdown，阶段 1 项按 cut line 顺延。
+
+- **雷切移动切换器（topic#147）**：移动卡片 meta 不再被 180px 动作列挤压，底部保留 48px 独立动作行；移动工具栏第二行按钮外观/尺寸统一并去除卡片动作与内边距冲突；速览折叠时隐藏正文/头部 chrome。
+- **共享 kit B 方案（topic#149）**：罗盘/托盘/设置/捕获浮层按钮与控件按 B 现代卡片重做；移动与粗指针附件、文档选择器补齐 44px 热区；移动 sheet 搜索历史/最近 chip ≥44px；统一设置「已设免打扰提醒分类」显示展示名（罗盘 / 罗盘新手引导 / 罗盘收敛提醒），静音与解除仍按原分类 ID。
+- **字号底线（topic#149）**：雷切文档树计数/徽标 10px→12px 并新增全仓字面字号门禁；平台副标题、kbd、片段分类、速览状态 6 处 10px→12px。
+- **构建契约**：webpack 生产构建 TerserPlugin 排除 lv-kit-*.js，dist/lv-kit-* 与 public/ 保持逐字节一致。
+- **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`readiness:snapshot`、`release:check` 与全量测试结果见发版记录。
+
+## 上一版更新（v2026.12.29 · 2026-12-19）
 
 > 承接 `v2026.12.28`（八仓升版 `2026.12.29`）。本版聚焦切换器体验精修（topic#139）与 Q 波体验修复（topic#140）：切换器中层面板精修与自适应预览栏、清键原生 confirm 回退与动态浮层治理、Q-01 收藏/历史面板与 FAB/片段浮层令牌收敛、移动端字号底线 12px 与粗指针触控补齐；不改用户 Markdown，阶段 1 项按 cut line 顺延。
 
@@ -308,10 +318,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.29`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.30`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.29`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.30`

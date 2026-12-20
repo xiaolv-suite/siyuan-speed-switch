@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.29-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.30-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.29 (2026-12-19)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.30 (2026-12-20)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -28,7 +28,17 @@ When working with dozens of opened tabs and multiple projects in SiYuan Note, he
 
 ---
 
-## What's New In v2026.12.29 (2026-12-19)
+## What's New In v2026.12.30 (2026-12-20)
+
+> Follows `v2026.12.29` (unified `2026.12.30` across all 8 plugins). This second UI walkthrough fix round (topic#147 / topic#149) delivers: Lv Speed Switch mobile card meta no longer squeezed by the 180px action column, unified mobile toolbar second-row buttons, and collapsed preview rail hiding redundant chrome; shared lv-kit B overlay/control refresh with 44px mobile and coarse-pointer targets (including sheet search history/recent chips and display labels for muted notification categories); doc-tree counters and platform subtitle/kbd/snippet kind/status font sizes raised to 12px with a repo-wide literal font-size gate; production Terser now excludes lv-kit-*.js so artifacts match public byte-for-byte. User Markdown is unchanged and Stage 1 items are deferred by the cut line.
+
+- **Mobile switcher (topic#147)**: mobile card meta is no longer squeezed by the 180px action column and keeps a 48px bottom action row; mobile toolbar second-row buttons share one appearance/size and duplicate card-action/padding conflicts are removed; collapsed preview rail hides body/header chrome.
+- **Shared kit B (topic#149)**: Compass/dock/settings/capture overlay buttons and controls refreshed to modern cards; mobile/coarse-pointer attachments and document picker gain 44px hit areas; mobile sheet search history/recent chips reach 44px; unified settings shows friendly display names for muted categories (`launchpad` / `launchpad-onboarding` / `launchpad-convergence`) while mute/unmute still uses the original IDs.
+- **Font floor (topic#149)**: doc-tree counters/badges 10px→12px plus a repo-wide literal font-size gate; platform subtitle, kbd, snippet kind and preview status (6 places) 10px→12px.
+- **Build contract**: webpack production Terser excludes lv-kit-*.js so dist/lv-kit-* matches public/ byte-for-byte.
+- **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `readiness:snapshot`, `release:check` and full test results per release record.
+
+## Previous Release · v2026.12.29 (2026-12-19)
 
 > Follows `v2026.12.28` (suite bump to `2026.12.29`). This release focuses on switcher surface polish (topic#139) and Q-wave UX fixes (topic#140): refined middle-surface cards with an adaptive preview rail, native confirm fallback removal with dynamic overlay governance, Q-01 favorite/history panel and FAB/snippet overlay token convergence, a 12px mobile font floor and coarse-pointer touch targets; user Markdown is unchanged and Stage 1 items are deferred by the cut line.
 
@@ -293,4 +303,4 @@ The project enforces strict local-first verification and a comprehensive Release
 - Host compatibility verification across desktop and mobile platforms (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published candidate builds must satisfy all offline gating tests and retain the previous rollback archive before sealing.
 
-> The current version is `v2026.12.29`
+> The current version is `v2026.12.30`
