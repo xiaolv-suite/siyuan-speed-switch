@@ -1354,9 +1354,11 @@ export function buildQuickActionsTransferControls(this: SettingsSectionsHost, on
 
 export function buildSettingsDocumentSets(this: SettingsSectionsHost, ): HTMLElement {
         const wrapper = makeSettingEl("div");
-        const guide = makeSettingEl("section");
+        const guide = makeSettingEl("details");
         guide.className = "sw-document-set-guide";
-        const guideTitle = makeSettingEl("strong");
+        // topic#151：文档集说明手机端默认折叠（与 CSS 560 断点同值），桌面默认展开；原生 details/summary 可键盘操作。
+        if (typeof window !== "undefined") guide.toggleAttribute("open", window.innerWidth > 560);
+        const guideTitle = makeSettingEl("summary");
         guideTitle.textContent = this.i18n.documentSetsGuideTitle;
         const guidePurpose = makeSettingEl("p");
         guidePurpose.textContent = this.i18n.documentSetsGuidePurpose;

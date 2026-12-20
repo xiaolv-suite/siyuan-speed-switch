@@ -25,3 +25,127 @@
 @use "styles/12-r54-surface-adapter" as *;
 // 左栏文档树（默认）/ 面板双态：在适配层之后加载，保证树列宽与折叠态不被覆盖。
 @use "styles/13-doc-tree" as *;
+
+/* ===== topic#151 移动端空间与密度 v1（雷切）=====
+   仅手机断点生效：桌面 1440 设置侧栏/表单横排/说明展开保持原样；原 _02/_01/_04/_11/_12 声明原文保留供旧测试匹配。 */
+@media (max-width: 560px) {
+    /* 标签页：保持横滚；视觉 34 + 纵向透明外扩 6px = 46 热区（容器 46 吸收，避免被 overflow-y 裁切） */
+    .sw-settings .sw-settings__tabs {
+        min-height: 46px !important;
+        height: 46px !important;
+        padding: 0 8px !important;
+        align-items: center;
+    }
+    .sw-settings .sw-settings__tab {
+        position: relative;
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 0 10px !important;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+    }
+    .sw-settings .sw-settings__tab::after {
+        content: "";
+        position: absolute;
+        inset: -8px 0;
+        border-radius: inherit;
+    }
+
+    /* 状态行：单行 44px（撤销本体保持 44 真实热区，避免与上下相邻交互行重叠；保留 [hidden] display:none 原规则与 aria 语义） */
+    .sw-settings .sw-settings__statusbar {
+        padding: 0;
+        min-height: 44px;
+        height: 44px;
+        gap: 8px;
+    }
+    .b3-dialog__container.sw-settings-dialog .sw-settings .sw-settings__undo {
+        position: relative;
+        min-height: 44px;
+        height: 44px;
+        padding: 0 8px;
+        font-size: 12px;
+    }
+    .sw-settings .sw-settings__save-state { font-size: 12px; }
+
+    /* 搜索行：61 → 54 */
+    .sw-settings .sw-settings__search {
+        padding: 5px 12px !important;
+        margin: 0 -12px 4px !important;
+    }
+    .sw-settings .sw-settings__search-input {
+        height: 44px;
+        min-height: 44px;
+    }
+
+    /* 文档集说明：details/summary 折叠行（折叠 44px 一行，展开保留原文） */
+    .sw-settings .sw-document-set-guide {
+        padding: 0 10px;
+        margin-bottom: 8px;
+    }
+    .sw-settings .sw-document-set-guide > summary {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        margin: 0;
+        font-size: 13px;
+        font-weight: 650;
+        list-style: none;
+        cursor: pointer;
+    }
+    .sw-settings .sw-document-set-guide > summary::before {
+        content: "";
+        position: absolute;
+        inset: -1px 0;
+        border-radius: inherit;
+    }
+    .sw-settings .sw-document-set-guide > summary::-webkit-details-marker { display: none; }
+    .sw-settings .sw-document-set-guide > summary::after {
+        content: "▾";
+        margin-left: auto;
+        color: var(--sw-color-text-muted);
+        transition: transform .15s ease;
+    }
+    .sw-settings .sw-document-set-guide[open] > summary::after { transform: rotate(180deg); }
+    .sw-settings .sw-document-set-guide[open] { padding-bottom: 10px; }
+    .sw-settings .sw-document-set-guide > summary + * { margin-top: 8px; }
+
+    /* 文档集表单：input 全宽 44 + 三按钮同行 44 */
+    .sw-settings .sw-setting__document-set-form {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 1fr;
+        gap: 8px;
+        align-items: stretch;
+    }
+    .sw-settings .sw-setting__document-set-form > .b3-text-field {
+        grid-column: 1 / -1;
+        width: 100%;
+        height: 44px;
+        min-height: 44px;
+    }
+    .sw-settings .sw-setting__document-set-form > .b3-button {
+        height: 44px;
+        min-height: 44px;
+        margin: 0;
+        padding: 0 8px;
+        font-size: 13px;
+        border-radius: 8px;
+    }
+
+    /* Essentials 常驻文档卡收紧 */
+    .sw-settings .sw-document-set-essentials {
+        margin-top: 8px;
+        padding: 8px 10px;
+    }
+    .sw-settings .sw-document-set-essentials .sw-settings__hint {
+        margin: 2px 0 0;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+    .sw-settings .sw-document-set-essentials__dynamic { margin-top: 6px; }
+}
+@media (max-width: 560px) and (prefers-reduced-motion: reduce) {
+    .sw-settings .sw-document-set-guide > summary::after { transition: none; }
+}
