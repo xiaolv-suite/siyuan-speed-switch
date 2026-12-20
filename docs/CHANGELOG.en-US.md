@@ -12,6 +12,7 @@
 - **Mobile density v1 (settings)**: 46px single-row scrollable tabs (34px visual tabs with transparent 46px hit areas); 44px single-line status bar with a real 44px undo target; search 61→55px; document-set guide uses native details/summary collapsed on phones while preserving all content and Essentials when expanded; document-set form uses a full-width 44px input plus three 44px buttons in one row.
 - **Desktop 1440 parity**: base rules hide summary native markers (list-style / ::-webkit-details-marker / ::marker) and match the former strong weight 700; the custom ▾ only shows at ≤560px; desktop sidebar, horizontal form and expanded guide are unchanged.
 - **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+- **Release receipt**: v2026.12.33 was published via tag CI GitHub Release (release id 490178917); Linux CI `package.zip` 1282388 B / SHA-256 `79fea426f5741a3b7d68459379a403bacaec30043bbccb736082b8b827132eb1` (local Windows build same bytes, different SHA `e18b29bcbe321fa999ca6f37749bc487cc44e23c129acac0edf6ea174418d64b`).
 
 ### v2026.12.32 (2026-12-20)
 

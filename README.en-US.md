@@ -35,6 +35,7 @@ When working with dozens of opened tabs and multiple projects in SiYuan Note, he
 - **Mobile density v1 (settings)**: 46px single-row scrollable tabs (34px visual tabs with transparent 46px hit areas); 44px single-line status bar with a real 44px undo target; search row 61→55px; document-set guide uses `<details>`/`<summary>` collapsed by default on phones and preserves all original content plus Essentials when expanded; document-set form uses a full-width 44px input plus three 44px buttons in one row; Essentials card tightened.
 - **Desktop 1440 parity**: base summary rules hide native markers (`list-style:none`/`::-webkit-details-marker`/`::marker`) and match the former `strong` weight 700; the custom ▾ only appears at ≤560px; desktop sidebar tabs, horizontal form and expanded guide are unchanged.
 - **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+- **Release**: v2026.12.33 published as GitHub Release (release id 490178917; tag CI Linux `package.zip` 1282388 B / SHA-256 `79fea426f5741a3b7d68459379a403bacaec30043bbccb736082b8b827132eb1`).
 
 ## Previous Release · v2026.12.32 (2026-12-20)
 

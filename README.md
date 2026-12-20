@@ -32,6 +32,7 @@
 - **移动端密度 v1（设置页）**：标签栏 46px 单行横滚（标签视觉 34 + 透明外扩 46 热区）；状态行 44px 单行（保存回执 + 撤销 44 真实热区）；搜索行 61→55px；文档集说明改 `<details>`/`<summary>` 手机默认折叠、展开保留全部原文与 Essentials；文档集表单 input 全宽 44 + 三按钮同行 44；Essentials 卡收紧。
 - **桌面 1440 回归**：`summary` 基础规则隐藏原生 marker（`list-style:none`/`::-webkit-details-marker`/`::marker`）并对齐原 `strong` 字重 700，自定义 ▾ 仅 ≤560 显示；桌面侧栏标签、表单横排与说明展开保持原样。
 - **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`readiness:snapshot`、`release:check`、全量 `pnpm test` 与契约测试结果见发版记录。
+- **发布**：v2026.12.33 已发布 GitHub Release（release id 490178917，tag CI Linux 实测 `package.zip` 1282388 B / SHA-256 `79fea426f5741a3b7d68459379a403bacaec30043bbccb736082b8b827132eb1`）。
 
 ## 上一版更新（v2026.12.32 · 2026-12-20）
 
