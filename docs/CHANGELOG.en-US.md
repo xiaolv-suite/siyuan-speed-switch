@@ -5,6 +5,15 @@
 
 ## Changelog (full history)
 
+### v2026.12.32 (2026-12-20)
+
+> Follows `v2026.12.31` (unified `2026.12.32` across all 8 plugins). This KIT P1 + follow-up batch (KIT-09/10/11/04/05) ships the unified secret-host single write path and default-deny gate, exact 8-plugin topbar allowlist and recovery, bridge cycle/re-entrancy guards, AI router policy-rejection fallback and source-aware configuration, explicit install lifecycles, notice listeners tied to owner lifecycle, streaming reader release, post-receipt snackbar delivery, and external popup collection that defaults to closed and only hides compressed blocks. User Markdown is unchanged.
+
+- **KIT P1 batch**: KIT-01 exact 8-plugin topbar allowlist and close/last-owner recovery; KIT-13 bridge cycle/re-entrancy guards and structured check-in outcome; KIT-06 AI router policy rejections fall back without interrupting requests and source-aware configuration; KIT-07/08 unified `lv-secret-host` single write path, default-deny gate, router/notice integration and source-aware AI destination preflight; KIT P1 CI closeout (static imports, error-copy gate and size gates).
+- **Follow-up batch (KIT-09/10/11/04/05)**: streaming readers release via `try/finally` and only fall back on 404/405; router/gate/ui-prefs explicit install lifecycle with restorable global aliases; notice listeners start/stop with owner lifecycle and can reload (no permanent legacy-compat owner, cross-bundle restore and gate/hub combined cleanup); native snackbar delivers post-receipt before hiding; external popup collection defaults to closed, compressed blocks are only hidden and remain recoverable.
+- **Lv Speed Switch closeout**: approved production module-graph ceiling 146→148 and bundle baseline adjustments; readiness snapshot/sidecar aligned to the build.
+- **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+
 ### v2026.12.31 (2026-12-20)
 
 > Follows `v2026.12.30` (unified `2026.12.31` across all 8 plugins). This code-review P1 fix round syncs the shared lv-kit KIT-02 lossless snapshot/DR changes and closes SS-02 user-visible hardcoded Chinese with 39 aligned zh/en keys; user Markdown is unchanged.

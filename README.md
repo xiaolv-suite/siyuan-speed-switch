@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.31** ｜ 最近正式版：v2026.12.31（2026-12-20） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.32** ｜ 最近正式版：v2026.12.32（2026-12-20） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.31-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.32-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,7 +25,16 @@
 
 ---
 
-## 本次更新（v2026.12.31 · 2026-12-20）
+## 本次更新（v2026.12.32 · 2026-12-20）
+
+> 承接 `v2026.12.31`（八仓统一 `2026.12.32`）。本版为 KIT P1 批次与补充小批（KIT-09/10/11/04/05）：统一 secret-host 单写入口与 gate 默认拒绝、顶栏收敛精确 8 插件白名单与恢复、bridge 循环/重入防护、AI 路由策略拒绝降级与 source 感知、显式 install 生命周期与全局别名可恢复、notice 监听随 owner 启停、流式 reader 释放、snackbar 先投递后隐藏、外部弹窗收拢默认关闭/只隐藏不代点；不改用户 Markdown。
+
+- **KIT P1 共享底座**：KIT-01 顶栏收敛精确 8 插件白名单与关闭/最后 owner 恢复（含 restore 保真与外部基线刷新）；KIT-13 bridge 循环/重入防护、结构化打卡 outcome 与活动链 hop/cycle 生效；KIT-06 AI 路由策略拒绝降级不中断与 source 感知 `isConfigured`；KIT-07/08 统一 `lv-secret-host` 单写入口、gate 默认拒绝、router/notice 接入、AI 去向预检补 source 与 12px 对齐；KIT P1 CI 收口（静态导入、错误文案门禁与体积门禁）。
+- **补充小批（KIT-09/10/11/04/05）**：流式 reader `try/finally` 释放、仅 404/405 回退；router/gate/ui-prefs 显式 install 生命周期与全局别名可恢复；notice 监听与导入期副作用随 owner 启停并可重载（含兼容路径无永久 owner、跨 bundle 恢复与 gate/hub 组合清理）；原生 snackbar 先投递后隐藏；外部弹窗收拢默认关闭、压缩块只隐藏不代点且可恢复。
+- **雷切侧收口**：经批准生产模块图上限 146→148（KIT-10 在 `lifecycle-commands` 新增静态引入 `lv-ai-gate`/`lv-ai-router` 两个共享模块）与 bundle 预算按批准调整；readiness 快照/sidecar 对齐构建；不改共享 kit 内容与用户 Markdown。
+- **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`readiness:snapshot`、`release:check`、全量 `pnpm test` 与契约测试结果见发版记录。
+
+## 上一版更新（v2026.12.31 · 2026-12-20）
 
 > 承接 `v2026.12.30`（八仓统一 `2026.12.31`）。本版为代码审查清单 P1 快修轮：同步共享 lv-kit KIT-02 快照/DR 无损化（不再误伤普通文本与密钥字段），并收口 SS-02 用户可见硬编码中文（动作画板/文档搜索预览/设置双球说明/快捷动作反馈/文档树速览徽标/外部命令桥保存失败提示等 39 个新键，中英词典对齐）；不改用户 Markdown。
 
@@ -326,10 +335,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.31`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.32`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.31`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.32`

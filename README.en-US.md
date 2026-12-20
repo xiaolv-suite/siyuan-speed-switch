@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.31-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.32-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.31 (2026-12-20)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.32 (2026-12-20)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -28,7 +28,16 @@ When working with dozens of opened tabs and multiple projects in SiYuan Note, he
 
 ---
 
-## What's New In v2026.12.31 (2026-12-20)
+## What's New In v2026.12.32 (2026-12-20)
+
+> Follows `v2026.12.31` (unified `2026.12.32` across all 8 plugins). This KIT P1 + follow-up batch (KIT-09/10/11/04/05) ships the unified secret-host single write path and default-deny gate, exact 8-plugin topbar allowlist and close/last-owner recovery, bridge cycle/re-entrancy guards, AI router policy-rejection fallback and source-aware configuration, explicit install lifecycles with restorable global aliases, notice listeners tied to owner lifecycle, streaming reader release, post-receipt snackbar delivery, and external popup collection that defaults to closed and only hides compressed blocks. User Markdown is unchanged.
+
+- **KIT P1 shared base**: KIT-01 exact 8-plugin topbar allowlist and close/last-owner recovery (with lossless restore and external baseline refresh); KIT-13 bridge cycle/re-entrancy guards and structured check-in outcome with active hop/cycle chain; KIT-06 AI router policy rejections fall back without interrupting requests and source-aware `isConfigured`; KIT-07/08 unified `lv-secret-host` single write path, default-deny gate, router/notice integration, source-aware AI destination preflight and 12px alignment; KIT P1 CI closeout (static imports, error-copy gate and size gates).
+- **Follow-up batch (KIT-09/10/11/04/05)**: streaming readers release via `try/finally` and only fall back on 404/405; router/gate/ui-prefs explicit install lifecycle with restorable global aliases; notice listeners and import-time side effects start/stop with owner lifecycle and can reload (no permanent legacy-compat owner, cross-bundle restore and gate/hub combined cleanup); native snackbar delivers post-receipt before hiding; external popup collection defaults to closed, compressed blocks are only hidden and remain recoverable.
+- **Lv Speed Switch closeout**: approved production module-graph ceiling 146→148 (KIT-10 adds static imports of the shared `lv-ai-gate` and `lv-ai-router` modules in `lifecycle-commands`) and approved bundle baseline adjustments; readiness snapshot/sidecar aligned to the build; shared kit contents and user Markdown are unchanged.
+- **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+
+## Previous Release · v2026.12.31 (2026-12-20)
 
 > Follows `v2026.12.30` (unified `2026.12.31` across all 8 plugins). This code-review P1 fix round syncs the shared lv-kit KIT-02 lossless snapshot/DR changes (no more lossy redaction or accidental changes to ordinary text/fields) and closes SS-02 user-visible hardcoded Chinese (action palette, doc-search preview, settings dual-ball copy, quick-action feedback, doc-tree preview badge, external bridge save failure, etc.) with 39 new aligned zh/en keys; user Markdown is unchanged.
 
@@ -311,4 +320,4 @@ The project enforces strict local-first verification and a comprehensive Release
 - Host compatibility verification across desktop and mobile platforms (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published candidate builds must satisfy all offline gating tests and retain the previous rollback archive before sealing.
 
-> The current version is `v2026.12.31`
+> The current version is `v2026.12.32`

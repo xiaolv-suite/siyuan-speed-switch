@@ -4,6 +4,15 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.32（2026-12-20）
+
+> 承接 `v2026.12.31`（八仓统一 `2026.12.32`）。本版为 KIT P1 批次与补充小批（KIT-09/10/11/04/05）：统一 secret-host 单写入口与 gate 默认拒绝、顶栏精确 8 插件白名单与恢复、bridge 循环/重入防护、AI 路由策略拒绝降级与 source 感知、显式 install 生命周期、notice 监听随 owner 启停、流式 reader 释放、snackbar 先投递后隐藏、外部弹窗收拢默认关闭/只隐藏不代点；不改用户 Markdown。
+
+- **KIT P1 批次**：KIT-01 顶栏收敛精确 8 插件白名单与关闭/最后 owner 恢复；KIT-13 bridge 循环/重入防护与结构化打卡 outcome；KIT-06 AI 路由策略拒绝降级不中断与 source 感知；KIT-07/08 统一 `lv-secret-host` 单写入口、gate 默认拒绝、router/notice 接入与 AI 去向预检补 source；KIT P1 CI 收口（静态导入、错误文案门禁与体积门禁）。
+- **补充小批（KIT-09/10/11/04/05）**：流式 reader `try/finally` 释放、仅 404/405 回退；router/gate/ui-prefs 显式 install 生命周期与全局别名可恢复；notice 监听随 owner 生命周期启停并可重载（含兼容路径无永久 owner、跨 bundle 恢复与 gate/hub 组合清理）；原生 snackbar 先投递后隐藏；外部弹窗收拢默认关闭、压缩块只隐藏不代点且可恢复。
+- **雷切侧收口**：经批准生产模块图上限 146→148 与 bundle 预算调整；readiness 快照/sidecar 对齐构建。
+- **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`readiness:snapshot`、`release:check`、全量 `pnpm test` 与契约测试结果见发版记录。
+
 ### v2026.12.31（2026-12-20）
 
 > 承接 `v2026.12.30`（八仓统一 `2026.12.31`）。本版为代码审查 P1 快修轮：同步共享 lv-kit KIT-02 快照/DR 无损化（不再误伤普通文本与字段），并收口 SS-02 用户可见硬编码中文（39 个新键，中英词典对齐）；不改用户 Markdown。
