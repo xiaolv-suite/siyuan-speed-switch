@@ -67,10 +67,18 @@ test("lvAi 统一网关：配置共享凭据与未配置时的防护拦截", asy
 
     const origFetch = globalThis.fetch;
     let setSecretsCalls = 0;
-    globalThis.fetch = async (url) => {
+    let secretItems = [];
+    globalThis.fetch = async (url, init = {}) => {
+        if (String(url).includes("/api/system/getConf")) {
+            return { ok: true, status: 200, json: async () => ({ code: 0, data: { conf: { secrets: { items: secretItems.map((it) => ({ ...it })) } } } }) };
+        }
         if (String(url).includes("/api/setting/setSecrets")) {
             setSecretsCalls += 1;
-            return { ok: true, status: 200, json: async () => ({ code: 0, data: {} }) };
+            try {
+                const body = typeof init.body === "string" ? JSON.parse(init.body) : null;
+                if (body && Array.isArray(body.items)) secretItems = body.items.map((it) => ({ ...it }));
+            } catch { /* ignore */ }
+            return { ok: true, status: 200, json: async () => ({ code: 0, data: { items: secretItems.map((it) => ({ ...it })) } }) };
         }
         return { ok: true, status: 200, json: async () => ({ code: 0, data: {} }) };
     };
