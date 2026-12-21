@@ -5,6 +5,15 @@
 
 ## Changelog (full history)
 
+### v2026.12.34 (2026-12-21)
+
+> Follows `v2026.12.33` (unified `2026.12.34` across all 8 plugins). This release closes the release-readiness and UI quality pass for Lv Speed Switch: AA (≥4.5:1) text contrast for the apple/paper skins plus removal of the dead `--lv-m-text-caption*` tokens; a Chinese-literal AST scanner with a ratchet-only baseline (1093→1071) and six new bilingual keys; accessible names/tooltips locked for the four pure-icon card actions (close copy clarified as "Close tab"); and a readiness snapshot script that only refreshes the Current line while preserving Previous history. User Markdown is unchanged.
+
+- **Skin contrast & dead tokens**: apple `--b3-theme-on-surface-light` `rgba(29,29,31,.62)` (4.60:1 on bg), primary `#006edc` (4.52:1); paper `rgba(47,42,34,.66)` (4.56:1), `#b2542e` (4.52:1); midnight unchanged; removed unused `--lv-m-text-caption`/`--lv-m-text-caption-line`; `skin-contrast` tightened from 3:1 to ≥4.5:1 for all pairs (including composited surface).
+- **i18n gate**: new `scripts/check-i18n-literals.cjs` AST scanner and `check:i18n` command with a ratchet baseline (tightened to 1071 after integration; only-decrease), migrating 21 visible Chinese fallbacks in `doc-search-ui`/`settings-sections` and adding 6 bilingual keys (1524=1524 parity).
+- **Card hints & readiness**: the four pure-icon card actions (pin/favorite/close tab/copy block link) lock paired `aria-label`+`title` contracts and tests; `readiness:snapshot` now refreshes only the Current line and preserves Previous/history rows.
+- **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:i18n`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+
 ### v2026.12.33 (2026-12-20)
 
 > Follows `v2026.12.32` (unified `2026.12.33` across all 8 plugins). This release ships the first batch of Mobile Space & Density Spec v1 for Lv Speed Switch: settings tabs 57→46px, status row 52→44px, content start 226→201, document-set form 200→96px with three buttons on one row, and guide 418→46px collapsed by default on phones (still expanded on desktop, `open = innerWidth > 560`); includes `4ed1490` hiding the native desktop details marker and aligning the title weight. User Markdown is unchanged.

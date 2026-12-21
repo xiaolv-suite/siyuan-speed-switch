@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.33** ｜ 最近正式版：v2026.12.33（2026-12-20） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.34** ｜ 最近正式版：v2026.12.34（2026-12-21） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.33-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.34-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,7 +25,16 @@
 
 ---
 
-## 本次更新（v2026.12.33 · 2026-12-20）
+## 本次更新（v2026.12.34 · 2026-12-21）
+
+> 承接 `v2026.12.33`（八仓统一 `2026.12.34`）。本版为切体验收口批：apple/paper 皮肤次要文字与主色文本提升到 AA ≥4.5:1，删除死 token `--lv-m-text-caption*`；新增中文字面量 AST 扫描与只降不增基线门禁（1093→1071 处）并接入 6 个双语键；卡片四枚纯图标动作锁定可访问名称与文字提示（关闭按钮文案细化为「关闭页签」）；readiness 快照脚本仅刷新 Current 行并保留 Previous 历史；不改用户 Markdown。
+
+- **皮肤对比度与死 token**：apple `--b3-theme-on-surface-light` `rgba(29,29,31,.62)`（on bg 4.60:1）、primary `#006edc`（4.52:1）；paper `rgba(47,42,34,.66)`（4.56:1）、`#b2542e`（4.52:1），midnight 保持不动；删除未使用 `--lv-m-text-caption`/`--lv-m-text-caption-line`；`skin-contrast` 由 3:1 加严为全部配对 ≥4.5:1（含 surface 合成底）。
+- **i18n 门禁**：新增 `scripts/check-i18n-literals.cjs` AST 扫描与 `check:i18n` 命令，基线快照收紧至 1071（只降不增）；迁移 `doc-search-ui`/`settings-sections` 共 21 处用户可见中文回退并新增 6 个双语键（1524=1524 键一致）。
+- **卡片图标提示与 readiness**：置顶/收藏/关闭页签/复制块超链接四枚卡片动作的 `aria-label`+`title` 成对同源契约与回归测试锁定；`readiness:snapshot` 仅刷新 Current 行，保留 Previous 与历史发布行。
+- **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`check:i18n`、`readiness:snapshot`、`release:check`、全量 `pnpm test` 与契约测试结果见发版记录。
+
+## 上一版更新（v2026.12.33 · 2026-12-20）
 
 > 承接 `v2026.12.32`（八仓统一 `2026.12.33`）。本版为移动端空间与密度规范 v1 第一批（小驴雷切）：设置页标签栏 57→46px、状态行 52→44px、内容起点 226→201px、文档集表单 200→96px（保存/导出/导入三键同行）、文档集说明 418→46px 手机默认折叠（原生 details/summary，桌面仍展开，`open = innerWidth > 560`）；桌面隐藏原生 ▼ 标记并对齐标题字重；桌面 1440×900 零回归，深色/320×568/字体 130% 已回归；不改用户 Markdown。
 
@@ -343,10 +352,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.33`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.34`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.33`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.34`

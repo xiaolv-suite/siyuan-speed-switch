@@ -4,6 +4,15 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.34（2026-12-21）
+
+> 承接 `v2026.12.33`（八仓统一 `2026.12.34`）。本版为切体验收口批：apple/paper 皮肤次要文字与主色文本提升到 AA ≥4.5:1，删除死 token `--lv-m-text-caption*`；新增中文字面量 AST 扫描与只降不增基线门禁（1093→1071 处）并接入 6 个双语键；卡片四枚纯图标动作锁定可访问名称与文字提示（关闭按钮文案细化为「关闭页签」）；readiness 快照脚本仅刷新 Current 行并保留 Previous 历史；不改用户 Markdown。
+
+- **皮肤对比度与死 token**：apple `--b3-theme-on-surface-light` `rgba(29,29,31,.62)`（on bg 4.60:1）、primary `#006edc`（4.52:1）；paper `rgba(47,42,34,.66)`（4.56:1）、`#b2542e`（4.52:1），midnight 保持不动；删除未使用 `--lv-m-text-caption`/`--lv-m-text-caption-line`；`skin-contrast` 由 3:1 加严为全部配对 ≥4.5:1（含 surface 合成底）。
+- **i18n 门禁**：新增 `scripts/check-i18n-literals.cjs` AST 扫描与 `check:i18n` 命令，基线快照收紧至 1071（只降不增）；迁移 `doc-search-ui`/`settings-sections` 共 21 处用户可见中文回退并新增 6 个双语键（1524=1524 键一致）。
+- **卡片图标提示与 readiness**：置顶/收藏/关闭页签/复制块超链接四枚卡片动作的 `aria-label`+`title` 成对同源契约与回归测试锁定；`readiness:snapshot` 仅刷新 Current 行，保留 Previous 与历史发布行。
+- **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`check:i18n`、`readiness:snapshot`、`release:check`、全量 `pnpm test` 与契约测试结果见发版记录。
+
 ### v2026.12.33（2026-12-20）
 
 > 承接 `v2026.12.32`（八仓统一 `2026.12.33`）。本版为移动端空间与密度规范 v1 第一批（小驴雷切）：设置页标签栏 57→46、状态行 52→44、内容起点 226→201、文档集表单 200→96px（三键同行）、说明 418→46px 默认折叠（桌面仍展开，`open = innerWidth > 560`）；含 `4ed1490` 小修：桌面隐藏 details 原生 ▼ 标记并对齐标题字重；不改用户 Markdown。

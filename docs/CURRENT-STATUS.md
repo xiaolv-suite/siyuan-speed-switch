@@ -1,9 +1,9 @@
 # 当前状态与开放待办指针
 
-更新：2026-12-21（`v2026.12.33` 已由 tag CI 发布 GitHub Release（release id 490178917），Linux CI 实测资产与 sidecar 已回写；本地工作树 clean，未 push、未打新 tag）。
+更新：2026-12-21（已发布 `v2026.12.33`；本地候选已升版 2026.12.34 进入发版准备，未 push、未打 tag）。
 - Release 实际构建（2026-12-21，v2026.12.33 tag CI Linux，release id 490178917）：`package.zip` 1282388 B / SHA-256 `79fea426f5741a3b7d68459379a403bacaec30043bbccb736082b8b827132eb1`；`package.zip.sha256` 已按 Release 实际资产回写，发行校验以 GitHub Release 实际资产为准（本地 Windows 快照 1282388 B 字节相同、SHA `e18b29bcbe321fa999ca6f37749bc487cc44e23c129acac0edf6ea174418d64b` 不同）。
 
-> **发布状态口径（2026-12-21）**：已发布的是 `v2026.12.33`（GitHub Release，release id 490178917；tag CI Linux 实测资产与 sidecar 已回写）。当前本地 HEAD 为 2026.12.33 发布回写提交（未 push、未打新 tag、未同步 live）；下文归档条目与更早记录描述已发布基线与历史。
+> **发布状态口径（2026-12-21）**：已发布的是 `v2026.12.33`（GitHub Release，release id 490178917；tag CI Linux 实测资产与 sidecar 已回写）。当前本地 HEAD 领先 `v2026.12.33` tag 的提交属于**下一版本本地候选**：未 push、未打新 tag、未同步 live；`package.json` / `plugin.json` 与代码常量、README/ROADMAP/CHANGELOG、readiness 版本元数据已统一升版 `2026.12.34`（发版准备中）。下文归档条目与更早记录描述已发布基线与历史。
 
 ## 下一版本本地候选（未发布，版本号仍 2026.12.28）
 
