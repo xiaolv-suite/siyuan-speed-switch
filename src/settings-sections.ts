@@ -2186,7 +2186,7 @@ export function buildSettingsFloatingBall(this: SettingsSectionsHost, s: ISwSett
         const mode = modeSelect.value as any;
         lvLaunchpad.setMobileEntryMode(mode);
         lvLaunchpad.haptic(10);
-        showMessage(`已切换至: ${modeSelect.options[modeSelect.selectedIndex].text}`, 2000, "info");
+        showMessage((this.i18n.mobileEntryModeSwitched || "").replace("{x}", modeSelect.options[modeSelect.selectedIndex].text), 2000, "info");
     });
     dualBallCard.append(dualBallHead, modeSelect);
     wrapper.appendChild(dualBallCard);

@@ -79,6 +79,7 @@ const I18N = {
     searchResetFilters: "Reset filters",
     searchSaveCurrent: "Save current",
     workbenchSaved: "Saved",
+    searchEncryptedLockedNotice: "{x} encrypted notebook(s) locked",
 };
 
 const menus = [];
@@ -353,7 +354,7 @@ test("WO-08: notebook filter menu marks encrypted notebooks and announces locked
     assert.ok(labels.includes("普通本"), "plain notebook label missing");
     assert.ok(labels.some((label) => label.includes("已解锁加密本") && label.includes("🔒加密本")),
         "unlocked encrypted notebook must carry the source badge");
-    assert.ok(notebookMenu.submenu.some((item) => item.disabled === true && /1 个加密笔记本已锁定，未参与全库检索/.test(String(item.label))),
+    assert.ok(notebookMenu.submenu.some((item) => item.disabled === true && /1 encrypted notebook\(s\) locked/.test(String(item.label))),
         "locked encrypted notebook hint missing");
     const plainItem = notebookMenu.submenu.find((item) => item.label === "普通本");
     const encryptedItem = notebookMenu.submenu.find((item) => String(item.label).includes("已解锁加密本"));
