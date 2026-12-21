@@ -11,7 +11,6 @@ test("topic#75：雷切只接入同名移动 token，不改现有 36/44 与字�
         "--lv-m-text-body": "14.5px",
         "--lv-m-text-body-strong": "15px",
         "--lv-m-text-secondary": "12.5px",
-        "--lv-m-text-caption": "11.5px",
         "--lv-m-text-title": "17px",
         "--lv-m-text-section": "15px",
         "--lv-m-text-display": "18px",
@@ -29,6 +28,8 @@ test("topic#75：雷切只接入同名移动 token，不改现有 36/44 与字�
     for (const [name, value] of Object.entries(expected)) {
         assert.match(tokens, new RegExp(`${name}:\\s*${value.replace(".", "\\.")};`), `${name} 必须按规范声明`);
     }
+    // topic#158：全仓 0 引用的死 token --lv-m-text-caption（11.5px）已删除，不得重新声明。
+    assert.doesNotMatch(tokens, /--lv-m-text-caption(?:-line)?\s*:/, "未使用 caption token 不得残留");
     // 现有移动端最紧凑字号/控件值不得被抬高。
     assert.match(tokens, /--sw-font-md: 13px;/);
     assert.match(tokens, /--sw-font-lg: 15px;/);
