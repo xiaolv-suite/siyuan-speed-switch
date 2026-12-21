@@ -12,6 +12,7 @@
 - **i18n 门禁**：新增 `scripts/check-i18n-literals.cjs` AST 扫描与 `check:i18n` 命令，基线快照收紧至 1071（只降不增）；迁移 `doc-search-ui`/`settings-sections` 共 21 处用户可见中文回退并新增 6 个双语键（1524=1524 键一致）。
 - **卡片图标提示与 readiness**：置顶/收藏/关闭页签/复制块超链接四枚卡片动作的 `aria-label`+`title` 成对同源契约与回归测试锁定；`readiness:snapshot` 仅刷新 Current 行，保留 Previous 与历史发布行。
 - **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`check:i18n`、`readiness:snapshot`、`release:check`、全量 `pnpm test` 与契约测试结果见发版记录。
+- **发布回执**：v2026.12.34 已由 tag CI 发布 GitHub Release（release id 491282005，published 2026-12-21T13:47:16Z）；Linux CI 构建 `package.zip` 1283977 B / SHA-256 `cece6a999502527f22a88809fffb0a227f835a718ce797a635668fc2a247e15d`（本地 Windows 构建字节相同、SHA `429830e652886a354014228f13bf9054e155252b3f2052e5f8d730100564586e` 不同）；Release 资产含 `package.zip`、`package.zip.sha256`。
 
 ### v2026.12.33（2026-12-20）
 

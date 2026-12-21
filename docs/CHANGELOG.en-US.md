@@ -13,6 +13,7 @@
 - **i18n gate**: new `scripts/check-i18n-literals.cjs` AST scanner and `check:i18n` command with a ratchet baseline (tightened to 1071 after integration; only-decrease), migrating 21 visible Chinese fallbacks in `doc-search-ui`/`settings-sections` and adding 6 bilingual keys (1524=1524 parity).
 - **Card hints & readiness**: the four pure-icon card actions (pin/favorite/close tab/copy block link) lock paired `aria-label`+`title` contracts and tests; `readiness:snapshot` now refreshes only the Current line and preserves Previous/history rows.
 - **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:i18n`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+- **Release receipt**: v2026.12.34 was published via tag CI GitHub Release (release id 491282005, published 2026-12-21T13:47:16Z); Linux CI `package.zip` 1283977 B / SHA-256 `cece6a999502527f22a88809fffb0a227f835a718ce797a635668fc2a247e15d` (local Windows build same bytes, different SHA `429830e652886a354014228f13bf9054e155252b3f2052e5f8d730100564586e`); Release assets include `package.zip` and `package.zip.sha256`.
 
 ### v2026.12.33 (2026-12-20)
 
