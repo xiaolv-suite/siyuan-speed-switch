@@ -1271,8 +1271,9 @@ private async waitForTabStates(ids: string[], shouldBeOpen: boolean, matchTabId 
         const pinBtn = document.createElement("button");
         pinBtn.type = "button";
         pinBtn.className = "sw__pin";
-        pinBtn.setAttribute("aria-label", isPinned ? this.i18n.unpinTab : this.i18n.pinTab);
-        pinBtn.title = isPinned ? this.i18n.unpinTab : this.i18n.pinTab;
+        const pinLabel = isPinned ? this.i18n.unpinTab : this.i18n.pinTab;
+        pinBtn.setAttribute("aria-label", pinLabel);
+        pinBtn.title = pinLabel;
         pinBtn.innerHTML = `<svg><use xlink:href="${isPinned ? "#iconPin" : "#iconUnpin"}"></use></svg>`;
         let pinBusy = false;
         pinBtn.addEventListener("click", (event) => {
@@ -1291,8 +1292,9 @@ private async waitForTabStates(ids: string[], shouldBeOpen: boolean, matchTabId 
         const favBtn = document.createElement("button");
         favBtn.type = "button";
         favBtn.className = "sw__fav-btn";
-        favBtn.setAttribute("aria-label", isFaved ? this.i18n.unfavoriteTab : this.i18n.favoriteTab);
-        favBtn.title = isFaved ? this.i18n.unfavoriteTab : this.i18n.favoriteTab;
+        const favLabel = isFaved ? this.i18n.unfavoriteTab : this.i18n.favoriteTab;
+        favBtn.setAttribute("aria-label", favLabel);
+        favBtn.title = favLabel;
         favBtn.innerHTML = '<svg><use xlink:href="#iconStar"></use></svg>';
         favBtn.addEventListener("click", (event) => {
             event.stopPropagation();
@@ -1305,8 +1307,9 @@ private async waitForTabStates(ids: string[], shouldBeOpen: boolean, matchTabId 
         const closeBtn = document.createElement("button");
         closeBtn.type = "button";
         closeBtn.className = "sw__close";
-        closeBtn.setAttribute("aria-label", this.i18n.close);
-        closeBtn.title = this.i18n.close;
+        const closeLabel = this.i18n.actionPaletteCloseTab;
+        closeBtn.setAttribute("aria-label", closeLabel);
+        closeBtn.title = closeLabel;
         closeBtn.innerHTML = '<svg><use xlink:href="#iconClose"></use></svg>';
         let closeBusy = false;
         closeBtn.addEventListener("click", (event) => {
@@ -1331,8 +1334,9 @@ private async waitForTabStates(ids: string[], shouldBeOpen: boolean, matchTabId 
             const copyBtn = document.createElement("button");
             copyBtn.type = "button";
             copyBtn.className = "sw__copy-btn";
-            copyBtn.setAttribute("aria-label", this.i18n.actionPaletteCopyBlockLink || "复制块超链接");
-            copyBtn.title = (this.i18n.actionPaletteCopyBlockLink || "复制块超链接") + " (Alt+C)";
+            const copyLabel = this.i18n.actionPaletteCopyBlockLink || "复制块超链接";
+            copyBtn.setAttribute("aria-label", copyLabel);
+            copyBtn.title = copyLabel + " (Alt+C)";
             copyBtn.innerHTML = '<svg><use xlink:href="#iconLink"></use></svg>';
             copyBtn.addEventListener("click", async (event) => {
                 event.stopPropagation();
