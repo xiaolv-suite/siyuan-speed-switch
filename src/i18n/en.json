@@ -1516,5 +1516,11 @@
   "quickActionSingleModeReset": "Reset to the default single-pane adaptive layout",
   "quickNavSearch": "Search",
   "commonCommandGroupName": "Lv Common",
-  "externalPolicySaveFailed": "Failed to save external command bridge settings"
+  "externalPolicySaveFailed": "Failed to save external command bridge settings",
+  "searchEncryptedLockedNotice": "{x} encrypted notebook(s) locked and excluded from full-library search",
+  "searchTaskUntitled": "Untitled task",
+  "searchTodayTaskView": "Today's task view",
+  "searchTaskPriorityHigh": "🔥High priority",
+  "mobileViewAllUnsupported": "Native search tabs are not supported on mobile; use the filters above to narrow results.",
+  "mobileEntryModeSwitched": "Switched to: {x}"
 }

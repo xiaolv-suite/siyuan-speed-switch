@@ -1516,5 +1516,11 @@
   "quickActionSingleModeReset": "已重置为默认单栏自适应布局",
   "quickNavSearch": "搜索",
   "commonCommandGroupName": "小驴常用",
-  "externalPolicySaveFailed": "外部命令桥设置保存失败"
+  "externalPolicySaveFailed": "外部命令桥设置保存失败",
+  "searchEncryptedLockedNotice": "{x} 个加密笔记本已锁定，未参与全库检索",
+  "searchTaskUntitled": "未命名任务",
+  "searchTodayTaskView": "今日任务视界",
+  "searchTaskPriorityHigh": "🔥高优",
+  "mobileViewAllUnsupported": "手机端暂不支持原生搜索页签，请直接使用上方筛选缩窄结果",
+  "mobileEntryModeSwitched": "已切换至: {x}"
 }

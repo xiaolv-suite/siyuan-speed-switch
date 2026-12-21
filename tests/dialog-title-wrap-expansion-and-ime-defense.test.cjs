@@ -21,12 +21,12 @@ const docSearchJs = readSourceText(path.join(root, "src", "doc-search-ui.js"));
 test("T-7376: openSavedSearchEditor 装配 mountPlatformDialogTitleWrap 品牌标题栏", () => {
     assert.match(
         docSearchTs,
-        /mountPlatformDialogTitleWrap\(dialog\.element,\s*this\.i18n\.searchSavedEditTitle \|\| "编辑保存的搜索",\s*"",\s*"iconFilter"\);/s,
+        /mountPlatformDialogTitleWrap\(dialog\.element,\s*this\.i18n\.searchSavedEditTitle,\s*"",\s*"iconFilter"\);/s,
         "doc-search-ui.ts 保存搜索编辑窗必须装配统一品牌标题栏",
     );
     assert.match(
         docSearchJs,
-        /mountPlatformDialogTitleWrap\)\(dialog\.element,\s*this\.i18n\.searchSavedEditTitle \|\| "编辑保存的搜索",\s*"",\s*"iconFilter"\);/s,
+        /mountPlatformDialogTitleWrap\)\(dialog\.element,\s*this\.i18n\.searchSavedEditTitle,\s*"",\s*"iconFilter"\);/s,
         "doc-search-ui.js 保存搜索编辑窗必须同步装配统一品牌标题栏",
     );
 });

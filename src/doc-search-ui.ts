@@ -457,7 +457,7 @@ export function bindDocSearchFilter(this: DocSearchUiHost,
             if (lockedEncryptedCount > 0) {
                 notebookSub.push({type: "separator"});
                 notebookSub.push({
-                    label: `${lockedEncryptedCount} 个加密笔记本已锁定，未参与全库检索`,
+                    label: (this.i18n.searchEncryptedLockedNotice || "").replace("{x}", String(lockedEncryptedCount)),
                     icon: "iconLock",
                     disabled: true,
                 });
@@ -705,7 +705,7 @@ export function openSavedSearchEditor(this: DocSearchUiHost, id: string): void {
             },
         });
         (this as any).activeDialogs?.add(dialog);
-        mountPlatformDialogTitleWrap(dialog.element, this.i18n.searchSavedEditTitle || "编辑保存的搜索", "", "iconFilter");
+        mountPlatformDialogTitleWrap(dialog.element, this.i18n.searchSavedEditTitle, "", "iconFilter");
         mountPlatformDialogCloseHint(dialog.element, this.i18n.platformCloseHint || "to close");
         const root = dialog.element.querySelector<HTMLElement>(".sw-saved-search-editor");
         if (!root) {
@@ -1052,8 +1052,8 @@ export async function runDocSearchFetch(this: DocSearchUiHost,
                                             id: t.blockId || t.id,
                                             rootId: t.blockId || t.id,
                                             blockId: t.blockId || t.id,
-                                            title: String(t.title || "未命名任务"),
-                                            subTitle: `今日任务视界 · ${t.priority === "high" ? "🔥高优" : "待办"}`,
+                                            title: String(t.title || this.i18n.searchTaskUntitled || ""),
+                                            subTitle: `${this.i18n.searchTodayTaskView || ""} · ${t.priority === "high" ? (this.i18n.searchTaskPriorityHigh || "") : (this.i18n.searchModeTask || "")}`,
                                             icon: "iconCheck",
                                             kind: "task",
                                             done: Boolean(t.done),
@@ -2033,8 +2033,8 @@ export function mountDocPreviewPane(this: DocSearchUiHost, box: HTMLElement, scr
             const openCurrentBtn = document.createElement("button");
             openCurrentBtn.type = "button";
             openCurrentBtn.className = "sw__doc-preview-open";
-            openCurrentBtn.textContent = `↗ ${this.i18n.hierarchyOpenBtn || "打开"}`;
-            openCurrentBtn.title = this.i18n.hierarchyOpenPreviewTip || "打开当前预览文档（Shift+点击右侧分屏）";
+            openCurrentBtn.textContent = `↗ ${this.i18n.hierarchyOpenBtn}`;
+            openCurrentBtn.title = this.i18n.hierarchyOpenPreviewTip;
             openCurrentBtn.setAttribute("aria-label", this.i18n.hierarchyOpenPreviewTip || "打开当前预览文档");
             openCurrentBtn.disabled = true;
             openCurrentBtn.setAttribute("aria-disabled", "true");
@@ -2390,7 +2390,7 @@ const docPreviewRenderSkeleton = function(this: DocSearchUiHost, pane: HTMLEleme
         titleEl.textContent = this.i18n.docSearchPreviewLoading || "加载大纲与正文...";
         const hintEl = document.createElement("span");
         hintEl.className = "sw__doc-status-hint";
-        hintEl.textContent = this.i18n.docSearchPreviewStreaming || "即时流式加载预览中";
+        hintEl.textContent = this.i18n.docSearchPreviewStreaming;
         copy.append(titleEl, hintEl);
         status.appendChild(copy);
         const skeleton = document.createElement("div");
@@ -2470,7 +2470,7 @@ function renderPreviewHierarchyIntoBody(
         const navWrap = document.createElement("div");
         navWrap.className = "sw__doc-preview-hierarchy";
         navWrap.setAttribute("role", "navigation");
-        navWrap.setAttribute("aria-label", this.i18n.hierarchyNavLabel || "文档层级脉络");
+        navWrap.setAttribute("aria-label", this.i18n.hierarchyNavLabel);
 
         // 行 1：面包屑路径（笔记本 › 父文档 › 当前文档）
         const crumbsEl = document.createElement("div");
@@ -2736,7 +2736,7 @@ const docPreviewRenderContent = function(this: DocSearchUiHost, pane: HTMLElemen
             const emptyCard = document.createElement("div");
             emptyCard.className = "sw__doc-preview-empty-card";
             emptyCard.innerHTML = `<div class="sw__doc-preview-empty-text">${failed ? this.i18n.docSearchPreviewFailed : (this.i18n.docSearchPreviewNoContent || "该文档暂无长文本或子级大纲")}</div>`
-                + `<div class="sw__doc-preview-empty-sub">${this.i18n.docSearchPreviewEmptyHint || "可通过下方快捷按钮复制引用或超链接"}</div>`;
+                + `<div class="sw__doc-preview-empty-sub">${this.i18n.docSearchPreviewEmptyHint}</div>`;
             body.appendChild(emptyCard);
         } else if (snapshot.items.length > 0) {
             const section = document.createElement("section");
@@ -2856,13 +2856,13 @@ const docPreviewRenderContent = function(this: DocSearchUiHost, pane: HTMLElemen
         metaSection.className = "sw__doc-preview-section sw__doc-preview-meta";
         const metaTitle = document.createElement("h4");
         metaTitle.className = "sw__doc-preview-section-title";
-        metaTitle.textContent = this.i18n.docSearchPreviewMetaTitle || "文档概览与快捷操作";
+        metaTitle.textContent = this.i18n.docSearchPreviewMetaTitle;
         const metaGrid = document.createElement("div");
         metaGrid.className = "sw__doc-preview-meta-grid";
         const wordCount = (docPayload?.data?.content || "").replace(/<[^>]+>/g, "").trim().length;
         const blockCount = rows.length;
-        metaGrid.innerHTML = `<span class="sw__doc-preview-meta-pill">${(this.i18n.docSearchPreviewWordCount || "字数约 {n}").replace("{n}", String(wordCount))}</span>`
-            + `<span class="sw__doc-preview-meta-pill">${(this.i18n.docSearchPreviewBlockCount || "块数 {n}").replace("{n}", String(blockCount))}</span>`;
+        metaGrid.innerHTML = `<span class="sw__doc-preview-meta-pill">${(this.i18n.docSearchPreviewWordCount || "").replace("{n}", String(wordCount))}</span>`
+            + `<span class="sw__doc-preview-meta-pill">${(this.i18n.docSearchPreviewBlockCount || "").replace("{n}", String(blockCount))}</span>`;
 
         const actionsDiv = document.createElement("div");
         actionsDiv.className = "sw__doc-preview-actions";
@@ -2890,13 +2890,13 @@ const docPreviewRenderContent = function(this: DocSearchUiHost, pane: HTMLElemen
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
         copyBtn.className = "sw__doc-preview-act-btn";
-        copyBtn.textContent = this.i18n.docSearchCopyBlockRef || "复制块引用";
-        copyBtn.addEventListener("click", (): void => copyToClip(`((${currentRootId} "${escapeBlockRefAnchor(title) || currentRootId}"))`, this.i18n.docSearchCopyBlockRefDone || "已复制块引用代码"));
+        copyBtn.textContent = this.i18n.docSearchCopyBlockRef;
+        copyBtn.addEventListener("click", (): void => copyToClip(`((${currentRootId} "${escapeBlockRefAnchor(title) || currentRootId}"))`, this.i18n.docSearchCopyBlockRefDone));
         const copyLinkBtn = document.createElement("button");
         copyLinkBtn.type = "button";
         copyLinkBtn.className = "sw__doc-preview-act-btn";
-        copyLinkBtn.textContent = this.i18n.docSearchCopyLink || "复制超链接";
-        copyLinkBtn.addEventListener("click", (): void => copyToClip(`siyuan://blocks/${currentRootId}`, this.i18n.docSearchCopyLinkDone || "已复制思源协议超链接"));
+        copyLinkBtn.textContent = this.i18n.docSearchCopyLink;
+        copyLinkBtn.addEventListener("click", (): void => copyToClip(`siyuan://blocks/${currentRootId}`, this.i18n.docSearchCopyLinkDone));
         actionsDiv.append(copyBtn, copyLinkBtn);
         metaSection.append(metaTitle, metaGrid, actionsDiv);
         body.appendChild(metaSection);
@@ -3102,7 +3102,7 @@ export function appendDocResultsViewAll(this: DocSearchUiHost, box: HTMLElement,
         action.setAttribute("aria-label", this.i18n.docSearchViewAll);
         action.addEventListener("click", () => {
             if (this.isMobile) {
-                showMessage((this.i18n as Record<string, string>).mobileViewAllUnsupported || "手机端暂不支持原生搜索页签，请直接使用上方筛选缩窄结果");
+                showMessage(this.i18n.mobileViewAllUnsupported || "");
                 return;
             }
             onClose();
@@ -3325,7 +3325,7 @@ export function buildDocResultItem(this: DocSearchUiHost, doc: IDocSearchResult,
             if (nbId) {
                 void showDocTreeNativeMenu({notebookId: nbId, docId: id, position});
             } else {
-                showMessage(this.i18n.docSearchNoValidNotebookDoc || "未检测到有效的文档笔记本关联", 2000, "info");
+                showMessage(this.i18n.docSearchNoValidNotebookDoc, 2000, "info");
             }
         };
         const writeBlockLinkClipboard = (targetEl: HTMLElement, textToCopy: string): void => {
