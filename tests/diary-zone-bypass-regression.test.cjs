@@ -17,6 +17,19 @@ const {ensureXiaolvDiaryZone, buildXiaolvLifeLogAttrs} = require("../src/libs/lv
 
 const ROOT = path.resolve(__dirname, "..");
 
+// B1 3.9 fail-closed fixture: ensureXiaolvDiaryZone now checks encrypted-notebook state before writing.
+globalThis.siyuan = {
+    ...(globalThis.siyuan || {}),
+    config: { ...((globalThis.siyuan || {}).config || {}), system: { ...(((globalThis.siyuan || {}).config || {}).system || {}), kernelVersion: "3.9.0" } },
+};
+globalThis.fetchSyncPost = async (url, payload) => {
+    if (url === "/api/notebook/lsNotebooks") return {code: 0, data: {notebooks: []}};
+    if (url === "/api/query/sql" && String(payload?.stmt || "").includes("SELECT box FROM blocks")) {
+        return {code: 0, data: [{box: "nb-plain"}]};
+    }
+    return {code: 0, data: []};
+};
+
 function checkJournalWriteSite(source, label) {
     const violations = [];
     if (!/ensureXiaolvDiaryZone\s*\(\s*docId\s*\)/.test(source)) {

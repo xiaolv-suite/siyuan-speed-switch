@@ -4,6 +4,15 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.36（2026-12-22）
+
+> 承接 `v2026.12.34`（八仓统一 `2026.12.36`）。本版同步共享底座批次 0 安全热修（vault / reconcile / 块助手 / 罗盘 / AI / 通知中心与发布门禁），并随本仓重建产物；不改用户 Markdown、预算 JSON 与既有英文键语义。
+
+- **共享底座批次 0 安全热修**：vault 2026↔2027 跨年联合备份兼容、分片读错 fail-closed 不清空整月/quarantine、备份恢复文案诚实与确认框 fail-closed、`sk-` 扫描恢复词边界不误报；reconcile 去 300 篇截断/≤250 分批核验/逐篇严格空壳复验/SQL 异常 fail-closed；块助手 3.9 加密本全链路 fail-closed/只读/保留属性/排版回滚；罗盘确认/输入框 z-index fallback 1350、Enter 仅输入/确认提交；AI 官方 ID 精确白名单、缓存源隔离、secret 写入 fail-closed、Tier2 Key allowedHosts 绑定、URL/私网/重定向/路径穿越校验；ai-hub 外链仅 http(s)、公共池 `expectedOrigin` 实际外发绑定。
+- **通知中心与门禁**：思源官方/第三方 `#message` 右上角 snackbar 保留原样显示，小驴通知中心静默归档；error/升级未读，思源筛选纳入官方/升级/错误；根仓 CI 夹具修复 + 负向反证、`release-gate` 常用预算口径修复、i18n 基线纯向下刷新、共享 kit 全量回归 629 pass / 0 fail / 1 skip（既有 skip）。
+- **雷切侧**：同步 `public/lv-kit-*.js` / `src/libs/lv-*` 并重建产物，预算 JSON 未改；README 更新日志仅最新直显、历史合并单 `<details>`。
+- **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`check:i18n`、`readiness:snapshot`、`release:check`、全量 `pnpm test` 与契约测试结果见发版记录。
+
 ### v2026.12.34（2026-12-21）
 
 > 承接 `v2026.12.33`（八仓统一 `2026.12.34`）。本版为切体验收口批：apple/paper 皮肤次要文字与主色文本提升到 AA ≥4.5:1，删除死 token `--lv-m-text-caption*`；新增中文字面量 AST 扫描与只降不增基线门禁（1093→1071 处）并接入 6 个双语键；卡片四枚纯图标动作锁定可访问名称与文字提示（关闭按钮文案细化为「关闭页签」）；readiness 快照脚本仅刷新 Current 行并保留 Previous 历史；不改用户 Markdown。

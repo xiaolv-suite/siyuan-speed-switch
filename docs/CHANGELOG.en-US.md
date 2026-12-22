@@ -5,6 +5,15 @@
 
 ## Changelog (full history)
 
+### v2026.12.36 (2026-12-22)
+
+> Follows `v2026.12.34` (unified `2026.12.36` across all 8 plugins). This release syncs shared-base batch 0 security hotfixes (vault / reconcile / block assistant / Compass / AI / notice center and release gates) and rebuilds this repository's artifacts; user Markdown, budget JSON and existing English key semantics stay unchanged.
+
+- **Shared-base batch 0 security hotfixes**: vault 2026↔2027 cross-year joint backup compatibility, shard read errors fail closed without clearing the whole month/quarantine, honest backup/restore copy and fail-closed confirmation, and word-boundary `sk-` scanning without false positives; reconcile removes the 300-entry cap, verifies batches of ≤250 with strict per-item empty-shell re-checks and SQL fail-closed; Block Assistant 3.9 encrypted-notebook full-chain fail-closed/read-only/attribute preservation/layout rollback; Compass confirm/input z-index fallback 1350 and Enter only in inputs/confirms; AI official-ID exact allowlist, cache source isolation, secret write fail-closed, Tier2 Key allowedHosts binding, URL/private-network/redirect/path-traversal validation; ai-hub external links are http(s) only and public-pool `expectedOrigin` binds actual outbound requests.
+- **Notice center & gates**: native SiYuan / third-party `#message` top-right snackbars keep displaying while the XiaoLv notice center archives quietly; errors/upgrades stay unread and SiYuan filters include official/upgrade/error; root CI fixture fix with negative counter-proofs, `release-gate` Common budget semantics fix, i18n baseline refreshed downward only, and full shared-kit regression 629 pass / 0 fail / 1 skip (pre-existing).
+- **Lv Speed Switch side**: syncs `public/lv-kit-*.js` / `src/libs/lv-*` and rebuilds artifacts with budget JSON unchanged; README release notes show only the latest version with history merged into a single `<details>`.
+- **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:i18n`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+
 ### v2026.12.34 (2026-12-21)
 
 > Follows `v2026.12.33` (unified `2026.12.34` across all 8 plugins). This release closes the release-readiness and UI quality pass for Lv Speed Switch: AA (≥4.5:1) text contrast for the apple/paper skins plus removal of the dead `--lv-m-text-caption*` tokens; a Chinese-literal AST scanner with a ratchet-only baseline (1093→1071) and six new bilingual keys; accessible names/tooltips locked for the four pure-icon card actions (close copy clarified as "Close tab"); and a readiness snapshot script that only refreshes the Current line while preserving Previous history. User Markdown is unchanged.
