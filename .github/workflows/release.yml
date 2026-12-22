@@ -77,6 +77,9 @@ jobs:
           pnpm build
           sha256sum package.zip | awk '{print $1}' > package.zip.sha256
           cat package.zip.sha256
+      # 思源集市规则发版硬前提（bazaar#2728：四段版本/清单/产包不合规直接失败，不创建 Release）。
+      - name: Bazaar release preflight (hard gate)
+        run: node scripts/bazaar-release-preflight.mjs
 
       # Release verification is the same complete gate used locally, including
       # type, reproducibility, contract, compatibility, and smoke checks.
