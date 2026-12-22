@@ -1,9 +1,10 @@
 # 当前状态与开放待办指针
 
-更新：2026-12-22（已发布 `v2026.12.34`；本地候选已升版 2026.12.36 进入发版准备，未 push、未打 tag）。
+更新：2026-12-22（`v2026.12.36` 已由 tag CI 发布 GitHub Release（release id 493106368，published 2026-12-22T15:48:32Z），Linux CI 实测资产与 sidecar 已回写；本地工作树 clean，未 push、未打新 tag）。
+- Release 实际构建（2026-12-22，v2026.12.36 tag CI Linux，release id 493106368）：`package.zip` 1271316 B / SHA-256 `eb96287c5655ce01bd345620e7064ca59a8660d5277c7b753ef22b00c1031e22`；`package.zip.sha256` 已按 Release 实际资产回写，发行校验以 GitHub Release 实际资产为准（本地 Windows 快照 1271316 B 字节相同、SHA `3efc2dcf7e82ecd367d0e3fda86ad7969949d6da4ccae17bccd26afd844a22c0` 不同；Release 资产含 `package.zip`、`package.zip.sha256`）。
 - Release 实际构建（2026-12-21，v2026.12.34 tag CI Linux，release id 491282005）：`package.zip` 1283977 B / SHA-256 `cece6a999502527f22a88809fffb0a227f835a718ce797a635668fc2a247e15d`；`package.zip.sha256` 已按 Release 实际资产回写，发行校验以 GitHub Release 实际资产为准（本地 Windows 快照 1283977 B 字节相同、SHA `429830e652886a354014228f13bf9054e155252b3f2052e5f8d730100564586e` 不同；Release 资产含 `package.zip`、`package.zip.sha256`）。
 
-> **发布状态口径（2026-12-22）**：已发布的是 `v2026.12.34`（GitHub Release，release id 491282005；tag CI Linux 实测资产与 sidecar 已回写）。当前本地 HEAD（含共享底座批次 0 安全热修、type-fixed kit 与 vault 扫描词边界修复）领先 `v2026.12.34` tag 的提交属于**下一版本本地候选**：未 push、未打新 tag、未同步 live；`package.json` / `plugin.json` 与代码常量、README/ROADMAP/CHANGELOG、readiness 版本元数据已统一升版 `2026.12.36`（发版准备中）。下文归档条目与更早记录描述已发布基线与历史。
+> **发布状态口径（2026-12-22）**：已发布的是 `v2026.12.36`（GitHub Release，release id 493106368；tag CI Linux 实测资产与 sidecar 已回写）。当前本地 HEAD 为 2026.12.36 发布回写提交（未 push、未打新 tag、未同步 live）；下文归档条目与更早记录描述已发布基线与历史。
 
 ## 下一版本本地候选（未发布，版本号仍 2026.12.28）
 

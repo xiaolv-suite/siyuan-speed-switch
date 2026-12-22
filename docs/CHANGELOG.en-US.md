@@ -13,6 +13,7 @@
 - **Notice center & gates**: native SiYuan / third-party `#message` top-right snackbars keep displaying while the XiaoLv notice center archives quietly; errors/upgrades stay unread and SiYuan filters include official/upgrade/error; root CI fixture fix with negative counter-proofs, `release-gate` Common budget semantics fix, i18n baseline refreshed downward only, and full shared-kit regression 629 pass / 0 fail / 1 skip (pre-existing).
 - **Lv Speed Switch side**: syncs `public/lv-kit-*.js` / `src/libs/lv-*` and rebuilds artifacts with budget JSON unchanged; README release notes show only the latest version with history merged into a single `<details>`.
 - **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:i18n`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+- **Release receipt**: v2026.12.36 was published via tag CI GitHub Release (release id 493106368, published 2026-12-22T15:48:32Z); Linux CI `package.zip` 1271316 B / SHA-256 `eb96287c5655ce01bd345620e7064ca59a8660d5277c7b753ef22b00c1031e22` (local Windows build SHA `3efc2dcf7e82ecd367d0e3fda86ad7969949d6da4ccae17bccd26afd844a22c0` differs); Release assets include `package.zip` and `package.zip.sha256`.
 
 ### v2026.12.34 (2026-12-21)
 

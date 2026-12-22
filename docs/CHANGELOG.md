@@ -12,6 +12,7 @@
 - **通知中心与门禁**：思源官方/第三方 `#message` 右上角 snackbar 保留原样显示，小驴通知中心静默归档；error/升级未读，思源筛选纳入官方/升级/错误；根仓 CI 夹具修复 + 负向反证、`release-gate` 常用预算口径修复、i18n 基线纯向下刷新、共享 kit 全量回归 629 pass / 0 fail / 1 skip（既有 skip）。
 - **雷切侧**：同步 `public/lv-kit-*.js` / `src/libs/lv-*` 并重建产物，预算 JSON 未改；README 更新日志仅最新直显、历史合并单 `<details>`。
 - **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`check:i18n`、`readiness:snapshot`、`release:check`、全量 `pnpm test` 与契约测试结果见发版记录。
+- **发布回执**：v2026.12.36 已由 tag CI 发布 GitHub Release（release id 493106368，published 2026-12-22T15:48:32Z）；Linux CI 构建 `package.zip` 1271316 B / SHA-256 `eb96287c5655ce01bd345620e7064ca59a8660d5277c7b753ef22b00c1031e22`（本地 Windows 构建 SHA `3efc2dcf7e82ecd367d0e3fda86ad7969949d6da4ccae17bccd26afd844a22c0` 不同）；Release 资产含 `package.zip`、`package.zip.sha256`。
 
 ### v2026.12.34（2026-12-21）
 
