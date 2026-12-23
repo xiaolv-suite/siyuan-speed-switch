@@ -262,12 +262,20 @@ export class SwitcherCardsRuntime {
 
     // T-6820 数字直达可发现性：为前 9 个可见卡片写入 1-9 角标（CSS ::after 渲染），
     // 与 bindKeydown 的数字直达一一对应；第 9 个之后的卡片与隐藏/折叠分组卡片移除标记。
+    // SS-P0-1：同一时刻只允许一套 1-9 角标。有可见页签卡时移除文档结果的 data-sw-digit；
+    // 无可见页签卡时由文档结果独占编号（与 renderDocResults 同一判定）。
     private updateDigitBadges(scrollElement: HTMLElement) {
         scrollElement.querySelectorAll<HTMLElement>(".sw__card[data-sw-digit]").forEach((card) => delete card.dataset.swDigit);
-        (getVisibleSwitcherCards(scrollElement) as HTMLElement[]).forEach((card, index) => {
+        const visibleCards = getVisibleSwitcherCards(scrollElement) as HTMLElement[];
+        visibleCards.forEach((card, index) => {
             const digit = index < 9 ? String(index + 1) : "";
             if (digit) card.dataset.swDigit = digit;
             else delete card.dataset.swDigit;
+        });
+        const docItems = Array.from(scrollElement.querySelectorAll<HTMLElement>(".sw__doc-results .sw__doc-grid > .sw__doc-item"));
+        docItems.forEach((item, index) => {
+            if (visibleCards.length === 0 && index < 9) item.dataset.swDigit = String(index + 1);
+            else delete item.dataset.swDigit;
         });
     }
 

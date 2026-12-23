@@ -16,7 +16,7 @@ import {openDocumentOnDesktop} from "./document-actions";
 import {DEFAULT_CHILDREN_PREVIEW_LIMIT} from "./hierarchy-nav-model";
 import {applyPreviewFind, clampScrollTop, clearPreviewFind, HIT_CLASS, nextHitIndex} from "./doc-preview-find";
 import {logger} from "./logger";
-import {escapeBlockRefAnchor} from "./util";
+import {escapeBlockRefAnchor, getVisibleSwitcherCards} from "./util";
 import {createPlatformStatus, mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap} from "./platform-dom";
 import type {DocSearchState} from "./doc-search-state";
 import type {HierarchySnapshot} from "./runtime/hierarchy-nav-host";
@@ -1407,11 +1407,13 @@ export function renderDocResults(this: DocSearchUiHost,
         plan.items.forEach(({doc, id}) => {
             grid.appendChild(buildDocResultItem.call(this, doc, id, onClose, queryKey));
         });
-        // T-6837 键序直达第二片：前 9 条可见文档结果写 1-9 角标（CSS attr 渲染，
-        // 零 DOM 增量），与 bindKeydown 的搜索态数字直达一一对应
+        // T-6837 键序直达第二片：仅在无可见页签卡时给前 9 条文档结果写 1-9 角标。
+        // SS-P0-1：查询态页签卡与全库结果同时可见时，数字角标只归页签卡，
+        // 文档结果不得再写同号 data-sw-digit（否则屏幕出现两套 1-9，数字键还抢开文档）。
+        const hasVisibleCards = (getVisibleSwitcherCards(scrollElement) as HTMLElement[]).length > 0;
         Array.from(grid.children).forEach((child, index) => {
             const element = child as HTMLElement;
-            if (index < 9) element.dataset.swDigit = String(index + 1);
+            if (!hasVisibleCards && index < 9) element.dataset.swDigit = String(index + 1);
             else delete element.dataset.swDigit;
         });
         if (grid.childElementCount === 0) {

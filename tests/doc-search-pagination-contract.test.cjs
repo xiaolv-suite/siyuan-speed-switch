@@ -148,8 +148,10 @@ test("T-7312: planDocResultsPage handles large collections, open-tab filters and
 });
 
 test("T-7324: digit direct access stamps data-sw-digit 1-9 for visible cards and bounds digit activation with negative probes", () => {
-    // 1. 源码契约：前 9 个可见卡片与结果条目必须写入 data-sw-digit 角标
-    assert.match(docSearchUi, /if\s*\(index < 9\)\s*element\.dataset\.swDigit = String\(index \+ 1\);/);
+    // 1. 源码契约（SS-P0-1）：前 9 个可见卡片与结果条目写入 data-sw-digit 角标，
+    //    但查询态有可见页签卡时文档结果不得再编号（单一数字归属区）。
+    assert.match(docSearchUi, /if \(!hasVisibleCards && index < 9\) element\.dataset\.swDigit = String\(index \+ 1\);/);
+    assert.match(docSearchUi, /const hasVisibleCards = \(getVisibleSwitcherCards\(scrollElement\) as HTMLElement\[\]\)\.length > 0;/);
     assert.match(index, /const digit = index < 9 \? String\(index \+ 1\) : "";/);
     assert.match(index, /if \(digit\) card\.dataset\.swDigit = digit;/);
 
