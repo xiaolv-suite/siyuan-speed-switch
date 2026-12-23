@@ -1,6 +1,6 @@
+# CI：PR 与 main/master/dev push 的质量门禁（WP-08 阶段 2C：复用 xiaolv-suite/.github 两级模板）
 name: CI
 
-# 每次 push / PR 都跑类型检查 + 构建 + 测试，坏改动在合入前暴露
 on:
   push:
     branches:
@@ -19,90 +19,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      # 根据 package.json 的 packageManager 字段自动安装对应版本 pnpm
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "24.15.0"
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # Browser smoke tests need an explicit Linux Chromium executable.
-      - name: Install Chromium for browser smoke
-        shell: bash
-        run: |
-          pnpm exec playwright install --with-deps chromium
-          browser_path="$(node -e "process.stdout.write(require('@playwright/test').chromium.executablePath())")"
-          test -x "$browser_path"
-          wrapper_path="$RUNNER_TEMP/chromium-wrapper"
-          printf '#!/usr/bin/env bash\nexec "%s" --no-sandbox --disable-dev-shm-usage --disable-background-networking --no-default-browser-check --disable-component-update "$@"\n' "$browser_path" > "$wrapper_path"
-          chmod +x "$wrapper_path"
-          printf 'BROWSER_PATH=%s\n' "$wrapper_path" >> "$GITHUB_ENV"
-
-      # GH5：与发版任务安装同一套 CJK 字体，并记录实际命中与 390×844 截图。
-      - name: Install Noto CJK fonts (GH5 browser font parity)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
-
-      - name: Record CJK font evidence (GH5)
-        run: node scripts/gh5-font-evidence.cjs
-
-      # 类型错误先行：tsc 比构建快，失败时省去后续步骤
-      - name: Type check
-        run: pnpm exec tsc --noEmit
-
-      - name: Reproducible build audit
-        run: pnpm repro:audit
-
-      - name: Bundle size gate (index.js gzip budget + 2% ratchet)
-        run: pnpm run check:bundle
-
-      - name: Unit tests
-        run: pnpm test
-
-      - name: Release check and package drift gate
-        run: pnpm run release:check
-
-      - name: Quality batch audit
-        run: pnpm run quality:audit
-
-      - name: Integration boundary audit
-        run: pnpm run integration:audit
-
-      - name: Current status audit
-        run: pnpm run current-status:audit
-
-      - name: Smoke test
-        run: pnpm test:smoke
-
-      - name: Browser style smoke
-        run: pnpm test:smoke:browser
-
-      - name: Floating ball smoke
-        run: pnpm test:smoke:floating-ball
-
-      # GH5：把发版任务里的移动布局用例提前到 CI，560/390 宽度在测试与发版环境同口径。
-      - name: Mobile toolbar layout smoke
-        run: pnpm test:smoke:layout
-
-      - name: Surface switch browser smoke (560/390 mobile layout)
-        run: pnpm test:smoke:surface-switch
-
-      - name: Upload CJK font evidence (GH5)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gh5-font-evidence
-          path: ${{ runner.temp }}/gh5-font-evidence
-          retention-days: 7
+  ci:
+    uses: xiaolv-suite/.github/.github/workflows/reusable-plugin-ci.yml@main
+    with:
+      plugin-name: siyuan-speed-switch
+      node-version: "24"
+      install-args: --frozen-lockfile
+      browser-mode: playwright
+      chromium-wrapper: true
+      install-cjk-fonts: true
+      cjk-evidence-script: scripts/gh5-font-evidence.cjs
+      check-command: pnpm exec tsc --noEmit
+      extra-fast-commands: |-
+        pnpm run quality:audit
+        pnpm run integration:audit
+      build-command: pnpm run build
+      bundle-budget-command: pnpm run check:bundle
+      test-command: pnpm test
+      post-test-commands: |-
+        pnpm repro:audit
+        pnpm run release:check
+        pnpm run current-status:audit
+        pnpm test:smoke
+        pnpm test:smoke:browser
+        pnpm test:smoke:floating-ball
+        pnpm test:smoke:layout
+        pnpm test:smoke:surface-switch
+      level-2-timeout-minutes: 15
