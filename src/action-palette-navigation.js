@@ -133,20 +133,9 @@ function dispatchPaletteKey(state, event) {
         return {state, intent: PALETTE_KEY_ACTIONS.NOOP};
     }
 
-    // 2. Escape 阶梯式清空或关闭：有搜索词时先清空，无搜索词时才关闭画板
+    // 2. SS-UX-02 键盘契约：Escape 直接关闭最顶层画板，有查询词也不做阶梯清空；
+    // 清词只由显式 ×（输入框清空按钮）或 Ctrl/Cmd+U 触发。
     if (key === "Escape") {
-        if (typeof state.query === "string" && state.query.length > 0) {
-            const nextFiltered = filterPaletteActions(state.allActions, "", {recentActionIds: state.recentActionIds});
-            return {
-                state: {
-                    ...state,
-                    query: "",
-                    filteredActions: nextFiltered,
-                    selectedIndex: nextFiltered.length > 0 ? 0 : -1,
-                },
-                intent: PALETTE_KEY_ACTIONS.CLEAR,
-            };
-        }
         return {
             state: {
                 ...state,
@@ -156,15 +145,23 @@ function dispatchPaletteKey(state, event) {
         };
     }
 
-    if (key === "Tab" && !shiftKey) {
+    if (key.toLowerCase() === "u" && ctrlOrMeta && !shiftKey && !event.altKey) {
+        const nextFiltered = filterPaletteActions(state.allActions, "", {
+            recentActionIds: state.recentActionIds,
+            selectionContext: state.selectionContext,
+        });
         return {
             state: {
                 ...state,
-                isOpen: false,
+                query: "",
+                filteredActions: nextFiltered,
+                selectedIndex: nextFiltered.length > 0 ? 0 : -1,
             },
-            intent: PALETTE_KEY_ACTIONS.CLOSE,
+            intent: PALETTE_KEY_ACTIONS.CLEAR,
         };
     }
+
+    // Tab / Shift+Tab 走浏览器原生焦点流，不关闭画板、不劫持为上下导航。
 
     // 3. 向下移动光标：ArrowDown / ⌃+N
     if (key === "ArrowDown" || (key === "n" && ctrlOrMeta)) {
@@ -176,8 +173,8 @@ function dispatchPaletteKey(state, event) {
         };
     }
 
-    // 4. 向上移动光标：ArrowUp / ⌃+P (不抢占 ⌘P) / Shift+Tab
-    if (key === "ArrowUp" || (key === "p" && Boolean(event.ctrlKey) && !event.metaKey) || (key === "Tab" && shiftKey)) {
+    // 4. 向上移动光标：ArrowUp / ⌃+P (不抢占 ⌘P)；Tab/Shift+Tab 保留原生焦点流
+    if (key === "ArrowUp" || (key === "p" && Boolean(event.ctrlKey) && !event.metaKey)) {
         const nextState = movePaletteSelection(state, -1);
         return {
             state: nextState,
@@ -212,19 +209,8 @@ function dispatchPaletteKey(state, event) {
             ? state.filteredActions[state.selectedIndex]
             : null;
         if (!targetAction) {
-            // T-7412: 当无匹配动作且输入框有检索词时，按 Enter 触发自愈清空重置为全量动作
-            if (typeof state.query === "string" && state.query.length > 0) {
-                const nextFiltered = filterPaletteActions(state.allActions, "", {recentActionIds: state.recentActionIds});
-                return {
-                    state: {
-                        ...state,
-                        query: "",
-                        filteredActions: nextFiltered,
-                        selectedIndex: nextFiltered.length > 0 ? 0 : -1,
-                    },
-                    intent: PALETTE_KEY_ACTIONS.CLEAR,
-                };
-            }
+            // SS-UX-02：无匹配动作时按 Enter 为 no-op，保留用户关键词与空结果提示；
+            // 清词只由显式 × 或 Ctrl/Cmd+U 触发。
             return {state, intent: PALETTE_KEY_ACTIONS.NOOP};
         }
         return {

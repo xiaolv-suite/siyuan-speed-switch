@@ -181,7 +181,7 @@ test("ROUND3-SPEED-01: 移动端切换器调整排序方式保留搜索词并重
     }
 });
 
-test("ROUND3-SPEED-02: 80ms 防抖窗口内点击清除按钮或按 Escape 取消挂起定时器且不二次重绘", async (t) => {
+test("SS-UX-02: 80ms 防抖窗口内清除按钮/Ctrl+U 取消挂起定时器且不二次重绘；Escape 不吞词", async (t) => {
     const dom = installDomGlobals(t, `<!doctype html><body>
         <div class="sw__body">
             <div class="sw__search-wrap">
@@ -191,7 +191,6 @@ test("ROUND3-SPEED-02: 80ms 防抖窗口内点击清除按钮或按 Escape 取�
             <div class="sw__scroll" tabindex="0"></div>
         </div>
     </body>`);
-
     const SpeedSwitchPlugin = loadRealSpeedSwitchPlugin(t);
     const plugin = new SpeedSwitchPlugin();
     const searchInput = dom.window.document.querySelector(".sw__search");
@@ -217,11 +216,10 @@ test("ROUND3-SPEED-02: 80ms 防抖窗口内点击清除按钮或按 Escape 取�
     await new Promise((r) => setTimeout(r, 120));
     assert.deepEqual(triggerSnapshots, [""], "清除按钮取消挂起防抖后 80ms 到期不得二次触发 onTrigger");
 
-    // 2. 快打带前缀关键词后 80ms 内按 Escape：降阶保留前缀并立即触发 1 次，且取消挂起防抖
+    // 2. Escape 不再清词：不 preventDefault，交顶层浮层关闭；挂起防抖按原词正常触发一次
     searchInput.value = "@会议纪要";
     searchInput.dispatchEvent(new dom.window.Event("input", {bubbles: true}));
     assert.equal(triggerSnapshots.length, 1);
-
     const escPrefixed = new dom.window.KeyboardEvent("keydown", {
         key: "Escape",
         keyCode: 27,
@@ -230,43 +228,47 @@ test("ROUND3-SPEED-02: 80ms 防抖窗口内点击清除按钮或按 Escape 取�
         cancelable: true,
     });
     searchInput.dispatchEvent(escPrefixed);
-    assert.equal(escPrefixed.defaultPrevented, true);
-    assert.equal(searchInput.value, "@");
-    assert.deepEqual(triggerSnapshots, ["", "@"]);
-
+    assert.equal(escPrefixed.defaultPrevented, false, "搜索框不得再拦截 Escape 清词");
+    assert.equal(searchInput.value, "@会议纪要", "Escape 不得改写用户关键词");
     await new Promise((r) => setTimeout(r, 120));
-    assert.deepEqual(triggerSnapshots, ["", "@"], "Escape 保留前缀后挂起防抖必须已被取消");
+    assert.deepEqual(triggerSnapshots, ["", "@会议纪要"], "挂起防抖按原查询触发一次即可");
 
-    // 3. 快打普通关键词后 80ms 内按 Escape：清空为 "" 并立即触发 1 次，且取消挂起防抖
+    // 3. 快打普通关键词后 80ms 内按 Ctrl+U：显式清空并立即触发 1 次，且取消挂起防抖
     searchInput.value = "待办清单";
     searchInput.dispatchEvent(new dom.window.Event("input", {bubbles: true}));
-    const escPlain = new dom.window.KeyboardEvent("keydown", {
-        key: "Escape",
-        keyCode: 27,
+    const ctrlU = new dom.window.KeyboardEvent("keydown", {
+        key: "u",
+        ctrlKey: true,
+        keyCode: 85,
         isComposing: false,
         bubbles: true,
         cancelable: true,
     });
-    searchInput.dispatchEvent(escPlain);
-    assert.equal(escPlain.defaultPrevented, true);
+    searchInput.dispatchEvent(ctrlU);
+    assert.equal(ctrlU.defaultPrevented, true);
     assert.equal(searchInput.value, "");
-    assert.deepEqual(triggerSnapshots, ["", "@", ""]);
+    assert.equal(clearBtn.classList.contains("fn__none"), true);
+    assert.deepEqual(triggerSnapshots, ["", "@会议纪要", ""]);
 
     await new Promise((r) => setTimeout(r, 120));
-    assert.deepEqual(triggerSnapshots, ["", "@", ""], "Escape 清空后挂起防抖必须已被取消，绝不多余重绘");
+    assert.deepEqual(triggerSnapshots, ["", "@会议纪要", ""], "Ctrl+U 清空后挂起防抖必须已被取消，绝不多余重绘");
 
-    // 4. IME 合成期按 Escape 不吞掉且不提前触发
+    // 4. IME 合成期 Ctrl+U 不被吞掉且不提前清词
     searchInput.value = "nihao";
     searchInput.dispatchEvent(new dom.window.Event("input", {bubbles: true}));
-    const escIme = new dom.window.KeyboardEvent("keydown", {
-        key: "Escape",
+    const ctrlUIme = new dom.window.KeyboardEvent("keydown", {
+        key: "u",
+        ctrlKey: true,
         keyCode: 229,
+        isComposing: true,
         bubbles: true,
         cancelable: true,
     });
-    searchInput.dispatchEvent(escIme);
-    assert.equal(escIme.defaultPrevented, false);
+    searchInput.dispatchEvent(ctrlUIme);
+    assert.equal(ctrlUIme.defaultPrevented, false);
+    assert.equal(searchInput.value, "nihao", "IME 合成期 Ctrl+U 不得提前清词");
     assert.equal(triggerSnapshots.length, 3);
 
     await new Promise((r) => setTimeout(r, 120));
+    assert.equal(triggerSnapshots[triggerSnapshots.length - 1], "nihao", "合成期结束后按原查询触发一次");
 });

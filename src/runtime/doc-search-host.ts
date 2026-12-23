@@ -90,19 +90,18 @@ export class DocSearchHostRuntime {
             }
         };
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape" && input.value) {
+            // SS-UX-02 键盘契约：Escape 不在这里清词（留给最顶层浮层直接关闭）；
+            // 清词仅由显式 × 按钮或 Ctrl/Cmd+U 触发。
+            if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey
+                && event.key.toLowerCase() === "u") {
                 if (composing || event.isComposing || event.keyCode === 229) return;
                 event.preventDefault();
                 event.stopPropagation();
-                const rawVal = input.value;
-                const prefixMatch = rawVal.match(/^(@|＠|\^|＾|#|＃|!|！|\*|＊|>|》|\?|？|:|：|~|～|-|－|task:|task：|\[ \])/);
-                if (prefixMatch && rawVal.length > prefixMatch[0].length) {
-                    input.value = prefixMatch[0];
-                } else {
+                if (input.value) {
                     input.value = "";
+                    updateClearVisibility();
+                    triggerDebounced(true);
                 }
-                updateClearVisibility();
-                triggerDebounced(true);
                 return;
             }
             if (event.key === "ArrowDown") {
@@ -198,16 +197,10 @@ export class DocSearchHostRuntime {
                     scrollEl?.querySelector(".sw__doc-status--loading")
                     || (session && (session.timer !== null || session.controller))
                 );
-                // T-7413: 检索词无任何匹配项且无在途远程检索/挂起定时器时，按 Enter 自愈清空并刷新
+                // SS-UX-02：检索词无匹配时按 Enter 为 no-op，保留关键词与空态提示（原 T-7413 自愈清空废止）；
+                // 清词只由显式 × 按钮或 Ctrl/Cmd+U 触发，避免刚输入的关键词被回车吞掉。
                 if (input.value) {
-                    if (hasPendingRemote) {
-                        event.preventDefault();
-                        return;
-                    }
                     event.preventDefault();
-                    input.value = "";
-                    updateClearVisibility();
-                    onTrigger();
                     return;
                 }
             }

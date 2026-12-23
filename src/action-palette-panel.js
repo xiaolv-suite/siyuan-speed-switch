@@ -20,7 +20,7 @@ const PANEL_LABELS = Object.freeze({
     title: "动作画板",
     search: "搜索动作",
     empty: "无可用动作",
-    hint: "↑↓ 选择 · Enter 执行 · Esc 关闭",
+    hint: "↑↓ 选择 · Enter 执行 · Ctrl+U 清空 · Esc 关闭",
 });
 
 /**

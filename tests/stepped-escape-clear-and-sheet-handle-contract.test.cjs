@@ -1,7 +1,7 @@
-// T-7661 搜索框两阶梯 Escape 智能回退与移动端 Sheet 胶囊手柄契约测试
+// SS-UX-02（取代 T-7661 两阶梯 Escape 清词）与移动端 Sheet 胶囊手柄契约测试
 // 门禁自查（docs/gate-audit-checklist.md）：
-//   1. 验证 index.ts 声明两阶梯 Escape 清空逻辑（保留前缀与清空前缀分离）；
-//   2. 验证 index.js 同构声明两阶梯 Escape 清空逻辑；
+//   1. 验证 index.ts 不再用 Escape 阶梯清空搜索词，Escape 交最顶层浮层关闭；
+//   2. 验证 index.js 同构保留显式 Ctrl/Cmd+U 清词；
 //   3. 验证 _03-switcher-mobile 声明手机端顶部胶囊拖拽手柄；
 //   4. 负向验证在文件末尾独立执行。
 
@@ -15,17 +15,24 @@ const indexTs = readSourceText(path.join(root, "src", "index.ts"));
 const indexJs = readSourceText(path.join(root, "src", "index.js"));
 const switcherScss = readSourceText(path.join(root, "src", "styles", "_03-switcher-mobile.scss"));
 
-test("T-7661: 搜索框 Escape 两阶梯智能退回（优先清空搜索词，再次按清空前缀）", () => {
-    assert.match(
-        indexTs,
-        /if \(event\.key === "Escape" && input\.value\) \{[\s\S]*?rawVal\.length > prefixMatch\[0\]\.length[\s\S]*?input\.value = prefixMatch\[0\];[\s\S]*?input\.value = "";/s,
-        "index.ts 必须声明优先保留前缀的两阶梯 Escape 清空机制",
-    );
-    assert.match(
-        indexJs,
-        /if \(event\.key === "Escape" && input\.value\) \{[\s\S]*?rawVal\.length > prefixMatch\[0\]\.length[\s\S]*?input\.value = prefixMatch\[0\];[\s\S]*?input\.value = "";/s,
-        "index.js 必须同构声明优先保留前缀的两阶梯 Escape 清空机制",
-    );
+test("SS-UX-02: 搜索框 Escape 不清词（交给顶层关闭），清词仅显式 × 或 Ctrl/Cmd+U", () => {
+    for (const [name, source] of [["index.ts", indexTs], ["index.js", indexJs]]) {
+        const decl = source.match(/bindSearchInputComposition\([^)]*\)[^{]*\{/);
+        const start = decl ? decl.index : -1;
+        const end = start >= 0 ? source.indexOf("applySearch(", start) : -1;
+        assert.ok(start >= 0 && end > start, name + " 必须能定位 bindSearchInputComposition 实体");
+        const fn = source.slice(start, end);
+        assert.doesNotMatch(
+            fn,
+            /event\.key === "Escape"/,
+            name + " 不得再声明两阶梯 Escape 清空机制",
+        );
+        assert.match(
+            fn,
+            /event\.key\.toLowerCase\(\) === "u"[\s\S]*?input\.value = "";/,
+            name + " 必须声明显式 Ctrl/Cmd+U 清空关键词通路",
+        );
+    }
 });
 
 test("T-7661: 移动端弹窗顶部声明胶囊拖拽手柄指示条", () => {
@@ -36,20 +43,9 @@ test("T-7661: 移动端弹窗顶部声明胶囊拖拽手柄指示条", () => {
     );
 });
 
-test("T-7661 门禁负向验证: 若撤销阶梯回退直接置空必精准红", () => {
-    // 探针 1: 负向断言严禁在阶梯处理中无脑直接置空
-    assert.doesNotMatch(
-        indexTs,
-        /if \(event\.key === "Escape" && input\.value\) \{\s*if \(composing\) return;\s*input\.value = "";\s*updateClearVisibility\(\);\s*return;\s*\}/s,
-        "严禁使用一刀切全置空的粗暴清空",
-    );
-
-    // 探针 2: 负向验证自身自检（断言破坏后的代码必定报错）
-    const brokenCode = `if (event.key === "Escape" && input.value) { input.value = ""; }`;
+test("SS-UX-02 门禁负向验证: 若旧 Escape 阶梯清词分支仍在必定精准红", () => {
+    const brokenCode = 'if (event.key === "Escape" && input.value) { input.value = ""; updateClearVisibility(); triggerDebounced(true); return; }';
     assert.throws(() => {
-        assert.match(
-            brokenCode,
-            /prefixMatch\[0\]/,
-        );
+        assert.doesNotMatch(brokenCode, /if \(event\.key === "Escape" && input\.value\)/);
     }, assert.AssertionError);
 });

@@ -3068,14 +3068,17 @@ export function appendDocResultsEmpty(this: DocSearchUiHost,
                 bar.appendChild(btn);
             });
             empty.appendChild(bar);
-        } else if (q && /^[@^#!>?]/.test(q)) {
+        }
+        // SS-UX-02：无结果空态始终提供显式「清空关键词」按钮（普通检索与运算符检索一致）；
+        // 回车不再自愈清词，键盘用户可 Tab 到这两个按钮（清空关键词 / 在思源搜索中查看全部）。
+        if (q) {
             const clearBar = document.createElement("div");
             clearBar.className = "sw__search-empty-clear-bar";
             const clearBtn = document.createElement("button");
             clearBtn.type = "button";
             clearBtn.className = "b3-button b3-button--text sw__search-empty-clear";
-            clearBtn.textContent = this.i18n.cancel || "清空检索";
-            clearBtn.setAttribute("aria-label", this.i18n.cancel || "清空检索");
+            clearBtn.textContent = this.i18n.settingsSearchClear || "清空关键词";
+            clearBtn.setAttribute("aria-label", this.i18n.settingsSearchClear || "清空关键词");
             clearBtn.onclick = () => {
                 const input = scrollElement.closest(".speed-switch")?.querySelector<HTMLInputElement>("input.sw__search");
                 if (input) {

@@ -2,7 +2,7 @@
 // 门禁自查（docs/gate-audit-checklist.md）：
 //   1. 验证 findOutlineColonIndex 排除 Windows 驱动器路径 (C:\, d:/) 避免误判为大纲穿透；
 //   2. 验证 buildBlockSearchSql 对空白/未修剪 notebookId 执行安全 trim 防御；
-//   3. 验证 bindSearchInputComposition 在 IME composing 阶段拦截 Escape 防止清空输入框；
+//   3. 验证 bindSearchInputComposition 不再用 Escape 清词，改为显式 Ctrl/Cmd+U 清词且带 IME 守卫；
 //   4. 验证 buildEmptyState 的近期搜索 chip 采用动态 targetSurface 上下文解析；
 //   5. 负向验证探针独立执行。
 
@@ -40,11 +40,21 @@ test("T-7369: buildBlockSearchSql 对空字符串/纯空白 notebookId 安全防
     assert.match(sqlWithValid, /AND box = '20260101-box'/);
 });
 
-test("T-7369: bindSearchInputComposition 在输入法拼音候选阶段保护 Escape 不被误清空", () => {
+test("T-7369/SS-UX-02: bindSearchInputComposition 不再用 Escape 清词，Ctrl/Cmd+U 清词保留 IME 守卫", () => {
+    const decl = indexTs.match(/bindSearchInputComposition\([^)]*\)[^{]*\{/);
+    const start = decl ? decl.index : -1;
+    const end = start >= 0 ? indexTs.indexOf("applySearch(", start) : -1;
+    assert.ok(start >= 0 && end > start, "必须能定位 bindSearchInputComposition 实体");
+    const fn = indexTs.slice(start, end);
+    assert.doesNotMatch(
+        fn,
+        /event\.key === "Escape"/,
+        "Escape 不得再在搜索框内清空关键词（应交给最顶层浮层关闭）",
+    );
     assert.match(
-        indexTs,
-        /if \(event\.key === "Escape" && input\.value\) \{\s*\n\s*if \(composing(?: \|\| event\.isComposing \|\| event\.keyCode === 229)?\) return;/,
-        "在拼音候选状态下按 Escape 必须直接 return，不能误清空输入框文本",
+        fn,
+        /event\.key\.toLowerCase\(\) === "u"[\s\S]*?if \(composing \|\| event\.isComposing \|\| event\.keyCode === 229\) return;[\s\S]*?input\.value = "";/,
+        "显式 Ctrl/Cmd+U 清词必须保留 IME composing/keyCode 229 守卫",
     );
 });
 

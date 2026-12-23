@@ -123,7 +123,7 @@ When you open a dozen tabs in SiYuan, switch between projects, or safely debug c
 1. **Deep Penetration Search & Secondary Action Palette (`Ctrl+K` / `⌘K`)**:
    - Prefix routing for `:heading` (or `@heading`), `^block`, `#tag`, `!bookmark`, `-task`, `>command`, and `?` symbol navigation CheatSheet guide; click an active mode pill again to reset the prefix;
    - Press `Ctrl+K` or `⌘K` on any item to open the Action Palette for right/bottom split opening, block link/Markdown link copying, saving open tabs as a Document Set, or exporting an outline mindmap;
-   - **Stepped Escape**: First `Esc` clears query text while keeping the mode prefix, second `Esc` clears the prefix, and third `Esc` closes the dialog.
+   - **Escape contract**: `Esc` closes the topmost overlay/palette directly; clear the query with the explicit × button or `Ctrl+U`. Enter on a no-match query is a no-op and preserves the keyword.
 2. **Named Document Sets & Controlled Agent Context**:
    - Snapshot all open tabs into named Document Sets with active-tab focus memory, 3-revision history, pre-restore availability checks, and Markdown restore reports;
    - Exposes bounded read-only workspace and document context capabilities ([Agent Document Context Contract](docs/agent-document-context-m2.md)).
@@ -132,7 +132,7 @@ When you open a dozen tabs in SiYuan, switch between projects, or safely debug c
 
 ## ⚡ 3-Step Quick Start
 
-1. **Invoke**: Press `Alt + Shift + S` (`Option + Shift + S` on macOS) or click the topbar icon to open the Switcher;
+1. **Invoke**: Press `Alt + Shift + R` (`Option + Shift + R` on macOS) or click the topbar icon to open the Switcher; the old default `S` combination has been returned to Lv Common, and Speed Switch now uses `R`;
 2. **Search**: Type document titles, keywords, or Pinyin initials (e.g. `yj` for `研究规范`), or click the mode pills (`@Outline`, `^Block`, `#Tag`, `!Bookmark`, `-Task`) for workspace-wide penetration search;
 3. **Act**: Press `Enter` to switch documents, press `Ctrl+K` (or `⌘K`) to open the Action Palette for split opening; after selecting text, the Floating Ball also surfaces context actions for quick capture, collection, or card creation.
 
@@ -167,7 +167,7 @@ When you open a dozen tabs in SiYuan, switch between projects, or safely debug c
 
 | Windows / Linux | macOS | Scope | Action |
 | :--- | :--- | :--- | :--- |
-| `Alt + Shift + S` | `Option + Shift + S` | Global (customizable in SiYuan Keymap) | Open Surface 1 (Switcher) |
+| `Alt + Shift + R` | `Option + Shift + R` | Global (customizable in SiYuan Keymap) | Open Surface 1 (Switcher); the old `S` combination is returned to Lv Common |
 | `Ctrl+K` or `⌘K` | `Cmd+K` or `⌘K` | Switcher card / search item | Open Secondary Action Palette for focused item |
 | `Shift+F10` | `Shift+F10` | Switcher card | Open context menu for focused card |
 | `Ctrl+Shift+T` | `Cmd+Shift+T` | Switcher / Action Palette | Undo close and restore the most recently closed tab |
@@ -179,14 +179,14 @@ When you open a dozen tabs in SiYuan, switch between projects, or safely debug c
 | `Ctrl + S` | `Cmd + S` | Snippet Studio (Editor) | Save current snippet draft |
 | `Ctrl + Shift + D` | `Cmd + Shift + D` | Snippet Studio | Run snippet diagnostics |
 | `Ctrl + Z` / `Ctrl + Y` | `Cmd + Z` / `Cmd + Shift + Z` | Snippet Studio (Editor) | Undo / Redo code edits |
-| `Esc` | `Esc` | Any surface / modal | Stepped query clear / blur editor / close active modal |
+| `Esc` | `Esc` | Any surface / modal | Close the topmost modal/palette (clear query with × or `Ctrl+U`) |
 
 ---
 
 ## ❓ Frequently Asked Questions (FAQ)
 
 ### Q1: Why does pressing `Ctrl+P` open SiYuan's built-in search instead of Lv Speed Switch?
-- **Answer**: To avoid conflicting with SiYuan's native global search (`Ctrl+P`), Lv Speed Switch uses **`Alt + Shift + S`** (`Option + Shift + S` on macOS) for the Switcher by default. You can customize any shortcut in SiYuan `Settings` → `Keymap` → `Plugin`.
+- **Answer**: To avoid conflicting with SiYuan's native global search (`Ctrl+P`), Lv Speed Switch uses **`Alt + Shift + R`** (`Option + Shift + R` on macOS) for the Switcher by default; the old default `S` combination has been returned to Lv Common. You can customize any shortcut in SiYuan `Settings` → `Keymap` → `Plugin`.
 
 ### Q2: How do I search un-opened documents or specific headings and paragraphs across my workspace?
 - **Answer**: Typing a plain keyword immediately filters open tabs first, then progressively queries open document contents and workspace document titles. To penetrate directly into block contents or headings, prefix your query with `^keyword` or `:heading` (or click the `@Outline`, `^Block`, `#Tag`, `!Bookmark`, `-Task` pills).

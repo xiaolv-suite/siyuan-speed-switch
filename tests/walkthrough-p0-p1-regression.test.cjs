@@ -225,11 +225,17 @@ test("WALKTHROUGH-P0-2: 快速键入未打开文档名后立即 Enter 立即 flu
     searchInput.dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "Enter", bubbles: true, cancelable: true}));
     assert.equal(searchInput.value, "未打开检索靶标文档", "在途远程检索期按 Enter 不得误触发自愈清空");
 
-    // 3. 远程检索彻底完成且 0 命中（无 loading、timer === null、controller === null）时按 Enter 允许自愈清空
+    // 3. SS-UX-02：远程检索完成且 0 命中时按 Enter 仍为 no-op，保留关键词；清词只由显式 × 或 Ctrl/Cmd+U
     session.controller = null;
     scrollEl.innerHTML = "";
-    searchInput.dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "Enter", bubbles: true, cancelable: true}));
-    assert.equal(searchInput.value, "", "远程完成且零命中时才允许自愈清空");
+    const enterNoMatch = new dom.window.KeyboardEvent("keydown", {key: "Enter", bubbles: true, cancelable: true});
+    searchInput.dispatchEvent(enterNoMatch);
+    assert.equal(enterNoMatch.defaultPrevented, true);
+    assert.equal(searchInput.value, "未打开检索靶标文档", "零命中按 Enter 必须保留用户输入关键词");
+    const ctrlU = new dom.window.KeyboardEvent("keydown", {key: "u", ctrlKey: true, bubbles: true, cancelable: true});
+    searchInput.dispatchEvent(ctrlU);
+    assert.equal(ctrlU.defaultPrevented, true);
+    assert.equal(searchInput.value, "", "显式 Ctrl+U 必须清空关键词");
 });
 
 test("WALKTHROUGH-P0-3: 80ms 防抖 disposer 与 applySearch scrollElement.isConnected 守卫", async (t) => {
