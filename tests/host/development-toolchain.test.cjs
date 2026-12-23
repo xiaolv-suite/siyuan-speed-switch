@@ -97,19 +97,21 @@ test('project Node range satisfies every installed direct development dependency
     }
 });
 
-function reusableCiNodeVersion(file, job) {
+function reusableNodeVersion(file, job, expectedUses) {
     const jobs = mapping(workflowLines(file), 'jobs', 0);
     const selectedJob = mapping(jobs.lines, job, 2);
     const uses = scalar(mapping(selectedJob.lines, 'uses', 4).value);
-    assert.equal(uses, 'xiaolv-suite/.github/.github/workflows/reusable-plugin-ci.yml@main',
-        `${file} must call the shared reusable CI workflow`);
+    assert.equal(uses, expectedUses, `${file} must call the shared reusable workflow`);
     const withBlock = mapping(selectedJob.lines, 'with', 4);
     return scalar(mapping(withBlock.lines, 'node-version', 6).value);
 }
 
-for (const [file, job] of [['ci.yml', 'ci'], ['release.yml', 'build-and-release']]) {
+for (const [file, job, expectedUses] of [
+    ['ci.yml', 'ci', 'xiaolv-suite/.github/.github/workflows/reusable-plugin-ci.yml@main'],
+    ['release.yml', 'release', 'xiaolv-suite/.github/.github/workflows/reusable-plugin-release.yml@main'],
+]) {
     test(`${file} selects an explicit Node version supported by the project and dependencies`, () => {
-        const rawVersion = file === 'ci.yml' ? reusableCiNodeVersion(file, job) : nodeVersion(file, job);
+        const rawVersion = reusableNodeVersion(file, job, expectedUses);
         const version = /^\d+$/.test(rawVersion) ? `${rawVersion}.15.0` : rawVersion;
         assert.ok(semver.valid(version), `${file} must pin a supported Node version (got ${rawVersion})`);
         assert.ok(semver.satisfies(version, project().engines.node),

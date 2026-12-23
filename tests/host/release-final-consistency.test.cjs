@@ -12,7 +12,14 @@ test('rollback, CLI preflight, and dry-run contracts are documented', () => {
 
 test('release workflow remains aligned with preflight intent', () => {
     const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'release.yml'), 'utf8');
-    for (const marker of [/Verify tag version/, /pnpm verify:release/, /Package integrity gate/, /files:[\s\S]{0,120}package\.zip/, /package\.zip\.sha256/]) {
+    for (const marker of [
+        /uses:\s*xiaolv-suite\/\.github\/\.github\/workflows\/reusable-plugin-release\.yml@main/,
+        /release-version-preflight\.cjs/,
+        /pnpm verify:release/,
+        /SW_REQUIRE_PACKAGE=1[\s\S]*package-integrity\.test\.cjs[\s\S]*final-package-audit\.test\.cjs/,
+        /checksum-mode:\s*bare-hex/,
+        /verify-archive-layout:\s*true/,
+    ]) {
         assert.match(workflow, marker);
     }
 });

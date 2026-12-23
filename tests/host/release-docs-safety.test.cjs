@@ -7,12 +7,15 @@ const {isReleaseTag} = require('../../scripts/release-version-contract.cjs');
 const root = path.resolve(__dirname, '..', '..');
 
 test('release documentation consistently names package.zip and tag format', () => {
-    const files = ['README.md', 'ROADMAP.md', '.github/workflows/release.yml'];
-    const texts = files.map((file) => fs.readFileSync(path.join(root, file), 'utf8'));
-    for (const text of texts) {
+    for (const file of ['README.md', 'ROADMAP.md']) {
+        const text = fs.readFileSync(path.join(root, file), 'utf8');
         assert.match(text, /package\.zip/);
         assert.match(text, /v(?:\*|\d+\.\d+\.\d+)/);
     }
+    const workflow = fs.readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8');
+    assert.match(workflow, /uses:\s*xiaolv-suite\/\.github\/\.github\/workflows\/reusable-plugin-release\.yml@main/);
+    assert.match(workflow, /checksum-mode:\s*bare-hex/);
+    assert.match(workflow, /v(?:\*|\d+\.\d+\.\d+)/);
 });
 
 test('release tag preflight rejects unsafe or mismatched tag shapes', () => {

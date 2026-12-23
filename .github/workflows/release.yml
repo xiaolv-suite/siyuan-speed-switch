@@ -1,111 +1,45 @@
+# Release：Tag v* 正式发版 + workflow_dispatch dry-run 演练（WP-08 Wave 2：复用 xiaolv-suite/.github 模板）
+# 注意：禁止在 caller 顶层声明 concurrency: group: release-${{ github.ref }}（模板已内置，重复声明会死锁）。
 name: Release
 
-# 推送 v* 标签时自动构建 package.zip 并发布到 GitHub Release
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Rehearsal mode (skip tag checks & Release publish, upload dry-run artifacts)"
+        required: false
+        type: boolean
+        default: true
 
 permissions:
-  contents: write
-
-concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  build-and-release:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      # 根据 package.json 的 packageManager 字段自动安装对应版本 pnpm
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24.15.0
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # Browser smoke tests need an explicit Linux Chromium executable.
-      - name: Install Chromium for browser smoke
-        shell: bash
-        run: |
-          pnpm exec playwright install --with-deps chromium
-          browser_path="$(node -e "process.stdout.write(require('@playwright/test').chromium.executablePath())")"
-          test -x "$browser_path"
-          wrapper_path="$RUNNER_TEMP/chromium-wrapper"
-          printf '#!/usr/bin/env bash\nexec "%s" --no-sandbox --disable-dev-shm-usage --disable-background-networking --no-default-browser-check --disable-component-update "$@"\n' "$browser_path" > "$wrapper_path"
-          chmod +x "$wrapper_path"
-          # Keep the resolved executable visible for diagnostics, then run smoke
-          # tests through the no-sandbox wrapper in the hosted Linux runner.
-          printf 'BROWSER_PATH=%s\n' "$browser_path" >> "$GITHUB_ENV"
-          printf 'BROWSER_PATH=%s\n' "$wrapper_path" >> "$GITHUB_ENV"
-
-      # GH5：发版任务显式补齐 Noto CJK，并记录实际命中的字体；缺字体直接失败。
-      - name: Install Noto CJK fonts (GH5 browser font parity)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
-
-      - name: Record CJK font evidence (GH5)
-        run: node scripts/gh5-font-evidence.cjs
-
-      - name: Upload CJK font evidence (GH5)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gh5-font-evidence
-          path: ${{ runner.temp }}/gh5-font-evidence
-          retention-days: 7
-
-      - name: Verify tag version
-        run: node scripts/release-version-preflight.cjs
-
-      # Linux CI 重建的 package.zip 与仓库里跟踪的 Windows 回填 sidecar 字节不同
-      # （hash-audit 会按当前工作区 package.zip 实测比对）；在 verify:release 之前
-      # 用当前 Linux 构建刷新 package.zip.sha256（裸 64 hex，65B），后续哈希断言与
-      # Release 上传的值一致。
-      - name: Refresh package.zip.sha256 from Linux build
-        shell: bash
-        run: |
-          pnpm build
-          sha256sum package.zip | awk '{print $1}' > package.zip.sha256
-          cat package.zip.sha256
-      # 思源集市规则发版硬前提（bazaar#2728：四段版本/清单/产包不合规直接失败，不创建 Release）。
-      - name: Bazaar release preflight (hard gate)
-        run: node scripts/bazaar-release-preflight.mjs
-
-      # Release verification is the same complete gate used locally, including
-      # type, reproducibility, contract, compatibility, and smoke checks.
-      - name: Complete local release gate
-        run: pnpm verify:release
-
-      - name: Bundle size gate (index.js gzip budget + 2% ratchet)
-        run: pnpm run check:bundle
-
-      # Archive checks run again on the clean-checkout artifact so release-only
-      # size and manifest gates cannot silently skip.
-      - name: Package integrity gate
-        env:
-          SW_REQUIRE_PACKAGE: "1"
-        run: node --test tests/host/package-integrity.test.cjs tests/host/final-package-audit.test.cjs
-
-      - name: Generate SHA-256 checksum
-        shell: bash
-        run: |
-          sha256sum package.zip | awk '{print $1}' > package.zip.sha256
-          cat package.zip.sha256
-
-      - name: Upload to GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            package.zip
-            package.zip.sha256
-          generate_release_notes: true
+  release:
+    permissions:
+      contents: write
+    uses: xiaolv-suite/.github/.github/workflows/reusable-plugin-release.yml@main
+    with:
+      plugin-name: siyuan-speed-switch
+      node-version: "24.15.0"
+      browser-mode: playwright
+      chromium-wrapper: true
+      install-cjk-fonts: true
+      cjk-evidence-script: scripts/gh5-font-evidence.cjs
+      build-command: pnpm run build
+      zip-from-dist: false
+      # 模板在 post-verify 后自动按 bare-hex 刷新 package.zip.sha256（修复 repro:audit 双次 build 覆盖）。
+      checksum-mode: bare-hex
+      bundle-budget-command: pnpm run check:bundle
+      verify-commands: |-
+        node scripts/release-version-preflight.cjs
+        pnpm verify:release
+      post-verify-commands: SW_REQUIRE_PACKAGE=1 node --test tests/host/package-integrity.test.cjs tests/host/final-package-audit.test.cjs
+      verify-archive-layout: true
+      release-notes-mode: generated
+      timeout-minutes: 15
+      # Manual workflow_dispatch runs always execute as dry-run (cannot cut a Release from main).
+      dry-run: ${{ github.event_name == 'workflow_dispatch' }}

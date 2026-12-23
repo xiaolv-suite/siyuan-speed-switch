@@ -17,19 +17,24 @@ test('CI and release workflows invoke the same core local gates', () => {
     assert.match(ci, /pnpm\s+exec\s+tsc\s+--noEmit/);
     assert.match(ci, /concurrency:\s*[\s\S]*cancel-in-progress:\s+true/);
     assert.match(ci, /level-2-timeout-minutes:\s+15/);
-    assert.match(release, /concurrency:\s*[\s\S]*cancel-in-progress:\s+false/);
+    assert.match(release, /uses:\s*xiaolv-suite\/\.github\/\.github\/workflows\/reusable-plugin-release\.yml@main/);
+    assert.match(release, /permissions:\s*\n\s+contents:\s+read/);
+    assert.match(release, /jobs:\s*\n\s+release:\s*\n\s+permissions:\s*\n\s+contents:\s+write/);
+    // 模板已内置 concurrency: group: release-${{ github.ref }}；caller 重复声明会触发死锁取消。
+    assert.doesNotMatch(release, /^concurrency:/m,
+        'release caller must not declare top-level concurrency (owned by reusable template)');
     assert.match(release, /timeout-minutes:\s+15/);
     for (const command of ['pnpm repro:audit', 'pnpm test']) {
         assert.match(ci, new RegExp(command.replace(' ', '\\s+')));
     }
-    assert.match(release, /run:\s+pnpm\s+verify:release/);
-    const buildIndex = release.indexOf('name: Complete local release gate');
-    const packageGateIndex = release.indexOf('name: Package integrity gate');
+    assert.match(release, /^\s*pnpm\s+verify:release\s*$/m);
+    const buildIndex = release.indexOf('verify-commands:');
+    const packageGateIndex = release.indexOf('post-verify-commands:');
     assert.ok(buildIndex >= 0 && packageGateIndex > buildIndex,
         'release archive gate must run after the complete local gate builds package.zip');
-    assert.match(release, /SW_REQUIRE_PACKAGE:\s*["']?1["']?/,
+    assert.match(release, /SW_REQUIRE_PACKAGE=1/,
         'release archive gate must require a generated package.zip');
-    assert.match(release, /package\.zip/);
+    assert.match(release, /checksum-mode:\s*bare-hex/);
     const checklist = fs.readFileSync(path.join(root, 'docs', 'gate-audit-checklist.md'), 'utf8');
     assert.match(checklist, /构建产物两次构建对比已完成（T-6659/);
     assert.doesNotMatch(checklist, /\| 构建产物无两次构建对比 \|/);
