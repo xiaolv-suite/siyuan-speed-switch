@@ -24,7 +24,7 @@ jobs:
     uses: xiaolv-suite/.github/.github/workflows/reusable-plugin-release.yml@main
     with:
       plugin-name: siyuan-speed-switch
-      node-version: "24"
+      node-version: "24.15.0"
       browser-mode: playwright
       chromium-wrapper: true
       install-cjk-fonts: true
