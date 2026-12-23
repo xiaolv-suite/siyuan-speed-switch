@@ -33,13 +33,13 @@ jobs:
       extra-fast-commands: |-
         pnpm run quality:audit
         pnpm run integration:audit
-        pnpm run current-status:audit
       build-command: pnpm run build
       bundle-budget-command: pnpm run check:bundle
       test-command: pnpm test
       post-test-commands: |-
         pnpm repro:audit
         pnpm run release:check
+        pnpm run current-status:audit
         pnpm test:smoke
         pnpm test:smoke:browser
         pnpm test:smoke:floating-ball
