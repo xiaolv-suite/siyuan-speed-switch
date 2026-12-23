@@ -5,6 +5,17 @@
 
 ## Changelog (full history)
 
+### v2026.12.37 (2026-12-23)
+
+> Follows the previous release (unified `2026.12.37` across all 8 plugins). This release syncs 4 AI security fixes, clears all WP-11 legacy chunks (ai-hub / compass-settings / compass-dock / Compass main rebuilt deterministically from TS), ships the B-01 capture security fix and focus-trap fix, and switches `release.yml` to the organization's reusable-plugin-release template; user Markdown, budget JSON and existing English key semantics stay unchanged.
+
+- **AI security fixes (4 items)**: P2-4 all explicit/shared API keys must pass the authorized source allowlist (private-key bypass removed); P2-5 raw model responses never enter error copy, with Bearer/sk-/phone/email/ID/URL-query redaction; P2-6 each AI wait overlay gets a unique id and only clears its own stack layer; P2-7 overlays record the trigger → initial focus → Tab focus trap → restore focus on close (`lv-kit-ai-hub` rebuild).
+- **WP-11 legacy cleared**: all 8 legacy chunks are rebuilt from TS; this repo syncs `public/lv-kit-*.js` and `.lv-kit.lock.json` (`legacyPatches: []`); the Compass main chunk aligns B-02 (hide-only toast collapse, no auto-click) and fixes 51 stray closing parentheses in C-08, restoring borders/backgrounds/shadows.
+- **Capture / focus-trap**: B-01 `lv-kit-capture` (`lv-kit-capture.js`) escapes title/data-doc-id HTML and sanitizes upload extensions; `mountPortalOverlay` deduplicates via `parentNode`, avoiding duplicate mounts in DOM without parentElement, with ai-hub rebuilt accordingly.
+- **Lv Speed Switch & release engineering**: `release.yml` moves to the reusable-plugin-release template with Node 24 aligned in preflight and caller; README shows only the latest v2026.12.37 directly with v2026.12.36 moved into the single `<details>`; `src/constants.ts`, ROADMAP and readiness version metadata sync to 2026.12.37; budget JSON unchanged.
+- **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:i18n`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+- User Markdown and existing English key semantics unchanged.
+
 ### v2026.12.36 (2026-12-22)
 
 > Follows `v2026.12.34` (unified `2026.12.36` across all 8 plugins). This release syncs shared-base batch 0 security hotfixes (vault / reconcile / block assistant / Compass / AI / notice center and release gates) and rebuilds this repository's artifacts; user Markdown, budget JSON and existing English key semantics stay unchanged.

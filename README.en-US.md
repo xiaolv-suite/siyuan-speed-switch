@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.36-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.37-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.36 (2026-12-22)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.37 (2026-12-23)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,18 +21,20 @@
 
 ---
 
-## What's New In v2026.12.36 (2026-12-22)
+## What's New In v2026.12.37 (2026-12-23)
 
-> Follows the previous release (unified `2026.12.36` across all 8 plugins). This release syncs shared-base batch 0 security hotfixes (vault / reconcile / block assistant / Compass / AI / notice center and release gates) and rebuilds this repository's artifacts; user Markdown, budget JSON and existing English key semantics stay unchanged.
+> Follows the previous release (unified `2026.12.37` across all 8 plugins). This release syncs 4 AI security fixes, clears all WP-11 legacy chunks (ai-hub / compass-settings / compass-dock / Compass main rebuilt deterministically from TS), ships the B-01 capture security fix and focus-trap fix, and switches `release.yml` to the organization's reusable-plugin-release template; user Markdown, budget JSON and existing English key semantics stay unchanged.
 
-- **Backup & vault**: 2026↔2027 cross-year joint backup compatibility; shard read errors fail closed instead of clearing the whole month, with bad/multi-row entries isolated into quarantine; backup/restore copy honestly states lossless behavior; danger confirm defaults fail-closed; `sk-` scanning restores word boundaries so ordinary text is not misreported.
-- **Reconcile cleanup**: log-directory empty-shell cleanup no longer truncates at 300 entries; verifies in batches of ≤250 with a strict per-item empty-shell re-check before deletion; SQL errors fail closed.
-- **Block Assistant / Compass / AI**: Block Assistant writes in 3.9 encrypted notebooks fail closed across the chain (read-only, preserved attributes and layout rollback); Compass confirm/input z-index fallback 1350 and Enter only submits in inputs/confirms; AI official-ID exact allowlist, cache source isolation, secret writes fail closed, Tier2 Key allowedHosts binding, URL/private-network/redirect/path-traversal validation; ai-hub external links are http(s) only and public-pool `expectedOrigin` binds actual outbound requests.
-- **Notice center & gates**: native SiYuan / third-party `#message` snackbars keep displaying at the top-right while the XiaoLv notice center archives quietly; errors/upgrades stay unread and SiYuan filters include official/upgrade/error; root CI fixture fix with negative counter-proofs, `release-gate` Common budget semantics fix, i18n baseline refreshed downward only, and full shared-kit regression 629 pass / 0 fail / 1 skip (pre-existing).
+- **AI security fixes (4 items)**: P2-4 all explicit/shared API keys must pass the authorized source allowlist (private-key bypass removed); P2-5 raw model responses never enter error copy, with Bearer/sk-/phone/email/ID/URL-query redaction; P2-6 each AI wait overlay gets a unique id and only clears its own stack layer; P2-7 overlays record the trigger → initial focus → Tab focus trap → restore focus on close (`lv-kit-ai-hub` rebuild).
+- **WP-11 legacy cleared**: `lv-kit-ai-hub`, `lv-kit-compass-settings`, `lv-kit-compass-dock` and the `lv-kit-compass` main chunk are rebuilt from TS and synced across all 8 repos (`public/lv-kit-*.js`, `.lv-kit.lock.json`, `legacyPatches: []`); the Compass main chunk aligns B-02 (hide-only toast collapse, no auto-click) and fixes 51 stray closing parentheses in C-08, restoring borders/backgrounds/shadows; vault was already rebuilt in batch 0.
+- **Capture & shared runtime**: B-01 `lv-kit-capture` escapes title/data-doc-id HTML and sanitizes upload extensions; focus-trap `mountPortalOverlay` now deduplicates via `parentNode`, with ai-hub rebuilt accordingly.
+- **Release engineering**: `release.yml` now uses the `xiaolv-suite/.github` reusable-plugin-release template with Node 24 aligned in preflight and caller; this repo syncs shared projections/chunks and lock; README keeps only the latest release shown directly with history merged into a single `<details>`, with budget JSON unchanged.
 - **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:i18n`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
 
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
+
+- **v2026.12.36 (2026-12-22)**: Shared-base batch 0 security hotfix and release gates: vault cross-year backup / shard fail-closed / quarantine, reconcile batches, Block Assistant / Compass / AI hardening, silent notice archiving; this repo syncs `lv-kit-*` / `src/libs/lv-*` and rebuilds artifacts; user Markdown, budget JSON and existing English key semantics unchanged.
 
 - **v2026.12.34 (2026-12-21)**: Experience close-out batch: AA contrast for apple/paper skins, dead-token removal, i18n AST scan with decrease-only baseline (1093→1071), accessible card icon hints and readiness snapshot script.
 - **v2026.12.33 (2026-12-20)**: Mobile Space & Density Spec v1 batch 1: settings tab bar 46px, status row 44px, document-set form 200→96px, guide collapsed by default on phones via native details/summary while staying expanded on desktop, with 1440 desktop regression.
@@ -211,10 +213,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.36`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.37`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.36`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.37`.

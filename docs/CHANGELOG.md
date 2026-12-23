@@ -4,6 +4,17 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.37（2026-12-23）
+
+> 承接上一版（八仓统一 `2026.12.37`）。本版同步 AI 安全修复 4 条、WP-11 legacy 全清零（ai-hub / compass-settings / compass-dock / compass 主包由 TS 确定性重建）、B-01 capture 安全修复与 focus-trap 修复，并将 `release.yml` 切到组织 reusable-plugin-release 模板；不改用户 Markdown、预算 JSON 与既有英文键语义。
+
+- **AI 安全修复（4 条）**：P2-4 所有显式/共享 API Key 必须通过已授权 source 白名单（移除私有 Key 绕过）；P2-5 模型原始响应不进错误文案，错误脱敏 Bearer/sk-/手机号/邮箱/身份证/URL query；P2-6 AI 等待浮层每实例唯一 id、只清自身栈层，并发不互拆；P2-7 浮层焦点记录→初始焦点→Tab 焦点陷阱→关闭恢复（`lv-kit-ai-hub` 重建）。
+- **WP-11 legacy 全清零**：8 个 legacy 分包全部由 TS 重建；本仓同步 `public/lv-kit-*.js` 与 `.lv-kit.lock.json`（`legacyPatches: []`）；compass 主包对齐 B-02 toast 只隐藏不代点并修复 C-08 的 51 处多余右括号，恢复边框/背景/阴影声明。
+- **capture / focus-trap**：B-01 `lv-kit-capture`（`lv-kit-capture.js`）的 title/data-doc-id HTML 转义与上传扩展名白名单清洗；`mountPortalOverlay` 用 `parentNode` 判重，避免无 parentElement DOM 重复挂载，ai-hub 同步重建。
+- **雷切侧与发布工程**：`release.yml` 迁移到 reusable-plugin-release 模板，Linux preflight 与 caller Node 24 对齐；README 仅最新 v2026.12.37 直显、v2026.12.36 移入唯一 `<details>`，中英对齐；`src/constants.ts`、ROADMAP 与 readiness 版本元数据同步 2026.12.37；预算 JSON 未改。
+- **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`check:i18n`、`readiness:snapshot`、`release:check`、全量 `pnpm test` 与契约测试结果见发版记录。
+- 不改思源原文 Markdown 与既有英文键语义。
+
 ### v2026.12.36（2026-12-22）
 
 > 承接 `v2026.12.34`（八仓统一 `2026.12.36`）。本版同步共享底座批次 0 安全热修（vault / reconcile / 块助手 / 罗盘 / AI / 通知中心与发布门禁），并随本仓重建产物；不改用户 Markdown、预算 JSON 与既有英文键语义。
