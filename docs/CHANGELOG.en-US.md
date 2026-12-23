@@ -14,6 +14,7 @@
 - **Capture / focus-trap**: B-01 `lv-kit-capture` (`lv-kit-capture.js`) escapes title/data-doc-id HTML and sanitizes upload extensions; `mountPortalOverlay` deduplicates via `parentNode`, avoiding duplicate mounts in DOM without parentElement, with ai-hub rebuilt accordingly.
 - **Lv Speed Switch & release engineering**: `release.yml` moves to the reusable-plugin-release template with Node 24 aligned in preflight and caller; README shows only the latest v2026.12.37 directly with v2026.12.36 moved into the single `<details>`; `src/constants.ts`, ROADMAP and readiness version metadata sync to 2026.12.37; budget JSON unchanged.
 - **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:i18n`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+- **Release receipt**: v2026.12.37 was published via tag CI GitHub Release (release id 494563521, published 2026-12-23T12:39:07Z); Linux CI `package.zip` 1271289 B / SHA-256 `aa4f058afe0884d5fe87ea0e592f77876a18d4c818819edc61c9be2d032c48d1` (local Windows build SHA `179e8c1b412c5210f4299a0c5c5926ac11e3e4e3aa821aef831324397f329d6e` differs); Release assets include `package.zip` and `package.zip.sha256`.
 - User Markdown and existing English key semantics unchanged.
 
 ### v2026.12.36 (2026-12-22)

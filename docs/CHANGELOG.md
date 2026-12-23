@@ -13,6 +13,7 @@
 - **capture / focus-trap**：B-01 `lv-kit-capture`（`lv-kit-capture.js`）的 title/data-doc-id HTML 转义与上传扩展名白名单清洗；`mountPortalOverlay` 用 `parentNode` 判重，避免无 parentElement DOM 重复挂载，ai-hub 同步重建。
 - **雷切侧与发布工程**：`release.yml` 迁移到 reusable-plugin-release 模板，Linux preflight 与 caller Node 24 对齐；README 仅最新 v2026.12.37 直显、v2026.12.36 移入唯一 `<details>`，中英对齐；`src/constants.ts`、ROADMAP 与 readiness 版本元数据同步 2026.12.37；预算 JSON 未改。
 - **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`check:i18n`、`readiness:snapshot`、`release:check`、全量 `pnpm test` 与契约测试结果见发版记录。
+- **发布回执**：v2026.12.37 已由 tag CI 发布 GitHub Release（release id 494563521，published 2026-12-23T12:39:07Z）；Linux CI 构建 `package.zip` 1271289 B / SHA-256 `aa4f058afe0884d5fe87ea0e592f77876a18d4c818819edc61c9be2d032c48d1`（本地 Windows 构建 SHA `179e8c1b412c5210f4299a0c5c5926ac11e3e4e3aa821aef831324397f329d6e` 不同）；Release 资产含 `package.zip`、`package.zip.sha256`。
 - 不改思源原文 Markdown 与既有英文键语义。
 
 ### v2026.12.36（2026-12-22）
