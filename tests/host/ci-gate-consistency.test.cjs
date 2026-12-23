@@ -12,10 +12,11 @@ function readWorkflow(name) {
 test('CI and release workflows invoke the same core local gates', () => {
     const ci = readWorkflow('ci.yml');
     const release = readWorkflow('release.yml');
+    assert.match(ci, /uses:\s*xiaolv-suite\/\.github\/\.github\/workflows\/reusable-plugin-ci\.yml@main/);
     assert.match(ci, /permissions:\s*\n\s+contents:\s+read/);
     assert.match(ci, /pnpm\s+exec\s+tsc\s+--noEmit/);
     assert.match(ci, /concurrency:\s*[\s\S]*cancel-in-progress:\s+true/);
-    assert.match(ci, /timeout-minutes:\s+15/);
+    assert.match(ci, /level-2-timeout-minutes:\s+15/);
     assert.match(release, /concurrency:\s*[\s\S]*cancel-in-progress:\s+false/);
     assert.match(release, /timeout-minutes:\s+15/);
     for (const command of ['pnpm repro:audit', 'pnpm test']) {

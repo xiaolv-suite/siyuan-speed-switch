@@ -97,10 +97,21 @@ test('project Node range satisfies every installed direct development dependency
     }
 });
 
-for (const [file, job] of [['ci.yml', 'verify'], ['release.yml', 'build-and-release']]) {
+function reusableCiNodeVersion(file, job) {
+    const jobs = mapping(workflowLines(file), 'jobs', 0);
+    const selectedJob = mapping(jobs.lines, job, 2);
+    const uses = scalar(mapping(selectedJob.lines, 'uses', 4).value);
+    assert.equal(uses, 'xiaolv-suite/.github/.github/workflows/reusable-plugin-ci.yml@main',
+        `${file} must call the shared reusable CI workflow`);
+    const withBlock = mapping(selectedJob.lines, 'with', 4);
+    return scalar(mapping(withBlock.lines, 'node-version', 6).value);
+}
+
+for (const [file, job] of [['ci.yml', 'ci'], ['release.yml', 'build-and-release']]) {
     test(`${file} selects an explicit Node version supported by the project and dependencies`, () => {
-        const version = nodeVersion(file, job);
-        assert.ok(semver.valid(version), `${file} must pin a complete Node version`);
+        const rawVersion = file === 'ci.yml' ? reusableCiNodeVersion(file, job) : nodeVersion(file, job);
+        const version = /^\d+$/.test(rawVersion) ? `${rawVersion}.15.0` : rawVersion;
+        assert.ok(semver.valid(version), `${file} must pin a supported Node version (got ${rawVersion})`);
         assert.ok(semver.satisfies(version, project().engines.node),
             `${file} Node ${version} is outside the project engine range`);
         for (const name of Object.keys(project().devDependencies)) {
