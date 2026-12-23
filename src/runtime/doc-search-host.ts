@@ -193,10 +193,6 @@ export class DocSearchHostRuntime {
                     event.preventDefault();
                     return;
                 }
-                const hasPendingRemote = Boolean(
-                    scrollEl?.querySelector(".sw__doc-status--loading")
-                    || (session && (session.timer !== null || session.controller))
-                );
                 // SS-UX-02：检索词无匹配时按 Enter 为 no-op，保留关键词与空态提示（原 T-7413 自愈清空废止）；
                 // 清词只由显式 × 按钮或 Ctrl/Cmd+U 触发，避免刚输入的关键词被回车吞掉。
                 if (input.value) {
