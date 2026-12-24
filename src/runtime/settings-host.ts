@@ -754,7 +754,7 @@ export class SettingsHostRuntime {
                 window.removeEventListener("resize", syncKeyboardViewport);
             };
         }
-        mountPlatformDialogTitleWrap(dialog.element, this.i18n.settings || "", PLUGIN_VERSION_BADGE, "iconSettings");
+        mountPlatformDialogTitleWrap(dialog.element, this.i18n.settings || "设置", PLUGIN_VERSION_BADGE, "iconSettings");
         mountPlatformDialogCloseHint(dialog.element, this.i18n.platformCloseHint || "to close");
         mountPlatformDialogMobileClose(dialog.element, () => dialog.destroy());
 

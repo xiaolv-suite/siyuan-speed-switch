@@ -400,7 +400,7 @@ export class DocSearchHostRuntime {
             {key: "bookmark", prefix: "!", label: "! " + (this.i18n.searchModeBookmark || ""), icon: "iconBookmark", placeholder: "! " + (this.i18n.searchModeBookmark || "") + "…"},
             {key: "command", prefix: ">", label: "> " + (this.i18n.searchModeCommand || ""), icon: "iconSparkles", placeholder: "> " + (this.i18n.searchModeCommand || "") + "…"},
             {key: "hierarchy", prefix: "~", label: "~ " + (this.i18n.searchModeHierarchy || ""), icon: "iconFolder", placeholder: "~ " + (this.i18n.searchModeHierarchy || "") + "…"},
-            {key: "task", prefix: "-", label: "- " + (this.i18n.searchModeTask || ""), icon: "iconCheck", placeholder: "- " + (this.i18n.searchModeTask || "") + "…"},
+            {key: "task", prefix: "-", label: "- " + (this.i18n.searchModeTask || "待办"), icon: "iconCheck", placeholder: "- " + (this.i18n.searchModeTask || "待办") + "…"},
             {key: "help", prefix: "?", label: "? " + (this.i18n.searchModeHelp || ""), icon: "iconHelp", placeholder: "? " + (this.i18n.searchModeHelp || "") + "…"},
         ];
         container.innerHTML = "";

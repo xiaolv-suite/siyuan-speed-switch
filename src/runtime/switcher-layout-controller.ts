@@ -34,8 +34,18 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
     let dragStartX = 0;
     let dragStartWidth = 0;
     let rafId = 0;
+    let dragRafId = 0;
+    let pendingDrag: { side: SplitterSide; clientX: number; clientY: number } | null = null;
     let observer: MutationObserver | null = null;
     let resizeTimer: number | null = null;
+    const rafFn = typeof window.requestAnimationFrame === "function"
+        ? window.requestAnimationFrame.bind(window)
+        : (cb: FrameRequestCallback) => window.setTimeout(() => cb(Date.now()), 0);
+    const cancelRafFn = (id: number) => {
+        if (!id) return;
+        if (typeof window.cancelAnimationFrame === "function") window.cancelAnimationFrame(id);
+        else window.clearTimeout(id);
+    };
 
     const getViewportWidth = () => Math.max(0, Number(window.innerWidth) || 0);
     const currentPrefs = () => normalizeSwitcherLayout(host.getSettings?.()?.switcherLayout);
@@ -75,7 +85,7 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
     const persist = (side: SplitterSide, width: number) => {
         const next = normalizeSwitcherLayout({
             ...currentPrefs(),
-            [side === "left" ? "leftWidth" : "previewWidth"]: clampSide(side, width),
+            [side === "left" ? "leftWidth" : "previewWidth"]: width > 0 ? clampSide(side, width) : 0,
         });
         const fit = setVars(next);
         updateAria(side, side === "left" ? fit.leftWidth : fit.previewWidth);
@@ -105,16 +115,27 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
             try { el.setPointerCapture?.(event.pointerId); } catch { /* soft */ }
             showBadge(event.clientX, event.clientY, dragStartWidth);
         };
+        const flushDrag = () => {
+            dragRafId = 0;
+            const snap = pendingDrag;
+            pendingDrag = null;
+            if (!snap || active !== snap.side) return;
+            const delta = snap.clientX - dragStartX;
+            const raw = snap.side === "left" ? dragStartWidth + delta : dragStartWidth - delta;
+            const { width } = applyLive(snap.side, raw);
+            showBadge(snap.clientX, snap.clientY, width);
+        };
         const onPointerMove = (event: PointerEvent) => {
             if (active !== side) return;
             event.preventDefault();
-            const delta = event.clientX - dragStartX;
-            const raw = side === "left" ? dragStartWidth + delta : dragStartWidth - delta;
-            const { width } = applyLive(side, raw);
-            showBadge(event.clientX, event.clientY, width);
+            pendingDrag = { side, clientX: event.clientX, clientY: event.clientY };
+            if (!dragRafId) dragRafId = rafFn(flushDrag);
         };
         const finish = (event: PointerEvent) => {
             if (active !== side) return;
+            cancelRafFn(dragRafId);
+            dragRafId = 0;
+            pendingDrag = null;
             active = null;
             root.classList.remove("sw--resizing");
             hideBadge();
@@ -178,7 +199,7 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
             previewSplitter.className = "sw__splitter sw__splitter--preview";
             previewSplitter.setAttribute("role", "separator");
             previewSplitter.setAttribute("aria-orientation", "vertical");
-            previewSplitter.setAttribute("aria-label", host.i18n?.switcherResizePreview || "Resize preview");
+            previewSplitter.setAttribute("aria-label", (host.i18n && host.i18n.switcherResizePreview) || "Resize preview");
             previewSplitter.tabIndex = 0;
             previewSplitter.dataset.swSplitter = "preview";
             disposers.push(bindSplitter(previewSplitter, "preview"));
@@ -226,7 +247,9 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
         observer = null;
         window.removeEventListener("resize", onResize);
         if (resizeTimer !== null) window.clearTimeout(resizeTimer);
-        if (rafId && typeof window.cancelAnimationFrame === "function") window.cancelAnimationFrame(rafId);
+        cancelRafFn(rafId);
+        cancelRafFn(dragRafId);
+        pendingDrag = null;
         disposers.forEach((dispose) => { try { dispose(); } catch { /* soft */ } });
         previewSplitter?.remove();
         badge?.remove();

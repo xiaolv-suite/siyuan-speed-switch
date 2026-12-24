@@ -280,3 +280,100 @@ test("切换器专项：分隔条 DOM/ARIA、拖拽键盘/双击复位/设置持
 test("i18n 门禁：中英文键集合对齐（雷切）", () => {
     assert.deepEqual(Object.keys(zh).sort(), Object.keys(en).sort());
 });
+
+test("切换器专项：mountSwitcherLayout 真实拖拽 rAF 钳制、键盘、双击复位与窄屏折轨", () => {
+    const {JSDOM} = require("jsdom");
+    const dom = new JSDOM(`<!doctype html><html><body>
+        <div class="b3-dialog">
+            <div class="speed-switch">
+                <div class="sw__main">
+                    <div class="sw__dock"></div>
+                    <div class="sw__splitter sw__splitter--left" role="separator" aria-orientation="vertical" tabindex="0"></div>
+                    <div class="sw__scroll"><div class="sw__doc-results sw--with-preview"></div></div>
+                </div>
+            </div>
+        </div>
+    </body></html>`, {url: "http://127.0.0.1/"});
+    const prevWin = global.window;
+    const prevDoc = global.document;
+    const prevRaf = global.requestAnimationFrame;
+    const prevCaf = global.cancelAnimationFrame;
+    const prevMO = global.MutationObserver;
+    const rafQueue = [];
+    const flushRaf = () => {
+        while (rafQueue.length) {
+            const cb = rafQueue.shift();
+            cb(Date.now());
+        }
+    };
+    dom.window.innerWidth = 1440;
+    dom.window.requestAnimationFrame = (cb) => { rafQueue.push(cb); return rafQueue.length; };
+    dom.window.cancelAnimationFrame = () => undefined;
+    dom.window.PointerEvent = dom.window.MouseEvent;
+    global.window = dom.window;
+    global.document = dom.window.document;
+    global.requestAnimationFrame = dom.window.requestAnimationFrame;
+    global.cancelAnimationFrame = dom.window.cancelAnimationFrame;
+    global.MutationObserver = undefined;
+
+    try {
+        const {mountSwitcherLayout, disposeSwitcherLayout} = withSiyuanStub(() =>
+            require(path.join(ROOT, "src/runtime/switcher-layout-controller.ts"))
+        );
+        const state = {switcherLayout: {leftWidth: 0, previewWidth: 0}};
+        const host = {
+            i18n: {switcherResizeTree: "Resize tree", switcherResizePreview: "Resize preview"},
+            getSettings: () => state,
+            updateSettings: (patch) => { Object.assign(state, patch); },
+        };
+        const element = dom.window.document.querySelector(".b3-dialog");
+        const root = dom.window.document.querySelector(".speed-switch");
+        const left = dom.window.document.querySelector(".sw__splitter--left");
+        mountSwitcherLayout(host, {element});
+        flushRaf();
+
+        // 1) 初始默认值 1440 -> 245 / 403 + ARIA 齐备
+        assert.equal(root.style.getPropertyValue("--sw-left-width"), "245px");
+        assert.equal(root.style.getPropertyValue("--sw-preview-width"), "403px");
+        assert.equal(left.getAttribute("aria-valuenow"), "245");
+        assert.equal(left.getAttribute("aria-valuetext"), "245px");
+        assert.ok(dom.window.document.querySelector(".sw__splitter--preview"), "应自动挂载预览分隔条");
+
+        // 2) 拖拽（rAF 合批 + 越界钳制 360）
+        left.dispatchEvent(new dom.window.MouseEvent("pointerdown", {button: 0, clientX: 245, clientY: 200, bubbles: true, cancelable: true}));
+        left.dispatchEvent(new dom.window.MouseEvent("pointermove", {button: 0, clientX: 500, clientY: 200, bubbles: true, cancelable: true}));
+        flushRaf();
+        assert.equal(root.style.getPropertyValue("--sw-left-width"), "360px");
+        assert.equal(dom.window.document.querySelector(".sw__layout-badge").textContent, "360px");
+        left.dispatchEvent(new dom.window.MouseEvent("pointerup", {button: 0, clientX: 500, clientY: 200, bubbles: true, cancelable: true}));
+        assert.equal(state.switcherLayout.leftWidth, 360);
+
+        // 3) 键盘 ←/→ ±16、Shift ±48、Home/End
+        left.dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "ArrowLeft", bubbles: true, cancelable: true}));
+        assert.equal(state.switcherLayout.leftWidth, 344);
+        left.dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "ArrowLeft", shiftKey: true, bubbles: true, cancelable: true}));
+        assert.equal(state.switcherLayout.leftWidth, 296);
+        left.dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "Home", bubbles: true, cancelable: true}));
+        assert.equal(state.switcherLayout.leftWidth, 200);
+        left.dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "End", bubbles: true, cancelable: true}));
+        assert.equal(state.switcherLayout.leftWidth, 360);
+
+        // 4) 双击复位（0 -> 默认比例 245）
+        left.dispatchEvent(new dom.window.MouseEvent("dblclick", {bubbles: true, cancelable: true}));
+        assert.equal(state.switcherLayout.leftWidth, 0);
+        assert.equal(root.style.getPropertyValue("--sw-left-width"), "245px");
+
+        // 5) 清理：不残留预览分隔条、badge 与 CSS 变量
+        disposeSwitcherLayout(element);
+        assert.equal(dom.window.document.querySelector(".sw__splitter--preview"), null);
+        assert.equal(dom.window.document.querySelector(".sw__layout-badge"), null);
+        assert.equal(root.style.getPropertyValue("--sw-left-width"), "");
+    } finally {
+        global.window = prevWin;
+        global.document = prevDoc;
+        global.requestAnimationFrame = prevRaf;
+        global.cancelAnimationFrame = prevCaf;
+        global.MutationObserver = prevMO;
+        dom.window.close();
+    }
+});

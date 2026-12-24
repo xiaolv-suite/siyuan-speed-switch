@@ -469,15 +469,20 @@ export function buildSettingsPanels(this: SettingsSectionsHost, s: ISwSettings):
                 switcherLayout: normalizeSwitcherLayout({...normalizeSwitcherLayout(this.getSettings().switcherLayout), ...patch}),
             });
         };
-        switcherWindowCard.appendChild(this.settingItem(this.i18n.switcherLeftWidth, this.i18n.switcherLeftWidthTip,
-            this.num(layoutWidths.leftWidth, 200, 360, 10, this.i18n.unitPx, (v) => updateSwitcherLayout({leftWidth: v}), this.i18n.switcherLeftWidth)));
-        switcherWindowCard.appendChild(this.settingItem(this.i18n.switcherPreviewWidth, this.i18n.switcherPreviewWidthTip,
-            this.num(layoutWidths.previewWidth, 300, 520, 10, this.i18n.unitPx, (v) => updateSwitcherLayout({previewWidth: v}), this.i18n.switcherPreviewWidth)));
+        const leftWidthCtrl = this.num(layoutWidths.leftWidth, 200, 360, 10, this.i18n.unitPx, (v) => updateSwitcherLayout({leftWidth: v}), this.i18n.switcherLeftWidth);
+        const previewWidthCtrl = this.num(layoutWidths.previewWidth, 300, 520, 10, this.i18n.unitPx, (v) => updateSwitcherLayout({previewWidth: v}), this.i18n.switcherPreviewWidth);
+        switcherWindowCard.appendChild(this.settingItem(this.i18n.switcherLeftWidth, this.i18n.switcherLeftWidthTip, leftWidthCtrl));
+        switcherWindowCard.appendChild(this.settingItem(this.i18n.switcherPreviewWidth, this.i18n.switcherPreviewWidthTip, previewWidthCtrl));
         const resetLayoutBtn = makeSettingEl("button");
         resetLayoutBtn.type = "button";
         resetLayoutBtn.className = "b3-button b3-button--outline sw-settings__layout-reset";
         resetLayoutBtn.textContent = this.i18n.switcherLayoutReset;
-        resetLayoutBtn.addEventListener("click", () => updateSwitcherLayout({leftWidth: 0, previewWidth: 0}));
+        resetLayoutBtn.addEventListener("click", () => {
+            updateSwitcherLayout({leftWidth: 0, previewWidth: 0});
+            const defaults = resolveSwitcherLayoutWidths({leftWidth: 0, previewWidth: 0}, layoutViewport);
+            leftWidthCtrl.querySelectorAll("input").forEach((inp) => { inp.value = String(defaults.leftWidth); });
+            previewWidthCtrl.querySelectorAll("input").forEach((inp) => { inp.value = String(defaults.previewWidth); });
+        });
         switcherWindowCard.appendChild(this.settingItem(this.i18n.switcherLayoutReset, this.i18n.switcherLayoutResetTip, resetLayoutBtn));
         // T-6999：组标题沿用既有「切换器窗口」键（原外观页窗口组整组迁入，文案不变）
         panelWindows.appendChild(this.settingGroupTitle(this.i18n.settingsGroupWindow));
@@ -2184,7 +2189,7 @@ export function buildSettingsFloatingBall(this: SettingsSectionsHost, s: ISwSett
     dualBallTitle.textContent = this.i18n.dualBallSectionTitle || "";
     const dualBallDesc = makeSettingEl("div");
     dualBallDesc.className = "b3-label__tips";
-    dualBallDesc.innerHTML = this.i18n.dualBallSectionDesc || "";
+    dualBallDesc.innerHTML = this.i18n.dualBallSectionDesc || "雷切<strong>动作悬浮球</strong>负责面板切换、快捷记录与选区生态动作；小驴<strong>罗盘悬浮球</strong>负责全家桶插件极速弹射、全生态穿透检索与跨插件协同。<br><span style=\"color: var(--sw-color-accent); font-weight: 500;\">罗盘球管全家桶直达，动作球管快捷操作，可在罗盘设置中改为单球模式</span>";
     dualBallHead.append(dualBallTitle, dualBallDesc);
 
     const modeSelect = makeSettingEl("select") as HTMLSelectElement;
