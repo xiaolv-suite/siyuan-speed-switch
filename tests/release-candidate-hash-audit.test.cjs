@@ -143,11 +143,12 @@ test("T-7350: package.zip 内部包含完整受控文件且版本号严格等于
     const buf = fs.readFileSync(zipPath);
     const entries = parseZipEntryNames(buf);
 
-    assert.equal(entries.length, 24, "package.zip 必须严格包含 24 个受控条目（含 snippet-studio 动态 chunk、8 个 lv-kit 分包/图片资产，以及 OPT-11b 的 zh_CN/en_US 两个 locale 别名）");
+    assert.equal(entries.length, 25, "package.zip 必须严格包含 25 个受控条目（含 snippet-studio / settings-sections 动态 chunk、8 个 lv-kit 分包/图片资产，以及 OPT-11b 的 zh_CN/en_US 两个 locale 别名）");
     assert.ok(entries.includes("plugin.json"));
     assert.ok(entries.includes("index.js"));
     assert.ok(entries.includes("index.css"));
     assert.ok(entries.includes("snippet-studio.js"));
+    assert.ok(entries.includes("settings-sections.js"));
     assert.ok(entries.includes("lv-kit-ai-hub.js"));
     assert.ok(entries.includes("lv-kit-ba-store.js"));
     assert.ok(entries.includes("lv-kit-compass.js"));

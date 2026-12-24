@@ -49,6 +49,7 @@ const EXPECTED_ARCHIVE_WHITELIST = new Set([
     "index.css",
     "index.js",
     "snippet-studio.js",
+    "settings-sections.js",
     "lv-kit-ai-hub.js",
     "lv-kit-ba-store.js",
     "lv-kit-compass.js",

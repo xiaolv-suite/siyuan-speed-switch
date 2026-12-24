@@ -2,7 +2,6 @@ import {Dialog, fetchSyncPost} from "siyuan";
 import {logger} from "../logger";
 import {clampNum, normalizeSortBy} from "../util";
 import {sanitizeQuickActions} from "../quick-actions";
-import {buildSettingsAppearance, buildSettingsBehavior, buildSettingsPanels, buildSettingsMobile, buildSettingsFloatingBall, buildSettingsJournal, buildSettingsFavorites, buildSettingsQuickActions, buildSettingsDocumentSets, buildSettingsStorage} from "../settings-sections";
 import {collectSettingsSearchEntries, collectEntryGroups, searchSettingsIndex} from "../settings-search-model";
 import {bindSettingControlSemantics} from "../settings-control-dom";
 import {normalizeSurfaceId, normalizeSurfaceContext} from "../platform-surface-model";
@@ -16,9 +15,40 @@ import {type PlatformSurface, type PlatformSurfaceContext, SORT_BY_LIST, DEFAULT
 import {lvSurfaceStack} from "../libs/lv-notice-kit";
 import {annotateNotebookOptions} from "../libs/lv-encrypted-notebook";
 import {showMessage} from "./runtime-notice";
+import type {SettingsSectionsHost} from "../settings-sections";
+
+interface SettingsSectionsModule {
+    buildSettingsAppearance: (this: SettingsSectionsHost, s: ISwSettings) => HTMLElement;
+    buildSettingsBehavior: (this: SettingsSectionsHost, s: ISwSettings) => HTMLElement;
+    buildSettingsPanels: (this: SettingsSectionsHost, s: ISwSettings) => HTMLElement;
+    buildSettingsFavorites: (this: SettingsSectionsHost) => HTMLElement;
+    buildSettingsQuickActions: (this: SettingsSectionsHost) => HTMLElement;
+    buildSettingsFloatingBall: (this: SettingsSectionsHost, s: ISwSettings) => HTMLElement;
+    buildSettingsDocumentSets: (this: SettingsSectionsHost) => HTMLElement;
+    buildSettingsJournal: (this: SettingsSectionsHost, s: ISwSettings) => HTMLElement;
+    buildSettingsMobile: (this: SettingsSectionsHost, s: ISwSettings) => HTMLElement;
+    buildSettingsStorage: (this: SettingsSectionsHost) => HTMLElement;
+}
 
 // 每次打开设置页使用独立 surface id：允许极端情况下多个设置弹窗共存时各自 pop，不互相误删。
 let settingsDialogSurfaceSeq = 0;
+
+let _settingsSectionsPromise: Promise<SettingsSectionsModule | null> | null = null;
+let _settingsSectionsModule: SettingsSectionsModule | null = null;
+async function loadSettingsSections(): Promise<SettingsSectionsModule | null> {
+    if (_settingsSectionsModule) return _settingsSectionsModule;
+    if (!_settingsSectionsPromise) {
+        _settingsSectionsPromise = import(/* webpackChunkName: "settings-sections" */ "../settings-sections").then((m) => {
+            _settingsSectionsModule = m;
+            return m;
+        }).catch((err): null => {
+            logger.warn("load settings-sections fail", err);
+            _settingsSectionsPromise = null;
+            return null;
+        });
+    }
+    return await _settingsSectionsPromise;
+}
 
 // OPT-09：旧版把已退役的「聚合工作台」注册为 secondPanel 并持久化到宿主
 // `config.keymap.plugin[插件].secondPanel.custom`。工作台下线后该持久化项仍在，
@@ -657,12 +687,15 @@ export class SettingsHostRuntime {
     // 布局：左侧标签栏（外观/行为/面板/收藏/手机端）+ 右侧分组面板，点击标签切换
     // T-7012：returnTo 是打开设置时的平台表面；设置关闭后恢复该表面
     // （不固定回切换器）。无面板来源的入口（顶栏/悬浮球/侧栏）不传，行为不变。
-    openSetting(initialPanel?: string, returnTo?: PlatformSurface | null, returnContext?: PlatformSurfaceContext | null) {
+    async openSetting(initialPanel?: string, returnTo?: PlatformSurface | null, returnContext?: PlatformSurfaceContext | null): Promise<void> {
         if (typeof this.ensureTier2Loaded === "function") {
             void this.ensureTier2Loaded().catch((err) => {
                 logger.warn("openSetting tier2 load fail", err);
             });
         }
+        const sections = await loadSettingsSections();
+        if (!sections) return;
+        const {buildSettingsAppearance, buildSettingsBehavior, buildSettingsPanels, buildSettingsMobile, buildSettingsFloatingBall, buildSettingsJournal, buildSettingsFavorites, buildSettingsQuickActions, buildSettingsDocumentSets, buildSettingsStorage} = sections;
         const restoreSurface = normalizeSurfaceId(returnTo || "", "");
         const restoreContext = normalizeSurfaceContext(returnContext);
         const panelKeys = ["appearance", "behavior", "panels", "favorites", "quickActions", "floatingBall", "documentSets", "journal", "mobile", "storage"] as const;
