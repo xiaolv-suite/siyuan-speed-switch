@@ -23,7 +23,7 @@ export class SelectionActionsRuntime {
                 id: `fav-${fav.key}`,
                 source: "雷切",
                 category: "收藏文档",
-                title: fav.title || "收藏文档",
+                title: fav.title || "",
                 snippet: fav.group ? `分组: ${fav.group}` : "未分组收藏",
                 badge: "收藏",
                 linkBlockId: fav.rootId,
@@ -162,9 +162,9 @@ export class SelectionActionsRuntime {
     let unpopStack: (() => void) | null = null;
         const releaseFab = this.suspendFABForDialog();
         const esc = (v: unknown) => this.escapeAttr(String(v ?? ""));
-        const title = this.i18n.homeActivityStreamTitle || "全生态今日知识沉淀流";
+        const title = this.i18n.homeActivityStreamTitle || "";
         const titleText = esc(title);
-        const copyLabel = esc(this.i18n.homeActivityStreamCopy || "复制今日汇编");
+        const copyLabel = esc(this.i18n.homeActivityStreamCopy || "");
         const dialog = new Dialog({
             title,
             content: `
@@ -217,7 +217,7 @@ export class SelectionActionsRuntime {
         });
         dialog.element.querySelector<HTMLElement>(".b3-dialog__container")?.classList.add("sw-platform-dialog");
         mountPlatformDialogTitleWrap(dialog.element, titleText, "", "iconSparkles");
-        mountPlatformDialogCloseHint(dialog.element, this.i18n.platformCloseHint || "退出");
+        mountPlatformDialogCloseHint(dialog.element, this.i18n.platformCloseHint || "");
         mountPlatformDialogMobileClose(dialog.element, () => dialog.destroy());
 
         handleEscape = (event: KeyboardEvent) => {
@@ -279,7 +279,7 @@ export class SelectionActionsRuntime {
                 void this.bridge.openTab({app: this.app, doc: {id: targetClip.id}});
             }
             const title = targetClip.title || targetClip.id;
-            const tpl = this.i18n.keepRoamingSuccess || "已切入漫游阅读：{title}";
+            const tpl = this.i18n.keepRoamingSuccess || "";
             showMessage(tpl.replace("{title}", title));
             return true;
         } catch (err) {
@@ -322,11 +322,11 @@ export class SelectionActionsRuntime {
                         } else {
                             void this.bridge.openTab({app: this.app, doc: {id: blockId, action: ["cb-get-scroll"]}});
                         }
-                        if (!silent) showMessage((this.i18n.taskHorizonOpened).replace("{title}", firstTask.title || "任务"));
+                        if (!silent) showMessage((this.i18n.taskHorizonOpened).replace("{title}", firstTask.title || ""));
                         return true;
                     }
                 }
-                if (!silent) showMessage(this.i18n.taskHorizonNoTasks || "今日待办清单已全部完成");
+                if (!silent) showMessage(this.i18n.taskHorizonNoTasks || "");
                 return true;
             }
             return false;
@@ -374,7 +374,7 @@ export class SelectionActionsRuntime {
                 const isUrl = /^https?:\/\/\S+$/i.test(text);
                 if (bridge && typeof bridge.ingestClip === "function") {
                     const res = await Promise.resolve(bridge.ingestClip({
-                        title: docTitle || firstLine.slice(0, 60) || "雷切划选",
+                        title: docTitle || firstLine.slice(0, 60) || "",
                         ...(docId ? { docId } : {}),
                         ...(blockId ? { blockId } : {}),
                         summary: text,
@@ -401,7 +401,7 @@ export class SelectionActionsRuntime {
                         quote: text,
                         ...(docId ? { sourceDocId: docId } : {}),
                         ...(blockId ? { sourceBlockId: blockId } : {}),
-                        sourceTitle: docTitle || text.split(/\r?\n/)[0].slice(0, 40) || "常用代码",
+                        sourceTitle: docTitle || text.split(/\r?\n/)[0].slice(0, 40) || "",
                         category: "代码",
                         tags: ["雷切划选"],
                     }));
@@ -420,7 +420,7 @@ export class SelectionActionsRuntime {
                 const docId = selectionContext?.rootId || this.lastEditorSelection?.rootId || "";
                 const blockId = selectionContext?.blockId || this.lastEditorSelection?.blockId || "";
                 const lines = text.split(/\r?\n/).map((line: string) => line.trim()).filter(Boolean);
-                const front = (lines.length > 1 ? lines[0] : text.slice(0, 60)).slice(0, 120) || "雷切概念卡";
+                const front = (lines.length > 1 ? lines[0] : text.slice(0, 60)).slice(0, 120) || "";
                 const back = text;
                 if (bridge && (typeof bridge.createCard === "function" || typeof bridge.openReview === "function")) {
                     if (typeof bridge.createCard === "function") {

@@ -33,6 +33,7 @@ export interface IMruTrackerDeps {
 }
 
 export class MruTracker {
+    private batchClosedRootIds: string[] = [];
     private readonly bridge: IHostBridge;
     private readonly storage: ITieredStorageEngine;
     private readonly isMobile: () => boolean;
@@ -165,10 +166,60 @@ export class MruTracker {
         return true;
     }
 
+    /** SS-UX-09：记录一次批量关闭的页签，供 undoLastClosedTab 一次恢复整批。 */
+    public markBatchClosedTabs(entries: Array<{rootId?: string; title?: string}>): void {
+        const now = Date.now();
+        const valid: Array<{rootId: string; title: string; closedAt: number}> = [];
+        (Array.isArray(entries) ? entries : []).forEach((entry, index) => {
+            const rootId = typeof entry?.rootId === "string" ? entry.rootId.trim() : "";
+            if (!rootId || valid.some((item) => item.rootId === rootId)) return;
+            valid.push({
+                rootId,
+                title: typeof entry?.title === "string" && entry.title.trim() ? entry.title.trim().slice(0, 200) : rootId,
+                closedAt: now - index,
+            });
+        });
+        if (!valid.length) return;
+        this.batchClosedRootIds = valid.map((entry) => entry.rootId);
+        const merged = normalizeClosedEntries([...valid, ...this.getClosedHistory()], HISTORY_MAX).items;
+        if (typeof this.setData === "function") this.setData(CLOSED_HISTORY_KEY, merged);
+        void this.saveTier2(CLOSED_HISTORY_KEY, merged).catch((err: unknown) =>
+            logger.warn("markBatchClosedTabs save fail", err)
+        );
+    }
+
     public undoLastClosedTab(closeOverlay?: () => void): boolean {
         const history = this.getClosedHistory();
+        const i18n = this.getI18n();
+        const batchRootIds = this.batchClosedRootIds.filter((rootId) => history.some((entry) => entry.rootId === rootId));
+        if (batchRootIds.length > 1) {
+            this.batchClosedRootIds = [];
+            const entries = batchRootIds
+                .map((rootId) => history.find((entry) => entry.rootId === rootId))
+                .filter((entry): entry is IClosedHistoryItem => Boolean(entry));
+            void (async () => {
+                for (const entry of entries) {
+                    try {
+                        await this.removeClosedHistoryEntry(entry.rootId);
+                    } catch (err) {
+                        logger.warn("removeClosedHistoryEntry in batch undo fail", err);
+                    }
+                }
+            })();
+            closeOverlay?.();
+            if (this.isMobile()) {
+                for (const entry of entries) void this.mobileOpenDoc?.(entry.rootId);
+            } else {
+                for (const entry of entries) {
+                    void Promise.resolve(this.bridge.openTab({app: this.getApp(), doc: {id: entry.rootId}})).catch((err: unknown) =>
+                        logger.warn("undoLastClosedTab batch openTab fail", err)
+                    );
+                }
+            }
+            this.showMessage((i18n.restoredClosedTabs || "Restored {x} tabs").replace("{x}", String(entries.length)));
+            return true;
+        }
         if (!history || history.length === 0) {
-            const i18n = this.getI18n();
             this.showMessage(i18n.noClosedTabsToRestore || "暂无可撤销关闭的页签");
             return false;
         }
@@ -183,7 +234,6 @@ export class MruTracker {
         } else {
             void this.bridge.openTab({ app: this.getApp(), doc: { id: last.rootId } });
         }
-        const i18n = this.getI18n();
         this.showMessage((i18n.restoredClosedTab || "已恢复页签：{x}").replace("{x}", last.title || last.rootId));
         return true;
     }

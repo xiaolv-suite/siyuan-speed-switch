@@ -160,8 +160,8 @@ function ensureCollapseToggle(host: ISpeedSwitchHost, state: DocTreeState): void
 
 function syncToggleState(host: ISpeedSwitchHost, toggle: HTMLButtonElement, collapsed: boolean): void {
     toggle.setAttribute("aria-label", collapsed
-        ? (host.i18n.expandDock || "展开侧栏")
-        : (host.i18n.collapseDock || "收起侧栏"));
+        ? (host.i18n.expandDock || "")
+        : (host.i18n.collapseDock || ""));
     toggle.innerHTML = `<svg><use xlink:href="#${collapsed ? "iconRight" : "iconLeft"}"></use></svg>`;
 }
 
@@ -171,7 +171,7 @@ function ensureModeSwitch(host: ISpeedSwitchHost, state: DocTreeState): HTMLElem
     bar = document.createElement("div");
     bar.className = "sw__side-mode";
     bar.setAttribute("role", "group");
-    bar.setAttribute("aria-label", host.i18n.docTreeSideViews || "左栏视图");
+    bar.setAttribute("aria-label", host.i18n.docTreeSideViews || "");
 
     const makeButton = (mode: SideMode, label: string, icon: string): HTMLButtonElement => {
         const btn = document.createElement("button");
@@ -182,7 +182,7 @@ function ensureModeSwitch(host: ISpeedSwitchHost, state: DocTreeState): HTMLElem
         btn.innerHTML = `<svg aria-hidden="true"><use xlink:href="#${icon}"></use></svg><span>${escapeHtml(label)}</span>`;
         btn.addEventListener("click", () => {
             if (mode === SIDE_MODES.PANEL && state.dock.querySelectorAll(".sw__dock-item").length === 0) {
-                state.statusText = host.i18n.docTreePanelEmpty || "当前没有可用面板，已保留文档树";
+                state.statusText = host.i18n.docTreePanelEmpty || "";
                 renderStatus(host, state);
                 return;
             }
@@ -194,8 +194,8 @@ function ensureModeSwitch(host: ISpeedSwitchHost, state: DocTreeState): HTMLElem
     };
 
     bar.append(
-        makeButton(SIDE_MODES.TREE as SideMode, host.i18n.docTreeSideTree || "文档树", "iconFolder"),
-        makeButton(SIDE_MODES.PANEL as SideMode, host.i18n.docTreeSidePanel || "面板", "iconDock"),
+        makeButton(SIDE_MODES.TREE as SideMode, host.i18n.docTreeSideTree || "", "iconFolder"),
+        makeButton(SIDE_MODES.PANEL as SideMode, host.i18n.docTreeSidePanel || "", "iconDock"),
     );
     state.dock.insertBefore(bar, state.dock.firstChild);
     return bar;
@@ -225,8 +225,8 @@ function ensureTreeDom(host: ISpeedSwitchHost, state: DocTreeState): void {
         rail = document.createElement("button");
         rail.type = "button";
         rail.className = "sw__doc-tree-rail";
-        rail.setAttribute("aria-label", host.i18n.docTreeExpandNode || "展开文档树");
-        rail.innerHTML = `<svg aria-hidden="true"><use xlink:href="#iconFolder"></use></svg><span>${escapeHtml(host.i18n.docTreeSideTree || "文档树")}</span>`;
+        rail.setAttribute("aria-label", host.i18n.docTreeExpandNode || "");
+        rail.innerHTML = `<svg aria-hidden="true"><use xlink:href="#iconFolder"></use></svg><span>${escapeHtml(host.i18n.docTreeSideTree || "")}</span>`;
         rail.addEventListener("click", () => {
             const toggle = state.dock.querySelector<HTMLButtonElement>(".sw__dock-toggle");
             if (state.dock.classList.contains("sw__dock--collapsed")) toggle?.click();
@@ -245,8 +245,8 @@ function ensureTreeDom(host: ISpeedSwitchHost, state: DocTreeState): void {
     const input = document.createElement("input");
     input.type = "search";
     input.className = "b3-text-field sw__doc-tree-filter";
-    input.placeholder = host.i18n.docTreeFilterPlaceholder || "筛选已展开的文档";
-    input.setAttribute("aria-label", host.i18n.docTreeFilterPlaceholder || "筛选已展开的文档");
+    input.placeholder = host.i18n.docTreeFilterPlaceholder || "";
+    input.setAttribute("aria-label", host.i18n.docTreeFilterPlaceholder || "");
     input.autocomplete = "off";
     input.spellcheck = false;
     input.addEventListener("input", () => {
@@ -274,7 +274,7 @@ function ensureTreeDom(host: ISpeedSwitchHost, state: DocTreeState): void {
     const clear = document.createElement("button");
     clear.type = "button";
     clear.className = "sw__doc-tree-filter-clear fn__none";
-    clear.setAttribute("aria-label", host.i18n.cancel || "清除");
+    clear.setAttribute("aria-label", host.i18n.cancel || "");
     clear.innerHTML = '<svg><use xlink:href="#iconClose"></use></svg>';
     clear.addEventListener("click", () => {
         input.value = "";
@@ -291,7 +291,7 @@ function ensureTreeDom(host: ISpeedSwitchHost, state: DocTreeState): void {
     const list = document.createElement("div");
     list.className = "sw__doc-tree-list";
     list.setAttribute("role", "tree");
-    list.setAttribute("aria-label", host.i18n.docTreeAria || "文档树");
+    list.setAttribute("aria-label", host.i18n.docTreeAria || "");
 
     const notice = document.createElement("div");
     notice.className = "sw__doc-tree-notice fn__none";
@@ -325,8 +325,8 @@ function renderStatus(host: ISpeedSwitchHost, state: DocTreeState): void {
 
 function nodeLabel(host: ISpeedSwitchHost, node: DocTreeRowNode): string {
     return node.kind === "notebook"
-        ? (host.i18n.docTreeNotebook || "笔记本")
-        : (host.i18n.docTreeDoc || "文档");
+        ? (host.i18n.docTreeNotebook || "")
+        : (host.i18n.docTreeDoc || "");
 }
 
 function renderTree(host: ISpeedSwitchHost, state: DocTreeState): void {
@@ -345,8 +345,8 @@ function renderTree(host: ISpeedSwitchHost, state: DocTreeState): void {
         const empty = document.createElement("div");
         empty.className = "sw__doc-tree-empty";
         empty.textContent = state.filter
-            ? (host.i18n.docTreeNoMatch || "没有匹配的文档")
-            : (host.i18n.docTreeEmpty || "暂无文档");
+            ? (host.i18n.docTreeNoMatch || "")
+            : (host.i18n.docTreeEmpty || "");
         state.listEl.appendChild(empty);
         renderStatus(host, state);
         return;
@@ -414,7 +414,7 @@ function createRow(host: ISpeedSwitchHost, state: DocTreeState, row: any): HTMLE
         twisty.type = "button";
         twisty.className = "sw__doc-tree-twisty";
         twisty.tabIndex = -1;
-        twisty.setAttribute("aria-label", `${row.expanded ? (host.i18n.docTreeCollapseNode || "收起") : (host.i18n.docTreeExpandNode || "展开")} ${node.title}`);
+        twisty.setAttribute("aria-label", `${row.expanded ? (host.i18n.docTreeCollapseNode || "") : (host.i18n.docTreeExpandNode || "")} ${node.title}`);
         twisty.innerHTML = `<svg aria-hidden="true"><use xlink:href="#${row.expanded ? "iconDown" : "iconRight"}"></use></svg>`;
         twisty.addEventListener("click", (event) => {
             event.stopPropagation();
@@ -440,7 +440,7 @@ function createRow(host: ISpeedSwitchHost, state: DocTreeState, row: any): HTMLE
     if (row.previewing) {
         const badge = document.createElement("span");
         badge.className = "sw__doc-tree-badge";
-        badge.textContent = host.i18n.docTreePreviewing || "速览";
+        badge.textContent = host.i18n.docTreePreviewing || "";
         meta.appendChild(badge);
     } else if (node.loading) {
         const badge = document.createElement("span");
@@ -586,7 +586,7 @@ function markSelection(host: ISpeedSwitchHost, state: DocTreeState, key: string)
         if (selected) {
             const badge = document.createElement("span");
             badge.className = "sw__doc-tree-badge";
-            badge.textContent = host.i18n?.docTreePreviewing || "速览";
+            badge.textContent = host.i18n?.docTreePreviewing || "";
             meta.appendChild(badge);
         }
     });
@@ -609,7 +609,7 @@ function previewNode(host: ISpeedSwitchHost, state: DocTreeState, node: DocTreeR
     if (!state.scrollElement || !BLOCK_ID_RE.test(node.id)) return;
     const box = state.scrollElement.querySelector<HTMLElement>(".sw__tab-preview, .sw__doc-results");
     if (!box) {
-        state.statusText = host.i18n.docTreePreviewUnavailable || "窗口较窄，速览仅在宽屏显示";
+        state.statusText = host.i18n.docTreePreviewUnavailable || "";
         renderStatus(host, state);
         return;
     }
@@ -618,7 +618,7 @@ function previewNode(host: ISpeedSwitchHost, state: DocTreeState, node: DocTreeR
         || window.innerWidth
         || 0;
     if (measured < 600) {
-        state.statusText = host.i18n.docTreePreviewUnavailable || "窗口较窄，速览仅在宽屏显示";
+        state.statusText = host.i18n.docTreePreviewUnavailable || "";
         renderStatus(host, state);
         return;
     }
@@ -628,7 +628,7 @@ function previewNode(host: ISpeedSwitchHost, state: DocTreeState, node: DocTreeR
         previewHierarchyDocInPane.call(host as any, state.scrollElement, node.id, node.title);
     } catch (err) {
         logger.warn("doc tree preview fail", err);
-        state.statusText = host.i18n.docTreePreviewFailed || "速览加载失败，可直接双击打开";
+        state.statusText = host.i18n.docTreePreviewFailed || "";
         renderStatus(host, state);
     }
 }
@@ -637,7 +637,7 @@ function loadNotebooks(host: ISpeedSwitchHost, state: DocTreeState, rerender = t
     if (state.notebooksLoaded || state.disposed) return Promise.resolve();
     if (state.notebooksPromise) return state.notebooksPromise;
     state.notebooksLoading = true;
-    state.statusText = host.i18n.docTreeLoading || "正在加载…";
+    state.statusText = host.i18n.docTreeLoading || "";
     renderStatus(host, state);
     const task = (async () => {
         try {
@@ -653,13 +653,13 @@ function loadNotebooks(host: ISpeedSwitchHost, state: DocTreeState, rerender = t
             }
             state.notebooksLoaded = true;
             state.statusText = state.notebooks.length === 0
-                ? (host.i18n.docTreeEmpty || "暂无文档")
+                ? (host.i18n.docTreeEmpty || "")
                 : "";
             if (rerender) renderTree(host, state);
             else renderStatus(host, state);
         } catch (err) {
             logger.warn("doc tree load notebooks fail", err);
-            state.statusText = host.i18n.docTreeLoadFailed || "目录加载失败";
+            state.statusText = host.i18n.docTreeLoadFailed || "";
             renderStatus(host, state);
         } finally {
             state.notebooksLoading = false;
@@ -720,7 +720,7 @@ async function loadDirectory(host: ISpeedSwitchHost, state: DocTreeState, node: 
             restoreTreeFocus(state, focusKey);
             return;
         }
-        state.statusText = host.i18n.docTreeLoadFailed || "目录加载失败";
+        state.statusText = host.i18n.docTreeLoadFailed || "";
         renderStatus(host, state);
         renderTree(host, state);
         restoreTreeFocus(state, focusKey);
@@ -948,7 +948,7 @@ export class DocTreeRuntime {
         state.syncSeq += 1;
         const rootId = target?.rootId || "";
         if (!rootId) {
-            setNotice(this, state, this.i18n.docTreePluginNotice || "当前为插件页签，文档树保留上次定位");
+            setNotice(this, state, this.i18n.docTreePluginNotice || "");
             return;
         }
         setNotice(this, state, "");

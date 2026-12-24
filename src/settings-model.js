@@ -2,6 +2,7 @@
 const {normalizeModuleVisibility} = require("./platform-surface-model");
 
 const {normalizeFloatingBallConfig} = require("./floating-ball-model.js");
+const {normalizeSwitcherLayout} = require("./switcher-layout");
 
 const {getWorkspaceWriteBanner} = require("./libs/lv-encrypted-notebook");
 
@@ -228,6 +229,7 @@ function normalizeSettings(saved, options = {}) {    const defaults = options.de
         sortBy: normalizeEnum(source.sortBy, options.sortBy || [], defaults.sortBy),
         excludedDocks,
         dockDisplay: normalizeEnum(source.dockDisplay, options.dockDisplay || [], defaults.dockDisplay),
+        switcherLayout: normalizeSwitcherLayout(source.switcherLayout),
         sidebarLayout: normalizeEnum(source.sidebarLayout, options.sidebarLayout || [], defaults.sidebarLayout),
         fullscreen: panelSizeMode === "fullscreen",
         // Keep the legacy field as a read-compatible projection of the

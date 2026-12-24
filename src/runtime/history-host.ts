@@ -413,14 +413,14 @@ export class HistoryHostRuntime {
                 this.data[HISTORY_KEY] = [];
                 this.saveDataDebounced(HISTORY_KEY);
                 this.refreshOpenHistoryDropdowns();
-            }, {title: this.i18n.clearOpenHistory, danger: true});
+            }, {title: this.i18n.clearOpenHistory, confirmText: this.i18n.confirm, cancelText: this.i18n.cancel, danger: true});
         });
         appendSection(this.i18n.historyClosedSection, sections.closed as IOpenHistoryEntry[], this.i18n.clearClosedHistory, () => {
             confirmWithDialog(this.i18n.clearClosedHistoryConfirm, () => {
                 this.data[CLOSED_HISTORY_KEY] = [];
                 this.saveDataDebounced(CLOSED_HISTORY_KEY);
                 this.refreshOpenHistoryDropdowns();
-            }, {title: this.i18n.clearClosedHistory, danger: true});
+            }, {title: this.i18n.clearClosedHistory, confirmText: this.i18n.confirm, cancelText: this.i18n.cancel, danger: true});
         });
         if (shown === 0) {
             appendEmptyHistoryState(this.i18n.historyChangedEmpty);
@@ -593,7 +593,7 @@ export class HistoryHostRuntime {
     private undoLastClosedTab(closeOverlay?: IOverlayClose): boolean {
         const history = this.getClosedHistory();
         if (!history || history.length === 0) {
-            showMessage(this.i18n.noClosedTabsToRestore || "暂无可撤销关闭的页签");
+            showMessage(this.i18n.noClosedTabsToRestore || "");
             return false;
         }
         const last = history[0];
@@ -613,7 +613,7 @@ export class HistoryHostRuntime {
                 this.applyDocScrollAfterOpen(last.rootId);
             }).catch((err: unknown) => logger.warn("undoLastClosedTab openTab fail", err));
         }
-        showMessage((this.i18n.restoredClosedTab || "已恢复页签：{x}").replace("{x}", last.title || last.rootId));
+        showMessage((this.i18n.restoredClosedTab || "").replace("{x}", last.title || last.rootId));
         return true;
     }
 
@@ -631,7 +631,7 @@ export class HistoryHostRuntime {
             }
         });
         if (entries.length === 0) {
-            showMessage(this.i18n.emptyDocSetWarning || "当前无有效页签可保存");
+            showMessage(this.i18n.emptyDocSetWarning || "");
             return false;
         }
         // M-13：超 40 条页签显式拒绝，不静默截断后保存。
@@ -675,7 +675,7 @@ export class HistoryHostRuntime {
             }
         });
         if (lines.length === 0) {
-            showMessage(this.i18n.noOpenedTabs || "当前没有打开的页签");
+            showMessage(this.i18n.noOpenedTabs || "");
             return false;
         }
         const markdown = `# 工作区任务大纲\n${lines.join("\n")}`;

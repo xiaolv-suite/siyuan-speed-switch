@@ -271,23 +271,23 @@ export class HierarchyNavRuntime {
     ): Promise<boolean> {
         const ctx = await this.loadDocHierarchyContext();
         if (!ctx || !ctx.valid) {
-            showMessage(this.i18n.hierarchyNoActiveDoc || "请先在思源中打开一篇文档", 2200, "info");
+            showMessage(this.i18n.hierarchyNoActiveDoc || "", 2200, "info");
             return false;
         }
         let target: {id: string; title?: string} | null = null;
         let boundaryMsg = "";
         if (direction === "parent") {
             target = ctx.parent;
-            boundaryMsg = this.i18n.hierarchyAtRoot || "当前已是顶层文档（无父文档）";
+            boundaryMsg = this.i18n.hierarchyAtRoot || "";
         } else if (direction === "prev") {
             target = ctx.prevSibling;
-            boundaryMsg = this.i18n.hierarchyAtFirst || "当前已是同级第一篇文档";
+            boundaryMsg = this.i18n.hierarchyAtFirst || "";
         } else if (direction === "next") {
             target = ctx.nextSibling;
-            boundaryMsg = this.i18n.hierarchyAtLast || "当前已是同级最后一篇文档";
+            boundaryMsg = this.i18n.hierarchyAtLast || "";
         } else if (direction === "child") {
             target = ctx.firstChild;
-            boundaryMsg = this.i18n.hierarchyNoChildren || "当前文档暂无子文档";
+            boundaryMsg = this.i18n.hierarchyNoChildren || "";
         }
         if (!target) {
             showMessage(boundaryMsg, 2200, "info");
@@ -339,18 +339,18 @@ export class HierarchyNavRuntime {
 
         parentBtn.disabled = !ctx.parent;
         parentBtn.title = ctx.parent
-            ? `${this.i18n.hierarchyParent || "父文档"}: ${ctx.parent.title}`
-            : (this.i18n.hierarchyAtRoot || "已是顶层文档");
+            ? `${this.i18n.hierarchyParent || ""}: ${ctx.parent.title}`
+            : (this.i18n.hierarchyAtRoot || "");
 
         prevBtn.disabled = !ctx.prevSibling;
         prevBtn.title = ctx.prevSibling
-            ? `${this.i18n.hierarchyPrev || "上一篇"}: ${ctx.prevSibling.title}`
-            : (this.i18n.hierarchyAtFirst || "已是同级第一篇");
+            ? `${this.i18n.hierarchyPrev || ""}: ${ctx.prevSibling.title}`
+            : (this.i18n.hierarchyAtFirst || "");
 
         nextBtn.disabled = !ctx.nextSibling;
         nextBtn.title = ctx.nextSibling
-            ? `${this.i18n.hierarchyNext || "下一篇"}: ${ctx.nextSibling.title}`
-            : (this.i18n.hierarchyAtLast || "已是同级最后一篇");
+            ? `${this.i18n.hierarchyNext || ""}: ${ctx.nextSibling.title}`
+            : (this.i18n.hierarchyAtLast || "");
     }
 
     public async renderHierarchySearchMode(
@@ -369,10 +369,10 @@ export class HierarchyNavRuntime {
         const box = ensureDocResultsBox.call(this, scrollElement, []);
         if (!box) return;
         const headerLabel = box.querySelector(".sw__window-label") as HTMLElement | null;
-        if (headerLabel) headerLabel.textContent = `${this.i18n.hierarchyModeTitle || "层级脉络"} · ~`;
+        if (headerLabel) headerLabel.textContent = `${this.i18n.hierarchyModeTitle || ""} · ~`;
         const loadingEl = document.createElement("div");
         loadingEl.className = "sw__doc-status sw__doc-status--loading";
-        loadingEl.textContent = this.i18n.docSearchPreviewLoading || "加载层级脉络中…";
+        loadingEl.textContent = this.i18n.docSearchPreviewLoading || "";
         box.appendChild(loadingEl);
         mountDocPreviewPane.call(this, box, scrollElement);
 
@@ -399,14 +399,14 @@ export class HierarchyNavRuntime {
         if (!snapshot || !snapshot.valid) {
             const empty = document.createElement("div");
             empty.className = "sw__doc-status sw__doc-status--empty";
-            empty.textContent = this.i18n.hierarchyNoActiveDoc || "请先打开一篇文档，或在搜索结果按 Ctrl+K 查看层级脉络";
+            empty.textContent = this.i18n.hierarchyNoActiveDoc || "";
             box.appendChild(empty);
             return;
         }
 
         if (headerLabel) {
             const crumbNames = snapshot.breadcrumbs.map((b: {title: string}) => b.title).slice(-3).join(" › ");
-            headerLabel.textContent = `${this.i18n.hierarchyModeTitle || "层级脉络"} · ${crumbNames}`;
+            headerLabel.textContent = `${this.i18n.hierarchyModeTitle || ""} · ${crumbNames}`;
         }
 
         const groupsWrap = document.createElement("div");
@@ -479,11 +479,11 @@ export class HierarchyNavRuntime {
         };
 
         const parentList = snapshot.parent ? filterHierarchyEntries([snapshot.parent], needle) : [];
-        addSection(`↑ ${this.i18n.hierarchyParent || "父文档"}`, parentList.map((entry: any) => ({entry, tag: "父级"})));
+        addSection(`↑ ${this.i18n.hierarchyParent || ""}`, parentList.map((entry: any) => ({entry, tag: "父级"})));
 
         const siblingList = filterHierarchyEntries(snapshot.siblings, needle);
         addSection(
-            `${this.i18n.hierarchySiblings || "同级文档"} (${siblingList.length})`,
+            `${this.i18n.hierarchySiblings || ""} (${siblingList.length})`,
             siblingList.map((entry: any) => ({
                 entry,
                 tag: entry.id === snapshot.docId
@@ -499,14 +499,14 @@ export class HierarchyNavRuntime {
 
         const childList = filterHierarchyEntries(snapshot.children, needle);
         addSection(
-            `↓ ${this.i18n.hierarchyChildren || "子文档"} (${childList.length})`,
+            `↓ ${this.i18n.hierarchyChildren || ""} (${childList.length})`,
             childList.map((entry: any) => ({entry, tag: "子文档"})),
         );
 
         if (!firstRowEl) {
             const empty = document.createElement("div");
             empty.className = "sw__doc-status sw__doc-status--empty";
-            empty.textContent = this.i18n.hierarchyNoMatch || "无匹配的层级文档";
+            empty.textContent = this.i18n.hierarchyNoMatch || "";
             box.appendChild(empty);
             return;
         }

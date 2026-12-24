@@ -390,18 +390,18 @@ export class DocSearchHostRuntime {
         }
         const isMobileInput = this.isMobile || Boolean(searchInput.closest(".sw__mobile"));
         const defaultPlaceholder = isMobileInput
-            ? (this.i18n.searchTabsMobile || "搜索页签/文档…")
-            : (this.i18n.searchTabs || "搜索页签或全库文档…");
+            ? (this.i18n.searchTabsMobile || "")
+            : (this.i18n.searchTabs || "");
         const modes = [
-            {key: "all", prefix: "", label: this.i18n.chipsTabs || "页签", icon: "iconLayout", placeholder: defaultPlaceholder},
-            {key: "outline", prefix: "@", label: "@ " + (this.i18n.searchModeHeading || "大纲"), icon: "iconAlignLeft", placeholder: "@ " + (this.i18n.searchModeHeading || "大纲") + "…"},
-            {key: "block", prefix: "^", label: "^ " + (this.i18n.searchModeBlock || "正文"), icon: "iconParagraph", placeholder: "^ " + (this.i18n.searchModeBlock || "正文") + "…"},
-            {key: "tag", prefix: "#", label: "# " + (this.i18n.searchModeTag || "标签"), icon: "iconTag", placeholder: "# " + (this.i18n.searchModeTag || "标签") + "…"},
-            {key: "bookmark", prefix: "!", label: "! " + (this.i18n.searchModeBookmark || "书签"), icon: "iconBookmark", placeholder: "! " + (this.i18n.searchModeBookmark || "书签") + "…"},
-            {key: "command", prefix: ">", label: "> " + (this.i18n.searchModeCommand || "命令"), icon: "iconSparkles", placeholder: "> " + (this.i18n.searchModeCommand || "命令") + "…"},
-            {key: "hierarchy", prefix: "~", label: "~ " + (this.i18n.searchModeHierarchy || "层级"), icon: "iconFolder", placeholder: "~ " + (this.i18n.searchModeHierarchy || "层级脉络") + "…"},
-            {key: "task", prefix: "-", label: "- " + (this.i18n.searchModeTask || "待办"), icon: "iconCheck", placeholder: "- " + (this.i18n.searchModeTask || "待办") + "…"},
-            {key: "help", prefix: "?", label: "? " + (this.i18n.searchModeHelp || "速查"), icon: "iconHelp", placeholder: "? " + (this.i18n.searchModeHelp || "速查") + "…"},
+            {key: "all", prefix: "", label: this.i18n.chipsTabs || "", icon: "iconLayout", placeholder: defaultPlaceholder},
+            {key: "outline", prefix: "@", label: "@ " + (this.i18n.searchModeHeading || ""), icon: "iconAlignLeft", placeholder: "@ " + (this.i18n.searchModeHeading || "") + "…"},
+            {key: "block", prefix: "^", label: "^ " + (this.i18n.searchModeBlock || ""), icon: "iconParagraph", placeholder: "^ " + (this.i18n.searchModeBlock || "") + "…"},
+            {key: "tag", prefix: "#", label: "# " + (this.i18n.searchModeTag || ""), icon: "iconTag", placeholder: "# " + (this.i18n.searchModeTag || "") + "…"},
+            {key: "bookmark", prefix: "!", label: "! " + (this.i18n.searchModeBookmark || ""), icon: "iconBookmark", placeholder: "! " + (this.i18n.searchModeBookmark || "") + "…"},
+            {key: "command", prefix: ">", label: "> " + (this.i18n.searchModeCommand || ""), icon: "iconSparkles", placeholder: "> " + (this.i18n.searchModeCommand || "") + "…"},
+            {key: "hierarchy", prefix: "~", label: "~ " + (this.i18n.searchModeHierarchy || ""), icon: "iconFolder", placeholder: "~ " + (this.i18n.searchModeHierarchy || "") + "…"},
+            {key: "task", prefix: "-", label: "- " + (this.i18n.searchModeTask || ""), icon: "iconCheck", placeholder: "- " + (this.i18n.searchModeTask || "") + "…"},
+            {key: "help", prefix: "?", label: "? " + (this.i18n.searchModeHelp || ""), icon: "iconHelp", placeholder: "? " + (this.i18n.searchModeHelp || "") + "…"},
         ];
         container.innerHTML = "";
         container.className = "sw__mode-chips-bar" + (isVisible ? "" : " fn__none");
@@ -596,7 +596,7 @@ export class DocSearchHostRuntime {
             if (pluginActions.length > 0) {
                 groups.push({
                     key: "plugins",
-                    label: this.i18n.commandGroupPlugins || "生态与插件命令",
+                    label: this.i18n.commandGroupPlugins || "",
                     actions: pluginActions as any,
                 });
             }
@@ -616,7 +616,7 @@ export class DocSearchHostRuntime {
                     commonGroup.className = "sw__command-group sw__command-group--common";
                     const commonHeading = document.createElement("div");
                     commonHeading.className = "sw__window-label";
-                    commonHeading.textContent = `${this.i18n.commonCommandGroupName || "小驴常用"} · ${Math.min(5, res.data.length)}`;
+                    commonHeading.textContent = `${this.i18n.commonCommandGroupName || ""} · ${Math.min(5, res.data.length)}`;
                     const commonList = document.createElement("div");
                     commonList.className = "sw__command-group-list";
                     res.data.slice(0, 5).forEach((snippet: any) => {
@@ -887,7 +887,7 @@ export class DocSearchHostRuntime {
                                 dock?.querySelector(".sw__workbench")?.remove();
                                 this.renderWorkbench(scrollElement, "", onClose);
                             },
-                            {title: this.i18n.searchSavedDelete, danger: true},
+                            {title: this.i18n.searchSavedDelete, confirmText: this.i18n.confirm, cancelText: this.i18n.cancel, danger: true},
                         );
                     },
                 })),
@@ -946,7 +946,7 @@ export class DocSearchHostRuntime {
         const capsuleBar = document.createElement("div");
         capsuleBar.className = "sw__workbench-capsules";
         capsuleBar.setAttribute("role", "toolbar");
-        capsuleBar.setAttribute("aria-label", this.i18n.workbenchLabel || "工作上下文快捷胶囊");
+        capsuleBar.setAttribute("aria-label", this.i18n.workbenchLabel || "");
 
         const drawer = document.createElement("div");
         drawer.className = "sw__workbench-drawer fn__none";
@@ -1194,7 +1194,7 @@ export class DocSearchHostRuntime {
     private async copyToClipboard(text: string, options: {successReceipt?: boolean} = {}): Promise<boolean> {
         const result = await copyTextToClipboard(text);
         if (result.ok) {
-            if (options.successReceipt !== false) showMessage(this.i18n.snippetCopied || "已复制到剪贴板");
+            if (options.successReceipt !== false) showMessage(this.i18n.snippetCopied || "");
             return true;
         }
         showMessage(resolveClipboardFailureMessage(result.reason, this.i18n), MESSAGE_DEFAULT_MS, "error");

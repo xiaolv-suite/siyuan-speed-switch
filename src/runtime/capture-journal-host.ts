@@ -117,7 +117,7 @@ export class CaptureJournalRuntime {
             },
         });
         this.activeDialogs.add(dialog);
-        mountPlatformDialogTitleWrap(dialog.element, this.i18n.quickCaptureTitle || "快速记录", "", "iconAdd");
+        mountPlatformDialogTitleWrap(dialog.element, this.i18n.quickCaptureTitle || "", "", "iconAdd");
         const root = dialog.element.querySelector<HTMLElement>(".sw-quick-capture");
         // 快速记录没有根节点就没有输入或退出入口，按失败边界销毁空壳。
         if (!root) {
@@ -280,7 +280,7 @@ export class CaptureJournalRuntime {
                                 previewLine.textContent = this.i18n.quickCaptureUnknown;
                                 input.readOnly = true;
                                 targetButtons.forEach(({el}) => { el.disabled = true; });
-                                save.textContent = this.i18n.quickCapturePending || "结果待核实";
+                                save.textContent = this.i18n.quickCapturePending || "";
                                 showMessage(this.i18n.quickCaptureUnknown, MESSAGE_DEFAULT_MS, "error");
                             } else {
                                 showMessage(this.i18n.quickCaptureFailed, MESSAGE_DEFAULT_MS, "error");
@@ -342,7 +342,7 @@ export class CaptureJournalRuntime {
                             previewLine.textContent = this.i18n.quickCaptureUnknown;
                             input.readOnly = true;
                             targetButtons.forEach(({el}) => { el.disabled = true; });
-                            save.textContent = this.i18n.quickCapturePending || "结果待核实";
+                            save.textContent = this.i18n.quickCapturePending || "";
                             showMessage(this.i18n.quickCaptureUnknown, MESSAGE_DEFAULT_MS, "error");
                         } else {
                             showMessage(this.i18n.quickCaptureFailed, MESSAGE_DEFAULT_MS, "error");
@@ -517,13 +517,13 @@ export class CaptureJournalRuntime {
                 width: "min(460px, 90vw)",
                 destroyCallback: () => releaseJournalDialog(),
             });
-            mountPlatformDialogTitleWrap(dialog.element, this.i18n.journalChoose || "选择日记本", "", "iconCalendar");
+            mountPlatformDialogTitleWrap(dialog.element, this.i18n.journalChoose || "", "", "iconCalendar");
             mountPlatformDialogCloseHint(dialog.element, this.i18n.platformCloseHint || "to close");
             releaseJournalDialog = this.suspendFABForDialog(() => finish(""));
             const sel = dialog.element.querySelector<HTMLSelectElement>(".sw-journal-prompt__sel > select")
                 ?? this.createJournalSelect(dialog);
             sel.id = "sw-journal-prompt-select";
-            sel.setAttribute("aria-label", this.i18n.journalChoose || "选择日记本");
+            sel.setAttribute("aria-label", this.i18n.journalChoose || "");
             const confirmBtn = dialog.element.querySelector<HTMLButtonElement>(".sw-journal-prompt__confirm");
             if (confirmBtn) {
                 confirmBtn.disabled = true;
@@ -555,7 +555,7 @@ export class CaptureJournalRuntime {
         const sel = document.createElement("select");
         sel.className = "b3-select fn__flex-center fn__block";
         sel.id = "sw-journal-prompt-select";
-        sel.setAttribute("aria-label", this.i18n.journalChoose || "选择日记本");
+        sel.setAttribute("aria-label", this.i18n.journalChoose || "");
         sel.disabled = true;
         sel.appendChild(new Option(this.i18n.notebookLoading, ""));
         dialog.element.querySelector(".sw-journal-prompt__sel")?.appendChild(sel);
@@ -662,7 +662,7 @@ export class CaptureJournalRuntime {
             },
         });
         this.activeDialogs.add(dialog);
-        mountPlatformDialogTitleWrap(dialog.element, this.i18n.templatePickerTitle || "插入模板", "", "iconFile");
+        mountPlatformDialogTitleWrap(dialog.element, this.i18n.templatePickerTitle || "", "", "iconFile");
         mountPlatformDialogCloseHint(dialog.element, this.i18n.platformCloseHint || "to close");
         mountPlatformDialogMobileClose(dialog.element, () => dialog.destroy());
         const root = dialog.element.querySelector<HTMLElement>(".sw-template-picker");
@@ -753,7 +753,7 @@ export class CaptureJournalRuntime {
         const linkMatch = clean.match(/^siyuan:\/\/blocks\/(\d{14}-[0-9a-z]+)$/i);
         if (linkMatch) {
             // 来源标记：链接来自剪贴板，打开前向用户确认目的地
-            if (await openAsyncConfirmDialog(this.i18n.clipboardOpenConfirm, {title: this.i18n.quickCaptureTitle})) {
+            if (await openAsyncConfirmDialog(this.i18n.clipboardOpenConfirm, {title: this.i18n.quickCaptureTitle, confirmText: this.i18n.confirm, cancelText: this.i18n.cancel})) {
                 void openDocSearchResult.call(this, linkMatch[1], null);
             }
             return;

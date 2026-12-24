@@ -28,8 +28,8 @@ export function buildMobileSwitcherHtml(i18n: IMobileSwitcherSurfaceLabels): str
     <div class="sw__toolbar sw__mobile-toolbar">
         <div class="sw__search-wrap">
             <svg class="sw__search-icon" width="14" height="14"><use xlink:href="#iconSearch"></use></svg>
-            <input class="b3-text-field sw__search" placeholder="${i18n.searchTabsMobile || "搜索页签/文档…"}" aria-label="${i18n.searchTabs}" autocomplete="off" spellcheck="false" />
-            <button type="button" class="sw__search-clear fn__none" aria-label="${i18n.cancel || "清除"}" title="${i18n.cancel || "清除"}">
+            <input class="b3-text-field sw__search" placeholder="${i18n.searchTabsMobile || ""}" aria-label="${i18n.searchTabs}" autocomplete="off" spellcheck="false" />
+            <button type="button" class="sw__search-clear fn__none" aria-label="${i18n.cancel || ""}" title="${i18n.cancel || ""}">
                 <svg width="12" height="12"><use xlink:href="#iconClose"></use></svg>
             </button>
             <button type="button" class="sw__search-filter-btn" aria-label="${i18n.searchFilters}" title="${i18n.searchFilters}">
@@ -56,17 +56,17 @@ export function buildMobileSwitcherHtml(i18n: IMobileSwitcherSurfaceLabels): str
             <button type="button" class="b3-button b3-button--text sw__icon-btn sw__journal-btn" aria-label="${i18n.journalBtn}" title="${i18n.journalBtn}">
                 <svg width="16" height="16"><use xlink:href="#iconCalendar"></use></svg><span class="sw__mobile-chip-label">${i18n.journalBtn}</span>
             </button>
-            <button type="button" class="b3-button b3-button--text sw__icon-btn sw__mobile-doc-tree-btn" aria-label="${i18n.docTreeAria || "文档树"}" title="${i18n.docTreeAria || "文档树"}">
-                <svg width="16" height="16"><use xlink:href="#iconFolder"></use></svg><span class="sw__mobile-chip-label">${i18n.docTreeSideTree || "文档树"}</span>
+            <button type="button" class="b3-button b3-button--text sw__icon-btn sw__mobile-doc-tree-btn" aria-label="${i18n.docTreeAria || ""}" title="${i18n.docTreeAria || ""}">
+                <svg width="16" height="16"><use xlink:href="#iconFolder"></use></svg><span class="sw__mobile-chip-label">${i18n.docTreeSideTree || ""}</span>
             </button>
-            <button type="button" class="b3-button b3-button--text sw__icon-btn sw__mobile-snippet-toggle-btn" aria-label="${i18n.mobileSnippetTogglesTitle || "片段开关"}">
-                <svg width="16" height="16"><use xlink:href="#iconCode"></use></svg><span class="sw__mobile-chip-label">${i18n.mobileSnippetTogglesShort || "片段"}</span>
+            <button type="button" class="b3-button b3-button--text sw__icon-btn sw__mobile-snippet-toggle-btn" aria-label="${i18n.mobileSnippetTogglesTitle || ""}">
+                <svg width="16" height="16"><use xlink:href="#iconCode"></use></svg><span class="sw__mobile-chip-label">${i18n.mobileSnippetTogglesShort || ""}</span>
             </button>
             <button type="button" class="b3-button b3-button--text sw__icon-btn sw__settings-btn" aria-label="${i18n.settings}">
                 <svg width="16" height="16"><use xlink:href="#iconSettings"></use></svg><span class="sw__mobile-chip-label">${i18n.settingsShort}</span>
             </button>
-            <button type="button" class="b3-button b3-button--text sw__icon-btn sw__help-guide-btn" aria-label="${i18n.platformGuideButton || "指南"}">
-                <svg width="16" height="16"><use xlink:href="#iconHelp"></use></svg><span class="sw__mobile-chip-label">${i18n.platformGuideButton || "指南"}</span>
+            <button type="button" class="b3-button b3-button--text sw__icon-btn sw__help-guide-btn" aria-label="${i18n.platformGuideButton || ""}">
+                <svg width="16" height="16"><use xlink:href="#iconHelp"></use></svg><span class="sw__mobile-chip-label">${i18n.platformGuideButton || ""}</span>
             </button>
         </div>
     </div>

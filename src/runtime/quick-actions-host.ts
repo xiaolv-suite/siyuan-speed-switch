@@ -55,16 +55,16 @@ export class QuickActionsHostRuntime {
                 },
             });
             this.updateFloatingBallVisibility();
-            info(next ? (this.i18n.quickActionBallOpened || "动作悬浮球已开启") : (this.i18n.quickActionBallClosed || "动作悬浮球已关闭"), true);
+            info(next ? (this.i18n.quickActionBallOpened || "") : (this.i18n.quickActionBallClosed || ""), true);
         } else if (action.includes("双栏")) {
             this.updateSettings({columns: 2});
-            info(this.i18n.quickActionDualMode || "已切换至双栏对照模式");
+            info(this.i18n.quickActionDualMode || "");
         } else if (action.includes("三栏")) {
             this.updateSettings({columns: 3});
-            info(this.i18n.quickActionTripleMode || "已切换至三栏专注模式");
+            info(this.i18n.quickActionTripleMode || "");
         } else if (action.includes("单栏") || action.includes("重置")) {
             this.updateSettings({columns: 0});
-            info(this.i18n.quickActionSingleModeReset || "已重置为默认单栏自适应布局");
+            info(this.i18n.quickActionSingleModeReset || "");
         } else {
             this.showSwitcher();
         }
@@ -269,7 +269,7 @@ export class QuickActionsHostRuntime {
         const appendMobilePrimaryNav = () => {
             if (!isMobileBottomBar) return;
             const navItems: Array<{nav: string; cls: string; icon: string; label: string; aria: string; active?: boolean}> = [
-                {nav: "search", cls: "sw__mobile-nav-search", icon: "iconSearch", label: this.i18n.quickNavSearch || "搜索", aria: this.i18n.searchTabs, active: true},
+                {nav: "search", cls: "sw__mobile-nav-search", icon: "iconSearch", label: this.i18n.quickNavSearch || "", aria: this.i18n.searchTabs, active: true},
                 {nav: "favorites", cls: "sw__mobile-nav-fav", icon: "iconStar", label: this.i18n.favorites, aria: this.i18n.favorites},
                 {nav: "settings", cls: "sw__mobile-nav-settings", icon: "iconSettings", label: this.i18n.settingsShort, aria: this.i18n.settings},
             ];
@@ -629,7 +629,7 @@ export class QuickActionsHostRuntime {
         const customApply = document.createElement("button");
         customApply.type = "button";
         customApply.className = "b3-button sw-quick-icon-picker__custom-apply sw-quick-icon-picker__custom-lv-raikiri-apply";
-        customApply.textContent = this.i18n.quickIconApplyCustom || "使用自定义图标";
+        customApply.textContent = this.i18n.quickIconApplyCustom || "";
         const customRow = document.createElement("div");
         customRow.className = "sw-quick-icon-picker__custom-row sw-quick-icon-picker__custom-lv-raikiri-row";
         const customPreview = document.createElement("span");
@@ -678,7 +678,7 @@ export class QuickActionsHostRuntime {
         const renderCats = () => {
             cats.textContent = "";
             const categoryEntries = [
-                {key: ALL_CAT, label: this.i18n.quickIconCategoryAll || "全部"},
+                {key: ALL_CAT, label: this.i18n.quickIconCategoryAll || ""},
                 ...presentCategories.map((category) => ({key: category, label: category})),
             ];
             for (const entry of categoryEntries) {

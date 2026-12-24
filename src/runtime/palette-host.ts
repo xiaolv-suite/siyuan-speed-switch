@@ -7,6 +7,7 @@ import {getBridgeSafely} from "../api/ecosystem-bridge-kit";
 import {MESSAGE_DEFAULT_MS, BLOCK_ID_RE} from "../constants";
 import {type Tab, type CardMenuHandlers, type IActionPaletteHandle, type ISpeedSwitchHost} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
+import {confirmWithDialog} from "./confirm-dialog";
 import {applyDynamicOverlayLayer} from "../platform-dom";
 import {classifyClipboardError, copyTextViaExecCommand, resolveClipboardFailureMessage} from "../libs/clipboard";
 
@@ -83,11 +84,11 @@ export class PaletteHostRuntime {
         if (!doc) return null;
         const rootId = String(doc.rootId || doc.id || "");
         const blockId = String(doc.blockId || doc.hitId || "");
-        const title = String(doc.title || doc.name || doc.subTitle || rootId || "未命名文档");
+        const title = String(doc.title || doc.name || doc.subTitle || rootId || "");
         // WALK-LEIQIE P1-1：标签/书签聚合项可能是纯标签名（id=tag-xxx）而不指向任何文档块，
         // 此时不应弹出“看起来能开文档”的画板；给一次明确回执，避免 Ctrl+K 静默无响应。
         if (!BLOCK_ID_RE.test(rootId)) {
-            showMessage(this.i18n.actionPaletteEmpty || "无可用动作", MESSAGE_DEFAULT_MS, "info");
+            showMessage(this.i18n.actionPaletteEmpty || "", MESSAGE_DEFAULT_MS, "info");
             return null;
         }
         // WALK-LEIQIE P1-2：文档结果没有 Tab 对象，收藏状态必须直接按 rootId 判断，
@@ -131,7 +132,7 @@ export class PaletteHostRuntime {
     private openCardActionPalette(tab: Tab, card?: HTMLElement, handlers?: CardMenuHandlers): IActionPaletteHandle | null {
         if (!tab) return null;
         const rootId = this.rootIdOf(tab);
-        const title = this.titleOf(tab) || rootId || "未命名文档";
+        const title = this.titleOf(tab) || rootId || "";
         const isPinned = card ? card.classList.contains("sw__pinned") : false;
         const isFaved = card ? (card.classList.contains("sw__faved") || card.classList.contains("sw__fav")) : false;
 
@@ -189,67 +190,82 @@ export class PaletteHostRuntime {
                 this.mobileSwitcherDialog = null;
             }
         };
-        const batchCloseTabsWithReport = async (targets: Tab[], receiptTemplate: string) => {
+        const batchCloseTabsWithReport = (targets: Tab[], receiptTemplate: string, confirmTitle: string) => {
             if (!Array.isArray(targets) || targets.length === 0) return;
-            let closedCount = 0;
-            for (const target of targets) {
-                try {
-                    if (await this.closeTabQuietly(target)) {
-                        closedCount++;
-                    }
-                } catch (error) {
-                    logger.warn("batch close tab item failed", error);
-                }
-            }
-            if (closedCount > 0) {
-                showMessage(receiptTemplate.replace("{x}", String(closedCount)));
-                if (this.platformSwitcherDialog?.element.isConnected) {
-                    const scrollElement = this.platformSwitcherDialog.element.querySelector<HTMLElement>(".sw__scroll");
-                    const searchInput = this.platformSwitcherDialog.element.querySelector<HTMLInputElement>(".sw__search");
-                    if (scrollElement) {
-                        this.renderList(scrollElement, this.bridge.getAllTabs(), this.bridge.getActiveTab(), {
-                            onOverlayClose: () => this.platformSwitcherDialog?.destroy(),
-                            onTabsChanged: () => undefined,
-                        }, this.getSettings().sortBy, {});
-                        if (searchInput && searchInput.value.trim()) {
-                            this.applySearch(scrollElement, searchInput, () => this.platformSwitcherDialog?.destroy());
-                        }
-                        const focusTarget = scrollElement.querySelector<HTMLElement>(".sw__card:not(.fn__none)");
-                        if (focusTarget) {
-                            try {
-                                focusTarget.focus({preventScroll: true});
-                            } catch (_) {
-                                focusTarget.focus();
+            const confirmMessage = (this.i18n.closeTabsConfirm || "Close these {n} tabs? You can undo within 8 seconds.")
+                .replace("{n}", String(targets.length));
+            confirmWithDialog(confirmMessage, () => {
+                void (async () => {
+                    let closedCount = 0;
+                    const closedEntries: Array<{rootId: string; title: string}> = [];
+                    for (const target of targets) {
+                        try {
+                            if (await this.closeTabQuietly(target)) {
+                                closedCount++;
+                                const rootId = this.rootIdOf(target);
+                                if (rootId) closedEntries.push({rootId, title: this.titleOf(target) || rootId});
                             }
-                        } else if (searchInput) {
-                            searchInput.focus({preventScroll: true});
+                        } catch (error) {
+                            logger.warn("batch close tab item failed", error);
                         }
                     }
-                } else if (this.mobileSwitcherDialog?.element.isConnected) {
-                    this.mobileSwitcherDialog.destroy();
-                    this.showMobileSwitcher();
-                } else if (this.sidebarElement?.isConnected) {
-                    this.refreshSidebar();
-                    const focusTarget = this.sidebarElement.querySelector<HTMLElement>(".sw__card:not(.fn__none)");
-                    focusTarget?.focus({preventScroll: true});
-                }
-            }
+                    if (closedCount > 0) {
+                        if (closedEntries.length > 1) this.navigation?.markBatchClosedTabs?.(closedEntries);
+                        showMessage(receiptTemplate.replace("{x}", String(closedCount)));
+                        if (this.platformSwitcherDialog?.element.isConnected) {
+                            const scrollElement = this.platformSwitcherDialog.element.querySelector<HTMLElement>(".sw__scroll");
+                            const searchInput = this.platformSwitcherDialog.element.querySelector<HTMLInputElement>(".sw__search");
+                            if (scrollElement) {
+                                this.renderList(scrollElement, this.bridge.getAllTabs(), this.bridge.getActiveTab(), {
+                                    onOverlayClose: () => this.platformSwitcherDialog?.destroy(),
+                                    onTabsChanged: () => undefined,
+                                }, this.getSettings().sortBy, {});
+                                if (searchInput && searchInput.value.trim()) {
+                                    this.applySearch(scrollElement, searchInput, () => this.platformSwitcherDialog?.destroy());
+                                }
+                                const focusTarget = scrollElement.querySelector<HTMLElement>(".sw__card:not(.fn__none)");
+                                if (focusTarget) {
+                                    try {
+                                        focusTarget.focus({preventScroll: true});
+                                    } catch (_) {
+                                        focusTarget.focus();
+                                    }
+                                } else if (searchInput) {
+                                    searchInput.focus({preventScroll: true});
+                                }
+                            }
+                        } else if (this.mobileSwitcherDialog?.element.isConnected) {
+                            this.mobileSwitcherDialog.destroy();
+                            this.showMobileSwitcher();
+                        } else if (this.sidebarElement?.isConnected) {
+                            this.refreshSidebar();
+                            const focusTarget = this.sidebarElement.querySelector<HTMLElement>(".sw__card:not(.fn__none)");
+                            focusTarget?.focus({preventScroll: true});
+                        }
+                    }
+                })();
+            }, {
+                title: confirmTitle || this.i18n.confirm,
+                confirmText: this.i18n.confirm,
+                cancelText: this.i18n.cancel,
+                danger: true,
+            });
         };
         const copyToClipboard = (text: string) => {
             if (navigator?.clipboard?.writeText) {
                 navigator.clipboard.writeText(text).then(() => {
-                    showMessage(this.i18n.snippetCopied || "已复制到剪贴板");
+                    showMessage(this.i18n.snippetCopied || "");
                 }).catch((err) => {
                     logger.warn("clipboard write fail", err);
                     if (copyTextViaExecCommand(text)) {
-                        showMessage(this.i18n.snippetCopied || "已复制到剪贴板");
+                        showMessage(this.i18n.snippetCopied || "");
                         return;
                     }
                     showMessage(resolveClipboardFailureMessage(classifyClipboardError(err, true), this.i18n), MESSAGE_DEFAULT_MS, "error");
                 });
             } else {
                 if (copyTextViaExecCommand(text)) {
-                    showMessage(this.i18n.snippetCopied || "已复制到剪贴板");
+                    showMessage(this.i18n.snippetCopied || "");
                     return;
                 }
                 showMessage(resolveClipboardFailureMessage("unsupported", this.i18n), MESSAGE_DEFAULT_MS, "error");
@@ -297,7 +313,7 @@ export class PaletteHostRuntime {
             const openDefault = () => {
                 if (this.isMobile) void this.mobileOpenDoc(rootId);
                 else void this.bridge.openTab({app: this.app, doc: {id: rootId}});
-                showMessage((this.i18n.openedInDefaultEditorReceipt || "在默认编辑器中打开：{x}").replace("{x}", title));
+                showMessage((this.i18n.openedInDefaultEditorReceipt || "").replace("{x}", title));
             };
             if (isActive && target) {
                 try {
@@ -367,10 +383,10 @@ export class PaletteHostRuntime {
                     const allTabs = this.currentTabs();
                     const targets = allTabs.filter((t) => t.id !== tab.id);
                     if (targets.length === 0) {
-                        showMessage(this.i18n.noOtherTabsToClose || "没有其他可关闭的页签");
+                        showMessage(this.i18n.noOtherTabsToClose || "");
                         break;
                     }
-                    void batchCloseTabsWithReport(targets, this.i18n.closedOtherTabsReceipt);
+                    void batchCloseTabsWithReport(targets, this.i18n.closedOtherTabsReceipt, this.i18n.actionPaletteCloseOtherTabs);
                 }
                 break;
             case "close-tabs-after":
@@ -378,11 +394,11 @@ export class PaletteHostRuntime {
                     const allTabs = this.currentTabs();
                     const currentIndex = allTabs.findIndex((t) => t.id === tab.id);
                     if (currentIndex === -1 || currentIndex === allTabs.length - 1) {
-                        showMessage(this.i18n.noTabsAfterToClose || "后面没有可关闭的页签");
+                        showMessage(this.i18n.noTabsAfterToClose || "");
                         break;
                     }
                     const targets = allTabs.slice(currentIndex + 1);
-                    void batchCloseTabsWithReport(targets, this.i18n.closedTabsAfterReceipt);
+                    void batchCloseTabsWithReport(targets, this.i18n.closedTabsAfterReceipt, this.i18n.actionPaletteCloseTabsAfter);
                 }
                 break;
             case "close-unpinned-tabs":
@@ -391,10 +407,10 @@ export class PaletteHostRuntime {
                     const pinned = new Set(this.getPinned());
                     const targets = allTabs.filter((t) => !pinned.has(this.pinKeyOf(t)));
                     if (targets.length === 0) {
-                        showMessage(this.i18n.noUnpinnedTabsToClose || "没有未置顶的页签");
+                        showMessage(this.i18n.noUnpinnedTabsToClose || "");
                         break;
                     }
-                    void batchCloseTabsWithReport(targets, this.i18n.closedUnpinnedTabsReceipt);
+                    void batchCloseTabsWithReport(targets, this.i18n.closedUnpinnedTabsReceipt, this.i18n.actionPaletteCloseUnpinnedTabs);
                 }
                 break;
             case "copy-block-link":
@@ -402,7 +418,7 @@ export class PaletteHostRuntime {
                 break;
             case "copy-markdown-link":
                 if (rootId) {
-                    const safeTitle = (title || "文档").replace(/[\r\n]+/g, " ").replace(/([\\\[\]])/g, "\\$1");
+                    const safeTitle = (title || "").replace(/[\r\n]+/g, " ").replace(/([\\\[\]])/g, "\\$1");
                     copyToClipboard(`[${safeTitle}](siyuan://blocks/${blockId || rootId})`);
                 }
                 break;
@@ -418,13 +434,13 @@ export class PaletteHostRuntime {
             case "open-in-reader": {
                 const sireader = (getBridgeSafely("sireader") || (window as any).sireader) as any;
                 const isReaderActive = !!(sireader && typeof sireader.openDoc === "function");
-                openExternalBridgeOrDefault(sireader, isReaderActive, () => { sireader.openDoc(rootId); }, this.i18n.openedInReaderReceipt || "已在思阅中打开：{x}");
+                openExternalBridgeOrDefault(sireader, isReaderActive, () => { sireader.openDoc(rootId); }, this.i18n.openedInReaderReceipt || "");
                 break;
             }
             case "open-in-media": {
                 const player = (getBridgeSafely("simedia") || (window as any).siyuanMediaPlayer) as any;
                 const isMediaActive = !!(player?.controller && typeof player.controller.play === "function");
-                openExternalBridgeOrDefault(player, isMediaActive, () => { player.controller.play(rootId); }, this.i18n.openedInMediaReceipt || "已在思播中打开：{x}");
+                openExternalBridgeOrDefault(player, isMediaActive, () => { player.controller.play(rootId); }, this.i18n.openedInMediaReceipt || "");
                 break;
             }
             case "save-as-doc-set":
@@ -450,12 +466,12 @@ export class PaletteHostRuntime {
                         const fn = checkin.openDefaultEntry || checkin.open;
                         try {
                             fn.call(checkin);
-                            showMessage((this.i18n && this.i18n.paletteCheckinOpened) || "已打开小驴打卡 ✓", 2000, "info");
+                            showMessage((this.i18n && this.i18n.paletteCheckinOpened) || "", 2000, "info");
                             break;
                         } catch (_) {}
                     }
                     void this.openJournal();
-                    showMessage((this.i18n && this.i18n.paletteCheckinMissingJournal) || "未安装小驴打卡插件，已打开今日日记", 3000, "info");
+                    showMessage((this.i18n && this.i18n.paletteCheckinMissingJournal) || "", 3000, "info");
                 }
                 break;
             case "xlc-contacts-interaction":
@@ -466,7 +482,7 @@ export class PaletteHostRuntime {
                         const fn = contacts.openQuickInteraction || contacts.open;
                         try {
                             fn.call(contacts);
-                            showMessage((this.i18n && this.i18n.paletteContactsOpened) || "已打开小驴人脉 👥", 2000, "info");
+                            showMessage((this.i18n && this.i18n.paletteContactsOpened) || "", 2000, "info");
                             break;
                         } catch (_) {}
                     }
@@ -478,7 +494,7 @@ export class PaletteHostRuntime {
                         `> - ⚠️ **敏感雷区**: \n` +
                         `> - 📌 **后续跟进**: \n` +
                         `{: custom-type="meeting-brief" custom-person="联系人" }\n`;
-                    copyToClipboardWithNotice(template, (this.i18n && this.i18n.paletteContactsMissingTemplate) || "未安装小驴人脉插件，已复制交往记录模板到剪贴板");
+                    copyToClipboardWithNotice(template, (this.i18n && this.i18n.paletteContactsMissingTemplate) || "");
                 }
                 break;
             case "xlc-cards-review":
@@ -489,7 +505,7 @@ export class PaletteHostRuntime {
                         const fn = cards.openReview || cards.openHub;
                         try {
                             void fn.call(cards);
-                            showMessage((this.i18n && this.i18n.paletteCardsReviewOpened) || "已开启小驴闪卡复习 🎴", 2000, "info");
+                            showMessage((this.i18n && this.i18n.paletteCardsReviewOpened) || "", 2000, "info");
                             break;
                         } catch (_) {}
                     }
@@ -497,11 +513,11 @@ export class PaletteHostRuntime {
                         const globalCommand = (window as any).siyuan?.globalCommand;
                         if (globalCommand?.riffCard) {
                             globalCommand.riffCard();
-                            showMessage((this.i18n && this.i18n.paletteCardsMissingNativeReview) || "未安装小驴闪卡插件，已唤起思源原生闪卡复习", 3000, "info");
+                            showMessage((this.i18n && this.i18n.paletteCardsMissingNativeReview) || "", 3000, "info");
                             break;
                         }
                     } catch (_) {}
-                    showMessage((this.i18n && this.i18n.paletteCardsMissingHub) || "未安装小驴闪卡插件，可打开闪卡面板制卡复习", 3000, "info");
+                    showMessage((this.i18n && this.i18n.paletteCardsMissingHub) || "", 3000, "info");
                 }
                 break;
             case "xlc-home-expiry":
@@ -512,14 +528,14 @@ export class PaletteHostRuntime {
                         const fn = home.openReminders || home.openButler;
                         try {
                             fn.call(home);
-                            showMessage((this.i18n && this.i18n.paletteHomeOpened) || "已打开小驴管家 🏠", 2000, "info");
+                            showMessage((this.i18n && this.i18n.paletteHomeOpened) || "", 2000, "info");
                             break;
                         } catch (_) {}
                     }
                     if (typeof this.executeTaskHorizonTodayQuiet === "function") {
                         void this.executeTaskHorizonTodayQuiet(destroySwitcher).then((ok) => {
                             showMessage(
-                                ok ? ((this.i18n && this.i18n.paletteHomeMissingShownToday) || "未安装小驴管家插件，已为您展示今日任务") : ((this.i18n && this.i18n.paletteHomeMissingInstallHint) || "未安装小驴管家插件，可先在集市安装后开启到期提醒"),
+                                ok ? ((this.i18n && this.i18n.paletteHomeMissingShownToday) || "") : ((this.i18n && this.i18n.paletteHomeMissingInstallHint) || ""),
                                 3000,
                                 "info",
                             );
@@ -537,7 +553,7 @@ export class PaletteHostRuntime {
                         const fn = exam.wrongbook || exam.practice;
                         try {
                             fn.call(exam);
-                            showMessage((this.i18n && this.i18n.paletteExamWrongbookOpened) || "已进入小驴考试错题攻坚 📝", 2000, "info");
+                            showMessage((this.i18n && this.i18n.paletteExamWrongbookOpened) || "", 2000, "info");
                             break;
                         } catch (_) {}
                     }
@@ -546,7 +562,7 @@ export class PaletteHostRuntime {
                         `>\n` +
                         `> - [ ] 错题 1 —— 考点: \`核心概念\` | 易错陷阱: \`混淆概念\`\n` +
                         `{: custom-type="exam-wrongbook" }\n`;
-                    copyToClipboardWithNotice(template, (this.i18n && this.i18n.paletteExamMissingTemplate) || "未安装小驴考试插件，已复制错题复盘卡模板到剪贴板");
+                    copyToClipboardWithNotice(template, (this.i18n && this.i18n.paletteExamMissingTemplate) || "");
                 }
                 break;
             case "glean-clip":
@@ -573,7 +589,7 @@ export class PaletteHostRuntime {
                         if (nbId && rootId) {
                             void showDocTreeNativeMenu({ notebookId: nbId, docId: rootId });
                         } else {
-                            showMessage((this.i18n && this.i18n.paletteNoNotebookDoc) || "未检测到有效的文档笔记本关联", 2000, "info");
+                            showMessage((this.i18n && this.i18n.paletteNoNotebookDoc) || "", 2000, "info");
                         }
                     })();
                 }
@@ -605,15 +621,15 @@ export class PaletteHostRuntime {
             if (existing) {
                 await this.removeFavorite(existing.key);
                 this.refreshFavSelects();
-                showMessage(this.i18n.unfavoriteTab || "已取消收藏", MESSAGE_DEFAULT_MS, "info");
+                showMessage(this.i18n.unfavoriteTab || "", MESSAGE_DEFAULT_MS, "info");
                 return;
             }
             await this.addFavorite({key: rootId, title: title || rootId, rootId, group: ""});
             this.refreshFavSelects();
-            showMessage(this.i18n.favoriteTab || "已收藏", MESSAGE_DEFAULT_MS, "info");
+            showMessage(this.i18n.favoriteTab || "", MESSAGE_DEFAULT_MS, "info");
         } catch (error) {
             logger.warn("toggleFavoriteForDoc fail", error);
-            showMessage(this.i18n.quickActionFailed || "操作失败", MESSAGE_DEFAULT_MS, "error");
+            showMessage(this.i18n.quickActionFailed || "", MESSAGE_DEFAULT_MS, "error");
         }
     }
 
@@ -664,7 +680,7 @@ export class PaletteHostRuntime {
         }
         // T-7344：次级动作画板（Tab / ⌘K 统一动作入口，提供分屏、复制链接、关闭等聚合操作）
         menu.addItem({
-            label: `${this.i18n.actionPaletteTitle || "动作画板"} (⌘K)`,
+            label: `${this.i18n.actionPaletteTitle || ""} (⌘K)`,
             icon: "iconSparkles",
             click: () => {
                 this.openCardActionPalette(tab, card, handlers);
@@ -676,17 +692,17 @@ export class PaletteHostRuntime {
             click: () => handlers.onCloseTab(tab, card),
         });
         menu.addItem({
-            label: this.i18n.actionPaletteCloseOtherTabs || "关闭其他页签",
+            label: this.i18n.actionPaletteCloseOtherTabs || "",
             icon: "iconClose",
             click: () => this.executePaletteAction("close-other-tabs", tab, card, handlers),
         });
         menu.addItem({
-            label: this.i18n.actionPaletteCloseTabsAfter || "关闭其后页签",
+            label: this.i18n.actionPaletteCloseTabsAfter || "",
             icon: "iconClose",
             click: () => this.executePaletteAction("close-tabs-after", tab, card, handlers),
         });
         menu.addItem({
-            label: this.i18n.actionPaletteCloseUnpinnedTabs || "关闭未置顶页签",
+            label: this.i18n.actionPaletteCloseUnpinnedTabs || "",
             icon: "iconClose",
             click: () => this.executePaletteAction("close-unpinned-tabs", tab, card, handlers),
         });

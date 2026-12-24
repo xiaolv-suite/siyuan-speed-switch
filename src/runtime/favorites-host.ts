@@ -191,7 +191,7 @@ export class FavoritesHostRuntime {
     // onClose：选择收藏项后的收尾（弹窗销毁 / 侧边栏刷新），组件内部还会同时收起面板
     private setupFavDropdown(container: HTMLElement | null, onClose: IOverlayClose, onChanged: IOverlayClose = () => undefined): () => void {
         if (!container) return () => undefined;
-        container.innerHTML = `<button type="button" class="sw__fav-trigger b3-tooltips b3-tooltips__s" aria-label="${this.i18n.favorites} · 常用收藏文档">
+        container.innerHTML = `<button type="button" class="sw__fav-trigger b3-tooltips b3-tooltips__s" aria-label="${this.i18n.favorites}">
     <svg><use xlink:href="#iconStar"></use></svg>
     <span class="sw__fav-trigger-text">${this.i18n.favorites}</span>
     <span class="sw__fav-badge fn__none"></span>
@@ -575,7 +575,7 @@ export class FavoritesHostRuntime {
                         });
                     });
                 } catch (_) {}
-                const fallbackTitle = this.i18n.documentSetEssentialUntitled || this.i18n.homeCheckinUnnamed || "未命名文档";
+                const fallbackTitle = this.i18n.documentSetEssentialUntitled || this.i18n.homeCheckinUnnamed || "Untitled";
                 const pendingLabels = new Map<string, {label: HTMLElement; index: number}>();
                 essentials.forEach((rootId, index) => {
                     const row = document.createElement("div");
@@ -890,7 +890,7 @@ export class FavoritesHostRuntime {
                 this.refreshFavSelects();
                 const favBtn = card.querySelector<HTMLElement>(".sw__fav-btn");
                 if (favBtn) {
-                    lvNotify.inline(favBtn, this.i18n.favoriteTab || "已收藏");
+                    lvNotify.inline(favBtn, this.i18n.favoritedInline || "Favorited");
                 }
             },
         });
@@ -966,7 +966,7 @@ export class FavoritesHostRuntime {
                 this.refreshFavSelects();
                 const favBtn = card.querySelector<HTMLElement>(".sw__fav-btn");
                 if (favBtn) {
-                    lvNotify.inline(favBtn, this.i18n.unfavoriteTab || "已取消收藏");
+                    lvNotify.inline(favBtn, this.i18n.unfavoritedInline || "Unfavorited");
                 }
             },
         });

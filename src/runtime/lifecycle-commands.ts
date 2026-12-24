@@ -40,8 +40,8 @@ export class LifecycleCommandsRuntime {
 
     public redirectLegacyWorkbenchEntry(_context?: PlatformSurfaceContext | null): void {
         if (this.isUnloading) return;
-        const msg = this.i18n?.legacyWorkbenchMigrated || "「小驴雷切」已回归极速切换器与片段工坊，原工作台已整合至「小驴罗盘 · 极速工作台」";
-        const jumpLabel = this.i18n?.legacyWorkbenchOpenCompass || "打开小驴罗盘";
+        const msg = this.i18n?.legacyWorkbenchMigrated || "";
+        const jumpLabel = this.i18n?.legacyWorkbenchOpenCompass || "";
         try {
             if (typeof lvNotify?.capsule === "function") {
                 lvNotify.capsule({
@@ -115,7 +115,7 @@ export class LifecycleCommandsRuntime {
                     const health = this.getStorageSchemaHealth();
                     const sets = normalizeDocumentSets(this.data?.[DOCUMENT_SETS_KEY]).sets.length;
                     const details = [
-                        `存储 schema：${health.stored ?? "未写入"}（当前 ${health.current}）`,
+                        `存储 schema：${health.stored ?? ""}（当前 ${health.current}）`,
                         `文档集：${sets} 组`,
                     ];
                     if (health.downgradeFrom !== null) {
@@ -1125,7 +1125,7 @@ export class LifecycleCommandsRuntime {
                 this.externalCommandPolicy = next;
                 this.mountExternalCommands();
                 dialog.destroy();
-            } catch { const i18n: any = this.i18n; showMessage((i18n && i18n.externalPolicySaveFailed) || "外部命令桥设置保存失败", 4000, "error"); }
+            } catch { const i18n: any = this.i18n; showMessage((i18n && i18n.externalPolicySaveFailed) || "", 4000, "error"); }
         };
     }
 

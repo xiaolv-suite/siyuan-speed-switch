@@ -15,6 +15,8 @@ import {PLATFORM_SURFACES, holdPlatformSurfaceDialog, mountPlatformChrome, mount
 
 export interface PlatformSurfaceRuntime extends Omit<ISpeedSwitchHost, "notePlatformSurface" | "platformSurfaceDisplayName" | "openPlatformFromBall" | "resolvePanelDialogSize" | "loadSnippetStudioModule"> {}
 export class PlatformSurfaceRuntime {
+    // SS-UX-08：记录最近一次非全屏尺寸；默认全屏配置退出全屏时恢复该尺寸/自适应回落，不再保持全屏尺寸
+    private lastNonFullscreenPanelSize: {width: number; height: number} | null = null;
     // T-6869：平台表面打开时的会话级记录（悬浮球"恢复上次表面"的数据来源）。
     private notePlatformSurface(surface: PlatformSurface, context?: PlatformSurfaceContext | null) {
         this.lastPlatformSurface = normalizeSurfaceId(surface, "switcher");
@@ -305,7 +307,7 @@ export class PlatformSurfaceRuntime {
                 dialog.destroy();
                 if (!this.isUnloading) {
                     showMessage(this.i18n.snippetFailed);
-                    this.showSwitcher(false, returnTo);
+                    this.showSwitcher(true, returnTo);
                 }
             }
         });
@@ -315,8 +317,17 @@ export class PlatformSurfaceRuntime {
     // fullscreen fills the viewport, adaptive follows the configured screen
     // ratio, custom uses the fixed pixel settings.
     private resolvePanelDialogSize(settings: ISwSettings, fullscreen: boolean) {
-        return resolvePanelSize(
-            {...settings, panelSizeMode: fullscreen ? "fullscreen" : settings.panelSizeMode},
+        if (!fullscreen && settings.panelSizeMode === "fullscreen" && this.lastNonFullscreenPanelSize) {
+            return {
+                width: Math.min(this.lastNonFullscreenPanelSize.width, window.innerWidth),
+                height: Math.min(this.lastNonFullscreenPanelSize.height, window.innerHeight),
+            };
+        }
+        const effectiveMode = fullscreen
+            ? "fullscreen"
+            : (settings.panelSizeMode === "fullscreen" ? "adaptive" : settings.panelSizeMode);
+        const resolved = resolvePanelSize(
+            {...settings, panelSizeMode: effectiveMode},
             {
                 width: window.innerWidth,
                 height: window.innerHeight,
@@ -325,6 +336,8 @@ export class PlatformSurfaceRuntime {
                 maxWidth: 1600,
             },
         );
+        if (effectiveMode !== "fullscreen") this.lastNonFullscreenPanelSize = resolved;
+        return resolved;
     }
 
     private mobileSnippetSheetHandle: {destroy: () => void} | null = null;

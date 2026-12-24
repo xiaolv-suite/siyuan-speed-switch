@@ -101,7 +101,7 @@ export class QuickActionService implements IQuickActionService {
             logger.warn(`quick action ${reason}`, action?.value);
             const i18n = this.getI18n();
             this.showMessage(
-                reason === "failed" ? (i18n.quickActionFailed || "执行快捷动作失败") : (i18n.quickActionUnavailable || "快捷动作暂不可用"),
+                reason === "failed" ? (i18n.quickActionFailed || "") : (i18n.quickActionUnavailable || ""),
                 5000,
                 "error"
             );
@@ -109,7 +109,7 @@ export class QuickActionService implements IQuickActionService {
         } catch (error) {
             logger.warn("quick action dispatch error", error);
             const i18n = this.getI18n();
-            this.showMessage(i18n.quickActionFailed || "执行快捷动作失败", 5000, "error");
+            this.showMessage(i18n.quickActionFailed || "", 5000, "error");
             return { ok: false, reason: "failed" };
         }
     }

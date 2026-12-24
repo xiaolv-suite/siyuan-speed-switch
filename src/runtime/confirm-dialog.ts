@@ -24,7 +24,7 @@ export function openAsyncConfirmDialog(message: string, options: ConfirmDialogOp
             resolve(accepted);
         };
         const dialog = new Dialog({
-            title: options.title || "确认操作",
+            title: options.title || "Confirm",
             content: '<div class="sw-dialog-confirm" style="padding:16px;display:flex;flex-direction:column;gap:14px;"><p class="sw-dialog-confirm__msg" style="margin:0;line-height:1.55;white-space:pre-line;"></p><div class="sw-dialog-confirm__actions" style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;"><button type="button" class="b3-button b3-button--cancel"></button><button type="button" class="b3-button b3-button--text"></button></div></div>',
             width: "min(420px, 92vw)",
             destroyCallback: () => {
@@ -48,9 +48,9 @@ export function openAsyncConfirmDialog(message: string, options: ConfirmDialogOp
         const btns = dialog.element.querySelectorAll<HTMLButtonElement>(".sw-dialog-confirm__actions button");
         const cancelBtn = btns[0];
         const okBtn = btns[1];
-        if (cancelBtn) cancelBtn.textContent = options.cancelText || "取消";
+        if (cancelBtn) cancelBtn.textContent = options.cancelText || "Cancel";
         if (okBtn) {
-            okBtn.textContent = options.confirmText || "确定";
+            okBtn.textContent = options.confirmText || "OK";
             if (options.danger) okBtn.style.color = "var(--b3-card-error-color, #d93025)";
         }
         let scrimDown = false;

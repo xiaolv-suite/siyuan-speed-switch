@@ -838,7 +838,7 @@ export class ProtyleSidebarRuntime {
         <div class="sw__search-wrap">
             <svg class="sw__search-icon" width="14" height="14"><use xlink:href="#iconSearch"></use></svg>
             <input class="b3-text-field sw__search" placeholder="${this.i18n.searchTabs}" aria-label="${this.i18n.searchTabs}" />
-            <button type="button" class="sw__search-clear fn__none b3-tooltips b3-tooltips__s" aria-label="${this.i18n.cancel || "清除"}" title="${this.i18n.cancel || "清除"}">
+            <button type="button" class="sw__search-clear fn__none b3-tooltips b3-tooltips__s" aria-label="${this.i18n.cancel || ""}" title="${this.i18n.cancel || ""}">
                 <svg width="12" height="12"><use xlink:href="#iconClose"></use></svg>
             </button>
             <button type="button" class="sw__search-filter-btn" aria-label="${this.i18n.searchFilters} · 筛选笔记本/路径/类型" title="${this.i18n.searchFilters}">
@@ -861,19 +861,19 @@ export class ProtyleSidebarRuntime {
         <button type="button" class="b3-button b3-button--text sw__icon-btn sw__settings-btn" aria-label="${this.i18n.settings} · 插件设置" title="${this.i18n.settings}">
             <svg width="16" height="16"><use xlink:href="#iconSettings"></use></svg>
         </button>
-        <button type="button" class="b3-button b3-button--text sw__icon-btn sw__help-guide-btn b3-tooltips b3-tooltips__s" aria-label="${this.i18n.platformGuideButton || "快速开始"} · 使用说明与快捷键指引" title="${this.i18n.platformGuideButton || "快速开始"}">
+        <button type="button" class="b3-button b3-button--text sw__icon-btn sw__help-guide-btn b3-tooltips b3-tooltips__s" aria-label="${this.i18n.platformGuideButton || ""} · 使用说明与快捷键指引" title="${this.i18n.platformGuideButton || ""}">
             <svg width="16" height="16"><use xlink:href="#iconHelp"></use></svg>
         </button>
-        <button type="button" class="b3-button b3-button--text sw__icon-btn sw__activity-stream-btn b3-tooltips b3-tooltips__s" aria-label="${this.i18n.homeActivityStreamTitle || "今日生态流"}" title="${this.i18n.homeActivityStreamTitle || "今日生态流"}">
+        <button type="button" class="b3-button b3-button--text sw__icon-btn sw__activity-stream-btn b3-tooltips b3-tooltips__s" aria-label="${this.i18n.homeActivityStreamTitle || ""}" title="${this.i18n.homeActivityStreamTitle || ""}">
             <svg width="16" height="16"><use xlink:href="#iconSparkles"></use></svg>
         </button>
     </div>
     <div class="sw__mode-chips-bar" role="group" aria-label="${this.i18n.chipsLabel}"></div>
     <div class="sw__scroll" tabindex="0"></div>
-    <div class="sw__sidebar-hierarchy-strip fn__none" role="group" aria-label="${this.i18n.hierarchyNavLabel || "文档层级导航"}">
-        <button type="button" class="sw__sidebar-hnav-btn" data-hnav="parent" disabled><span aria-hidden="true">↑</span><span>${this.i18n.hierarchyParentShort || "父"}</span></button>
-        <button type="button" class="sw__sidebar-hnav-btn" data-hnav="prev" disabled><span aria-hidden="true">‹</span><span>${this.i18n.hierarchyPrevShort || "上"}</span></button>
-        <button type="button" class="sw__sidebar-hnav-btn" data-hnav="next" disabled><span>${this.i18n.hierarchyNextShort || "下"}</span><span aria-hidden="true">›</span></button>
+    <div class="sw__sidebar-hierarchy-strip fn__none" role="group" aria-label="${this.i18n.hierarchyNavLabel || ""}">
+        <button type="button" class="sw__sidebar-hnav-btn" data-hnav="parent" disabled><span aria-hidden="true">↑</span><span>${this.i18n.hierarchyParentShort || ""}</span></button>
+        <button type="button" class="sw__sidebar-hnav-btn" data-hnav="prev" disabled><span aria-hidden="true">‹</span><span>${this.i18n.hierarchyPrevShort || ""}</span></button>
+        <button type="button" class="sw__sidebar-hnav-btn" data-hnav="next" disabled><span>${this.i18n.hierarchyNextShort || ""}</span><span aria-hidden="true">›</span></button>
     </div>
     <div class="sw__quick-actions" role="toolbar" aria-label="${this.i18n.quickActions}"></div>
     <div class="sw__ecosystem-status" role="status" title="小驴全家桶协同指示器"></div>

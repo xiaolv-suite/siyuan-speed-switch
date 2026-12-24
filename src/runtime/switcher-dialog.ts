@@ -9,12 +9,13 @@ import {encodeSurfaceFocusSource, resolveSurfaceFocusRestoreTarget} from "../pla
 import {applyDynamicOverlayLayer, mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap, isFramelessWindowHost} from "../platform-dom";
 import {BACK_TOP_THRESHOLD_PX, TabGroupMode} from "../constants";
 import {formatShortcutForPlatform} from "../action-palette-model.js";
+import {mountSwitcherLayout, disposeSwitcherLayout} from "./switcher-layout-controller";
 import {type Tab, type PlatformSurface, type PlatformSurfaceContext, type SortBy, type IOverlayClose, type ISwSettings, type ISpeedSwitchHost} from "./plugin-types";
 
 export interface SwitcherDialogRuntime extends Omit<ISpeedSwitchHost, "assembleSwitcherParts" | "prepareSwitcherChrome" | "bindSwitcherListArea" | "bindSwitcherBackTop" | "bindSwitcherFullscreenToggle" | "bindSwitcherToolbarActions" | "updateSortTriggerLabel" | "bindSortTriggerMenu"> {}
 export class SwitcherDialogRuntime {
     // 打开页签切换器
-    public showSwitcher(focusSearch = false, returnTo: PlatformSurface = "switcher", context?: PlatformSurfaceContext | null) {
+    public showSwitcher(focusSearch = true, returnTo: PlatformSurface = "switcher", context?: PlatformSurfaceContext | null) {
         if (typeof this.ensureTier2Loaded === "function") {
             void this.ensureTier2Loaded().catch((err) => {
                 logger.warn("showSwitcher tier2 load fail", err);
@@ -76,6 +77,7 @@ export class SwitcherDialogRuntime {
             height: `${size.height}px`,
             disableAnimation: true,
             destroyCallback: () => {
+                disposeSwitcherLayout(dialog.element);
                 if (this.platformSwitcherDialog === holder.dialog) this.platformSwitcherDialog = null;
                 // T-7172：切换器关闭时批量取消在途缩略图回源
                 this.cancelThumbFetches();
@@ -141,6 +143,7 @@ export class SwitcherDialogRuntime {
                 },
             });
         }
+        if (!this.isMobile) mountSwitcherLayout(this, dialog);
         return dialog;
     }
 
@@ -335,6 +338,7 @@ export class SwitcherDialogRuntime {
                 searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
                 this.applySearch(scrollElement, searchInput, closeOverlay);
             }
+            this.announceFirstSwitcherCard?.(dialog, scrollElement);
         } else {
             scrollElement.focus();
         }
@@ -413,6 +417,25 @@ export class SwitcherDialogRuntime {
             }, scrollElement, closeOverlay);
         }
         return (): void => undefined;
+    }
+
+    // SS-UX-06：呼出聚焦搜索框后，通过 aria-live 区向读屏播报当前首张结果卡
+    private announceFirstSwitcherCard(dialog: Dialog, scrollElement: HTMLElement): void {
+        const live = dialog.element.querySelector<HTMLElement>(".sw__sr-announce");
+        if (!live) return;
+        const first = scrollElement.querySelector<HTMLElement>(
+            ".sw__card:not(.fn__none), .sw__doc-item:not(.fn__none), .sw__workbench-tile:not(.fn__none)"
+        );
+        if (!first) {
+            live.textContent = "";
+            return;
+        }
+        const label = String(first.getAttribute("aria-label") || first.dataset.title || first.textContent || "").replace(/\s+/g, " ").trim();
+        live.textContent = "";
+        if (!label) return;
+        window.setTimeout(() => {
+            if (dialog.element.isConnected) live.textContent = label;
+        }, 0);
     }
 
     // 绑定回到顶部按钮：滚动超过 240px 显示，点击平滑回顶（RAF 节流 + 被动监听 + 销毁解绑）

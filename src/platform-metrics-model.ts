@@ -41,28 +41,28 @@ export function buildPlatformMetrics(
     return [
         {
             key: "tabs",
-            label: labels.tabs || "已开页签",
+            label: labels.tabs || "",
             value: formatMetricDisplay(stats.tabsCount),
             isPrimary: true,
             isDataAccent: false,
         },
         {
             key: "favs",
-            label: labels.favorites || "我的收藏",
+            label: labels.favorites || "",
             value: formatMetricDisplay(stats.favsCount),
             isPrimary: false,
             isDataAccent: false,
         },
         {
             key: "tasks",
-            label: labels.tasks || "今日待办",
+            label: labels.tasks || "",
             value: formatMetricDisplay(stats.tasksCount),
             isPrimary: true,
             isDataAccent: true, // 采用极光青绿数据语义色
         },
         {
             key: "history",
-            label: labels.history || "最近文档",
+            label: labels.history || "",
             value: formatMetricDisplay(stats.historyCount),
             isPrimary: false,
             isDataAccent: false,

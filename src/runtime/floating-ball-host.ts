@@ -454,7 +454,7 @@ export class FloatingBallHostRuntime {
                     disabled: this.i18n.floatingBallActionDisabled,
                     enabled: this.i18n.floatingBallEnabled,
                     manage: this.i18n.floatingBallManageActions,
-                    cleanOrphans: this.i18n.cleanOrphanActionsShort || "清理残留动作",
+                    cleanOrphans: this.i18n.cleanOrphanActionsShort || "",
                     savedSearches: this.i18n.floatingBallSavedSearches,
                     savedSearch: this.i18n.floatingBallDigitSlotSearch,
                     savedSearchUnavailable: this.i18n.floatingBallDigitSlotUnavailable,
@@ -499,8 +499,8 @@ export class FloatingBallHostRuntime {
                 onCleanOrphans: () => {
                     const res = this.cleanOrphanThirdPartyActions();
                     const msg = res.removedCount > 0
-                        ? (this.i18n.cleanOrphanActionsDone || "已清理 {x} 个已卸载插件残留动作").replace("{x}", String(res.removedCount))
-                        : (this.i18n.cleanOrphanActionsEmpty || "当前无已卸载插件残留动作");
+                        ? (this.i18n.cleanOrphanActionsDone || "").replace("{x}", String(res.removedCount))
+                        : (this.i18n.cleanOrphanActionsEmpty || "");
                     showMessage(msg, MESSAGE_DEFAULT_MS, "info");
                     return res;
                 },

@@ -627,7 +627,7 @@ export function bindDocSearchFilter(this: DocSearchUiHost,
                                                 savedSearches: this.getSavedSearches().filter((item) => item?.id !== saved.id),
                                             });
                                         },
-                                        {title: this.i18n.searchSavedDelete, danger: true},
+                                        {title: this.i18n.searchSavedDelete, confirmText: this.i18n.confirm, cancelText: this.i18n.cancel, danger: true},
                                     );
                                 },
                             },
@@ -749,7 +749,7 @@ export function openSavedSearchEditor(this: DocSearchUiHost, id: string): void {
                 .find((nb) => nb.id === savedNotebook)?.name;
             const fallbackOption = document.createElement("option");
             fallbackOption.value = savedNotebook;
-            fallbackOption.textContent = cachedNotebookName || this.i18n.searchSavedEditNotebookSaved || this.i18n.groupUnknownNotebook || "已绑定笔记本";
+            fallbackOption.textContent = cachedNotebookName || this.i18n.searchSavedEditNotebookSaved || this.i18n.groupUnknownNotebook || "";
             fallbackOption.dataset.swSavedNotebookFallback = "true";
             notebookSelect.appendChild(fallbackOption);
             notebookSelect.value = savedNotebook;
@@ -1941,15 +1941,15 @@ function syncDocPreviewPin(this: DocSearchUiHost, scrollElement: HTMLElement): v
         if (railToggle && hostBox) {
             const collapsed = hostBox.classList.contains("sw--preview-collapsed");
             const railLabel = collapsed
-                ? (this.i18n.docSearchPreviewExpandRail || "展开速览")
-                : (this.i18n.docSearchPreviewCollapseRail || "折叠速览");
+                ? (this.i18n.docSearchPreviewExpandRail || "")
+                : (this.i18n.docSearchPreviewCollapseRail || "");
             railToggle.setAttribute("aria-expanded", String(!collapsed));
             railToggle.setAttribute("aria-label", railLabel);
             railToggle.title = railLabel;
             railToggle.querySelector("use")?.setAttribute("xlink:href", collapsed ? "#iconLeft" : "#iconRight");
             const railText = railToggle.querySelector<HTMLElement>(".sw__doc-preview-rail-label");
             if (railText) railText.textContent = collapsed
-                ? (this.i18n.docSearchPreviewRailTitle || this.i18n.docSearchPreview || "速览")
+                ? (this.i18n.docSearchPreviewRailTitle || this.i18n.docSearchPreview || "")
                 : "";
         }
     }
@@ -1963,7 +1963,7 @@ function toggleDocPreviewPin(this: DocSearchUiHost, scrollElement: HTMLElement):
         if (docPreviewPins.has(scrollElement)) {
             docPreviewPins.delete(scrollElement);
             syncDocPreviewPin.call(this, scrollElement);
-            if (typeof lvNotify !== "undefined" && pin) lvNotify.inline(pin, this.i18n.docSearchPreviewUnpin || "已取消固定");
+            if (typeof lvNotify !== "undefined" && pin) lvNotify.inline(pin, this.i18n.docSearchPreviewUnpin || "");
             const last = docPreviewLastItems.get(scrollElement);
             if (last?.isConnected) {
                 previewTabOrDoc.call(this, scrollElement, last);
@@ -1978,7 +1978,7 @@ function toggleDocPreviewPin(this: DocSearchUiHost, scrollElement: HTMLElement):
         docPreviewPins.set(scrollElement, {...current});
         pane.parentElement?.classList.remove("sw--preview-collapsed");
         syncDocPreviewPin.call(this, scrollElement);
-        if (typeof lvNotify !== "undefined" && pin) lvNotify.inline(pin, this.i18n.docSearchPreviewPinned?.replace("{x}", current.title) || "已固定");
+        if (typeof lvNotify !== "undefined" && pin) lvNotify.inline(pin, this.i18n.docSearchPreviewPinned?.replace("{x}", current.title) || "");
     }
 
 export function mountDocPreviewPane(this: DocSearchUiHost, box: HTMLElement, scrollElement: HTMLElement, knownWidth = 0, available = true): void {
@@ -2037,7 +2037,7 @@ export function mountDocPreviewPane(this: DocSearchUiHost, box: HTMLElement, scr
             openCurrentBtn.className = "sw__doc-preview-open";
             openCurrentBtn.textContent = `↗ ${this.i18n.hierarchyOpenBtn}`;
             openCurrentBtn.title = this.i18n.hierarchyOpenPreviewTip;
-            openCurrentBtn.setAttribute("aria-label", this.i18n.hierarchyOpenPreviewTip || "打开当前预览文档");
+            openCurrentBtn.setAttribute("aria-label", this.i18n.hierarchyOpenPreviewTip || "");
             openCurrentBtn.disabled = true;
             openCurrentBtn.setAttribute("aria-disabled", "true");
             openCurrentBtn.addEventListener("click", (ev) => {
@@ -2389,7 +2389,7 @@ const docPreviewRenderSkeleton = function(this: DocSearchUiHost, pane: HTMLEleme
         copy.className = "sw__doc-status-copy";
         const titleEl = document.createElement("strong");
         titleEl.className = "sw__doc-status-title";
-        titleEl.textContent = this.i18n.docSearchPreviewLoading || "加载大纲与正文...";
+        titleEl.textContent = this.i18n.docSearchPreviewLoading || "";
         const hintEl = document.createElement("span");
         hintEl.className = "sw__doc-status-hint";
         hintEl.textContent = this.i18n.docSearchPreviewStreaming;
@@ -2491,7 +2491,7 @@ function renderPreviewHierarchyIntoBody(
                 btn.className = "sw__doc-preview-crumb sw__doc-preview-crumb--link";
                 btn.dataset.docId = crumb.id;
                 btn.textContent = crumb.title;
-                btn.title = `${crumb.title}（${this.i18n.hierarchyClickPreviewTip || "单击窗内穿透 · 双击打开"}）`;
+                btn.title = `${crumb.title}（${this.i18n.hierarchyClickPreviewTip || ""}）`;
                 btn.addEventListener("click", (ev) => {
                     ev.stopPropagation();
                     if (ev.shiftKey) {
@@ -2523,21 +2523,21 @@ function renderPreviewHierarchyIntoBody(
         const navDefs: Array<{key: "parent" | "prev" | "next"; label: string; target: {id: string; title: string} | null; emptyHint: string}> = [
             {
                 key: "parent",
-                label: `↑ ${this.i18n.hierarchyParent || "父文档"}`,
+                label: `↑ ${this.i18n.hierarchyParent || ""}`,
                 target: snapshot.parent,
-                emptyHint: this.i18n.hierarchyAtRoot || "已是顶层文档",
+                emptyHint: this.i18n.hierarchyAtRoot || "",
             },
             {
                 key: "prev",
-                label: `‹ ${this.i18n.hierarchyPrev || "上一篇"}`,
+                label: `‹ ${this.i18n.hierarchyPrev || ""}`,
                 target: snapshot.prevSibling,
-                emptyHint: this.i18n.hierarchyAtFirst || "已是同级第一篇",
+                emptyHint: this.i18n.hierarchyAtFirst || "",
             },
             {
                 key: "next",
-                label: `${this.i18n.hierarchyNext || "下一篇"} ›`,
+                label: `${this.i18n.hierarchyNext || ""} ›`,
                 target: snapshot.nextSibling,
-                emptyHint: this.i18n.hierarchyAtLast || "已是同级最后一篇",
+                emptyHint: this.i18n.hierarchyAtLast || "",
             },
         ];
         navDefs.forEach(({key, label, target, emptyHint}) => {
@@ -2551,7 +2551,7 @@ function renderPreviewHierarchyIntoBody(
                 btn.title = emptyHint;
             } else {
                 btn.dataset.docId = target.id;
-                btn.title = `${target.title}（${this.i18n.hierarchyClickPreviewTip || "单击窗内穿透 · 双击打开"}）`;
+                btn.title = `${target.title}（${this.i18n.hierarchyClickPreviewTip || ""}）`;
                 btn.addEventListener("click", (ev) => {
                     ev.stopPropagation();
                     if (ev.shiftKey) {
@@ -2585,7 +2585,7 @@ function renderPreviewHierarchyIntoBody(
             childSection.className = "sw__doc-preview-section sw__doc-preview-children";
             const childHeading = document.createElement("h4");
             childHeading.className = "sw__doc-preview-section-title";
-            childHeading.textContent = `${this.i18n.hierarchyChildren || "子文档"} (${snapshot.children.length})`;
+            childHeading.textContent = `${this.i18n.hierarchyChildren || ""} (${snapshot.children.length})`;
             const childList = document.createElement("ul");
             childList.className = "sw__doc-preview-children-list";
 
@@ -2603,7 +2603,7 @@ function renderPreviewHierarchyIntoBody(
                     mainBtn.type = "button";
                     mainBtn.className = "sw__doc-preview-child-btn";
                     mainBtn.dataset.docId = child.id;
-                    mainBtn.title = `${child.title}（${this.i18n.hierarchyClickPreviewTip || "单击窗内穿透 · 双击打开"}）`;
+                    mainBtn.title = `${child.title}（${this.i18n.hierarchyClickPreviewTip || ""}）`;
                     const titleSpan = document.createElement("span");
                     titleSpan.className = "sw__doc-preview-child-title";
                     titleSpan.textContent = child.title;
@@ -2633,8 +2633,8 @@ function renderPreviewHierarchyIntoBody(
                     openIconBtn.type = "button";
                     openIconBtn.className = "sw__doc-preview-child-open";
                     openIconBtn.textContent = "↗";
-                    openIconBtn.setAttribute("aria-label", `${this.i18n.hierarchyOpenBtn || "打开"} ${child.title}`);
-                    openIconBtn.title = this.i18n.hierarchyOpenChildTip || "直接打开（Shift+点击右侧分屏）";
+                    openIconBtn.setAttribute("aria-label", `${this.i18n.hierarchyOpenBtn || ""} ${child.title}`);
+                    openIconBtn.title = this.i18n.hierarchyOpenChildTip || "";
                     openIconBtn.addEventListener("click", (ev) => {
                         ev.stopPropagation();
                         openPreviewHierarchyTarget.call(this, pane, child.id, child.title, ev.shiftKey);
@@ -2653,8 +2653,8 @@ function renderPreviewHierarchyIntoBody(
                 toggleBtn.className = "sw__doc-preview-children-more";
                 const updateToggleText = () => {
                     toggleBtn.textContent = expanded
-                        ? (this.i18n.hierarchyCollapseChildren || "收起子文档")
-                        : (this.i18n.hierarchyExpandChildren || "展开全部 {x} 篇").replace("{x}", String(snapshot.children.length));
+                        ? (this.i18n.hierarchyCollapseChildren || "")
+                        : (this.i18n.hierarchyExpandChildren || "").replace("{x}", String(snapshot.children.length));
                 };
                 updateToggleText();
                 toggleBtn.addEventListener("click", (ev) => {
@@ -2737,7 +2737,7 @@ const docPreviewRenderContent = function(this: DocSearchUiHost, pane: HTMLElemen
         if (snapshot.empty) {
             const emptyCard = document.createElement("div");
             emptyCard.className = "sw__doc-preview-empty-card";
-            emptyCard.innerHTML = `<div class="sw__doc-preview-empty-text">${failed ? this.i18n.docSearchPreviewFailed : (this.i18n.docSearchPreviewNoContent || "该文档暂无长文本或子级大纲")}</div>`
+            emptyCard.innerHTML = `<div class="sw__doc-preview-empty-text">${failed ? this.i18n.docSearchPreviewFailed : (this.i18n.docSearchPreviewNoContent || "")}</div>`
                 + `<div class="sw__doc-preview-empty-sub">${this.i18n.docSearchPreviewEmptyHint}</div>`;
             body.appendChild(emptyCard);
         } else if (snapshot.items.length > 0) {
@@ -3077,8 +3077,8 @@ export function appendDocResultsEmpty(this: DocSearchUiHost,
             const clearBtn = document.createElement("button");
             clearBtn.type = "button";
             clearBtn.className = "b3-button b3-button--text sw__search-empty-clear";
-            clearBtn.textContent = this.i18n.settingsSearchClear || "清空关键词";
-            clearBtn.setAttribute("aria-label", this.i18n.settingsSearchClear || "清空关键词");
+            clearBtn.textContent = this.i18n.settingsSearchClear || "";
+            clearBtn.setAttribute("aria-label", this.i18n.settingsSearchClear || "");
             clearBtn.onclick = () => {
                 const input = scrollElement.closest(".speed-switch")?.querySelector<HTMLInputElement>("input.sw__search");
                 if (input) {
@@ -3336,18 +3336,18 @@ export function buildDocResultItem(this: DocSearchUiHost, doc: IDocSearchResult,
         const writeBlockLinkClipboard = (targetEl: HTMLElement, textToCopy: string): void => {
             if (typeof navigator !== "undefined" && navigator?.clipboard?.writeText) {
                 navigator.clipboard.writeText(textToCopy).then(() => {
-                    lvNotify.inline(targetEl, this.i18n.snippetCopied || "已复制到剪贴板");
+                    lvNotify.inline(targetEl, this.i18n.snippetCopied || "");
                 }).catch((err) => {
                     logger.warn("clipboard write fail", err);
                     if (copyTextViaExecCommand(textToCopy)) {
-                        lvNotify.inline(targetEl, this.i18n.snippetCopied || "已复制到剪贴板");
+                        lvNotify.inline(targetEl, this.i18n.snippetCopied || "");
                         return;
                     }
                     showMessage(resolveClipboardFailureMessage(classifyClipboardError(err, true), this.i18n), 3000, "error");
                 });
             } else {
                 if (copyTextViaExecCommand(textToCopy)) {
-                    lvNotify.inline(targetEl, this.i18n.snippetCopied || "已复制到剪贴板");
+                    lvNotify.inline(targetEl, this.i18n.snippetCopied || "");
                     return;
                 }
                 showMessage(resolveClipboardFailureMessage("unsupported", this.i18n), 3000, "error");
@@ -3379,7 +3379,7 @@ export function buildDocResultItem(this: DocSearchUiHost, doc: IDocSearchResult,
         const source = document.createElement("span");
         source.className = "sw__doc-source" + (doc.kind ? ` is-${doc.kind}` : "");
         if (doc.kind === "heading" || doc.kind === "block" || doc.kind === "task" || doc.kind === "tag" || doc.kind === "bookmark") {
-            source.textContent = doc.subTitle || (doc.kind === "heading" ? (this.i18n.searchModeHeading || "标题") : (doc.kind === "task" ? (this.i18n.searchModeTask || "待办") : (doc.kind === "block" ? (this.i18n.searchModeBlock || "正文块") : "")));
+            source.textContent = doc.subTitle || (doc.kind === "heading" ? (this.i18n.searchModeHeading || "") : (doc.kind === "task" ? (this.i18n.searchModeTask || "") : (doc.kind === "block" ? (this.i18n.searchModeBlock || "") : "")));
         } else {
             source.textContent = doc.source === "opened"
                 ? this.i18n.docSearchSourceOpened
@@ -3426,9 +3426,9 @@ export function buildDocResultItem(this: DocSearchUiHost, doc: IDocSearchResult,
         if (!this.isMobile) {
             item.title = (item.title ? item.title + " · " : "") + this.i18n.docSearchSplitHint
                 + " · " + this.i18n.docSearchPreviewHint
-                + " · " + (this.i18n.actionPaletteCopyBlockLink || "复制块超链接") + " (Alt+C)"
-                + " · " + (this.i18n.docSearchNativeMenuHint || "⇧右键 原生菜单")
-                + " · ⌘K " + (this.i18n.actionPaletteTitle || "动作画板");
+                + " · " + (this.i18n.actionPaletteCopyBlockLink || "") + " (Alt+C)"
+                + " · " + (this.i18n.docSearchNativeMenuHint || "")
+                + " · ⌘K " + (this.i18n.actionPaletteTitle || "");
             item.addEventListener("contextmenu", (event) => {
                 event.preventDefault();
                 if (event.shiftKey) {
@@ -3542,7 +3542,7 @@ export function activateDocResultItem(this: DocSearchUiHost, item: HTMLElement |
             }
             return;
         }
-        showMessage(item.getAttribute("aria-label") || item.title || this.i18n.symbolGuideSelected || "已选择符号指引");
+        showMessage(item.getAttribute("aria-label") || item.title || this.i18n.symbolGuideSelected || "");
         return;
     }
     const query = String(options.query || "");

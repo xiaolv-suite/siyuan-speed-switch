@@ -292,7 +292,7 @@ export class SpeedSwitchPlugin extends Plugin {
 
     public openSetting(initialPanel?: string, returnTo?: any, returnContext?: any): void { return SettingsHostRuntime.prototype.openSetting.call(this, initialPanel, returnTo, returnContext); }
 
-    public showSwitcher(focusSearch = false, returnTo?: any, context?: any): void { return SwitcherDialogRuntime.prototype.showSwitcher.call(this, focusSearch, returnTo, context); }
+    public showSwitcher(focusSearch = true, returnTo?: any, context?: any): void { return SwitcherDialogRuntime.prototype.showSwitcher.call(this, focusSearch, returnTo, context); }
 
     public openPlatformSurface(surface: PlatformSurface, returnTo: PlatformSurface = "switcher", context?: PlatformSurfaceContext | null): void {
         if (this.isUnloading) return;
@@ -311,7 +311,7 @@ export class SpeedSwitchPlugin extends Plugin {
         const openSurface = createPlatformSurfaceAdapter({
             switcher: (nextReturnTo: PlatformSurface, nextContext: PlatformSurfaceContext | null) => this.isMobile
                 ? this.showMobileSwitcher(false, nextReturnTo, nextContext)
-                : this.showSwitcher(false, nextReturnTo, nextContext),
+                : this.showSwitcher(true, nextReturnTo, nextContext),
             studio: (nextReturnTo: PlatformSurface, nextContext: PlatformSurfaceContext | null) => this.openSnippetStudio(nextReturnTo, nextContext),
         });
         openSurface(surface, returnTo, context);

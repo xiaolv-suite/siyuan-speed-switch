@@ -583,7 +583,7 @@ export interface TaskHorizonActionPayload {
 export function formatTaskHorizonItem(quote: string, docId: string, title: string, blockId?: string): string {
     const cleanQuote = quote.replace(/[\r\n]+/g, " ").replace(/"/g, "”").trim().slice(0, 80);
     const refId = blockId || docId;
-    const cleanTitle = (title || "文章").replace(/[\r\n]+/g, " ").replace(/'/g, "’");
+    const cleanTitle = (title || "").replace(/[\r\n]+/g, " ").replace(/'/g, "’");
     return `- [ ] 落地阅读行动项：${cleanQuote} 来源：(( ${refId} '${cleanTitle}' )) {: custom-status="todo" custom-priority="medium" }`;
 }
 
@@ -1923,7 +1923,7 @@ export async function createCardSafely(options: {
                 return await bridge.createCard({
                     requestId: options.requestId,
                     sourceBlockId: options.sourceBlockId,
-                    deckName: options.deckName ?? "人脉常识",
+                    deckName: options.deckName ?? "",
                     front: options.front,
                     back: options.back ?? "",
                     tags: options.tags ?? ["人脉常识"],
@@ -2461,7 +2461,7 @@ export async function captureQuoteToCommonSafely(input: {
             if (typeof bridge.captureQuote !== "function") return { ok: false };
             const res = await bridge.captureQuote({
                 ...payload,
-                category: payload.category ?? "拾遗金句",
+                category: payload.category ?? "",
             });
             return { ok: Boolean(res?.ok), itemId: res?.data?.id };
         },
@@ -2695,7 +2695,7 @@ export async function getExamOverviewSafely(): Promise<{ name: string; days: num
                         const diffMs = target.getTime() - now.getTime();
                         const days = Math.max(0, Math.ceil(diffMs / 86400000));
                         return {
-                            name: overview.examTitle || overview.title || "小驴考试目标",
+                            name: overview.examTitle || overview.title || "",
                             days,
                             activeWrongCount: activeWrong,
                         };
@@ -2703,7 +2703,7 @@ export async function getExamOverviewSafely(): Promise<{ name: string; days: num
                 }
                 if (typeof activeWrong === "number") {
                     return {
-                        name: overview.examTitle || overview.title || "小驴考试",
+                        name: overview.examTitle || overview.title || "",
                         days: 0,
                         activeWrongCount: activeWrong,
                     };

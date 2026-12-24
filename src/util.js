@@ -1320,7 +1320,7 @@ function resolveFriendlyPluginName(rawId, explicitDisplay, iconHref, tabTitle, p
     if (/siyuan-speed-switch|speed-switch|小驴雷切|雷切/.test(combined)) return "小驴雷切";
     if (/siyuan-compass|小驴罗盘|罗盘/.test(combined)) return "小驴罗盘";
     if (/task-manager|task_manager|任务管理器/.test(combined)) return "任务管理器";
-    if (/whale|鲸鱼/.test(combined)) return /鲸鱼/.test(titleStr) ? (titleStr.match(/鲸鱼[^\s·-]*/)?.[0] || "鲸鱼") : "鲸鱼";
+    if (/whale|鲸鱼/.test(combined)) return /鲸鱼/.test(titleStr) ? (titleStr.match(/鲸鱼[^\s·-]*/)?.[0] || "") : "鲸鱼";
     if (/yegui|叶归/.test(combined)) return "叶归";
     if (/mindmap|思维导图/.test(combined)) return "思维导图";
     if (/kanban|看板/.test(combined)) return "看板";
@@ -1334,7 +1334,7 @@ function resolveFriendlyPluginName(rawId, explicitDisplay, iconHref, tabTitle, p
     }
     const matchedTitle = titleStr.match(/^(小驴[闪管打考人拾常用雷][^\s·-]*)/)?.[0];
     if (matchedTitle) return matchedTitle;
-    return titleStr || "插件页面";
+    return titleStr || "";
 }
 
 /**
@@ -1418,7 +1418,7 @@ function detectSpecialTabKind(tab, ctx) {
     if (isExplicitPlugin || isNonEditorModel || isPluginHeaderWithoutDoc || isKnownPluginTitle) {
         const pluginsList = ctx?.plugins || (typeof window !== "undefined" ? window?.siyuan?.ws?.app?.plugins : undefined);
         const name = resolveFriendlyPluginName(rawId, explicitDisplay, iconHref, tabTitle, pluginsList);
-        const groupLabel = (ctx && ctx.labels && ctx.labels.pluginGroup) || "插件页面";
+        const groupLabel = (ctx && ctx.labels && ctx.labels.pluginGroup) || "";
         return {
             isSpecial: true,
             isPlugin: true,
@@ -1441,11 +1441,11 @@ function groupTabsByMode(tabs, mode, ctx) {
             const parts = String(ctx.pathOf?.(tab) || "").replace(/\\/g, "/").split("/").filter(Boolean);
             const notebook = String(ctx.notebookIdOf(tab) || "");
             if (parts[0] === notebook) parts.shift();
-            const name = parts.length > 1 ? parts[0] : (labels.rootPath || "根目录");
+            const name = parts.length > 1 ? parts[0] : (labels.rootPath || "");
             if (!groups.has(name)) groups.set(name, []);
             groups.get(name).push(tab);
         });
-        const rootLabel = labels.rootPath || "根目录";
+        const rootLabel = labels.rootPath || "";
         return [...groups.entries()].map(([name, items]) => ({key: `path:${name}`, label: name, icon: "iconFolder", items}))
             .sort((a, b) => a.label === rootLabel ? 1 : b.label === rootLabel ? -1 : compareText(a.label, b.label));
     }
@@ -1473,7 +1473,7 @@ function groupTabsByMode(tabs, mode, ctx) {
                 groups.set(nbKey, {
                     key: nbKey,
                     id,
-                    label: ctx.notebookNameOf(id) || (id ? id : (labels.standaloneDoc || labels.unknownNotebook || "独立文档")),
+                    label: ctx.notebookNameOf(id) || (id ? id : (labels.standaloneDoc || labels.unknownNotebook || "")),
                     icon: "iconFile",
                     isSpecial: false,
                     items: [],
@@ -1514,8 +1514,8 @@ function groupTabsByMode(tabs, mode, ctx) {
             .map(([key, bucket]) => ({
                 key,
                 label: key === "__unfavorited__"
-                    ? (labels.unfavorited || "未收藏")
-                    : (bucket.name || labels.ungroupedFavorite || "未分组"),
+                    ? (labels.unfavorited || "")
+                    : (bucket.name || labels.ungroupedFavorite || ""),
                 icon: key === "__unfavorited__" ? "iconFile" : "iconStar",
                 items: bucket.items,
             }))
@@ -1539,7 +1539,7 @@ function groupTabsByMode(tabs, mode, ctx) {
         return [...groups.entries()]
             .map(([key, items]) => ({
                 key: `cm:${key}`,
-                label: key === "__unknown__" ? (labels.unknownMonth || "更早") : key,
+                label: key === "__unknown__" ? (labels.unknownMonth || "") : key,
                 icon: "iconCalendar",
                 items,
             }))

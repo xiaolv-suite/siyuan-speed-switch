@@ -531,8 +531,8 @@ export class FloatingBallUi implements FloatingBallUiController {
         const trigger = this.doc.createElement("button");
         trigger.type = "button";
         trigger.className = "sw-fab-trigger";
-        trigger.setAttribute("aria-label", this.options.ariaLabel || "打开切换器");
-        trigger.setAttribute("title", this.options.ariaLabel || "打开切换器");
+        trigger.setAttribute("aria-label", this.options.ariaLabel || "");
+        trigger.setAttribute("title", this.options.ariaLabel || "");
         trigger.setAttribute("aria-expanded", "false");
         trigger.innerHTML = "<svg aria-hidden=\"true\"><use href=\"#iconLayout\" xlink:href=\"#iconLayout\"></use></svg>";
         root.appendChild(trigger);
@@ -553,7 +553,7 @@ export class FloatingBallUi implements FloatingBallUiController {
         if (this.surface === "mobile") {
             recovery.dataset.preventSwipe = "true";
         }
-        recovery.setAttribute("aria-label", this.options.recoveryLabel || "恢复悬浮球");
+        recovery.setAttribute("aria-label", this.options.recoveryLabel || "");
         recovery.textContent = "⋮";
         recovery.hidden = true;
         const restoreScroll = () => { this.setScrollHidden(false); this.focus(); };

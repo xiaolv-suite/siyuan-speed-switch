@@ -69,7 +69,7 @@ export function openMobileSnippetToggleSheet(options: MobileSnippetTogglesOption
     sheet.className = "sw__mobile-sheet sw-mobile-snippet-sheet";
     sheet.setAttribute("role", "dialog");
     sheet.setAttribute("aria-modal", "true");
-    const sheetTitle = i18n.mobileSnippetTogglesTitle || "代码片段开关";
+    const sheetTitle = i18n.mobileSnippetTogglesTitle || "";
     sheet.setAttribute("aria-label", sheetTitle);
 
     const handle = doc.createElement("div");
@@ -84,7 +84,7 @@ export function openMobileSnippetToggleSheet(options: MobileSnippetTogglesOption
     const closeBtn = doc.createElement("button");
     closeBtn.type = "button";
     closeBtn.className = "b3-button b3-button--text sw__mobile-sheet-close";
-    closeBtn.setAttribute("aria-label", i18n.close || "关闭");
+    closeBtn.setAttribute("aria-label", i18n.close || "");
     closeBtn.innerHTML = '<svg width="16" height="16"><use xlink:href="#iconClose"></use></svg>';
     titleBar.append(titleText, closeBtn);
 
@@ -199,7 +199,7 @@ export function openMobileSnippetToggleSheet(options: MobileSnippetTogglesOption
             input.className = "b3-switch";
             input.checked = kind === "css" ? flags.enabledCSS : flags.enabledJS;
             const span = doc.createElement("span");
-            span.textContent = kind === "css" ? (i18n.mobileSnippetMasterCss || "CSS 总开关") : (i18n.mobileSnippetMasterJs || "JS 总开关");
+            span.textContent = kind === "css" ? (i18n.mobileSnippetMasterCss || "") : (i18n.mobileSnippetMasterJs || "");
             input.addEventListener("change", () => {
                 const nextEnabled = input.checked;
                 input.disabled = true;
@@ -215,7 +215,7 @@ export function openMobileSnippetToggleSheet(options: MobileSnippetTogglesOption
                     if (kind === "css") syncCssElements(doc, cachedRows, flags.enabledCSS);
                 }).catch(() => {
                     input.checked = !nextEnabled;
-                    options.onNotify?.(i18n.mobileSnippetToggleFailed || "片段切换失败，请重试", "error");
+                    options.onNotify?.(i18n.mobileSnippetToggleFailed || "", "error");
                 }).finally(() => {
                     if (!disposed) {
                         input.disabled = false;
@@ -233,18 +233,18 @@ export function openMobileSnippetToggleSheet(options: MobileSnippetTogglesOption
         if (state === "loading") {
             const loadingEl = doc.createElement("div");
             loadingEl.className = "sw__mobile-sheet-empty";
-            loadingEl.textContent = i18n.snippetLoading || "正在读取代码片段…";
+            loadingEl.textContent = i18n.snippetLoading || "";
             listHost.appendChild(loadingEl);
             return;
         }
         if (state === "error") {
             const errEl = doc.createElement("div");
             errEl.className = "sw__mobile-sheet-empty";
-            errEl.textContent = i18n.snippetFailed || "加载代码片段失败";
+            errEl.textContent = i18n.snippetFailed || "";
             const retryBtn = doc.createElement("button");
             retryBtn.type = "button";
             retryBtn.className = "b3-button b3-button--outline";
-            retryBtn.textContent = i18n.homeRetry || "重试";
+            retryBtn.textContent = i18n.homeRetry || "";
             retryBtn.addEventListener("click", () => { void loadSnippets(); });
             listHost.append(errEl, retryBtn);
             return;
@@ -252,7 +252,7 @@ export function openMobileSnippetToggleSheet(options: MobileSnippetTogglesOption
         if (cachedRows.length === 0) {
             const emptyEl = doc.createElement("div");
             emptyEl.className = "sw__mobile-sheet-empty";
-            emptyEl.textContent = i18n.mobileSnippetEmpty || "当前暂无已保存的代码片段";
+            emptyEl.textContent = i18n.mobileSnippetEmpty || "";
             listHost.appendChild(emptyEl);
             return;
         }
@@ -265,7 +265,7 @@ export function openMobileSnippetToggleSheet(options: MobileSnippetTogglesOption
             badge.className = `sw-mobile-snippet-sheet__type is-${row.type}`;
             badge.textContent = row.type.toUpperCase();
 
-            const displayLabel = row.name || (i18n.snippetUnnamed || "未命名片段");
+            const displayLabel = row.name || (i18n.snippetUnnamed || "");
             const name = doc.createElement("span");
             name.className = "sw-mobile-snippet-sheet__name";
             name.textContent = displayLabel;
@@ -294,12 +294,12 @@ export function openMobileSnippetToggleSheet(options: MobileSnippetTogglesOption
                     flags = latestFlags;
                     if (row.type === "css") syncCssElements(doc, cachedRows, flags.enabledCSS);
                     options.onNotify?.(
-                        `${displayLabel} ${targetEnabled ? (i18n.snippetEnabledShort || "已启用") : (i18n.mobileSnippetDisabled || "已停用")}`,
+                        `${displayLabel} ${targetEnabled ? (i18n.snippetEnabledShort || "") : (i18n.mobileSnippetDisabled || "")}`,
                         "info",
                     );
                 }).catch(() => {
                     toggle.checked = !targetEnabled;
-                    options.onNotify?.(i18n.mobileSnippetToggleFailed || "片段切换失败，请重试", "error");
+                    options.onNotify?.(i18n.mobileSnippetToggleFailed || "", "error");
                 }).finally(() => {
                     if (!disposed) toggle.disabled = false;
                 });

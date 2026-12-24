@@ -525,7 +525,7 @@ export class SettingsHostRuntime {
         let unsubGuideKeydown: (() => void) | null = null;
         let releaseGuideStack: (() => void) | null = null;
         const dialog = new Dialog({
-            title: this.i18n.platformGuideTitle || "快速开始",
+            title: this.i18n.platformGuideTitle || "",
             content: '<div class="sw-platform-guide"></div>',
             width: this.isMobile ? "min(520px, 94vw)" : "min(760px, 78vw)",
             height: this.isMobile ? "min(680px, 86vh)" : "min(620px, 78vh)",
@@ -555,8 +555,8 @@ export class SettingsHostRuntime {
             });
         }
         dialog.element.querySelector<HTMLElement>(".b3-dialog__container")?.classList.add("sw-platform-dialog", "sw-platform-dialog--guide");
-        mountPlatformDialogTitleWrap(dialog.element, this.i18n.platformGuideTitle || "快速开始", "", "iconHelp");
-        mountPlatformDialogCloseHint(dialog.element, this.i18n.platformCloseHint || "退出");
+        mountPlatformDialogTitleWrap(dialog.element, this.i18n.platformGuideTitle || "", "", "iconHelp");
+        mountPlatformDialogCloseHint(dialog.element, this.i18n.platformCloseHint || "");
         mountPlatformDialogMobileClose(dialog.element, () => dialog.destroy());
         const root = dialog.element.querySelector<HTMLElement>(".sw-platform-guide");
         if (!root) {
@@ -573,7 +573,7 @@ export class SettingsHostRuntime {
         const close = document.createElement("button");
         close.type = "button";
         close.className = "b3-button b3-button--outline sw-platform-guide__close";
-        close.textContent = this.i18n.platformGuideClose || this.i18n.close || "关闭";
+        close.textContent = this.i18n.platformGuideClose || this.i18n.close || "";
         close.addEventListener("click", () => {
             unsubGuideKeydown?.();
             unsubGuideKeydown = null;
@@ -584,9 +584,9 @@ export class SettingsHostRuntime {
         intro.textContent = this.i18n.platformGuideIntro;
         root.append(intro);
         const sections: Array<{surface?: PlatformSurface; title: string; steps: string[]}> = [
-            {surface: "switcher", title: this.i18n.platformGuideSwitcherTitle || "第一面板 · 切换器", steps: [this.i18n.platformGuideSwitcherStep1, this.i18n.platformGuideSwitcherStep2, this.i18n.platformGuideSwitcherStep3]},
-            {surface: "studio", title: this.i18n.platformGuideStudioTitle || "片段实验室", steps: [this.i18n.platformGuideStudioStep1, this.i18n.platformGuideStudioStep2, this.i18n.platformGuideStudioStep3]},
-            {title: this.i18n.platformGuideFloatingBallTitle || "悬浮球 · 全局入口", steps: [this.i18n.platformGuideFloatingBallStep1, this.i18n.platformGuideFloatingBallStep2, this.i18n.platformGuideFloatingBallStep3]},
+            {surface: "switcher", title: this.i18n.platformGuideSwitcherTitle || "", steps: [this.i18n.platformGuideSwitcherStep1, this.i18n.platformGuideSwitcherStep2, this.i18n.platformGuideSwitcherStep3]},
+            {surface: "studio", title: this.i18n.platformGuideStudioTitle || "", steps: [this.i18n.platformGuideStudioStep1, this.i18n.platformGuideStudioStep2, this.i18n.platformGuideStudioStep3]},
+            {title: this.i18n.platformGuideFloatingBallTitle || "", steps: [this.i18n.platformGuideFloatingBallStep1, this.i18n.platformGuideFloatingBallStep2, this.i18n.platformGuideFloatingBallStep3]},
         ];
         sections.forEach((section) => {
             const article = document.createElement("section");
@@ -608,7 +608,7 @@ export class SettingsHostRuntime {
         const cheatsheet = document.createElement("section");
         cheatsheet.className = "sw-platform-guide__cheatsheet";
         const csHeading = document.createElement("h3");
-        csHeading.textContent = "⌨️ " + (this.i18n.platformCheatSheetTitle || "快捷键速查");
+        csHeading.textContent = "⌨️ " + (this.i18n.platformCheatSheetTitle || "");
         cheatsheet.appendChild(csHeading);
         const csGrid = document.createElement("div");
         csGrid.className = "sw-platform-guide__shortcuts-grid";
@@ -754,7 +754,7 @@ export class SettingsHostRuntime {
                 window.removeEventListener("resize", syncKeyboardViewport);
             };
         }
-        mountPlatformDialogTitleWrap(dialog.element, this.i18n.settings || "设置", PLUGIN_VERSION_BADGE, "iconSettings");
+        mountPlatformDialogTitleWrap(dialog.element, this.i18n.settings || "", PLUGIN_VERSION_BADGE, "iconSettings");
         mountPlatformDialogCloseHint(dialog.element, this.i18n.platformCloseHint || "to close");
         mountPlatformDialogMobileClose(dialog.element, () => dialog.destroy());
 

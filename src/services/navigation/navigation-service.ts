@@ -64,6 +64,10 @@ export class NavigationService implements INavigationService {
         return this.mruTracker.removeClosedHistoryEntry(rootId);
     }
 
+    public markBatchClosedTabs(entries: Array<{rootId?: string; title?: string}>): void {
+        this.mruTracker.markBatchClosedTabs(entries);
+    }
+
     public undoLastClosedTab(closeOverlay?: () => void): boolean {
         return this.mruTracker.undoLastClosedTab(closeOverlay);
     }

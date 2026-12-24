@@ -47,6 +47,7 @@ export interface INavigationService extends IDisposable {
     recordOpenHistory(tab: any): Promise<void>;
     removeOpenHistoryEntry(key: string): Promise<boolean>;
     removeClosedHistoryEntry(rootId: string): Promise<boolean>;
+    markBatchClosedTabs(entries: Array<{rootId?: string; title?: string}>): void;
     undoLastClosedTab(closeOverlay?: () => void): boolean;
     captureRecentOpenSnapshot(tabs: any[]): void;
     syncRecentClosedFromSnapshot(tabs: any[], generation?: number): Promise<void>;

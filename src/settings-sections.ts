@@ -91,6 +91,7 @@ import {createDocumentSet, upsertDocumentSet, removeDocumentSet, rollbackDocumen
 import {mountQuickActionPicker} from "./quick-actions-ui";
 import {appendQuickAction, resolveQuickActionPickerLabels, sanitizeQuickActions} from "./quick-actions";
 import {createDefaultFloatingBallConfig, normalizeFloatingBallConfig, selectFloatingBallFirstLayer, applyFloatingBallPreset, saveFloatingBallPreset, removeFloatingBallPreset, FLOATING_BALL_UI_SURFACES, FLOATING_BALL_ACTION_LIMIT, FLOATING_BALL_FIRST_LAYER_LIMIT, FLOATING_BALL_DIGIT_SLOT_COUNT} from "./floating-ball-model";
+import {normalizeSwitcherLayout, resolveSwitcherLayoutWidths} from "./switcher-layout";
 import {selectFloatingBallMoreActions} from "./floating-ball-panel";
 import {FLOATING_BALL_SETTINGS_MAX_BYTES, buildFloatingBallSettingsRows, updateFloatingBallAction, moveFloatingBallAction, removeFloatingBallAction, restoreFloatingBallDefaults, cleanOrphanThirdPartyActionsFromState, serializeFloatingBallSettings, importFloatingBallSettings, checkFloatingBallSettingsBudget} from "./floating-ball-settings-model";
 import type {PanelSizeMode, HomeSizeMode, StudioSizeMode} from "./constants";
@@ -350,7 +351,7 @@ export function buildSettingsBehavior(this: SettingsSectionsHost, s: ISwSettings
                     this.switcher(s.reuseOpenTabs, (v) => {
                         this.updateSettings({reuseOpenTabs: v});
                     })),
-                this.settingItem(this.i18n.hierarchyReplaceTabLabel || "层级跳转原地替换当前页签", this.i18n.hierarchyReplaceTabTip || "开启后，通过预览脉络条、快捷键或悬浮球跳转父/邻/子文档时，自动关闭原未固定页签",
+                this.settingItem(this.i18n.hierarchyReplaceTabLabel || "", this.i18n.hierarchyReplaceTabTip || "",
                     this.switcher(s.hierarchyReplaceCurrentTab === true, (v) => {
                         this.updateSettings({hierarchyReplaceCurrentTab: v});
                     })),
@@ -380,7 +381,7 @@ export function buildSettingsBehavior(this: SettingsSectionsHost, s: ISwSettings
                         if (hotkey !== fallback) {
                             const defaultHint = makeSettingEl("span");
                             defaultHint.className = "sw-settings__shortcut-default";
-                            defaultHint.textContent = `${this.i18n.shortcutDefaultPrefix || "默认"} ${fallback}`;
+                            defaultHint.textContent = `${this.i18n.shortcutDefaultPrefix || ""} ${fallback}`;
                             value.appendChild(defaultHint);
                         }
                         list.append(term, value);
@@ -408,9 +409,9 @@ function buildPanelPreviewButton(this: SettingsSectionsHost, surface: "switcher"
         button.className = "b3-button b3-button--text sw-settings__panel-preview";
         const available = this.getAvailablePlatformSurfaces?.() || ["switcher", "studio"];
         const enabled = available.includes(surface);
-        button.textContent = enabled ? this.i18n.panelSizePreview : `${this.i18n.panelSizePreview} · ${this.i18n.moduleDisabled || "已停用"}`;
+        button.textContent = enabled ? this.i18n.panelSizePreview : `${this.i18n.panelSizePreview} · ${this.i18n.moduleDisabled || ""}`;
         button.setAttribute("aria-label", `${this.i18n.panelSizePreview} · ${surfaceLabel}`);
-        button.title = enabled ? this.i18n.panelSizePreviewTip : (this.i18n.moduleVisibilityHint || "模块已停用");
+        button.title = enabled ? this.i18n.panelSizePreviewTip : (this.i18n.moduleVisibilityHint || "");
         button.disabled = !enabled;
         button.setAttribute("aria-disabled", String(!enabled));
         if (enabled) button.addEventListener("click", () => this.openPanelPreview(surface));
@@ -461,6 +462,23 @@ export function buildSettingsPanels(this: SettingsSectionsHost, s: ISwSettings):
         switcherWindowCard.appendChild(defaultHint);
         switcherWindowCard.appendChild(this.settingItem(this.i18n.panelSizePreview, this.i18n.panelSizePreviewTip,
             buildPanelPreviewButton.call(this, "switcher", this.i18n.platformSwitcher)));
+        const layoutViewport = typeof window !== "undefined" ? (window.innerWidth || 1440) : 1440;
+        const layoutWidths = resolveSwitcherLayoutWidths(s.switcherLayout, layoutViewport);
+        const updateSwitcherLayout = (patch: Record<string, number>) => {
+            this.updateSettings({
+                switcherLayout: normalizeSwitcherLayout({...normalizeSwitcherLayout(this.getSettings().switcherLayout), ...patch}),
+            });
+        };
+        switcherWindowCard.appendChild(this.settingItem(this.i18n.switcherLeftWidth, this.i18n.switcherLeftWidthTip,
+            this.num(layoutWidths.leftWidth, 200, 360, 10, this.i18n.unitPx, (v) => updateSwitcherLayout({leftWidth: v}), this.i18n.switcherLeftWidth)));
+        switcherWindowCard.appendChild(this.settingItem(this.i18n.switcherPreviewWidth, this.i18n.switcherPreviewWidthTip,
+            this.num(layoutWidths.previewWidth, 300, 520, 10, this.i18n.unitPx, (v) => updateSwitcherLayout({previewWidth: v}), this.i18n.switcherPreviewWidth)));
+        const resetLayoutBtn = makeSettingEl("button");
+        resetLayoutBtn.type = "button";
+        resetLayoutBtn.className = "b3-button b3-button--outline sw-settings__layout-reset";
+        resetLayoutBtn.textContent = this.i18n.switcherLayoutReset;
+        resetLayoutBtn.addEventListener("click", () => updateSwitcherLayout({leftWidth: 0, previewWidth: 0}));
+        switcherWindowCard.appendChild(this.settingItem(this.i18n.switcherLayoutReset, this.i18n.switcherLayoutResetTip, resetLayoutBtn));
         // T-6999：组标题沿用既有「切换器窗口」键（原外观页窗口组整组迁入，文案不变）
         panelWindows.appendChild(this.settingGroupTitle(this.i18n.settingsGroupWindow));
         panelWindows.appendChild(switcherWindowCard);
@@ -641,13 +659,13 @@ export function buildSettingsMobile(this: SettingsSectionsHost, s: ISwSettings):
                     return hint;
                 })(),
             ),
-            this.settingGroupTitle(this.i18n.mobileSnippetTogglesTitle || "代码片段开关"),
+            this.settingGroupTitle(this.i18n.mobileSnippetTogglesTitle || ""),
             this.settingGroupCard(
                 this.settingItem(
-                    this.i18n.mobileSnippetTogglesTitle || "代码片段极简开关",
-                    this.i18n.mobileSnippetTogglesTip || "在手机端快速启停已安装的 CSS/JS 代码片段（仅开关切换，不加载桌面编辑器）。",
+                    this.i18n.mobileSnippetTogglesTitle || "",
+                    this.i18n.mobileSnippetTogglesTip || "",
                     (() => {
-                        const btn = makeTextBtn(this.i18n.mobileSnippetTogglesOpen || "打开开关列表", "b3-button--outline");
+                        const btn = makeTextBtn(this.i18n.mobileSnippetTogglesOpen || "", "b3-button--outline");
                         btn.dataset.action = "mobile-snippet-toggles";
                         btn.addEventListener("click", () => this.openMobileSnippetToggles?.());
                         return btn;
@@ -932,16 +950,16 @@ export function buildFavGroupRowActions(this: SettingsSectionsHost, name: string
         }
         actions.append(
             button(this.i18n.rename, () => {
-                const titleText = this.i18n.rename || "重命名";
+                const titleText = this.i18n.rename || "";
                 const dialog = new Dialog({
                     title: titleText,
                     content: `<div class="b3-dialog__content" style="padding:16px;">
                         <input class="b3-text-field fn__block" value="${name.replace(/"/g, '&quot;')}" />
                     </div>
                     <div class="b3-dialog__action">
-                        <button class="b3-button b3-button--cancel">${this.i18n.cancel || "取消"}</button>
+                        <button class="b3-button b3-button--cancel">${this.i18n.cancel || ""}</button>
                         <div class="fn__space"></div>
-                        <button class="b3-button b3-button--text">${this.i18n.confirm || "确认"}</button>
+                        <button class="b3-button b3-button--text">${this.i18n.confirm || ""}</button>
                     </div>`,
                     width: "min(400px, 92vw)"
                 });
@@ -1336,13 +1354,13 @@ export function buildQuickActionsTransferControls(this: SettingsSectionsHost, on
         });
         box.append(exportButton, importButton, fileInput);
         if (typeof this.cleanOrphanThirdPartyActions === "function") {
-            const cleanBtn = makeTextBtn(this.i18n.cleanOrphanActions || "一键清理已卸载插件残留动作");
+            const cleanBtn = makeTextBtn(this.i18n.cleanOrphanActions || "");
             cleanBtn.dataset.action = "clean-orphan-actions";
             cleanBtn.addEventListener("click", () => {
                 const res = this.cleanOrphanThirdPartyActions?.() || {removedCount: 0, removedIds: []};
                 const msg = res.removedCount > 0
-                    ? (this.i18n.cleanOrphanActionsDone || "已清理 {x} 个已卸载插件残留动作").replace("{x}", String(res.removedCount))
-                    : (this.i18n.cleanOrphanActionsEmpty || "当前无已卸载插件残留动作");
+                    ? (this.i18n.cleanOrphanActionsDone || "").replace("{x}", String(res.removedCount))
+                    : (this.i18n.cleanOrphanActionsEmpty || "");
                 showMessage(msg, 3000, "info");
                 onImported();
             });
@@ -1929,7 +1947,7 @@ export function buildSettingsStorage(this: SettingsSectionsHost): HTMLElement {
     rows.className = "sw-settings__storage-rows";
     const note = makeSettingEl("p");
     note.className = "sw-settings__storage-note";
-    note.textContent = this.i18n.setStorageMeasuring || "统计中…";
+    note.textContent = this.i18n.setStorageMeasuring || "";
     root.append(rows, note);
     void this.measureStorageUsage().then((entries) => {
         const summary = buildStorageUsageSummary(entries);
@@ -1937,8 +1955,8 @@ export function buildSettingsStorage(this: SettingsSectionsHost): HTMLElement {
         const totalValue = makeSettingEl("strong");
         totalValue.textContent = formatStorageBytes(summary.total);
         rows.appendChild(this.settingItem(
-            this.i18n.setStorageTotal || "合计",
-            this.i18n.setStorageApprox || "近似 UTF-8 字节数",
+            this.i18n.setStorageTotal || "",
+            this.i18n.setStorageApprox || "",
             totalValue,
         ));
         // T-7004：分组渲染 + 用量进度条——条宽 = 占合计的百分比（合计为 0 时不画），
@@ -2069,7 +2087,7 @@ export function buildSettingsStorage(this: SettingsSectionsHost): HTMLElement {
 
         note.textContent = "";
     }).catch(() => {
-        note.textContent = this.i18n.homeModuleError || "统计失败";
+        note.textContent = this.i18n.homeModuleError || "";
     });
     return root;
 }
@@ -2163,19 +2181,19 @@ export function buildSettingsFloatingBall(this: SettingsSectionsHost, s: ISwSett
     dualBallHead.className = "fn__flex-1";
     const dualBallTitle = makeSettingEl("div");
     dualBallTitle.className = "b3-label__text";
-    dualBallTitle.textContent = this.i18n.dualBallSectionTitle || "🐴 小驴全家桶 · 手机端双球分工与入口模式";
+    dualBallTitle.textContent = this.i18n.dualBallSectionTitle || "";
     const dualBallDesc = makeSettingEl("div");
     dualBallDesc.className = "b3-label__tips";
-    dualBallDesc.innerHTML = this.i18n.dualBallSectionDesc || "雷切<strong>动作悬浮球</strong>负责面板切换、快捷记录与选区生态动作；小驴<strong>罗盘悬浮球</strong>负责全家桶插件极速弹射、全生态穿透检索与跨插件协同。<br><span style=\"color: var(--sw-color-accent); font-weight: 500;\">罗盘球管全家桶直达，动作球管快捷操作，可在罗盘设置中改为单球模式</span>";
+    dualBallDesc.innerHTML = this.i18n.dualBallSectionDesc || "";
     dualBallHead.append(dualBallTitle, dualBallDesc);
 
     const modeSelect = makeSettingEl("select") as HTMLSelectElement;
     modeSelect.className = "b3-select fn__flex-center";
     modeSelect.append(
-        new Option(this.i18n.dualBallModeBoth || "双球并行 (顶栏按钮 + 罗盘球，默认)", "both"),
-        new Option(this.i18n.dualBallModeBall || "仅罗盘悬浮球 (收纳顶栏)", "ball"),
-        new Option(this.i18n.dualBallModeTopbar || "仅罗盘顶栏按钮 (避免双球重叠)", "topbar"),
-        new Option(this.i18n.dualBallModeNone || "单机模式 (不显示罗盘球与顶栏)", "none"),
+        new Option(this.i18n.dualBallModeBoth || "", "both"),
+        new Option(this.i18n.dualBallModeBall || "", "ball"),
+        new Option(this.i18n.dualBallModeTopbar || "", "topbar"),
+        new Option(this.i18n.dualBallModeNone || "", "none"),
     );
     try {
         modeSelect.value = lvLaunchpad.getMobileEntryMode();
@@ -3112,7 +3130,7 @@ function openDocumentSetDiffDialog(this: SettingsSectionsHost, item: any, versio
         content: '<div class="sw-doc-set-diff"></div>',
         width: this.isMobile ? "min(560px, 94vw)" : "520px",
     });
-    const diffTitle = `${this.i18n.documentSetDiffTitle || "版本差异"} · ${String(item.name || "")}`;
+    const diffTitle = `${this.i18n.documentSetDiffTitle || ""} · ${String(item.name || "")}`;
     mountPlatformDialogTitleWrap(dialog.element, diffTitle, "", "iconHistory");
     mountPlatformDialogCloseHint(dialog.element, this.i18n.platformCloseHint || "to close");
     mountPlatformDialogMobileClose(dialog.element, () => dialog.destroy());
@@ -3222,7 +3240,7 @@ function openConfigPackDiffDialog(this: SettingsSectionsHost, parsed: unknown, g
         content: '<div class="sw-config-pack-diff"></div>',
         width: this.isMobile ? "min(560px, 94vw)" : "520px",
     });
-    mountPlatformDialogTitleWrap(dialog.element, this.i18n.configPackDiffTitle || "配置差异", "", "iconSettings");
+    mountPlatformDialogTitleWrap(dialog.element, this.i18n.configPackDiffTitle || "", "", "iconSettings");
     mountPlatformDialogCloseHint(dialog.element, this.i18n.platformCloseHint || "to close");
     mountPlatformDialogMobileClose(dialog.element, () => dialog.destroy());
     const root = dialog.element.querySelector<HTMLElement>(".sw-config-pack-diff");

@@ -32,7 +32,7 @@ export class DocumentSetsRuntime {
         if (probe.missing.length > 0) confirmations.push(`${this.i18n.documentSetMissingConfirm} (${probe.missing.length})`);
         if (probe.unknown.length > 0) confirmations.push(`${this.i18n.documentSetUnknownConfirm} (${probe.unknown.length})`);
         const confirmation = confirmations.length > 0 ? confirmations.join("\n") : this.i18n.documentSetRestoreConfirm;
-        if (!await openAsyncConfirmDialog(confirmation, {title: this.i18n.documentSetRestore})) return;
+        if (!await openAsyncConfirmDialog(confirmation, {title: this.i18n.documentSetRestore, confirmText: this.i18n.confirm, cancelText: this.i18n.cancel})) return;
         if (this.isUnloading) return;
         const execution = await runDocumentSetRestore(orderDocumentSetRestoreEntries(candidates), async (rootId: string, entry: unknown) => {
             if (this.isUnloading) return false;

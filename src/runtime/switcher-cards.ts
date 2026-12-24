@@ -710,8 +710,8 @@ export class SwitcherCardsRuntime {
             const clearHistoryBtn = document.createElement("button");
             clearHistoryBtn.type = "button";
             clearHistoryBtn.className = "b3-button b3-button--text sw__recent-query-clear";
-            clearHistoryBtn.textContent = this.i18n.cancel || "清空";
-            clearHistoryBtn.title = this.i18n.cancel || "清空";
+            clearHistoryBtn.textContent = this.i18n.cancel || "";
+            clearHistoryBtn.title = this.i18n.cancel || "";
             clearHistoryBtn.addEventListener("click", () => {
                 this.recentSearchQueries = [];
                 recentBox.remove();
@@ -748,18 +748,18 @@ export class SwitcherCardsRuntime {
             if (this.platformSwitcherDialog?.element.contains(empty)) this.platformSwitcherDialog.destroy();
             if (this.mobileSwitcherDialog?.element.contains(empty)) this.mobileSwitcherDialog.destroy();
         };
-        addAction("focus-search", this.i18n.platformGuideSearchAction || "开始搜索", () => {
+        addAction("focus-search", this.i18n.platformGuideSearchAction || "", () => {
             const targetSurface = resolveEmptyTargetSurface();
             targetSurface?.querySelector<HTMLInputElement>(".sw__search")?.focus({preventScroll: true});
         });
         const available = this.getAvailablePlatformSurfaces();
         if (available.includes("studio")) {
-            addAction("open-studio", this.i18n.platformGuideStudioAction || "打开片段实验室", () => {
+            addAction("open-studio", this.i18n.platformGuideStudioAction || "", () => {
                 closeSwitcherDialog();
                 this.openPlatformSurface("studio", "switcher", {entry: "surface-nav"});
             });
         }
-        addAction("open-guide", this.i18n.platformGuideButton || "快速开始", () => this.openPlatformGuide("switcher"));
+        addAction("open-guide", this.i18n.platformGuideButton || "", () => this.openPlatformGuide("switcher"));
         empty.appendChild(actions);
         const syntaxBar = document.createElement("div");
         syntaxBar.className = "sw__empty-syntax-bar";
@@ -838,7 +838,7 @@ export class SwitcherCardsRuntime {
         pinButton?.setAttribute("aria-label", pinLabel);
         pinButton?.setAttribute("title", pinLabel);
         if (pinButton) {
-            lvNotify.inline(pinButton, isPinned ? (this.i18n.pinTab || "已固定") : (this.i18n.unpinTab || "已取消固定"));
+            lvNotify.inline(pinButton, isPinned ? (this.i18n.pinTab || "") : (this.i18n.unpinTab || ""));
         }
         card.classList.toggle("sw__pinned", isPinned);
         if (isPinned) {
@@ -854,7 +854,7 @@ export class SwitcherCardsRuntime {
         this.refreshFavSelects();
         const favBtn = card.querySelector<HTMLElement>(".sw__fav-btn");
         if (favBtn) {
-            lvNotify.inline(favBtn, isFaved ? (this.i18n.favoriteTab || "已收藏") : (this.i18n.unfavoriteTab || "已取消收藏"));
+            lvNotify.inline(favBtn, isFaved ? (this.i18n.unfavoritedInline || "Unfavorited") : (this.i18n.favoritedInline || "Favorited"));
         }
     }
 
@@ -1342,7 +1342,7 @@ private async waitForTabStates(ids: string[], shouldBeOpen: boolean, matchTabId 
             const copyBtn = document.createElement("button");
             copyBtn.type = "button";
             copyBtn.className = "sw__copy-btn";
-            const copyLabel = this.i18n.actionPaletteCopyBlockLink || "复制块超链接";
+            const copyLabel = this.i18n.actionPaletteCopyBlockLink || "";
             copyBtn.setAttribute("aria-label", copyLabel);
             copyBtn.title = copyLabel + " (Alt+C)";
             copyBtn.innerHTML = '<svg><use xlink:href="#iconLink"></use></svg>';

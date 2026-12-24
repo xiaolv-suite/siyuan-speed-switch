@@ -502,6 +502,7 @@ export const DEFAULT_SETTINGS: ISwSettings = {
     sortBy: "mru",         // 页签排序方式
     excludedDocks: [],     // 不显示在左侧列表的面板类型
     dockDisplay: "collapsed",   // Default to the compact icon rail; users can expand it when labels are needed.
+    switcherLayout: {leftWidth: 0, previewWidth: 0}, // 切换器三栏宽度（0=跟随默认 clamp(200,17vw,300)/clamp(300,28vw,460)）
     fullscreen: false,     // 全屏模式：切换器铺满整个窗口，按 Esc 退出（由 panelSizeMode 派生）
     showCardUpdatedBadge: false, // T-6848 页签卡更新时间与近 7 天改动标记（默认关）
     showSearchModeChips: false, // 20261122-01 搜索模式筛选胶囊默认关闭，极致清爽高挑，节省约 40px 纵向高度
@@ -566,6 +567,7 @@ export interface ISwSettings {
     sortBy: SortBy;
     excludedDocks: string[];
     dockDisplay: DockDisplay;
+    switcherLayout: {leftWidth: number; previewWidth: number}; // 切换器三栏宽度（0=默认比例）
     fullscreen: boolean;       // 全屏模式：切换器铺满整个窗口，Esc 退出
     sidebarLayout: SidebarLayout; // 侧边栏缩略图布局：enlarge 放大 / columns 自动加列
     // 手机端

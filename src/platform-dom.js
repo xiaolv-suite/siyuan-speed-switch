@@ -325,8 +325,8 @@ function mountPlatformDialogMobileClose(dialogElement, onClose, doc) {
     if (!btn) {
         btn = createPlatformElement(d, "button", "b3-button b3-button--text sw-dialog__mobile-close-btn");
         btn.type = "button";
-        btn.setAttribute("aria-label", "关闭");
-        btn.setAttribute("title", "关闭");
+        btn.setAttribute("aria-label", "Close");
+        btn.setAttribute("title", "Close");
         btn.innerHTML = '<svg width="18" height="18" aria-hidden="true"><use xlink:href="#iconClose"></use></svg>';
         header.appendChild(btn);
     }
@@ -396,8 +396,8 @@ function mountPlatformDialogTitleWrap(dialogElement, titleText, badgeText, iconN
     if (!header.querySelector(".sw-dialog__mobile-close-btn")) {
         const mobileClose = createPlatformElement(d, "button", "b3-button b3-button--text sw-dialog__mobile-close-btn");
         mobileClose.type = "button";
-        mobileClose.setAttribute("aria-label", "关闭");
-        mobileClose.setAttribute("title", "关闭");
+        mobileClose.setAttribute("aria-label", "Close");
+        mobileClose.setAttribute("title", "Close");
         mobileClose.innerHTML = '<svg width="18" height="18" aria-hidden="true"><use xlink:href="#iconClose"></use></svg>';
         mobileClose.addEventListener("click", (ev) => {
             ev.preventDefault();
@@ -482,7 +482,7 @@ function openDomConfirmDialog(message, options = {}, opener = null, doc = null) 
         const titleEl = d.createElement("div");
         titleEl.className = "sw-dialog-confirm__title";
         titleEl.style.cssText = "font-weight:600;line-height:1.4;";
-        titleEl.textContent = options.title || "确认操作";
+        titleEl.textContent = options.title || "Confirm";
         titleEl.id = `sw-confirm-title-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
         const msgEl = d.createElement("p");
         msgEl.className = "sw-dialog-confirm__msg";
@@ -497,11 +497,11 @@ function openDomConfirmDialog(message, options = {}, opener = null, doc = null) 
         const cancelBtn = d.createElement("button");
         cancelBtn.type = "button";
         cancelBtn.className = "b3-button b3-button--cancel";
-        cancelBtn.textContent = options.cancelText || "取消";
+        cancelBtn.textContent = options.cancelText || "Cancel";
         const okBtn = d.createElement("button");
         okBtn.type = "button";
         okBtn.className = "b3-button b3-button--text";
-        okBtn.textContent = options.confirmText || "确定";
+        okBtn.textContent = options.confirmText || "OK";
         if (options.danger) okBtn.style.color = "var(--b3-card-error-color, #d93025)";
         actions.append(cancelBtn, okBtn);
         box.append(titleEl, msgEl, actions);

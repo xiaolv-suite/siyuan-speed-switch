@@ -89,7 +89,7 @@ function resolveActionLabel(action, labels = {}, options = {}) {
             if (key && typeof map[key] === "string" && map[key].trim()) return map[key].trim();
         }
     }
-    return typeof action?.label === "string" && action.label.trim() ? action.label.trim() : (id || value || "动作");
+    return typeof action?.label === "string" && action.label.trim() ? action.label.trim() : (id || value || "");
 }
 
 function localizeAction(action, labels, options) {
@@ -320,7 +320,7 @@ function makeActionButton(documentRef, action, onActivate, labels, extraClass = 
         if (action.recommendReason) button.dataset.recommendReason = String(action.recommendReason);
         const badge = makeEl(documentRef, "span");
         badge.className = "sw__floating-ball-action-badge";
-        badge.textContent = action.recommendBadge || "⚡ 推荐";
+        badge.textContent = action.recommendBadge || "";
         button.appendChild(badge);
     }
     const reason = actionReason(action, labels);
@@ -1016,7 +1016,7 @@ function createFloatingBallPanelController(options = {}) {
         if (cleanOrphansButton) {
             const orphanCount = moreActions.filter((action) => action.providerMissing || action.availability?.reason === "provider-missing").length;
             cleanOrphansButton.hidden = typeof options.onCleanOrphans !== "function" || orphanCount === 0;
-            cleanOrphansButton.textContent = `${labels.cleanOrphans || "清理残留动作"} (${orphanCount})`;
+            cleanOrphansButton.textContent = `${labels.cleanOrphans || ""} (${orphanCount})`;
         }
         filterRows();
         const showMobileBackdrop = open && surface === "mobile";

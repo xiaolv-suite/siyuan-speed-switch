@@ -139,7 +139,7 @@ export function openMobileSwitcherDialog(this: MobileSwitcherUiHost, tabs: Tab[]
                 helpLabel: this.i18n.platformGuideButton,
                 onClose: () => dialog.destroy(),
                 closeLabel: this.i18n.close,
-                closeHint: this.i18n.platformCloseHint || "退出",
+                closeHint: this.i18n.platformCloseHint || "",
             });
         }
         let readyFrame: number | null = null;
@@ -545,8 +545,8 @@ export function bindMobileSwitcherToolbarActions(this: MobileSwitcherUiHost,
             sheet.innerHTML = '<div class="sw__mobile-sheet-handle" aria-hidden="true"></div><div class="sw__mobile-sheet-title"><span class="sw__mobile-sheet-title-text"></span></div><span class="sw__mobile-sheet-close-hint" aria-label="Esc"></span>';
             sheet.querySelector<HTMLElement>(".sw__mobile-sheet-title-text")!.textContent = sheetLabel;
             const sortHint = sheet.querySelector<HTMLElement>(".sw__mobile-sheet-close-hint")!;
-            sortHint.innerHTML = `<kbd>Esc</kbd><span>${this.i18n.platformCloseHint || "退出"}</span>`;
-            sortHint.setAttribute("aria-label", `Esc ${this.i18n.platformCloseHint || "退出"}`);
+            sortHint.innerHTML = `<kbd>Esc</kbd><span>${this.i18n.platformCloseHint || ""}</span>`;
+            sortHint.setAttribute("aria-label", `Esc ${this.i18n.platformCloseHint || ""}`);
             const list = document.createElement("div");
             list.className = "sw__mobile-sort-list";
             list.setAttribute("role", "menu");
@@ -562,7 +562,7 @@ export function bindMobileSwitcherToolbarActions(this: MobileSwitcherUiHost,
             groupList.setAttribute("aria-label", this.i18n.groupModeTitle);
             const groupOptions: Array<{value: TabGroupMode, label: string}> = [
                 {value: "notebook", label: this.i18n.groupNotebook},
-                {value: "path", label: this.i18n.groupPath || "按路径"},
+                {value: "path", label: this.i18n.groupPath || ""},
                 {value: "favorites", label: this.i18n.groupFavorites},
                 {value: "createdMonth", label: this.i18n.groupCreatedMonth},
                 {value: "none", label: this.i18n.groupNone},
@@ -816,18 +816,18 @@ export function renderMobileList(this: MobileSwitcherUiHost, scrollElement: HTML
             emptyEl.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 16px;text-align:center;gap:8px;color:var(--sw-color-text-subtle);";
             /* DL2 阶段3：空态吉祥物（mascot 偏好门控，关闭回退线性 emoji） */
             const mascotHtml = this.resolveLvMascotHtml();
-            emptyEl.innerHTML = `${mascotHtml}<div style="font-size:14px;font-weight:600;color:var(--sw-color-text);">${this.i18n.noOpenedTabs || "暂无已打开页签"}</div><div style="font-size:12px;color:var(--sw-color-text-muted);">${this.i18n.noOpenedTabsHint || "输入关键词或点击下方药丸即可全库穿透检索"}</div>`;
+            emptyEl.innerHTML = `${mascotHtml}<div style="font-size:14px;font-weight:600;color:var(--sw-color-text);">${this.i18n.noOpenedTabs || ""}</div><div style="font-size:12px;color:var(--sw-color-text-muted);">${this.i18n.noOpenedTabsHint || ""}</div>`;
             const pillsBar = document.createElement("div");
             pillsBar.className = "sw__empty-syntax-bar";
             pillsBar.setAttribute("role", "toolbar");
-            pillsBar.setAttribute("aria-label", this.i18n.chipsLabel || "穿透检索快捷药丸");
+            pillsBar.setAttribute("aria-label", this.i18n.chipsLabel || "");
             const mobileShortcuts: Array<{label: string; prefix: string; desc: string}> = [
-                {label: `: ${this.i18n.searchModeHeading || "大纲"}`, prefix: ":", desc: "输入冒号搜索当前或全局大纲标题"},
-                {label: `# ${this.i18n.searchModeTag || "标签"}`, prefix: "#", desc: "输入井号按标签检索笔记"},
-                {label: `! ${this.i18n.searchModeBookmark || "书签"}`, prefix: "!", desc: "输入感叹号检索书签标记"},
-                {label: `^ ${this.i18n.searchModeBlock || "正文"}`, prefix: "^", desc: "输入尖号深入检索段落/列表/代码块"},
-                {label: `- ${this.i18n.searchModeTask || "待办"}`, prefix: "- ", desc: "输入短横线检索待办事项"},
-                {label: `? ${this.i18n.searchModeHelp || "速查"}`, prefix: "?", desc: "查看全部穿透搜索模式语法技巧"},
+                {label: `: ${this.i18n.searchModeHeading || ""}`, prefix: ":", desc: "输入冒号搜索当前或全局大纲标题"},
+                {label: `# ${this.i18n.searchModeTag || ""}`, prefix: "#", desc: "输入井号按标签检索笔记"},
+                {label: `! ${this.i18n.searchModeBookmark || ""}`, prefix: "!", desc: "输入感叹号检索书签标记"},
+                {label: `^ ${this.i18n.searchModeBlock || ""}`, prefix: "^", desc: "输入尖号深入检索段落/列表/代码块"},
+                {label: `- ${this.i18n.searchModeTask || ""}`, prefix: "- ", desc: "输入短横线检索待办事项"},
+                {label: `? ${this.i18n.searchModeHelp || ""}`, prefix: "?", desc: "查看全部穿透搜索模式语法技巧"},
             ];
             mobileShortcuts.forEach((sc) => {
                 const pill = document.createElement("button");
@@ -882,7 +882,7 @@ export function renderMobileList(this: MobileSwitcherUiHost, scrollElement: HTML
                     ungroupedFavorite: this.i18n.groupUngroupedFavorite,
                     unfavorited: this.i18n.groupUnfavorited,
                     unknownMonth: this.i18n.groupUnknownMonth,
-                    rootPath: this.i18n.groupRootPath || "根目录",
+                    rootPath: this.i18n.groupRootPath || "",
                     pluginGroup: this.i18n.groupPluginPages,
                 },
             });
@@ -957,7 +957,7 @@ export function openMobileGroupActions(this: MobileSwitcherUiHost, groupName: st
     <div class="sw__mobile-sheet-handle"></div>
     <div class="sw__mobile-sheet-title">
         <span>${this.escapeAttr(groupName)}</span>
-        <span class="sw__mobile-sheet-close-hint" aria-label="Esc ${this.escapeAttr(this.i18n.platformCloseHint || "退出")}"><kbd>Esc</kbd><span>${this.escapeAttr(this.i18n.platformCloseHint || "退出")}</span></span>
+        <span class="sw__mobile-sheet-close-hint" aria-label="Esc ${this.escapeAttr(this.i18n.platformCloseHint || "")}"><kbd>Esc</kbd><span>${this.escapeAttr(this.i18n.platformCloseHint || "")}</span></span>
         <button type="button" class="b3-button b3-button--text sw__mobile-sheet-close" aria-label="${this.escapeAttr(this.i18n.close)}" title="${this.escapeAttr(this.i18n.close)}">
             <svg><use xlink:href="#iconClose"></use></svg>
         </button>
@@ -1117,7 +1117,7 @@ if (count > 0) {
  */
 export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialog, closeOverlay: IOverlayClose, returnFocus?: HTMLElement | null): void {
     const esc = (value: unknown) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    const label = this.i18n.docTreeAria || "文档树";
+    const label = this.i18n.docTreeAria || "";
     const mountRoot = dialog.element.querySelector<HTMLElement>(".sw__mobile") || dialog.element || document.body;
     const overlay = document.createElement("div");
     overlay.className = "sw__mobile-sheet-overlay sw__mobile-sheet-overlay--doc-tree";
@@ -1126,8 +1126,8 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
     <div class="sw__mobile-sheet-handle"></div>
     <div class="sw__mobile-sheet-title">
         <span>${esc(label)}</span>
-        <span class="sw__mobile-sheet-close-hint" aria-label="Esc ${esc(this.i18n.platformCloseHint || "退出")}"><kbd>Esc</kbd><span>${esc(this.i18n.platformCloseHint || "退出")}</span></span>
-        <button type="button" class="b3-button b3-button--text sw__mobile-sheet-close" aria-label="${esc(this.i18n.close || "关闭")}" title="${esc(this.i18n.close || "关闭")}"><svg><use xlink:href="#iconClose"></use></svg></button>
+        <span class="sw__mobile-sheet-close-hint" aria-label="Esc ${esc(this.i18n.platformCloseHint || "")}"><kbd>Esc</kbd><span>${esc(this.i18n.platformCloseHint || "")}</span></span>
+        <button type="button" class="b3-button b3-button--text sw__mobile-sheet-close" aria-label="${esc(this.i18n.close || "")}" title="${esc(this.i18n.close || "")}"><svg><use xlink:href="#iconClose"></use></svg></button>
     </div>
     <div class="sw__mobile-sheet-body sw__mobile-doc-tree"></div>
 </div>`;
@@ -1144,7 +1144,7 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
     const input = document.createElement("input");
     input.type = "search";
     input.className = "b3-text-field sw__doc-tree-filter";
-    input.placeholder = this.i18n.docTreeFilterPlaceholder || "筛选已展开的文档";
+    input.placeholder = this.i18n.docTreeFilterPlaceholder || "";
     input.setAttribute("aria-label", input.placeholder);
     searchWrap.appendChild(input);
     const list = document.createElement("div");
@@ -1227,12 +1227,12 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
         const previewOverlay = document.createElement("div");
         previewOverlay.className = "sw__mobile-sheet-overlay sw__mobile-sheet-overlay--nested sw__mobile-sheet-overlay--doc-preview sw__mobile-sheet-overlay--doc-tree-preview";
         if (typeof applyDynamicOverlayLayer === "function") applyDynamicOverlayLayer(previewOverlay);
-        const previewLabel = this.i18n.docSearchPreview || "文档速览";
+        const previewLabel = this.i18n.docSearchPreview || "";
         previewOverlay.innerHTML = `<div class="sw__mobile-sheet sw__mobile-doc-preview-sheet" role="dialog" aria-modal="true" aria-label="${esc(previewLabel)}">
     <div class="sw__mobile-sheet-handle"></div>
     <div class="sw__mobile-sheet-title">
         <span class="sw__mobile-doc-preview-title"></span>
-        <button type="button" class="b3-button b3-button--text sw__mobile-sheet-close" aria-label="${esc(this.i18n.close || "关闭")}" title="${esc(this.i18n.close || "关闭")}"><svg><use xlink:href="#iconClose"></use></svg></button>
+        <button type="button" class="b3-button b3-button--text sw__mobile-sheet-close" aria-label="${esc(this.i18n.close || "")}" title="${esc(this.i18n.close || "")}"><svg><use xlink:href="#iconClose"></use></svg></button>
     </div>
     <div class="sw__mobile-sheet-body sw__mobile-doc-preview-body"></div>
 </div>`;
@@ -1268,13 +1268,13 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
         closePreviewOverlay = () => closePreview(true, false);
         const excerpt = document.createElement("div");
         excerpt.className = "sw__mobile-doc-preview-excerpt";
-        excerpt.textContent = this.i18n.docTreeLoading || "正在加载…";
+        excerpt.textContent = this.i18n.docTreeLoading || "";
         const actions = document.createElement("div");
         actions.className = "sw__mobile-doc-preview-actions";
         const openBtn = document.createElement("button");
         openBtn.type = "button";
         openBtn.className = "b3-button b3-button--small lv-btn-primary";
-        openBtn.textContent = this.i18n.hierarchyOpenBtn || "打开";
+        openBtn.textContent = this.i18n.hierarchyOpenBtn || "";
         openBtn.addEventListener("click", () => {
             closePreview(true, false);
             openDoc(node);
@@ -1282,7 +1282,7 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
         const backBtn = document.createElement("button");
         backBtn.type = "button";
         backBtn.className = "b3-button b3-button--small b3-button--outline";
-        backBtn.textContent = this.i18n.cancel || "返回";
+        backBtn.textContent = this.i18n.cancel || "";
         backBtn.addEventListener("click", () => closePreview());
         actions.append(openBtn, backBtn);
         previewBody.append(excerpt, actions);
@@ -1324,10 +1324,10 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
                     template.innerHTML = html.slice(0, 64000);
                     text = (template.content.textContent || "").replace(/\u200b/g, "").replace(/\s+/g, " ").trim();
                 }
-                excerpt.textContent = text.slice(0, 600) || (this.i18n.docSearchPreviewNoContent || "该文档暂无预览内容");
+                excerpt.textContent = text.slice(0, 600) || (this.i18n.docSearchPreviewNoContent || "");
             })
             .catch(() => {
-                if (previewOverlay.isConnected) excerpt.textContent = this.i18n.docTreePreviewFailed || "速览加载失败，可直接打开";
+                if (previewOverlay.isConnected) excerpt.textContent = this.i18n.docTreePreviewFailed || "";
             });
         this.scheduleAnimationFrame(() => openBtn.focus({preventScroll: true}));
     };
@@ -1346,7 +1346,7 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
         if (rows.length === 0) {
             const empty = document.createElement("div");
             empty.className = "sw__doc-tree-empty";
-            empty.textContent = filter ? (this.i18n.docTreeNoMatch || "没有匹配的文档") : (this.i18n.docTreeEmpty || "暂无文档");
+            empty.textContent = filter ? (this.i18n.docTreeNoMatch || "") : (this.i18n.docTreeEmpty || "");
             list.appendChild(empty);
             return;
         }
@@ -1370,7 +1370,7 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
                 twisty.type = "button";
                 twisty.className = "sw__doc-tree-twisty";
                 twisty.tabIndex = -1;
-                twisty.setAttribute("aria-label", `${row.expanded ? (this.i18n.docTreeCollapseNode || "收起") : (this.i18n.docTreeExpandNode || "展开")} ${node.title}`);
+                twisty.setAttribute("aria-label", `${row.expanded ? (this.i18n.docTreeCollapseNode || "") : (this.i18n.docTreeExpandNode || "")} ${node.title}`);
                 twisty.innerHTML = `<svg aria-hidden="true"><use xlink:href="#${row.expanded ? "iconDown" : "iconRight"}"></use></svg>`;
                 twisty.addEventListener("click", (event) => {
                     event.stopPropagation();
@@ -1394,7 +1394,7 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
             if (row.previewing) {
                 const badge = document.createElement("span");
                 badge.className = "sw__doc-tree-badge";
-                badge.textContent = this.i18n.docTreePreviewing || "速览";
+                badge.textContent = this.i18n.docTreePreviewing || "";
                 meta.appendChild(badge);
             } else if (node.hasChildren && node.subFileCount > 0) {
                 const count = document.createElement("span");
@@ -1486,7 +1486,7 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
         } catch (err: any) {
             if (disposed || loadSeq.get(node.key) !== seq) return;
             node.loading = false;
-            setStatus(this.i18n.docTreeLoadFailed || "目录加载失败");
+            setStatus(this.i18n.docTreeLoadFailed || "");
             renderRows();
             restoreTreeFocus(focusKey);
             if (err?.name !== "AbortError") logger.warn("mobile doc tree load fail", err);
@@ -1513,7 +1513,7 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
     };
 
     const loadNotebooks = async () => {
-        setStatus(this.i18n.docTreeLoading || "正在加载…");
+        setStatus(this.i18n.docTreeLoading || "");
         try {
             const books = await this.loadNotebooks();
             if (disposed) return;
@@ -1523,12 +1523,12 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
                 nodes.set(node.key, node);
                 notebooks.push(node.key);
             }
-            setStatus(notebooks.length === 0 ? (this.i18n.docTreeEmpty || "暂无文档") : "");
+            setStatus(notebooks.length === 0 ? (this.i18n.docTreeEmpty || "") : "");
             renderRows();
             void focusActiveDoc();
         } catch (err) {
             logger.warn("mobile doc tree notebooks fail", err);
-            setStatus(this.i18n.docTreeLoadFailed || "目录加载失败");
+            setStatus(this.i18n.docTreeLoadFailed || "");
         }
     };
 

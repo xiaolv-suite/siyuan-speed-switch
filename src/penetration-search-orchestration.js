@@ -160,7 +160,7 @@ function planPenetrationSearchRequest(rawQuery, context = {}, options = {}) {
                 method: "outline-current",
                 headingNeedle: parsed.headingNeedle,
                 activeDocId: activeId,
-                activeDocTitle: String(safeCtx.activeDocTitle || "当前文档"),
+                activeDocTitle: String(safeCtx.activeDocTitle || ""),
             };
         }
 
@@ -319,7 +319,7 @@ function aggregatePenetrationResults(plan, rawResponse, context = {}) {
             rootId: String(plan.activeDocId || safeCtx.activeDocId || heading.id),
             blockId: heading.id,
             title: heading.content,
-            subTitle: `${stripSiYuanInlineMarkup(plan.activeDocTitle || safeCtx.activeDocTitle || "") || "文档"} · H${heading.depth} 标题`,
+            subTitle: `${stripSiYuanInlineMarkup(plan.activeDocTitle || safeCtx.activeDocTitle || "") || ""} · H${heading.depth} 标题`,
             icon: "iconAlignLeft",
             kind: "heading",
             depth: heading.depth,
@@ -457,7 +457,7 @@ function aggregatePenetrationResults(plan, rawResponse, context = {}) {
                 id: row.id,
                 rootId: row.root_id || safeCtx.activeDocId || row.id,
                 blockId: row.id,
-                title: (cleanTitle || "未命名待办").slice(0, 120),
+                title: (cleanTitle || "").slice(0, 120),
                 subTitle: isDone ? "待办 · 已完成" : "待办 · 待处理",
                 icon: "iconCheck",
                 kind: "task",

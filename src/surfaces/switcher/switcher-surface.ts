@@ -21,12 +21,13 @@ export function buildSwitcherHtml(fullscreen: boolean, i18n: ISwitcherSurfaceLab
     return `<div class="speed-switch sw__body sw-platform-surface sw-platform-surface--switcher${fullscreen ? " sw--fullscreen" : ""}" data-sw-surface="switcher">
     <div class="sw__main">
         <div class="sw__dock fn__none"></div>
+        <div class="sw__splitter sw__splitter--left" role="separator" aria-orientation="vertical" aria-label="${i18n.switcherResizeTree || "Resize document tree"}" aria-valuemin="200" aria-valuemax="360" tabindex="0" data-sw-splitter="left"></div>
         <div class="sw__content">
             <div class="sw__toolbar">
                 <div class="sw__search-wrap">
                     <svg class="sw__search-icon" width="14" height="14"><use xlink:href="#iconSearch"></use></svg>
                     <input class="b3-text-field sw__search" placeholder="${i18n.searchTabs}" aria-label="${i18n.searchTabs}" autocomplete="off" spellcheck="false" />
-                    <button type="button" class="sw__search-clear fn__none b3-tooltips b3-tooltips__s" aria-label="${i18n.cancel || "清除"}" title="${i18n.cancel || "清除"}">
+                    <button type="button" class="sw__search-clear fn__none b3-tooltips b3-tooltips__s" aria-label="${i18n.cancel || ""}" title="${i18n.cancel || ""}">
                         <svg width="12" height="12"><use xlink:href="#iconClose"></use></svg>
                     </button>
                     <button type="button" class="sw__search-filter-btn b3-tooltips b3-tooltips__s" aria-label="${i18n.searchFilters} · 筛选笔记本/路径/类型" title="${i18n.searchFilters}">
@@ -52,7 +53,7 @@ export function buildSwitcherHtml(fullscreen: boolean, i18n: ISwitcherSurfaceLab
                 <button type="button" class="b3-button b3-button--text sw__icon-btn sw__journal-btn b3-tooltips b3-tooltips__s" aria-label="${i18n.journalBtn} · 打开或新建今日日记" title="${i18n.journalBtn}">
                     <svg width="16" height="16"><use xlink:href="#iconCalendar"></use></svg>
                 </button>
-                <button type="button" class="b3-button b3-button--text sw__icon-btn sw__refresh-btn b3-tooltips b3-tooltips__s" aria-label="${i18n.homeRefreshAll || "刷新"} · 刷新页签与组件数据" title="${i18n.homeRefreshAll || "刷新"}">
+                <button type="button" class="b3-button b3-button--text sw__icon-btn sw__refresh-btn b3-tooltips b3-tooltips__s" aria-label="${i18n.homeRefreshAll || ""} · 刷新页签与组件数据" title="${i18n.homeRefreshAll || ""}">
                     <svg width="16" height="16"><use xlink:href="#iconRefresh"></use></svg>
                 </button>
                 <button type="button" class="b3-button b3-button--text sw__icon-btn sw__settings-btn b3-tooltips b3-tooltips__s" aria-label="${i18n.settings} · 插件设置" title="${i18n.settings}">
@@ -61,23 +62,24 @@ export function buildSwitcherHtml(fullscreen: boolean, i18n: ISwitcherSurfaceLab
                 <button type="button" class="b3-button b3-button--text sw__icon-btn sw__snippet-studio-btn b3-tooltips b3-tooltips__s" aria-label="${i18n.snippetStudioOpen} · 代码片段实验室" title="${i18n.snippetStudioOpen}">
                     <svg width="16" height="16"><use xlink:href="#iconCode"></use></svg>
                 </button>
-                <button type="button" class="b3-button b3-button--text sw__icon-btn sw__help-guide-btn b3-tooltips b3-tooltips__s" aria-label="${i18n.platformGuideButton || "快速开始"} · 使用说明与快捷键指引" title="${i18n.platformGuideButton || "快速开始"}">
+                <button type="button" class="b3-button b3-button--text sw__icon-btn sw__help-guide-btn b3-tooltips b3-tooltips__s" aria-label="${i18n.platformGuideButton || ""} · 使用说明与快捷键指引" title="${i18n.platformGuideButton || ""}">
                     <svg width="16" height="16"><use xlink:href="#iconHelp"></use></svg>
                 </button>
-                <button type="button" class="b3-button b3-button--text sw__icon-btn sw__activity-stream-btn b3-tooltips b3-tooltips__s" aria-label="${i18n.homeActivityStreamTitle || "今日生态流"}" title="${i18n.homeActivityStreamTitle || "今日生态流"}">
+                <button type="button" class="b3-button b3-button--text sw__icon-btn sw__activity-stream-btn b3-tooltips b3-tooltips__s" aria-label="${i18n.homeActivityStreamTitle || ""}" title="${i18n.homeActivityStreamTitle || ""}">
                     <svg width="16" height="16"><use xlink:href="#iconSparkles"></use></svg>
                 </button>
             </div>
-            <div class="sw__mode-chips-bar" role="group" aria-label="${i18n.chipsLabel || "模式"}"></div>
+            <div class="sw__mode-chips-bar" role="group" aria-label="${i18n.chipsLabel || ""}"></div>
             <div class="sw__scroll" tabindex="0"></div>
+            <div class="sw__sr-announce" role="status" aria-live="polite" aria-atomic="true"></div>
             <div class="sw__workbench-dock fn__none"></div>
-            <div class="sw__quick-actions" role="toolbar" aria-label="${i18n.quickActions || "快捷操作"}"></div>
+            <div class="sw__quick-actions" role="toolbar" aria-label="${i18n.quickActions || ""}"></div>
             <div class="sw__ecosystem-status" role="status" title="小驴全家桶协同指示器"></div>
-            <button type="button" class="sw__back-top b3-tooltips b3-tooltips__n" aria-label="${i18n.backTop || "回到顶部"}">
+            <button type="button" class="sw__back-top b3-tooltips b3-tooltips__n" aria-label="${i18n.backTop || ""}">
                 <svg><use xlink:href="#iconUp"></use></svg>
             </button>
         </div>
-        <div class="sw__quick-rail fn__none" role="toolbar" aria-label="${i18n.quickActions || "快捷操作"}"></div>
+        <div class="sw__quick-rail fn__none" role="toolbar" aria-label="${i18n.quickActions || ""}"></div>
     </div>
 </div>`;
 }
