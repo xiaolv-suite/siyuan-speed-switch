@@ -5,6 +5,15 @@
 
 ## Changelog (full history)
 
+### v2026.12.41 (2026-12-25)
+
+> Follows the previous release. The 2026.12.41 Wave1 budget-slimming release for Lv Speed Switch moves the settings panel sections (`settings-sections.ts`) into a lazy `settings-sections.js` chunk loaded only when the settings dialog opens; main entry raw 1,377,842→1,287,965 B, gzip 395,003→372,583 B (ratchet 396,106 with 23,523 B headroom); settings-chunk load failures now show a user-visible bilingual error notice and remain retryable; behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
+
+- **Main entry slimming (P0)**: `src/runtime/settings-host.ts` drops the static import of `../settings-sections` and adds `loadSettingsSections()` dynamic import (`webpackChunkName:"settings-sections"`, clears the promise on failure so retry works, caches on success); `openSetting` awaits the load on first open and renders with the existing live-value builders shape; `plugin.json.publish.resources` registers `settings-sections.js`.
+- **Failure notice & retry (review P2)**: on load failure `openSetting` calls `showMessage(this.i18n.settingsChunkLoadFailed, 5000, "error")` instead of failing silently, and clicking settings again retries; adds zh/en `settingsChunkLoadFailed` keys.
+- **Tests**: new `tests/settings-sections-chunk-retry.test.cjs` covers real `SettingsHostRuntime.openSetting` failure notice, retry success after failure, concurrent single-flight, cache reuse and no repeated error; controlled archive allowlists/resource baseline sync the new chunk (`settings-sections.js` 22,882 compressed bytes, 25 entries), readiness local snapshot refreshed.
+- **Checks & docs**: `src/constants.ts`, contract tests and readiness metadata sync to 2026.12.41; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; the README shows only the latest v2026.12.41 directly with v2026.12.40 in the single history collapsible; budget JSON unchanged.
+
 ### v2026.12.40 (2026-12-24)
 
 > Follows the previous release. The 2026.12.40 release focuses on P0/P1 UI detail polish for Lv Speed Switch: the layout-size badge z-index uses the local token 1340; floating-ball more tabs/pin and settings search/chips reach 44px touch targets with 16px mobile inputs; narrow settings controls wrap/shrink; settings tab orientation aligns at 640px with horizontal edge fade; splitter keyboard adds Enter/Space/0 reset and default/custom aria-valuetext; user Markdown, budget JSON and existing English key semantics stay unchanged.

@@ -4,6 +4,15 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.41（2026-12-25）
+
+> 承接上一版。本版为 2026.12.41 Wave1 预算瘦身之雷切：将设置页各分组渲染 `settings-sections.ts` 拆为 `settings-sections.js` 动态分包，仅打开设置页时按需加载；主入口 raw 1,377,842→1,287,965 B、gzip 395,003→372,583 B（ratchet 396,106 余 23,523 B）；设置面板分包加载失败不再静默无响应，给出中英错误提示并保留重试；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
+
+- **主入口瘦身（P0）**：`src/runtime/settings-host.ts` 去掉对 `../settings-sections` 的静态 import，新增 `loadSettingsSections()` 动态 import（`webpackChunkName:"settings-sections"`，失败清空 promise 允许重试、成功后缓存复用）；`openSetting` 在首次打开时 await 加载后按原 builders 实时取值形态渲染；`plugin.json.publish.resources` 登记 `settings-sections.js`。
+- **失败提示与重试（P2 复核修）**：加载失败时 `openSetting` 通过 `showMessage(this.i18n.settingsChunkLoadFailed, 5000, "error")` 给出用户可见错误提示，下次点击设置即可重试；新增中英 `settingsChunkLoadFailed` 词条。
+- **测试补齐**：新增 `tests/settings-sections-chunk-retry.test.cjs` 覆盖真实 `SettingsHostRuntime.openSetting` 失败提示、失败后重试成功、并发单飞、缓存复用与不再重复报错；受控归档白名单/资源基线条目同步新增分包（`settings-sections.js` 22,882 压缩字节，25 条目），readiness 本地快照同步。
+- **验证与文档**：`src/constants.ts`、契约测试与 readiness 元数据同步 2026.12.41；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n` 通过；README 仅最新 v2026.12.41 直显、v2026.12.40 移入唯一历史折叠区，中英对齐；预算 JSON 未改。
+
 ### v2026.12.40（2026-12-24）
 
 > 承接上一版。本版为 2026.12.40 全插件 UI 细节优化专项之雷切 P0/P1：布局尺寸徽标 z-index 改用局部令牌 1340；悬浮球更多面板 tab/pin、设置搜索与 chips 移动端 44px/16px 触控；窄屏设置输入换行收缩；设置标签方向断点统一 640 并加横排边缘渐隐；切换器分隔条键盘 Enter/Space/0 复位默认并区分默认/自定义 aria-valuetext；不改用户 Markdown、预算 JSON 与既有英文键语义。

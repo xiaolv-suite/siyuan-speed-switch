@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.40-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.41-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.40 (2026-12-24)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.41 (2026-12-25)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,19 +21,19 @@
 
 ---
 
-## What's New In v2026.12.40 (2026-12-24)
+## What's New In v2026.12.41 (2026-12-25)
 
-> Follows the previous release. The 2026.12.40 release focuses on P0/P1 UI detail polish for Lv Speed Switch: the layout-size badge z-index uses the local token 1340 (below the 1350 confirm layer); floating-ball more tabs/pin and settings search input/chips reach 44px touch targets with 16px mobile inputs; narrow settings journal/range controls wrap/shrink; settings tab orientation aligns at 640px with horizontal edge fade; splitter keyboard adds Enter/Space/0 reset and an aria-valuetext distinguishing default/custom widths; user Markdown, budget JSON and existing English key semantics stay unchanged.
+> Follows the previous release. The 2026.12.41 Wave1 budget-slimming release for Lv Speed Switch moves the settings panel sections into a lazy `settings-sections.js` chunk loaded only when settings opens; main entry raw 1,377,842→1,287,965 B, gzip 395,003→372,583 B (ratchet 396,106 with 23,523 B headroom); settings load failures now show a visible bilingual error notice and can be retried; behavior semantics, budget JSON, test gates and existing English key semantics stay unchanged.
 
-- **Layer token fix (P0)**: `.sw__layout-badge` z-index moves from hardcoded to `--sw-z-layout-badge: 1340`, above unified modals (1300) and below confirm dialogs (1350).
-- **Mobile touch 44px (P1)**: floating-ball more hub tabs/pin are ≥44px (including mobile surface overrides); settings search input is 44px/16px, clear button 44×44 and group chips min-height 44px.
-- **Narrow settings & tab breakpoint (P1)**: journal select and range row use `min-width:0; width:100%` and wrap on narrow screens; `aria-orientation` and CSS horizontal tabs both switch at 640px, with left/right 14px fade masks on the scrollable 9-tab row.
-- **Splitter keyboard reset (P1)**: splitters reset to default on Enter/Space/0 (keeping ←/→, Shift, Home/End) and expose default/custom in `aria-valuetext`, with new Chinese/English i18n keys.
-- **Docs & verification**: `src/constants.ts`, contract tests and readiness metadata sync to 2026.12.40; the README shows only the latest release directly and folds older summaries into the single history collapsible; budget JSON unchanged.
+- **Main entry slimming (P0)**: `src/runtime/settings-host.ts` adds `loadSettingsSections()` dynamic import (`webpackChunkName:"settings-sections"`, clears promise on failure for retry and caches on success); `openSetting` awaits the load on first open and keeps the existing live-value builders shape; `plugin.json.publish.resources` registers `settings-sections.js`.
+- **Failure notice & retry (review P2)**: on load failure `openSetting` calls `showMessage(this.i18n.settingsChunkLoadFailed, 5000, "error")` instead of failing silently, and clicking settings again retries; adds zh/en `settingsChunkLoadFailed` keys.
+- **Tests & archive contract**: new `tests/settings-sections-chunk-retry.test.cjs` (real SettingsHostRuntime failure notice, retry success, concurrent single-flight, cache reuse, no repeated notice); archive allowlists/resource baseline add the new chunk (25 entries, 22,882 compressed bytes); readiness local snapshot refreshed.
+- **Docs & verification**: `src/constants.ts`, contract tests and readiness metadata sync to 2026.12.41; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; the README shows only the latest release directly and folds older summaries into the single history collapsible; budget JSON unchanged.
 
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
 
+- **v2026.12.40 (2026-12-24)**: UI detail polish P0/P1: layout-size badge z-index local token 1340, floating-ball more tabs/pin and settings search/chips 44px/16px mobile touch, narrow settings wrap/shrink, 640px tab breakpoint with edge fade, splitter keyboard reset with aria-valuetext; constants, contract tests and readiness synced; budget JSON unchanged.
 - **v2026.12.39 (2026-12-24)**: Switcher three-column drag layout with persisted widths, keyboard adjustment, double-click reset and narrow rail folding; 1/2/3 visual and fullscreen-exit fixes; English confirm/cancel i18n; batch-close confirmation with whole-batch undo; focus search and first-card live announcement; version/readiness synced, budget JSON unchanged.
 - **v2026.12.38 (2026-12-24)**: Experience first batch: single-owner 1–9 digit badges in search state, unified search keyboard contract and explicit empty-state buttons, README default hotkey corrected to `Alt/Option + Shift + R`; version metadata and readiness snapshot synced, budget JSON unchanged.
 - **v2026.12.37 (2026-12-23)**: Shared AI security fixes and WP-11 legacy zero: 4 AI security fixes, all 8 legacy chunks rebuilt deterministically from TS, B-01 capture security fix and focus-trap fix, and `release.yml` switched to the organization's reusable-plugin-release template.
@@ -216,10 +216,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.40`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.41`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.40`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.41`.
