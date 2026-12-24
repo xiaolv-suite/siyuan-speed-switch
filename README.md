@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.39** ｜ 最近正式版：v2026.12.39（2026-12-24） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.40** ｜ 最近正式版：v2026.12.40（2026-12-24） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.39-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.40-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,19 +25,20 @@
 
 ---
 
-## 本次更新（v2026.12.39 · 2026-12-24）
+## 本次更新（v2026.12.40 · 2026-12-24）
 
-> 承接上一版。本版为 2026.12.39 体验二包（切换器三栏布局专项）：桌面切换器支持三栏拖拽调整（左文档树 / 右速览宽度持久化、键盘可调、双击复位、窄窗自动折轨/隐藏，移动端保持单栏）；树 / 卡片 / 速览 1-2-3 视觉层级与可读性打磨；修复默认全屏下「退出全屏」失效；英文核心确认框/对话框补齐 i18n 与取消键语义；批量关闭页签前确认并支持整批撤销；呼出切换器默认聚焦搜索并播报首卡；不改用户 Markdown、预算 JSON 与既有英文键语义。
+> 承接上一版。本版为 2026.12.40 全插件 UI 细节优化专项之雷切 P0/P1：布局尺寸徽标 z-index 改用局部令牌 1340（低于确认框 1350）；悬浮球更多面板 tab 与置顶按钮、设置搜索输入与 chips 在移动/粗指针下达到 44px 触控且输入 16px；窄屏设置日记本选择与范围行允许换行收缩；设置标签方向断点统一 640 并加横排边缘渐隐；切换器分隔条支持 Enter/Space/0 复位默认并用 aria-valuetext 区分默认/自定义；不改用户 Markdown、预算 JSON 与既有英文键语义。
 
-- **切换器三栏拖拽布局**：桌面三栏支持左文档树 / 右速览分隔条拖拽并持久化宽度，键盘可调（←/→、Shift 加速、Home/End）、双击复位；窄窗自动折轨/隐藏，移动端保持单栏。
-- **1/2/3 视觉与全屏修复**：文档树 / 卡片 / 速览层级与可读性微调（控件高度、字号与徽标）；修复默认全屏配置下「退出全屏」不能恢复非全屏尺寸的问题。
-- **确认与撤销语义**：英文核心确认框 / 对话框文案补齐 i18n，取消键语义清晰；批量关闭页签前确认并支持整批撤销（回执与实际一致）。
-- **呼出聚焦与首卡播报**：呼出切换器 / 平台入口默认聚焦搜索框，并为读屏提供首卡播报 live region。
-- **文档与验证**：`src/constants.ts`、契约测试与 readiness 元数据同步 2026.12.39；README 仅最新版本直显、旧版摘要并入唯一历史折叠区；预算 JSON 未改。
+- **层级令牌修复（P0）**：`.sw__layout-badge` 的 z-index 由硬编码改为 `--sw-z-layout-badge: 1340`，位于统一模态 1300 之上、确认层 1350 之下，不再压过确认框。
+- **移动触控 44px（P1）**：悬浮球更多面板 hub tab / pin ≥44px（含移动 surface 覆盖）；设置搜索输入 44px/16px、清空按钮 44×44、分组 chips min-height 44px。
+- **窄屏设置与标签断点（P1）**：日记本 select 与范围行在窄屏 `min-width:0; width:100%` 并允许换行；设置标签 `aria-orientation` 与 CSS 统一 640px 横排断点，横排 9 tab 加左右 14px mask 渐隐提示。
+- **分隔条键盘复位（P1）**：切换器分隔条支持 Enter/Space/0 复位默认（原 ←/→、Shift、Home/End 保留），`aria-valuetext` 区分「默认/自定义」并新增中英 i18n 键。
+- **文档与验证**：`src/constants.ts`、契约测试与 readiness 元数据同步 2026.12.40；README 仅最新版本直显、旧版摘要并入唯一历史折叠区；预算 JSON 未改。
 
 <details>
 <summary>展开查看历史版本更新摘要 · 📜 历史版本更新日志摘要（点击展开 / 收起）</summary>
 
+- **v2026.12.39（2026-12-24）**：体验二包（切换器三栏布局专项）：三栏拖拽与宽度持久化/键盘调整/双击复位/窄窗折轨、1/2/3 视觉与全屏退出修复、英文确认框 i18n 与取消语义、批量关闭页签确认与整批撤销、呼出聚焦搜索与首卡播报；版本元数据与 readiness 同步，预算 JSON 未改。
 - **v2026.12.38（2026-12-24）**：体验首包：搜索态 1–9 数字角标单一归属、统一搜索键盘契约与空态显式按钮、中英文 README 默认热键校正为 `Alt/Option + Shift + R`；同步版本元数据与 readiness 快照，预算 JSON 未改。
 - **v2026.12.37（2026-12-23）**：共享 AI 安全修复与 WP-11 legacy 清零：同步 AI 安全修复 4 条、8 个 legacy 分包由 TS 确定性重建、B-01 capture 安全修复与 focus-trap 修复、`release.yml` 切到组织 reusable-plugin-release 模板。
 - **v2026.12.36（2026-12-22）**：共享底座批次 0 安全热修与发布门禁：vault 跨年联合备份/分片 fail-closed/quarantine、reconcile 分批核验、块助手/罗盘/AI 安全收口、通知中心静默归档；本仓同步 `lv-kit-*` / `src/libs/lv-*` 并重建产物；不改用户 Markdown、预算 JSON 与既有英文键语义。
@@ -223,10 +224,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.39`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.40`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.39`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.40`

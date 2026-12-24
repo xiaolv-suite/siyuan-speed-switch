@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.39-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.40-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.39 (2026-12-24)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.40 (2026-12-24)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,19 +21,20 @@
 
 ---
 
-## What's New In v2026.12.39 (2026-12-24)
+## What's New In v2026.12.40 (2026-12-24)
 
-> Follows the previous release. The 2026.12.39 experience second batch (switcher three-column layout focus) adds resizable desktop columns (left document tree / right preview widths persisted, keyboard-adjustable, double-click reset, narrow-window rail folding/hiding while mobile stays single-column); polishes 1-2-3 visual hierarchy and readability across tree, cards and preview; fixes "Exit fullscreen" under the default fullscreen setting; completes English i18n for core confirm dialogs and cancel semantics; adds confirmation before batch-closing tabs with whole-batch undo; and makes the switcher focus search and announce the first card on open; user Markdown, budget JSON and existing English key semantics stay unchanged.
+> Follows the previous release. The 2026.12.40 release focuses on P0/P1 UI detail polish for Lv Speed Switch: the layout-size badge z-index uses the local token 1340 (below the 1350 confirm layer); floating-ball more tabs/pin and settings search input/chips reach 44px touch targets with 16px mobile inputs; narrow settings journal/range controls wrap/shrink; settings tab orientation aligns at 640px with horizontal edge fade; splitter keyboard adds Enter/Space/0 reset and an aria-valuetext distinguishing default/custom widths; user Markdown, budget JSON and existing English key semantics stay unchanged.
 
-- **Three-column drag layout**: desktop splitters resize the document tree and preview panes with persisted widths, keyboard controls (←/→, Shift acceleration, Home/End) and double-click reset; narrow windows fold into a rail/hide the preview while mobile stays single-column.
-- **1/2/3 visuals & fullscreen fix**: tree/card/preview hierarchy and readability polish (control heights, font sizes and badges); fixes "Exit fullscreen" not restoring non-fullscreen dimensions under the default fullscreen setting.
-- **Confirm & undo semantics**: English copy for core confirm dialogs is completed with clear cancel-key semantics; batch-closing tabs now asks for confirmation and offers whole-batch undo with the receipt matching the real state.
-- **Focus & first-card announcement**: opening the switcher or platform entries now focuses the search box by default and provides a screen-reader live region announcing the first card.
-- **Docs & verification**: `src/constants.ts`, contract tests and readiness metadata sync to 2026.12.39; the README shows only the latest release directly and folds older summaries into the single history collapsible; budget JSON unchanged.
+- **Layer token fix (P0)**: `.sw__layout-badge` z-index moves from hardcoded to `--sw-z-layout-badge: 1340`, above unified modals (1300) and below confirm dialogs (1350).
+- **Mobile touch 44px (P1)**: floating-ball more hub tabs/pin are ≥44px (including mobile surface overrides); settings search input is 44px/16px, clear button 44×44 and group chips min-height 44px.
+- **Narrow settings & tab breakpoint (P1)**: journal select and range row use `min-width:0; width:100%` and wrap on narrow screens; `aria-orientation` and CSS horizontal tabs both switch at 640px, with left/right 14px fade masks on the scrollable 9-tab row.
+- **Splitter keyboard reset (P1)**: splitters reset to default on Enter/Space/0 (keeping ←/→, Shift, Home/End) and expose default/custom in `aria-valuetext`, with new Chinese/English i18n keys.
+- **Docs & verification**: `src/constants.ts`, contract tests and readiness metadata sync to 2026.12.40; the README shows only the latest release directly and folds older summaries into the single history collapsible; budget JSON unchanged.
 
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
 
+- **v2026.12.39 (2026-12-24)**: Switcher three-column drag layout with persisted widths, keyboard adjustment, double-click reset and narrow rail folding; 1/2/3 visual and fullscreen-exit fixes; English confirm/cancel i18n; batch-close confirmation with whole-batch undo; focus search and first-card live announcement; version/readiness synced, budget JSON unchanged.
 - **v2026.12.38 (2026-12-24)**: Experience first batch: single-owner 1–9 digit badges in search state, unified search keyboard contract and explicit empty-state buttons, README default hotkey corrected to `Alt/Option + Shift + R`; version metadata and readiness snapshot synced, budget JSON unchanged.
 - **v2026.12.37 (2026-12-23)**: Shared AI security fixes and WP-11 legacy zero: 4 AI security fixes, all 8 legacy chunks rebuilt deterministically from TS, B-01 capture security fix and focus-trap fix, and `release.yml` switched to the organization's reusable-plugin-release template.
 - **v2026.12.36 (2026-12-22)**: Shared-base batch 0 security hotfix and release gates: vault cross-year backup / shard fail-closed / quarantine, reconcile batches, Block Assistant / Compass / AI hardening, silent notice archiving; this repo syncs `lv-kit-*` / `src/libs/lv-*` and rebuilds artifacts; user Markdown, budget JSON and existing English key semantics unchanged.
@@ -215,10 +216,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.39`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.40`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.39`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.40`.

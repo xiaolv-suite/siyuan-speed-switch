@@ -5,6 +5,17 @@
 
 ## Changelog (full history)
 
+### v2026.12.40 (2026-12-24)
+
+> Follows the previous release. The 2026.12.40 release focuses on P0/P1 UI detail polish for Lv Speed Switch: the layout-size badge z-index uses the local token 1340; floating-ball more tabs/pin and settings search/chips reach 44px touch targets with 16px mobile inputs; narrow settings controls wrap/shrink; settings tab orientation aligns at 640px with horizontal edge fade; splitter keyboard adds Enter/Space/0 reset and default/custom aria-valuetext; user Markdown, budget JSON and existing English key semantics stay unchanged.
+
+- **Layer token fix (P0)**: `.sw__layout-badge` uses `--sw-z-layout-badge: 1340` (above unified modals 1300, below confirm layer 1350).
+- **Mobile touch 44px (P1)**: floating-ball more hub tabs/pin ≥44px (including `data-surface="mobile"` overrides); settings search 44px/16px, clear button 44×44, chips min-height 44px.
+- **Narrow settings & tab breakpoint (P1)**: journal select and range row use `min-width:0; width:100%` and wrap; `settings-host` and CSS share the 640px horizontal breakpoint; horizontal 9-tab row gets 14px edge fade masks.
+- **Splitter keyboard reset (P1)**: Enter/Space/0 reset to default (keeping ←/→, Shift, Home/End); `aria-valuetext` distinguishes default/custom with new zh/en i18n keys.
+- **Checks**: `tsc --noEmit`, `pnpm test`, `pnpm build`, `check:bundle`, `check:i18n`, `readiness:snapshot`, `release:check`, contract tests and full test results per release record.
+- **Docs & version**: `src/constants.ts`, contract tests and readiness metadata sync to 2026.12.40; the README shows only the latest v2026.12.40 directly with v2026.12.39 in the single history collapsible; budget JSON unchanged.
+
 ### v2026.12.39 (2026-12-24)
 
 > Follows the previous release. The 2026.12.39 experience second batch (switcher three-column layout focus) adds resizable desktop columns (left document tree / right preview widths persisted, keyboard-adjustable, double-click reset, narrow-window rail folding/hiding while mobile stays single-column); polishes 1-2-3 visual hierarchy and readability across tree, cards and preview; fixes "Exit fullscreen" under the default fullscreen setting; completes English i18n for core confirm dialogs and cancel semantics; adds confirmation before batch-closing tabs with whole-batch undo; and makes the switcher focus search and announce the first card on open; user Markdown, budget JSON and existing English key semantics stay unchanged.
