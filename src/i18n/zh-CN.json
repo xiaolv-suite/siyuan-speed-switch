@@ -627,6 +627,7 @@
   "settingsSaveOk": "已保存",
   "settingsSaveFailed": "设置保存失败，本地已保留",
   "settingsSaveRetry": "重试",
+  "settingsChunkLoadFailed": "设置面板模块加载失败，请稍后重试",
   "settingsUndo": "撤销上次更改",
   "settingsUndoDone": "已撤销上次更改",
   "settingGroupReset": "恢复默认",

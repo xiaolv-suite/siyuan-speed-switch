@@ -627,6 +627,7 @@
   "settingsSaveOk": "Saved",
   "settingsSaveFailed": "Settings save failed; local values kept",
   "settingsSaveRetry": "Retry",
+  "settingsChunkLoadFailed": "Failed to load the settings panel. Please try again.",
   "settingsUndo": "Undo last change",
   "settingsUndoDone": "Last change undone",
   "settingGroupReset": "Reset to defaults",

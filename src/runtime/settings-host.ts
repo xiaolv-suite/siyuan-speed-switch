@@ -35,10 +35,10 @@ let settingsDialogSurfaceSeq = 0;
 
 let _settingsSectionsPromise: Promise<SettingsSectionsModule | null> | null = null;
 let _settingsSectionsModule: SettingsSectionsModule | null = null;
-async function loadSettingsSections(): Promise<SettingsSectionsModule | null> {
+export async function loadSettingsSections(importer: () => Promise<SettingsSectionsModule> = () => import(/* webpackChunkName: "settings-sections" */ "../settings-sections")): Promise<SettingsSectionsModule | null> {
     if (_settingsSectionsModule) return _settingsSectionsModule;
     if (!_settingsSectionsPromise) {
-        _settingsSectionsPromise = import(/* webpackChunkName: "settings-sections" */ "../settings-sections").then((m) => {
+        _settingsSectionsPromise = importer().then((m) => {
             _settingsSectionsModule = m;
             return m;
         }).catch((err): null => {
@@ -694,7 +694,10 @@ export class SettingsHostRuntime {
             });
         }
         const sections = await loadSettingsSections();
-        if (!sections) return;
+        if (!sections) {
+            showMessage(this.i18n.settingsChunkLoadFailed, 5000, "error");
+            return;
+        }
         const {buildSettingsAppearance, buildSettingsBehavior, buildSettingsPanels, buildSettingsMobile, buildSettingsFloatingBall, buildSettingsJournal, buildSettingsFavorites, buildSettingsQuickActions, buildSettingsDocumentSets, buildSettingsStorage} = sections;
         const restoreSurface = normalizeSurfaceId(returnTo || "", "");
         const restoreContext = normalizeSurfaceContext(returnContext);
