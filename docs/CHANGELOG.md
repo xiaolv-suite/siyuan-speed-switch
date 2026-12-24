@@ -4,6 +4,16 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.38（2026-12-24）
+
+> 承接上一版。本版为 2026.12.38 体验首包：搜索态 1–9 数字角标单一归属（页签卡可见时文档结果不再编号），统一搜索键盘契约（Esc 关最顶层浮层/画板、清词仅 ×/Ctrl/Cmd+U、无匹配 Enter no-op、Tab 走原生焦点不关画板），空态新增显式「清空关键词 / 在思源搜索中查看全部」按钮，并校正中英文 README 默认热键为 `Alt/Option + Shift + R`（旧 S 归还小驴常用）；不改用户 Markdown、预算 JSON 与既有英文键语义。
+
+- **数字角标单一归属（SS-P0-1）**：查询态页签卡可见时只由卡片持号，文档结果不再写 `data-sw-digit`；无可见卡片时文档结果独占编号并补齐键盘回归。
+- **统一搜索键盘契约（SS-UX-02）**：Esc 直接关闭最顶层；清词仅由显式 × 按钮或 `Ctrl/Cmd+U` 触发；无匹配 Enter 与动作画板无匹配 Enter 保持 no-op 不吞词；Tab 不关闭画板；无结果空态始终提供显式清空关键词与在思源搜索中查看全部按钮。
+- **README 默认热键校正（SS-UX-04）**：中英文 README 默认切换器热键更正为 `Alt/Option + Shift + R`，注明旧 `S` 归还常用，并补防漂移回归；`src/constants.ts`、ROADMAP 与 readiness 版本元数据同步 2026.12.38；预算 JSON 未改。
+- **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`check:i18n`、`readiness:snapshot`、`release:check`、全量 `pnpm test` 与契约测试结果见发版记录。
+- 不改思源原文 Markdown 与既有英文键语义。
+
 ### v2026.12.37（2026-12-23）
 
 > 承接上一版（八仓统一 `2026.12.37`）。本版同步 AI 安全修复 4 条、WP-11 legacy 全清零（ai-hub / compass-settings / compass-dock / compass 主包由 TS 确定性重建）、B-01 capture 安全修复与 focus-trap 修复，并将 `release.yml` 切到组织 reusable-plugin-release 模板；不改用户 Markdown、预算 JSON 与既有英文键语义。

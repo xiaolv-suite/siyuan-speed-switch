@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.37-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.38-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.37 (2026-12-23)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.38 (2026-12-24)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,19 +21,19 @@
 
 ---
 
-## What's New In v2026.12.37 (2026-12-23)
+## What's New In v2026.12.38 (2026-12-24)
 
-> Follows the previous release (unified `2026.12.37` across all 8 plugins). This release syncs 4 AI security fixes, clears all WP-11 legacy chunks (ai-hub / compass-settings / compass-dock / Compass main rebuilt deterministically from TS), ships the B-01 capture security fix and focus-trap fix, and switches `release.yml` to the organization's reusable-plugin-release template; user Markdown, budget JSON and existing English key semantics stay unchanged.
+> Follows the previous release. The 2026.12.38 experience first batch gives 1–9 digit badges a single owner in search state (visible tab cards own the numbers while document results stop duplicating badges), unifies the search keyboard contract (Esc closes the topmost overlay/palette; clearing uses × or Ctrl/Cmd+U; Enter on no-match is a no-op; Tab keeps native focus and never closes the palette), adds explicit "Clear query / View all in SiYuan search" buttons in the empty state, and corrects the default hotkey in both READMEs to `Alt/Option + Shift + R` (old S returned to Lv Common); user Markdown, budget JSON and existing English key semantics stay unchanged.
 
-- **AI security fixes (4 items)**: P2-4 all explicit/shared API keys must pass the authorized source allowlist (private-key bypass removed); P2-5 raw model responses never enter error copy, with Bearer/sk-/phone/email/ID/URL-query redaction; P2-6 each AI wait overlay gets a unique id and only clears its own stack layer; P2-7 overlays record the trigger → initial focus → Tab focus trap → restore focus on close (`lv-kit-ai-hub` rebuild).
-- **WP-11 legacy cleared**: `lv-kit-ai-hub`, `lv-kit-compass-settings`, `lv-kit-compass-dock` and the `lv-kit-compass` main chunk are rebuilt from TS and synced across all 8 repos (`public/lv-kit-*.js`, `.lv-kit.lock.json`, `legacyPatches: []`); the Compass main chunk aligns B-02 (hide-only toast collapse, no auto-click) and fixes 51 stray closing parentheses in C-08, restoring borders/backgrounds/shadows; vault was already rebuilt in batch 0.
-- **Capture & shared runtime**: B-01 `lv-kit-capture` escapes title/data-doc-id HTML and sanitizes upload extensions; focus-trap `mountPortalOverlay` now deduplicates via `parentNode`, with ai-hub rebuilt accordingly.
-- **Release engineering**: `release.yml` now uses the `xiaolv-suite/.github` reusable-plugin-release template with Node 24 aligned in preflight and caller; this repo syncs shared projections/chunks and lock; README keeps only the latest release shown directly with history merged into a single `<details>`, with budget JSON unchanged.
+- **Single-owner digit badges (SS-P0-1)**: when search-state tab cards are visible only they carry `data-sw-digit` and document results are no longer numbered; when no card is visible, document results own the numbering so keyboard activation matches the badge.
+- **Unified keyboard contract (SS-UX-02)**: Esc closes the topmost overlay/palette directly; clearing the query is triggered only by the explicit × button or `Ctrl/Cmd+U`; Enter on a no-match query and in the action palette stays a no-op without swallowing the keyword; Tab keeps native focus without closing the palette; no-result empty states always offer explicit "Clear query" and "View all in SiYuan search" buttons.
+- **README hotkey correction (SS-UX-04)**: both READMEs now state `Alt/Option + Shift + R` as the default switcher shortcut, note that the old `S` combination returned to Lv Common, and add drift regression tests.
 - **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:i18n`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
 
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
 
+- **v2026.12.37 (2026-12-23)**: Shared AI security fixes and WP-11 legacy zero: 4 AI security fixes, all 8 legacy chunks rebuilt deterministically from TS, B-01 capture security fix and focus-trap fix, and `release.yml` switched to the organization's reusable-plugin-release template.
 - **v2026.12.36 (2026-12-22)**: Shared-base batch 0 security hotfix and release gates: vault cross-year backup / shard fail-closed / quarantine, reconcile batches, Block Assistant / Compass / AI hardening, silent notice archiving; this repo syncs `lv-kit-*` / `src/libs/lv-*` and rebuilds artifacts; user Markdown, budget JSON and existing English key semantics unchanged.
 
 - **v2026.12.34 (2026-12-21)**: Experience close-out batch: AA contrast for apple/paper skins, dead-token removal, i18n AST scan with decrease-only baseline (1093→1071), accessible card icon hints and readiness snapshot script.
@@ -213,10 +213,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.37`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.38`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.37`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.38`.

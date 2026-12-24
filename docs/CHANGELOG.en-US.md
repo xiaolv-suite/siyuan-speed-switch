@@ -5,6 +5,16 @@
 
 ## Changelog (full history)
 
+### v2026.12.38 (2026-12-24)
+
+> Follows the previous release. The 2026.12.38 experience first batch gives 1–9 digit badges a single owner in search state (visible tab cards own the numbers while document results stop duplicating badges), unifies the search keyboard contract (Esc closes the topmost overlay/palette; clearing uses × or Ctrl/Cmd+U; Enter on no-match is a no-op; Tab keeps native focus and never closes the palette), adds explicit "Clear query / View all in SiYuan search" buttons in the empty state, and corrects the default hotkey in both READMEs to `Alt/Option + Shift + R` (old S returned to Lv Common); user Markdown, budget JSON and existing English key semantics stay unchanged.
+
+- **Single-owner digit badges (SS-P0-1)**: when search-state tab cards are visible only they carry `data-sw-digit` and document results are no longer numbered; when no card is visible, document results own the numbering with keyboard regressions.
+- **Unified search keyboard contract (SS-UX-02)**: Esc closes the topmost overlay/palette directly; clearing the query is triggered only by the explicit × button or `Ctrl/Cmd+U`; Enter on no-match and in the action palette stays a no-op without swallowing the keyword; Tab never closes the palette; no-result empty states always offer explicit Clear query and View all in SiYuan search buttons.
+- **README hotkey correction (SS-UX-04)**: both READMEs now state `Alt/Option + Shift + R` as the default switcher shortcut, note the old `S` returned to Lv Common, and add drift regression tests; `src/constants.ts`, ROADMAP and readiness version metadata sync to 2026.12.38; budget JSON unchanged.
+- **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:i18n`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+- User Markdown and existing English key semantics unchanged.
+
 ### v2026.12.37 (2026-12-23)
 
 > Follows the previous release (unified `2026.12.37` across all 8 plugins). This release syncs 4 AI security fixes, clears all WP-11 legacy chunks (ai-hub / compass-settings / compass-dock / Compass main rebuilt deterministically from TS), ships the B-01 capture security fix and focus-trap fix, and switches `release.yml` to the organization's reusable-plugin-release template; user Markdown, budget JSON and existing English key semantics stay unchanged.
