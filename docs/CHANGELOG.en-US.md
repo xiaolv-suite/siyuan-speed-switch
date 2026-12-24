@@ -5,6 +5,17 @@
 
 ## Changelog (full history)
 
+### v2026.12.39 (2026-12-24)
+
+> Follows the previous release. The 2026.12.39 experience second batch (switcher three-column layout focus) adds resizable desktop columns (left document tree / right preview widths persisted, keyboard-adjustable, double-click reset, narrow-window rail folding/hiding while mobile stays single-column); polishes 1-2-3 visual hierarchy and readability across tree, cards and preview; fixes "Exit fullscreen" under the default fullscreen setting; completes English i18n for core confirm dialogs and cancel semantics; adds confirmation before batch-closing tabs with whole-batch undo; and makes the switcher focus search and announce the first card on open; user Markdown, budget JSON and existing English key semantics stay unchanged.
+
+- **Three-column drag layout**: desktop splitters resize the document tree and preview panes with persisted widths, keyboard controls (←/→, Shift acceleration, Home/End) and double-click reset; narrow windows fold into a rail/hide the preview while mobile stays single-column.
+- **1/2/3 visuals & fullscreen fix**: tree/card/preview hierarchy and readability polish (control heights, font sizes and badges); fixes "Exit fullscreen" not restoring non-fullscreen dimensions under the default fullscreen setting.
+- **Confirm & undo semantics**: English copy for core confirm dialogs is completed with clear cancel-key semantics; batch-closing tabs now asks for confirmation and offers whole-batch undo with the receipt matching the real state.
+- **Focus & first-card announcement**: opening the switcher or platform entries now focuses the search box by default and provides a screen-reader live region announcing the first card.
+- **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:i18n`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+- **Docs & version**: `src/constants.ts`, contract tests and readiness metadata sync to 2026.12.39; the README shows only the latest v2026.12.39 directly with v2026.12.38 in the single history collapsible; budget JSON unchanged.
+
 ### v2026.12.38 (2026-12-24)
 
 > Follows the previous release. The 2026.12.38 experience first batch gives 1–9 digit badges a single owner in search state (visible tab cards own the numbers while document results stop duplicating badges), unifies the search keyboard contract (Esc closes the topmost overlay/palette; clearing uses × or Ctrl/Cmd+U; Enter on no-match is a no-op; Tab keeps native focus and never closes the palette), adds explicit "Clear query / View all in SiYuan search" buttons in the empty state, and corrects the default hotkey in both READMEs to `Alt/Option + Shift + R` (old S returned to Lv Common); user Markdown, budget JSON and existing English key semantics stay unchanged.
