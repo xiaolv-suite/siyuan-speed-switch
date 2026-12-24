@@ -1534,5 +1534,7 @@
   "searchTodayTaskView": "今日任务视界",
   "searchTaskPriorityHigh": "🔥高优",
   "mobileViewAllUnsupported": "手机端暂不支持原生搜索页签，请直接使用上方筛选缩窄结果",
-  "mobileEntryModeSwitched": "已切换至: {x}"
+  "mobileEntryModeSwitched": "已切换至: {x}",
+  "legacyWorkbenchMigrated": "「小驴雷切」已回归极速切换器与片段工坊，原工作台已整合至「小驴罗盘 · 极速工作台」",
+  "legacyWorkbenchOpenCompass": "打开小驴罗盘"
 }

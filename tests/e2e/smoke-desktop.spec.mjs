@@ -17,8 +17,11 @@ test("桌面真实例：切换器可打开、可输入、Esc 可关闭，全程�
     await page.waitForTimeout(600);
     await expect(search).toHaveValue("e2e");
 
-    await search.press("Escape");
+    // SS-UX-02 键盘契约：Esc 直接关闭最顶层（不清词）；清词由显式 × 或 Ctrl/Cmd+U 触发
+    await search.press("Control+u");
     await expect(search).toHaveValue("");
+    await search.fill("e2e");
+    await expect(search).toHaveValue("e2e");
     await search.press("Escape");
     await expect(page.locator("input.sw__search")).toHaveCount(0, {timeout: 5000});
 

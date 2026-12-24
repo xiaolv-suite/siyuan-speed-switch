@@ -36,7 +36,9 @@ test("document preview adapts its frame and keeps the header outside body scroll
                     scroll: body.scrollTop, headerShift: header.getBoundingClientRect().top - before,
                     overflow: element.parentElement.scrollWidth > element.parentElement.clientWidth + 1};
             });
-            expect(metrics.width).toBeCloseTo(Math.max(280, Math.min(480, metrics.containerWidth * .34)), 0);
+            // 12.39 三栏布局：预览列走 --sw-preview-width 默认 clamp(300px, 28vw, 460px)；1440 视口 → 28vw 四舍五入 403px
+            const expectedPreviewWidth = Math.max(300, Math.min(460, Math.round(1440 * 0.28)));
+            expect(metrics.width).toBeCloseTo(expectedPreviewWidth, 0);
             expect(metrics.height).toBeGreaterThan(400);
             expect(metrics.borders).toEqual(["1px", "1px", "1px", "1px"]);
             expect(["8px", "12px", "14px"]).toContain(metrics.radius);

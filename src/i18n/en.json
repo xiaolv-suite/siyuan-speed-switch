@@ -1534,5 +1534,7 @@
   "searchTodayTaskView": "Today's task view",
   "searchTaskPriorityHigh": "🔥High priority",
   "mobileViewAllUnsupported": "Native search tabs are not supported on mobile; use the filters above to narrow results.",
-  "mobileEntryModeSwitched": "Switched to: {x}"
+  "mobileEntryModeSwitched": "Switched to: {x}",
+  "legacyWorkbenchMigrated": "Lv Speed Switch has returned to the quick switcher and snippet lab; the old workbench is now part of Lv Compass · Quick Workspace",
+  "legacyWorkbenchOpenCompass": "Open Lv Compass"
 }

@@ -40,8 +40,8 @@ export class LifecycleCommandsRuntime {
 
     public redirectLegacyWorkbenchEntry(_context?: PlatformSurfaceContext | null): void {
         if (this.isUnloading) return;
-        const msg = this.i18n?.legacyWorkbenchMigrated || "";
-        const jumpLabel = this.i18n?.legacyWorkbenchOpenCompass || "";
+        const msg = (this.i18n && this.i18n.legacyWorkbenchMigrated) || "";
+        const jumpLabel = (this.i18n && this.i18n.legacyWorkbenchOpenCompass) || "";
         try {
             if (typeof lvNotify?.capsule === "function") {
                 lvNotify.capsule({
