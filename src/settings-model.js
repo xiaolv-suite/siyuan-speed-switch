@@ -2,7 +2,6 @@
 const {normalizeModuleVisibility} = require("./platform-surface-model");
 
 const {normalizeFloatingBallConfig} = require("./floating-ball-model.js");
-const {normalizeSwitcherLayout} = require("./switcher-layout");
 
 const {getWorkspaceWriteBanner} = require("./libs/lv-encrypted-notebook");
 
@@ -351,4 +350,45 @@ function buildStorageUsageSummary(entries) {
     return {rows, total};
 }
 
-module.exports = {normalizeSettings, normalizeRecentSearchQueries, resolvePanelSize, formatStorageBytes, buildStorageUsageSummary, normalizeSkin, normalizeEssentials, normalizeSnippetGistSettings, redactSnippetGistSettings, normalizeSnippetGistUrl, SKIN_IDS, isKernel38Host, kernel38WriteBanner};
+
+// 切换器三栏布局纯函数（自原 switcher-layout.ts 合并，保持生产模块图 ≤148）
+const SWITCHER_LAYOUT_LIMITS = { leftMin: 200, leftMax: 360, previewMin: 300, previewMax: 520, mainMin: 420, previewRail: 40 };
+const clampSwitcherInt = (value, min, max) => Math.min(max, Math.max(min, Math.round(value)));
+function clampStoredSwitcherWidth(value, min, max) {
+    const n = Number(value);
+    return Number.isFinite(n) && n > 0 ? clampSwitcherInt(n, min, max) : 0;
+}
+function normalizeSwitcherLayout(value) {
+    const src = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    return {
+        leftWidth: clampStoredSwitcherWidth(src.leftWidth, SWITCHER_LAYOUT_LIMITS.leftMin, SWITCHER_LAYOUT_LIMITS.leftMax),
+        previewWidth: clampStoredSwitcherWidth(src.previewWidth, SWITCHER_LAYOUT_LIMITS.previewMin, SWITCHER_LAYOUT_LIMITS.previewMax),
+    };
+}
+function defaultSwitcherLayoutWidths(viewportWidth) {
+    const vw = Math.max(0, Number(viewportWidth) || 0);
+    return {
+        leftWidth: clampSwitcherInt(vw * 0.17 || 245, SWITCHER_LAYOUT_LIMITS.leftMin, 300),
+        previewWidth: clampSwitcherInt(vw * 0.28 || 403, SWITCHER_LAYOUT_LIMITS.previewMin, 460),
+    };
+}
+function resolveSwitcherLayoutWidths(prefs, viewportWidth) {
+    const normalized = normalizeSwitcherLayout(prefs);
+    const defaults = defaultSwitcherLayoutWidths(viewportWidth);
+    return {
+        leftWidth: normalized.leftWidth || defaults.leftWidth,
+        previewWidth: normalized.previewWidth || defaults.previewWidth,
+    };
+}
+function fitSwitcherLayoutWidths(prefs, viewportWidth) {
+    const base = resolveSwitcherLayoutWidths(prefs, viewportWidth);
+    const vw = Math.max(0, Number(viewportWidth) || 0);
+    const previewRail = vw > 0 && vw - base.leftWidth - base.previewWidth < SWITCHER_LAYOUT_LIMITS.mainMin;
+    return {
+        leftWidth: base.leftWidth,
+        previewWidth: previewRail ? SWITCHER_LAYOUT_LIMITS.previewRail : base.previewWidth,
+        previewRail,
+    };
+}
+
+module.exports = {normalizeSettings, normalizeRecentSearchQueries, resolvePanelSize, formatStorageBytes, buildStorageUsageSummary, normalizeSkin, normalizeEssentials, normalizeSnippetGistSettings, redactSnippetGistSettings, normalizeSnippetGistUrl, SKIN_IDS, isKernel38Host, kernel38WriteBanner, SWITCHER_LAYOUT_LIMITS, normalizeSwitcherLayout, defaultSwitcherLayoutWidths, resolveSwitcherLayoutWidths, fitSwitcherLayoutWidths};

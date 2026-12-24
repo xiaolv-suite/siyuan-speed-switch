@@ -264,10 +264,12 @@ test("雷切-14 浏览器：390 第二行 5 个可见按钮外观唯一且 44×4
             });
         });
         for (const a of d) {
-            assert.equal(a.borderWidth, "1px", `1440 桌面 ${a.sel} 应保持 1px 细边白底方形外观`);
+            assert.equal(a.borderWidth, "1px", `1440 桌面 ${a.sel} 应保持 1px 细边白底外观`);
             assert.equal(a.borderStyle, "solid");
             assert.equal(a.bg, "rgb(255, 255, 255)");
-            assert.equal(a.radius, "6px");
+            // 12.39 1/2/3 视觉打磨：复制钮保持 6px 方角；置顶/收藏/关闭动作改为 999px 圆形
+            const expectedRadius = a.sel === ".sw__copy-btn" ? "6px" : "999px";
+            assert.equal(a.radius, expectedRadius, `1440 桌面 ${a.sel} 圆角按 12.39 视觉契约应为 ${expectedRadius}`);
             assert.notEqual(a.shadow, "none");
         }
         await desktopCtx.close();

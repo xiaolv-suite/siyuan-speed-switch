@@ -184,22 +184,26 @@ test("topic#149 雷切 P3 浏览器：1440/窄停靠栏/折叠 rail 计数/徽�
             const context = await browser.newContext({viewport: {width: 1440, height: 900}});
             const page = await context.newPage();
 
-            // 1440 常规左栏（184px）：计数/徽标 12px 不溢出、不撑高
+            // 1440 常规左栏（12.39 新三栏默认 clamp(200px,17vw,300px) → 244.8px；200–360 可拖拽范围内）
+            await page.setViewportSize({width: 1440, height: 900});
             await page.setContent(desktopDockFixture(css, {containerWidth: 1440, collapsed: false, themeClass}), {waitUntil: "load"});
             await page.waitForTimeout(120);
             const wide = await page.evaluate(measureTree);
-            assert.ok(wide.dock && Math.abs(wide.dock.w - 184) < 1, `1440 ${themeName}: 常规 doc-tree 左栏应保持 184px，实际 ${wide.dock && wide.dock.w}`);
+            assert.ok(wide.dock && Math.abs(wide.dock.w - 244.8) < 1, `1440 ${themeName}: 常规 doc-tree 左栏应按 12.39 默认 17vw≈244.8px，实际 ${wide.dock && wide.dock.w}`);
+            assert.ok(wide.dock && wide.dock.w >= 200 - 0.5 && wide.dock.w <= 360 + 0.5, `1440 ${themeName}: 常规 doc-tree 左栏必须在可拖拽 200–360px 范围内`);
             assertTreeTypography(wide, `1440 常规 ${themeName}`);
             for (const item of wide.rows) assert.ok(item.row.h <= 44, `1440 ${themeName}: 文档树行高不应被 12px 撑高超过 44px，实际 ${item.row.h}`);
 
-            // 窄停靠栏（容器 760 → dock 168px）：计数/徽标 12px 仍单行、行内可达、无横向溢出
+            // 窄窗口（视口 760 → 17vw=129 被 clamp 到 min 200px）：计数/徽标 12px 仍单行、行内可达、无横向溢出
+            await page.setViewportSize({width: 760, height: 900});
             await page.setContent(desktopDockFixture(css, {containerWidth: 760, collapsed: false, themeClass}), {waitUntil: "load"});
             await page.waitForTimeout(120);
             const narrow = await page.evaluate(measureTree);
-            assert.ok(narrow.dock && Math.abs(narrow.dock.w - 168) < 1, `窄停靠 ${themeName}: doc-tree 左栏应降级为 168px，实际 ${narrow.dock && narrow.dock.w}`);
-            assertTreeTypography(narrow, `窄停靠 168 ${themeName}`);
+            assert.ok(narrow.dock && Math.abs(narrow.dock.w - 200) < 1, `窄视口 760 ${themeName}: doc-tree 左栏应被 clamp 到 min 200px，实际 ${narrow.dock && narrow.dock.w}`);
+            assertTreeTypography(narrow, `窄视口 200 ${themeName}`);
 
-            // 折叠 rail（52px 图标条）：文档树与计数/徽标隐藏，rail 入口完整不溢出
+            // 折叠 rail（44px 图标条，12.39 新布局）：文档树与计数/徽标隐藏，rail 入口完整不溢出
+            await page.setViewportSize({width: 1440, height: 900});
             await page.setContent(desktopDockFixture(css, {containerWidth: 1440, collapsed: true, themeClass}), {waitUntil: "load"});
             await page.waitForTimeout(120);
             const collapsed = await page.evaluate(measureTree);

@@ -164,7 +164,7 @@ auditWriteEntryGuards(indexSource);
 
 const uiEntryCatchSites = [
     {site: "openSetting", pattern: /openSetting\(initialPanel\?: string[\s\S]*?\{\s*(if \(typeof this\.ensureTier2Loaded === "function"\) \{\s*)?void this\.ensureTier2Loaded\(\)\.catch\(/},
-    {site: "showSwitcher", pattern: /(?:private|public) showSwitcher\(focusSearch = false[\s\S]*?\{\s*(if \(typeof this\.ensureTier2Loaded === "function"\) \{\s*)?void this\.ensureTier2Loaded\(\)\.catch\(/},
+    {site: "showSwitcher", pattern: /(?:private|public) showSwitcher\(focusSearch = true[\s\S]*?\{\s*(if \(typeof this\.ensureTier2Loaded === "function"\) \{\s*)?void this\.ensureTier2Loaded\(\)\.catch\(/},
     {site: "openMainView", pattern: /public openMainView\(\): void \{\s*(if \(typeof this\.ensureTier2Loaded === "function"\) \{\s*)?void this\.ensureTier2Loaded\(\)\.catch\(/},
     {site: "openPlatformSurface", pattern: /public openPlatformSurface\(surface: PlatformSurface[\s\S]*?void this\.ensureTier2Loaded\(\)\.catch\(/},
     {site: "openSnippetStudio", pattern: /(?:private|public) openSnippetStudio\(returnTo: PlatformSurface[\s\S]*?\{\s*if \(this\.isMobile\) return;\s*(if \(typeof this\.ensureTier2Loaded === "function"\) \{\s*)?void this\.ensureTier2Loaded\(\)\.catch\(/},

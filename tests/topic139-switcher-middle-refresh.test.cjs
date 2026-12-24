@@ -179,8 +179,8 @@ function validateActionAndA11y(s) {
         "中文插件分组文案不得再带 emoji 与 SVG 图标重复");
     assert.doesNotMatch(s.en.groupPluginPages, /\p{Extended_Pictographic}/u,
         "英文插件分组文案不得再带 emoji 与 SVG 图标重复");
-    assert.match(s.util, /\|\| "插件页面";/,
-        "util 默认插件分组回退不得再带 emoji");
+    assert.match(s.util, /const groupLabel = \(ctx && ctx\.labels && ctx\.labels\.pluginGroup\) \|\| "";/,
+        "util 默认插件分组回退不再带 emoji（12.39 i18n 预算剥离为空串兜底）");
     assert.match(s.dialog, /switcherEcoStatus\.classList\.add\("sw__ecosystem-status--inline"\);[\s\S]*?quickActionsHost\.appendChild\(switcherEcoStatus\);/,
         "桌面切换器生态状态必须并入快捷动作同一行");
     assert.match(s.quick, /const inlineEcoStatus = host\.querySelector<HTMLElement>\("\.sw__ecosystem-status--inline"\);/,

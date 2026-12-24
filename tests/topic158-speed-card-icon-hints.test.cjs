@@ -48,7 +48,7 @@ function checkHintContracts(src, zhDict, enDict) {
         ["复制块超链接 copyBtn", [
             /const copyBtn = document\.createElement\("button"\);/,
             /copyBtn\.className = "sw__copy-btn";/,
-            /const copyLabel = this\.i18n\.actionPaletteCopyBlockLink \|\| "复制块超链接";/,
+            /const copyLabel = this\.i18n\.actionPaletteCopyBlockLink \|\| "";/,
             /copyBtn\.setAttribute\("aria-label", copyLabel\);/,
             /copyBtn\.title = copyLabel \+ " \(Alt\+C\)";/,
         ]],

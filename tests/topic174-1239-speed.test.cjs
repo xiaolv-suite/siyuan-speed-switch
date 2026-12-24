@@ -222,7 +222,7 @@ test("SS-UX-06: 呼出默认聚焦搜索框 + 读屏首卡播报区", () => {
 
 test("切换器专项：switcherLayout 归一化/clamp、默认比例与中栏保底折右轨", () => {
     const withSiyuan = withSiyuanStub;
-    const layout = withSiyuan(() => require(path.join(ROOT, "src/switcher-layout.ts")));
+    const layout = withSiyuan(() => require(path.join(ROOT, "src/settings-model.js")));
     assert.deepEqual(layout.defaultSwitcherLayoutWidths(1440), {leftWidth: 245, previewWidth: 403});
     assert.deepEqual(layout.defaultSwitcherLayoutWidths(1280), {leftWidth: 218, previewWidth: 358});
     assert.deepEqual(layout.defaultSwitcherLayoutWidths(1920), {leftWidth: 300, previewWidth: 460});
@@ -246,7 +246,7 @@ test("切换器专项：分隔条 DOM/ARIA、拖拽键盘/双击复位/设置持
     const surface = readSrc("src/surfaces/switcher/switcher-surface.ts");
     assert.match(surface, /class="sw__splitter sw__splitter--left" role="separator" aria-orientation="vertical"/);
     assert.match(surface, /data-sw-splitter="left"/);
-    const controller = readSrc("src/runtime/switcher-layout-controller.ts");
+    const controller = readSrc("src/runtime/switcher-dialog.ts");
     for (const pattern of [
         /setPointerCapture/,
         /aria-valuemin/,
@@ -318,7 +318,7 @@ test("切换器专项：mountSwitcherLayout 真实拖拽 rAF 钳制、键盘、�
 
     try {
         const {mountSwitcherLayout, disposeSwitcherLayout} = withSiyuanStub(() =>
-            require(path.join(ROOT, "src/runtime/switcher-layout-controller.ts"))
+            require(path.join(ROOT, "src/runtime/switcher-dialog.ts"))
         );
         const state = {switcherLayout: {leftWidth: 0, previewWidth: 0}};
         const host = {

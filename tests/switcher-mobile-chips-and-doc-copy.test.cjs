@@ -40,9 +40,9 @@ test("T-7360: 移动端切换器声明 .sw__mode-chips-bar 与 .sw__search-clear
 
 test("T-7360: setupSearchModeChips 动态联动搜索框专属 Placeholder", () => {
     assert.match(indexTs, /searchInput\.placeholder = activeMode\.placeholder;/);
-    assert.match(indexTs, /placeholder: "@ " \+ \(this\.i18n\.searchModeHeading \|\| "大纲"\)/);
-    assert.match(indexTs, /placeholder: "\^ " \+ \(this\.i18n\.searchModeBlock \|\| "正文"\)/);
-    assert.match(indexTs, /placeholder: "# " \+ \(this\.i18n\.searchModeTag \|\| "标签"\)/);
+    assert.match(indexTs, /placeholder: "@ " \+ \(this\.i18n\.searchModeHeading \|\| ""\)/);
+    assert.match(indexTs, /placeholder: "\^ " \+ \(this\.i18n\.searchModeBlock \|\| ""\)/);
+    assert.match(indexTs, /placeholder: "# " \+ \(this\.i18n\.searchModeTag \|\| ""\)/);
 });
 
 test("T-7360: 文档搜索结果项挂载 Alt+C 快捷键与复制 siyuan://blocks/ 逻辑", () => {

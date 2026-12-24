@@ -80,11 +80,11 @@ test("topic#150 SS-02：清单范围内硬编码中文文案已改为 i18n 键�
 
     const searchHost = read("src/runtime/doc-search-host.ts");
     assert.ok(!searchHost.includes('commonHeading.textContent = `小驴常用 · '), "doc-search-host.ts 仍硬编码分组标题");
-    assert.ok(searchHost.includes("this.i18n.commonCommandGroupName || \"小驴常用\""));
+    assert.ok(searchHost.includes("this.i18n.commonCommandGroupName || \"\""));
 
     const treeHost = read("src/runtime/doc-tree-host.ts");
     assert.ok(!treeHost.includes('badge.textContent = "速览"'), "doc-tree-host.ts 仍硬编码速览徽标");
-    assert.ok(treeHost.includes("host.i18n?.docTreePreviewing || \"速览\""));
+    assert.ok(treeHost.includes("host.i18n?.docTreePreviewing || \"\""));
 
     const lifecycle = read("src/runtime/lifecycle-commands.ts");
     assert.ok(!lifecycle.includes('showMessage("外部命令桥设置保存失败 / Save failed"'), "lifecycle-commands.ts 仍硬编码保存失败提示");

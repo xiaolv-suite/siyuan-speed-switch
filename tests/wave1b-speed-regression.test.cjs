@@ -248,12 +248,12 @@ test("Wave1B-Speed-4: doc#59 去双弹 + createScopedShowMessage('小驴雷切')
     assert.match(runtimeNoticeSrc, /createScopedShowMessage\("小驴雷切"\)/);
 
     // 2. doc-search-ui 保留 lvNotify.inline 并消除紧随的 showMessage 双弹
-    assert.match(docSearchSrc, /lvNotify\.inline\(targetEl,\s*this\.i18n\.snippetCopied \|\| "已复制到剪贴板"\);\s*\}\)\.catch/);
+    assert.match(docSearchSrc, /lvNotify\.inline\(targetEl,\s*this\.i18n\.snippetCopied \|\| ""\);\s*\}\)\.catch/);
 
     // 3. palette-host 3 处未安装降级走静默剪贴板/静默 TaskHorizon，仅外层弹单条胶囊
-    assert.match(paletteHostSrc, /copyToClipboardWithNotice\(template,\s*\(this\.i18n && this\.i18n\.paletteContactsMissingTemplate\) \|\| "未安装小驴人脉插件，已复制交往记录模板到剪贴板"\)/);
+    assert.match(paletteHostSrc, /copyToClipboardWithNotice\(template,\s*\(this\.i18n && this\.i18n\.paletteContactsMissingTemplate\) \|\| ""\)/);
     assert.match(paletteHostSrc, /this\.executeTaskHorizonTodayQuiet\(destroySwitcher\)/);
-    assert.match(paletteHostSrc, /copyToClipboardWithNotice\(template,\s*\(this\.i18n && this\.i18n\.paletteExamMissingTemplate\) \|\| "未安装小驴考试插件，已复制错题复盘卡模板到剪贴板"\)/);
+    assert.match(paletteHostSrc, /copyToClipboardWithNotice\(template,\s*\(this\.i18n && this\.i18n\.paletteExamMissingTemplate\) \|\| ""\)/);
 
     // 4. mobileOpenDoc 不再在 retryOk 内重复触发 onFailure showMessage
     assert.equal(mobileHostSrc.includes("onFailure: () => showMessage(this.i18n.openDocFailed)"), false);

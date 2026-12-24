@@ -91,7 +91,7 @@ import {createDocumentSet, upsertDocumentSet, removeDocumentSet, rollbackDocumen
 import {mountQuickActionPicker} from "./quick-actions-ui";
 import {appendQuickAction, resolveQuickActionPickerLabels, sanitizeQuickActions} from "./quick-actions";
 import {createDefaultFloatingBallConfig, normalizeFloatingBallConfig, selectFloatingBallFirstLayer, applyFloatingBallPreset, saveFloatingBallPreset, removeFloatingBallPreset, FLOATING_BALL_UI_SURFACES, FLOATING_BALL_ACTION_LIMIT, FLOATING_BALL_FIRST_LAYER_LIMIT, FLOATING_BALL_DIGIT_SLOT_COUNT} from "./floating-ball-model";
-import {normalizeSwitcherLayout, resolveSwitcherLayoutWidths} from "./switcher-layout";
+import {normalizeSwitcherLayout, resolveSwitcherLayoutWidths} from "./settings-model";
 import {selectFloatingBallMoreActions} from "./floating-ball-panel";
 import {FLOATING_BALL_SETTINGS_MAX_BYTES, buildFloatingBallSettingsRows, updateFloatingBallAction, moveFloatingBallAction, removeFloatingBallAction, restoreFloatingBallDefaults, cleanOrphanThirdPartyActionsFromState, serializeFloatingBallSettings, importFloatingBallSettings, checkFloatingBallSettingsBudget} from "./floating-ball-settings-model";
 import type {PanelSizeMode, HomeSizeMode, StudioSizeMode} from "./constants";

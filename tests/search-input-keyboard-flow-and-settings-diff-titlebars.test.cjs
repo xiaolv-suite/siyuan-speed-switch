@@ -35,12 +35,12 @@ test("T-7377: openDocumentSetDiffDialog 装配 mountPlatformDialogTitleWrap 品�
 test("T-7377: openConfigPackDiffDialog 装配 mountPlatformDialogTitleWrap 品牌标题栏", () => {
     assert.match(
         settingsSectionsTs,
-        /mountPlatformDialogTitleWrap\(dialog\.element,\s*this\.i18n\.configPackDiffTitle \|\| "配置差异",\s*"",\s*"iconSettings"\);/s,
+        /mountPlatformDialogTitleWrap\(dialog\.element,\s*this\.i18n\.configPackDiffTitle \|\| "",\s*"",\s*"iconSettings"\);/s,
         "settings-sections.ts 配置包差异大窗必须装配统一品牌标题栏",
     );
     assert.match(
         settingsSectionsJs,
-        /mountPlatformDialogTitleWrap\)\(dialog\.element,\s*this\.i18n\.configPackDiffTitle \|\| "配置差异",\s*"",\s*"iconSettings"\);/s,
+        /mountPlatformDialogTitleWrap\)\(dialog\.element,\s*this\.i18n\.configPackDiffTitle \|\| "",\s*"",\s*"iconSettings"\);/s,
         "settings-sections.js 配置包差异大窗必须同步装配统一品牌标题栏",
     );
 });
