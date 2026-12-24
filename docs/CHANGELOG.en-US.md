@@ -14,6 +14,7 @@
 - **Narrow settings & tab breakpoint (P1)**: journal select and range row use `min-width:0; width:100%` and wrap; `settings-host` and CSS share the 640px horizontal breakpoint; horizontal 9-tab row gets 14px edge fade masks.
 - **Splitter keyboard reset (P1)**: Enter/Space/0 reset to default (keeping ←/→, Shift, Home/End); `aria-valuetext` distinguishes default/custom with new zh/en i18n keys.
 - **Checks**: `tsc --noEmit`, `pnpm test`, `pnpm build`, `check:bundle`, `check:i18n`, `readiness:snapshot`, `release:check`, contract tests and full test results per release record.
+- **Release receipt**: v2026.12.40 was published via tag CI GitHub Release (release id 496088514, published 2026-12-24T12:30:53Z); Linux CI `package.zip` 1273937 B / SHA-256 `bd3431d770b3765b31ea512f4dd02d31107c5edd84baafe721b4de6d7724fbce` (local Windows build SHA `be1666e8632f11e3db56c717c730b3a66e20d233782fe44ed0d03e3ce399793d` differs); Release assets include `package.zip` and `package.zip.sha256` (bare-hex 65 B / asset digest `62001d58c54d948b7830ae5e2b12db7c6c05f95eae7f51fa70b5b67f2e5c8e46`).
 - **Docs & version**: `src/constants.ts`, contract tests and readiness metadata sync to 2026.12.40; the README shows only the latest v2026.12.40 directly with v2026.12.39 in the single history collapsible; budget JSON unchanged.
 
 ### v2026.12.39 (2026-12-24)

@@ -13,6 +13,7 @@
 - **窄屏设置与标签断点（P1）**：日记本 select 与范围行在窄屏 `min-width:0; width:100%` 并允许换行；`settings-host` 与 CSS 统一 640px 横排断点；横排 9 tab 增加左右 14px mask 渐隐。
 - **分隔条键盘复位（P1）**：切换器分隔条 Enter/Space/0 复位默认（保留 ←/→、Shift、Home/End），`aria-valuetext` 区分默认/自定义，新增中英 i18n 键。
 - **验证**：`tsc --noEmit`、`pnpm test`、`pnpm build`、`check:bundle`、`check:i18n`、`readiness:snapshot`、`release:check`、契约测试与全量测试结果见发版记录。
+- **发布回执**：v2026.12.40 已由 tag CI 发布 GitHub Release（release id 496088514，published 2026-12-24T12:30:53Z）；Linux CI 构建 `package.zip` 1273937 B / SHA-256 `bd3431d770b3765b31ea512f4dd02d31107c5edd84baafe721b4de6d7724fbce`（本地 Windows 构建 SHA `be1666e8632f11e3db56c717c730b3a66e20d233782fe44ed0d03e3ce399793d` 不同）；Release 资产含 `package.zip`、`package.zip.sha256`（bare-hex 65 B / asset digest `62001d58c54d948b7830ae5e2b12db7c6c05f95eae7f51fa70b5b67f2e5c8e46`）。
 - **文档与版本**：`src/constants.ts`、契约测试与 readiness 元数据同步 2026.12.40；README 仅最新 v2026.12.40 直显、v2026.12.39 移入唯一历史折叠区，中英对齐；预算 JSON 未改。
 
 ### v2026.12.39（2026-12-24）
