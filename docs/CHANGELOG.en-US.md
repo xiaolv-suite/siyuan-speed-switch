@@ -14,6 +14,7 @@
 - **Confirm & undo semantics**: English copy for core confirm dialogs is completed with clear cancel-key semantics; batch-closing tabs now asks for confirmation and offers whole-batch undo with the receipt matching the real state.
 - **Focus & first-card announcement**: opening the switcher or platform entries now focuses the search box by default and provides a screen-reader live region announcing the first card.
 - **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:i18n`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+- **Release receipt**: v2026.12.39 was published via tag CI GitHub Release (release id 495854940, published 2026-12-24T08:55:36Z); Linux CI `package.zip` 1273095 B / SHA-256 `c74b0bf34da673799e42e4b70a80cb76937aaf53d1e72f07ac38687b8f033ddf` (local Windows build SHA `aa8bc5a0fccbb4fb9fd36d05384a781a592f1119b3823c7b6da06624ba501298` differs); Release assets include `package.zip` and `package.zip.sha256`.
 - **Docs & version**: `src/constants.ts`, contract tests and readiness metadata sync to 2026.12.39; the README shows only the latest v2026.12.39 directly with v2026.12.38 in the single history collapsible; budget JSON unchanged.
 
 ### v2026.12.38 (2026-12-24)

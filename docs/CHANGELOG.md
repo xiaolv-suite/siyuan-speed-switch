@@ -13,6 +13,7 @@
 - **确认与撤销语义**：英文核心确认框 / 对话框文案补齐 i18n，取消键语义清晰；批量关闭页签前确认并支持整批撤销（回执与实际一致）。
 - **呼出聚焦与首卡播报**：呼出切换器 / 平台入口默认聚焦搜索框，并为读屏提供首卡播报 live region。
 - **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`check:i18n`、`readiness:snapshot`、`release:check`、全量 `pnpm test` 与契约测试结果见发版记录。
+- **发布回执**：v2026.12.39 已由 tag CI 发布 GitHub Release（release id 495854940，published 2026-12-24T08:55:36Z）；Linux CI 构建 `package.zip` 1273095 B / SHA-256 `c74b0bf34da673799e42e4b70a80cb76937aaf53d1e72f07ac38687b8f033ddf`（本地 Windows 构建 SHA `aa8bc5a0fccbb4fb9fd36d05384a781a592f1119b3823c7b6da06624ba501298` 不同）；Release 资产含 `package.zip`、`package.zip.sha256`。
 - **文档与版本**：`src/constants.ts`、契约测试与 readiness 元数据同步 2026.12.39；README 仅最新 v2026.12.39 直显、v2026.12.38 移入唯一历史折叠区，中英对齐；预算 JSON 未改。
 
 ### v2026.12.38（2026-12-24）
