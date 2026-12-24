@@ -12,6 +12,7 @@
 - **统一搜索键盘契约（SS-UX-02）**：Esc 直接关闭最顶层；清词仅由显式 × 按钮或 `Ctrl/Cmd+U` 触发；无匹配 Enter 与动作画板无匹配 Enter 保持 no-op 不吞词；Tab 不关闭画板；无结果空态始终提供显式清空关键词与在思源搜索中查看全部按钮。
 - **README 默认热键校正（SS-UX-04）**：中英文 README 默认切换器热键更正为 `Alt/Option + Shift + R`，注明旧 `S` 归还常用，并补防漂移回归；`src/constants.ts`、ROADMAP 与 readiness 版本元数据同步 2026.12.38；预算 JSON 未改。
 - **验证**：`tsc --noEmit`、`webpack --mode production`、`check:bundle`、`check:i18n`、`readiness:snapshot`、`release:check`、全量 `pnpm test` 与契约测试结果见发版记录。
+- **发布回执**：v2026.12.38 已由 tag CI 发布 GitHub Release（release id 495474541，published 2026-12-24T01:28:34Z）；Linux CI 构建 `package.zip` 1270991 B / SHA-256 `b7e794d2814dc1ecf7066d43ec0813a04003ad923d86b6fa3620b524a24fad16`（本地 Windows 构建 SHA `e45efd0a2375356a7767b28e69955fbf225a5e9b42be4795e825badcba6123cb` 不同）；Release 资产含 `package.zip`、`package.zip.sha256`。
 - 不改思源原文 Markdown 与既有英文键语义。
 
 ### v2026.12.37（2026-12-23）

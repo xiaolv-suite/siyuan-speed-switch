@@ -13,6 +13,7 @@
 - **Unified search keyboard contract (SS-UX-02)**: Esc closes the topmost overlay/palette directly; clearing the query is triggered only by the explicit × button or `Ctrl/Cmd+U`; Enter on no-match and in the action palette stays a no-op without swallowing the keyword; Tab never closes the palette; no-result empty states always offer explicit Clear query and View all in SiYuan search buttons.
 - **README hotkey correction (SS-UX-04)**: both READMEs now state `Alt/Option + Shift + R` as the default switcher shortcut, note the old `S` returned to Lv Common, and add drift regression tests; `src/constants.ts`, ROADMAP and readiness version metadata sync to 2026.12.38; budget JSON unchanged.
 - **Checks**: `tsc --noEmit`, `webpack --mode production`, `check:bundle`, `check:i18n`, `readiness:snapshot`, `release:check`, full `pnpm test` and contract tests per release record.
+- **Release receipt**: v2026.12.38 was published via tag CI GitHub Release (release id 495474541, published 2026-12-24T01:28:34Z); Linux CI `package.zip` 1270991 B / SHA-256 `b7e794d2814dc1ecf7066d43ec0813a04003ad923d86b6fa3620b524a24fad16` (local Windows build SHA `e45efd0a2375356a7767b28e69955fbf225a5e9b42be4795e825badcba6123cb` differs); Release assets include `package.zip` and `package.zip.sha256`.
 - User Markdown and existing English key semantics unchanged.
 
 ### v2026.12.37 (2026-12-23)
