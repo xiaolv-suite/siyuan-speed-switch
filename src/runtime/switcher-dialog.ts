@@ -880,7 +880,11 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
         root.classList.toggle("sw--layout-rail", fit.previewRail);
         return fit;
     };
-    const updateAria = (side: SplitterSide, width: number) => {
+    const isDefaultWidth = (side: SplitterSide, prefs = currentPrefs()) => {
+        const raw = side === "left" ? prefs?.leftWidth : prefs?.previewWidth;
+        return !raw || raw <= 0;
+    };
+    const updateAria = (side: SplitterSide, width: number, prefs = currentPrefs()) => {
         const el = side === "left" ? leftSplitter : previewSplitter;
         if (!el) return;
         const min = side === "left" ? limits.leftMin : limits.previewMin;
@@ -888,7 +892,10 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
         el.setAttribute("aria-valuemin", String(min));
         el.setAttribute("aria-valuemax", String(max));
         el.setAttribute("aria-valuenow", String(width));
-        el.setAttribute("aria-valuetext", `${width}px`);
+        const isDefault = isDefaultWidth(side, prefs);
+        const defaultLabel = (host.i18n && host.i18n.switcherWidthDefault) || "Default";
+        const customLabel = (host.i18n && host.i18n.switcherWidthCustom) || "Custom";
+        el.setAttribute("aria-valuetext", `${width}px (${isDefault ? defaultLabel : customLabel})`);
     };
     const showBadge = (x: number, y: number, width: number) => {
         if (!badge) {
@@ -912,7 +919,7 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
             [side === "left" ? "leftWidth" : "previewWidth"]: width > 0 ? clampSide(side, width) : 0,
         });
         const fit = setVars(next);
-        updateAria(side, side === "left" ? fit.leftWidth : fit.previewWidth);
+        updateAria(side, side === "left" ? fit.leftWidth : fit.previewWidth, next);
         host.updateSettings?.({switcherLayout: next});
     };
     const applyLive = (side: SplitterSide, width: number) => {
@@ -922,7 +929,7 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
             [side === "left" ? "leftWidth" : "previewWidth"]: clamped,
         });
         const fit = setVars(prefs);
-        updateAria(side, side === "left" ? fit.leftWidth : fit.previewWidth);
+        updateAria(side, side === "left" ? fit.leftWidth : fit.previewWidth, prefs);
         return { width: clamped, fit };
     };
 
@@ -969,6 +976,12 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
             persist(side, raw);
         };
         const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Enter" || event.key === " " || event.key === "Spacebar" || event.key === "0") {
+                event.preventDefault();
+                event.stopPropagation();
+                persist(side, 0);
+                return;
+            }
             const step = event.shiftKey ? 48 : 16;
             const fit = setVars();
             const current = side === "left" ? fit.leftWidth : fit.previewWidth;
@@ -1030,9 +1043,10 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
         }
         previewSplitter.classList.toggle("fn__none", root.classList.contains("sw--layout-rail"));
         if (previewSplitter.parentElement !== box) box.appendChild(previewSplitter);
-        const fit = fitSwitcherLayoutWidths(currentPrefs(), getViewportWidth());
+        const rawPrefs = currentPrefs();
+        const fit = fitSwitcherLayoutWidths(rawPrefs, getViewportWidth());
         previewSplitter.classList.toggle("fn__none", fit.previewRail || box.classList.contains("sw--preview-collapsed"));
-        updateAria("preview", fit.previewWidth);
+        updateAria("preview", fit.previewWidth, rawPrefs);
     };
 
     const schedulePreviewSync = () => {
@@ -1050,8 +1064,9 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
         if (resizeTimer !== null) window.clearTimeout(resizeTimer);
         resizeTimer = window.setTimeout(() => {
             resizeTimer = null;
-            const fit = setVars();
-            if (leftSplitter) updateAria("left", fit.leftWidth);
+            const rawPrefs = currentPrefs();
+            const fit = setVars(rawPrefs);
+            if (leftSplitter) updateAria("left", fit.leftWidth, rawPrefs);
             ensurePreviewSplitter();
         }, 60);
     };
@@ -1061,8 +1076,9 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
         observer.observe(scroll, {childList: true, subtree: true});
     }
     window.addEventListener("resize", onResize);
-    const initial = setVars();
-    if (leftSplitter) updateAria("left", initial.leftWidth);
+    const initialPrefs = currentPrefs();
+    const initial = setVars(initialPrefs);
+    if (leftSplitter) updateAria("left", initial.leftWidth, initialPrefs);
     ensurePreviewSplitter();
     schedulePreviewSync();
 

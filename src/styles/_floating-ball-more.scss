@@ -67,11 +67,12 @@
         touch-action: manipulation;
         transition: background-color $sw-dur-fast $sw-ease, color $sw-dur-fast $sw-ease, border-color $sw-dur-fast $sw-ease;
 
-        @media (max-width: 640px) {
-            min-height: 38px;
-            line-height: 36px;
+        @media (max-width: 640px), (pointer: coarse) {
+            min-height: 44px;
+            line-height: 42px;
             padding: 0 14px;
             font-size: 13px;
+            touch-action: manipulation;
         }
 
         &.is-active {
@@ -105,6 +106,13 @@
 
         &:hover {
             background: var(--sw-color-hover, var(--sw-color-surface-muted));
+        }
+
+        @media (max-width: 640px), (pointer: coarse) {
+            flex-basis: 44px;
+            min-width: 44px;
+            min-height: 44px;
+            touch-action: manipulation;
         }
     }
 

@@ -212,6 +212,8 @@
   "switcherLayoutResetTip": "Restore left pane to 17% (200–300px) and preview to 28% (300–460px) defaults",
   "switcherResizeTree": "Resize document tree",
   "switcherResizePreview": "Resize preview pane",
+  "switcherWidthDefault": "Default",
+  "switcherWidthCustom": "Custom",
   "panelSizePreview": "Preview panel",
   "panelSizePreviewTip": "Open this panel to check the current size; closing returns to settings",
   "secMobile": "Mobile",

@@ -763,11 +763,11 @@ export class SettingsHostRuntime {
         tabs.setAttribute("role", "tablist");
         tabs.setAttribute("aria-label", this.i18n.settings);
         const horizontalTabs = typeof window === "object" && typeof window.matchMedia === "function"
-            && window.matchMedia("(max-width: 680px)").matches;
+            && window.matchMedia("(max-width: 640px)").matches;
         tabs.setAttribute("aria-orientation", horizontalTabs ? "horizontal" : "vertical");
         const updateTabsOrientation = () => {
             const isHorizontal = typeof window === "object" && typeof window.matchMedia === "function"
-                && window.matchMedia("(max-width: 680px)").matches;
+                && window.matchMedia("(max-width: 640px)").matches;
             tabs.setAttribute("aria-orientation", isHorizontal ? "horizontal" : "vertical");
         };
         const onSettingsResize = () => updateTabsOrientation();

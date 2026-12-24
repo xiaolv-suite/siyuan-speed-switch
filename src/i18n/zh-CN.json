@@ -212,6 +212,8 @@
   "switcherLayoutResetTip": "左栏回到 17%（200–300px）默认，速览回到 28%（300–460px）默认",
   "switcherResizeTree": "调整文档树宽度",
   "switcherResizePreview": "调整文档速览宽度",
+  "switcherWidthDefault": "默认",
+  "switcherWidthCustom": "自定义",
   "panelSizePreview": "预览面板",
   "panelSizePreviewTip": "打开该面板查看当前尺寸效果，关闭后回到设置",
   "secMobile": "手机端",

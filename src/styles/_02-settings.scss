@@ -763,6 +763,8 @@
             scrollbar-width: thin;
             -webkit-overflow-scrolling: touch;
             scroll-snap-type: x proximity;
+            -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
         }
 
         .sw-settings__tab {
@@ -1841,6 +1843,42 @@
         border-bottom: 1px solid var(--sw-color-line);
         overflow-x: auto;
         overflow-y: hidden;
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+    }
+
+    .sw-settings .sw-settings__search-input {
+        height: 44px;
+        padding: 0 44px 0 var(--sw-space-lg, 12px);
+        font-size: 16px;
+    }
+
+    .sw-settings .sw-settings__search-clear {
+        top: 8px;
+        right: 14px;
+        width: 44px;
+        height: 44px;
+        touch-action: manipulation;
+    }
+
+    .sw-settings .sw-settings__search-chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: var(--sw-space-md, 8px) var(--sw-space-lg, 12px);
+        font-size: 13px;
+        touch-action: manipulation;
+    }
+
+    .sw-settings .sw-settings__journal-sel {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .sw-settings .sw-settings__range-number {
+        min-width: 0;
+        width: 100%;
+        flex-wrap: wrap;
     }
 
     .sw-settings .b3-dialog__header {

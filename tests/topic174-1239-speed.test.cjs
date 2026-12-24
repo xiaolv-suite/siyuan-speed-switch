@@ -322,7 +322,7 @@ test("切换器专项：mountSwitcherLayout 真实拖拽 rAF 钳制、键盘、�
         );
         const state = {switcherLayout: {leftWidth: 0, previewWidth: 0}};
         const host = {
-            i18n: {switcherResizeTree: "Resize tree", switcherResizePreview: "Resize preview"},
+            i18n: {switcherResizeTree: "Resize tree", switcherResizePreview: "Resize preview", switcherWidthDefault: "默认", switcherWidthCustom: "自定义"},
             getSettings: () => state,
             updateSettings: (patch) => { Object.assign(state, patch); },
         };
@@ -336,7 +336,7 @@ test("切换器专项：mountSwitcherLayout 真实拖拽 rAF 钳制、键盘、�
         assert.equal(root.style.getPropertyValue("--sw-left-width"), "245px");
         assert.equal(root.style.getPropertyValue("--sw-preview-width"), "403px");
         assert.equal(left.getAttribute("aria-valuenow"), "245");
-        assert.equal(left.getAttribute("aria-valuetext"), "245px");
+        assert.equal(left.getAttribute("aria-valuetext"), "245px (默认)");
         assert.ok(dom.window.document.querySelector(".sw__splitter--preview"), "应自动挂载预览分隔条");
 
         // 2) 拖拽（rAF 合批 + 越界钳制 360）
@@ -347,6 +347,7 @@ test("切换器专项：mountSwitcherLayout 真实拖拽 rAF 钳制、键盘、�
         assert.equal(dom.window.document.querySelector(".sw__layout-badge").textContent, "360px");
         left.dispatchEvent(new dom.window.MouseEvent("pointerup", {button: 0, clientX: 500, clientY: 200, bubbles: true, cancelable: true}));
         assert.equal(state.switcherLayout.leftWidth, 360);
+        assert.equal(left.getAttribute("aria-valuetext"), "360px (自定义)");
 
         // 3) 键盘 ←/→ ±16、Shift ±48、Home/End
         left.dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "ArrowLeft", bubbles: true, cancelable: true}));
@@ -358,10 +359,23 @@ test("切换器专项：mountSwitcherLayout 真实拖拽 rAF 钳制、键盘、�
         left.dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "End", bubbles: true, cancelable: true}));
         assert.equal(state.switcherLayout.leftWidth, 360);
 
-        // 4) 双击复位（0 -> 默认比例 245）
+        // 4) 键盘 Enter / Space / 0 复位默认，aria-valuetext 区分默认/自定义；双击同样复位
+        assert.equal(left.getAttribute("aria-valuetext"), "360px (自定义)");
+        left.dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "Enter", bubbles: true, cancelable: true}));
+        assert.equal(state.switcherLayout.leftWidth, 0);
+        assert.equal(left.getAttribute("aria-valuetext"), "245px (默认)");
+        left.dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "ArrowRight", bubbles: true, cancelable: true}));
+        assert.equal(state.switcherLayout.leftWidth, 261);
+        left.dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: " ", bubbles: true, cancelable: true}));
+        assert.equal(state.switcherLayout.leftWidth, 0);
+        left.dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "ArrowRight", bubbles: true, cancelable: true}));
+        assert.equal(state.switcherLayout.leftWidth, 261);
+        left.dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "0", bubbles: true, cancelable: true}));
+        assert.equal(state.switcherLayout.leftWidth, 0);
         left.dispatchEvent(new dom.window.MouseEvent("dblclick", {bubbles: true, cancelable: true}));
         assert.equal(state.switcherLayout.leftWidth, 0);
         assert.equal(root.style.getPropertyValue("--sw-left-width"), "245px");
+        assert.equal(left.getAttribute("aria-valuetext"), "245px (默认)");
 
         // 5) 清理：不残留预览分隔条、badge 与 CSS 变量
         disposeSwitcherLayout(element);
