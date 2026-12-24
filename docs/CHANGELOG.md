@@ -12,6 +12,7 @@
 - **失败提示与重试（P2 复核修）**：加载失败时 `openSetting` 通过 `showMessage(this.i18n.settingsChunkLoadFailed, 5000, "error")` 给出用户可见错误提示，下次点击设置即可重试；新增中英 `settingsChunkLoadFailed` 词条。
 - **测试补齐**：新增 `tests/settings-sections-chunk-retry.test.cjs` 覆盖真实 `SettingsHostRuntime.openSetting` 失败提示、失败后重试成功、并发单飞、缓存复用与不再重复报错；受控归档白名单/资源基线条目同步新增分包（`settings-sections.js` 22,882 压缩字节，25 条目），readiness 本地快照同步。
 - **验证与文档**：`src/constants.ts`、契约测试与 readiness 元数据同步 2026.12.41；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n` 通过；README 仅最新 v2026.12.41 直显、v2026.12.40 移入唯一历史折叠区，中英对齐；预算 JSON 未改。
+- **发布回执**：v2026.12.41 已由 tag CI 发布 GitHub Release（release id 496461539，published 2026-12-24T18:14:19Z）；Linux CI 构建 `package.zip` 1275229 B / SHA-256 `c247c23a5bc278aa263a5b581197f5cdc46ac865f9d17d8d58e9872e5c07f3c6`（本地 Windows 构建 SHA `ac7af52d81a42847110754b0e7902340bf02213dfe1e50c0279a2f342b9c2ddb` 不同）；Release 资产含 `package.zip`、`package.zip.sha256`（bare-hex 65 B / asset digest `8b0df80411a542e1e1f86e808ebd84a99aa1d18bb92c51120aa0949846beada5`）。
 
 ### v2026.12.40（2026-12-24）
 

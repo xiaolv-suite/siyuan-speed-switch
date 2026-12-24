@@ -33,6 +33,7 @@
 - **失败提示与重试（P2 复核修）**：加载失败时 `openSetting` 通过 `showMessage(this.i18n.settingsChunkLoadFailed, 5000, "error")` 给出可见错误提示，下次点击设置即可重试；新增中英 `settingsChunkLoadFailed` 词条。
 - **测试与归档契约**：新增 `tests/settings-sections-chunk-retry.test.cjs`（真实 SettingsHostRuntime 失败提示/重试成功/并发单飞/缓存复用/不重复报错）；受控归档白名单/资源基线同步新分包（25 条目、22,882 压缩字节），readiness 本地快照刷新。
 - **文档与验证**：`src/constants.ts`、契约测试与 readiness 元数据同步 2026.12.41；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n` 通过；README 仅最新版本直显、旧版摘要并入唯一历史折叠区；预算 JSON 未改。
+- **发布回执**：v2026.12.41 已发布 GitHub Release（release id 496461539，published 2026-12-24T18:14:19Z，tag CI Linux 实测 `package.zip` 1275229 B / SHA-256 `c247c23a5bc278aa263a5b581197f5cdc46ac865f9d17d8d58e9872e5c07f3c6`；本地 Windows 快照 1275229 B / `ac7af52d…` 散列不同，以 Release 为准）。
 
 <details>
 <summary>展开查看历史版本更新摘要 · 📜 历史版本更新日志摘要（点击展开 / 收起）</summary>

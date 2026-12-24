@@ -29,6 +29,7 @@
 - **Failure notice & retry (review P2)**: on load failure `openSetting` calls `showMessage(this.i18n.settingsChunkLoadFailed, 5000, "error")` instead of failing silently, and clicking settings again retries; adds zh/en `settingsChunkLoadFailed` keys.
 - **Tests & archive contract**: new `tests/settings-sections-chunk-retry.test.cjs` (real SettingsHostRuntime failure notice, retry success, concurrent single-flight, cache reuse, no repeated notice); archive allowlists/resource baseline add the new chunk (25 entries, 22,882 compressed bytes); readiness local snapshot refreshed.
 - **Docs & verification**: `src/constants.ts`, contract tests and readiness metadata sync to 2026.12.41; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; the README shows only the latest release directly and folds older summaries into the single history collapsible; budget JSON unchanged.
+- **Release receipt**: v2026.12.41 published as GitHub Release (release id 496461539, published 2026-12-24T18:14:19Z; tag CI Linux `package.zip` 1275229 B / SHA-256 `c247c23a5bc278aa263a5b581197f5cdc46ac865f9d17d8d58e9872e5c07f3c6`; local Windows snapshot 1275229 B / `ac7af52d…` different digest; Release artifact is authoritative).
 
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
