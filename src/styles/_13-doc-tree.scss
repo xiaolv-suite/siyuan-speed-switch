@@ -1363,8 +1363,10 @@
 }
 
 .sw__layout-badge {
+    /* Q-01：浮在切换器模态 1300 之上、确认框 1350 之下，不得越级压住确认层 */
+    --sw-z-layout-badge: 1340;
     position: fixed;
-    z-index: 1500;
+    z-index: var(--sw-z-layout-badge);
     transform: translate(12px, 12px);
     padding: var(--sw-space-2xs, 2px) var(--sw-space-md, 8px);
     border-radius: 999px;
