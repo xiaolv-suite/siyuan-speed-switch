@@ -384,9 +384,16 @@ function fitSwitcherLayoutWidths(prefs, viewportWidth) {
     const base = resolveSwitcherLayoutWidths(prefs, viewportWidth);
     const vw = Math.max(0, Number(viewportWidth) || 0);
     const previewRail = vw > 0 && vw - base.leftWidth - base.previewWidth < SWITCHER_LAYOUT_LIMITS.mainMin;
+    const previewWidth = previewRail ? SWITCHER_LAYOUT_LIMITS.previewRail : base.previewWidth;
+    let leftWidth = base.leftWidth;
+    if (vw > 0) {
+        // 窄窗时预览已折轨，左树仍需同步收缩，确保中栏 mainMin 不被左右栏挤压
+        const maxLeft = vw - previewWidth - SWITCHER_LAYOUT_LIMITS.mainMin;
+        if (leftWidth > maxLeft) leftWidth = Math.max(0, Math.floor(maxLeft));
+    }
     return {
-        leftWidth: base.leftWidth,
-        previewWidth: previewRail ? SWITCHER_LAYOUT_LIMITS.previewRail : base.previewWidth,
+        leftWidth,
+        previewWidth,
         previewRail,
     };
 }

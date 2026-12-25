@@ -257,7 +257,9 @@ function normalizeText(value, maxLength) {
 }
 
 function normalizeSearchQuery(value) {
-    return asText(value).replace(/\u0000/g, "").replace(/\s+/g, " ").trim();
+    const text = asText(value);
+    const normalized = typeof text.normalize === "function" ? text.normalize("NFKC") : text;
+    return normalized.replace(/\u0000/g, "").replace(/\s+/g, " ").trim();
 }
 
 function normalizeSource(value) {
@@ -1748,6 +1750,10 @@ function buildUnifiedSections(options = {}) {
 
 function parseSearchQuery(raw) {
     const query = typeof raw === "string" ? raw : "";
+    const normalizeTerm = (value) => {
+        const text = typeof value.normalize === "function" ? value.normalize("NFKC") : value;
+        return text.toLowerCase();
+    };
     const trimmed = query.trim();
     const phrases = [];
     const excludes = [];
@@ -1761,15 +1767,15 @@ function parseSearchQuery(raw) {
     for (const token of tokens) {
         const quoted = token.match(/^"([^"]*)"$/);
         if (quoted) {
-            const phrase = (quoted[1] || "").trim().toLowerCase();
+            const phrase = normalizeTerm((quoted[1] || "").trim());
             if (phrase) phrases.push(phrase);
             continue;
         }
         if (token.length > 1 && (token.startsWith("-") || token.startsWith("－"))) {
-            excludes.push(token.slice(1).toLowerCase());
+            excludes.push(normalizeTerm(token.slice(1)));
             continue;
         }
-        terms.push(token.toLowerCase());
+        terms.push(normalizeTerm(token));
     }
     return {phrases, excludes, terms, taskQuery: isTaskPenetration ? trimmed : ""};
 }

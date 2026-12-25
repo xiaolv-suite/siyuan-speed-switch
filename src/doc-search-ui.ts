@@ -1865,9 +1865,14 @@ function updateDocPreviewFindCount(this: DocSearchUiHost, pane: HTMLElement): vo
 // 当前命中滚入正文视口：手动改 body.scrollTop（居中夹取），避免 scrollIntoView
 // 连带滚动祖先结果列表（T-6950 验收红线）。
 function focusDocPreviewHit(body: HTMLElement, index: number, markCurrent: boolean): void {
-        const marks = body.querySelectorAll(`mark.${HIT_CLASS}`);
-        if (markCurrent) marks.forEach((mark, i) => mark.classList.toggle("is-current", i === index));
-        const el = marks[index] as HTMLElement | undefined;
+        const marks = Array.from(body.querySelectorAll<HTMLElement>(`mark.${HIT_CLASS}`));
+        const matchIndexOf = (mark: HTMLElement, fallback: number): number => {
+            const raw = mark.dataset.swHitIndex;
+            const parsed = raw === undefined ? NaN : Number(raw);
+            return Number.isFinite(parsed) ? parsed : fallback;
+        };
+        if (markCurrent) marks.forEach((mark, i) => mark.classList.toggle("is-current", matchIndexOf(mark, i) === index));
+        const el = marks.find((mark, i) => matchIndexOf(mark, i) === index);
         if (!el) return;
         const bodyRect = body.getBoundingClientRect();
         const markRect = el.getBoundingClientRect();
@@ -3185,7 +3190,7 @@ export function docSearchHitId(this: DocSearchUiHost, doc: IDocSearchResult, roo
     }
 
 export async function openDocSearchResult(this: DocSearchUiHost, rootId: string, hitId: string | null, position?: "right",
-        options?: {preview?: boolean}): Promise<boolean> {
+        options?: {preview?: boolean; newTab?: boolean}): Promise<boolean> {
         const safeHitId = typeof hitId === "string" && BLOCK_ID_RE.test(hitId) && hitId !== rootId ? hitId : null;
         const isElementVisible = (node: HTMLElement | null): boolean => {
             if (!node) return false;
@@ -3245,7 +3250,7 @@ export async function openDocSearchResult(this: DocSearchUiHost, rootId: string,
         // T-6830 打开策略：开启复用且该文档已打开时，聚焦既有页签而非新开（防重复页签）。
         // 若带有命中块 ID（如预览大纲标题跳转），在聚焦既有页签后以 removeCurrentTab 原位跳转到目标块，不新增重复页签。
         // T-6816：preview 选项时跳过复用（用户明确要一个预览页签）；position 指定分栏打开时走分栏。
-        if (!position && !(options?.preview) && this.reuseOpenTabsEnabled() && this.activateTabForReuse(rootId)) {
+        if (!position && !(options?.preview) && !(options?.newTab) && this.reuseOpenTabsEnabled() && this.activateTabForReuse(rootId)) {
             if (safeHitId) {
                 if (this.isMobile) {
                     await focusBlockOnMobile(rootId, safeHitId);
@@ -3481,7 +3486,7 @@ export function buildDocResultItem(this: DocSearchUiHost, doc: IDocSearchResult,
 // 行身份取 data-sw-doc-key（rootId），块级锚定取 data-sw-doc-hit（命中块）；
 // T-6802 上次选择置顶记账（该查询 → 选中结果，会话内 FIFO ≤32）内置于此；
 // T-6924：split 选项走 openDocSearchResult 的右侧分屏位。
-export function activateDocResultItem(this: DocSearchUiHost, item: HTMLElement | undefined, onClose: IOverlayClose, options: {query?: string; preview?: boolean; split?: boolean} = {}): void {
+export function activateDocResultItem(this: DocSearchUiHost, item: HTMLElement | undefined, onClose: IOverlayClose, options: {query?: string; preview?: boolean; split?: boolean; newTab?: boolean} = {}): void {
     const id = String(item?.dataset.swDocKey || "");
     if (!item || !id) return;
     if (id.startsWith("tag-") || id.startsWith("bookmark-")) {
@@ -3559,7 +3564,7 @@ export function activateDocResultItem(this: DocSearchUiHost, item: HTMLElement |
     // LQ1：手机端打开失败必须保留检索面与当前查询/选中项，用户可原地重试。
     // 桌面端维持原有的「先关浮层再 openTab」顺序（避免关闭时抢回宿主焦点）。
     const startOpen = (): Promise<boolean> => openDocSearchResult.call(this, id, item.dataset.swDocHit || null,
-        options.split ? "right" : undefined, {preview: Boolean(options.preview)});
+        options.split ? "right" : undefined, {preview: Boolean(options.preview), newTab: Boolean(options.newTab)});
     if (!this.isMobile) {
         onClose();
         void startOpen();

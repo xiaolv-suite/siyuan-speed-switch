@@ -51,17 +51,34 @@ export class SwitcherKeyboardNavRuntime {
                 }
             }
             if (target.closest("button, input, select, textarea, .sw__doc-preview-body")) {
-                // T-6837/T-6838：焦点经 Tab 落在文档结果行（button）时数字直达与
-                // ↑/↓ 行导航仍须可用；其余控件（输入框/下拉等）照旧让路，不劫持按键
+                // T-6837/T-6838：焦点经 Tab 落在文档结果行（button）时数字直达、
+                // 方向键行导航与 Ctrl/Cmd+Enter 分屏 / Shift+Enter 新页签仍须可用；
+                // 其余控件（输入框/下拉等）照旧让路，不劫持按键。
+                const docItem = target.closest<HTMLElement>(".sw__doc-item");
+                if (docItem && key === "Enter" && !event.altKey) {
+                    const ctrlOrCmd = event.ctrlKey || event.metaKey;
+                    const shiftOnly = event.shiftKey && !ctrlOrCmd;
+                    if ((ctrlOrCmd && !event.shiftKey) || shiftOnly) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        activateDocResultItem.call(this, docItem, closeOverlay, {
+                            query: String(scrollElement.dataset.swDocSearchQuery || "").trim().toLowerCase(),
+                            split: ctrlOrCmd,
+                            newTab: shiftOnly,
+                        });
+                        return;
+                    }
+                }
                 const plain = !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey;
-                const navKey = plain && (/^[1-9]$/.test(key) || key === "ArrowDown" || key === "ArrowUp");
-                if (!target.closest(".sw__doc-item") || !navKey) {
+                const arrowKey = key === "ArrowDown" || key === "ArrowUp" || key === "ArrowLeft" || key === "ArrowRight";
+                const navKey = plain && (/^[1-9]$/.test(key) || arrowKey);
+                if (!docItem || !navKey) {
                     return;
                 }
-                // T-6838：结果行 ↑/↓ 移动行焦点（仅全库文档网格内生效；未接管时
-                // 不 preventDefault，保留列表原生滚动）
-                if (key === "ArrowDown" || key === "ArrowUp") {
-                    if (this.moveDocItemFocus(scrollElement, target, key === "ArrowDown" ? 1 : -1)) {
+                // T-6838：结果行方向键移动行焦点（↑/↓/←/→ 对称；未接管时不 preventDefault，保留列表原生滚动）
+                if (arrowKey) {
+                    const delta = key === "ArrowDown" || key === "ArrowRight" ? 1 : -1;
+                    if (this.moveDocItemFocus(scrollElement, docItem, delta)) {
                         event.preventDefault();
                     }
                     return;
@@ -222,6 +239,33 @@ export class SwitcherKeyboardNavRuntime {
                 // T-7574: Enter 与 Space 均可激活卡片（WAI-ARIA 标准复合组件行为）
                 event.preventDefault();
                 this.activateCardByElement(cards[focusIndex], closeOverlay);
+                return;
+            } else if (key === "Enter" && !event.altKey && !event.shiftKey && (event.ctrlKey || event.metaKey)) {
+                // Wave1 2026.12.43：Ctrl/Cmd+Enter 右侧分屏
+                event.preventDefault();
+                const targetCard = cards[focusIndex];
+                const targetTab = targetCard ? this.cardTabs.get(targetCard) || null : null;
+                const handlers = targetCard ? this.cardMenuHandlers.get(targetCard) : undefined;
+                if (typeof this.executePaletteAction === "function") {
+                    this.executePaletteAction("open-right", targetTab, targetCard, handlers);
+                } else if (targetTab) {
+                    const rootId = this.rootIdOf(targetTab);
+                    if (rootId) void openTab({app: this.app, doc: {id: rootId}, position: "right"});
+                    closeOverlay();
+                }
+                return;
+            } else if (key === "Enter" && !event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey) {
+                // Wave1 2026.12.43：Shift+Enter 新页签
+                event.preventDefault();
+                const targetCard = cards[focusIndex];
+                const targetTab = targetCard ? this.cardTabs.get(targetCard) : undefined;
+                const rootId = targetTab ? this.rootIdOf(targetTab) : "";
+                if (targetTab && rootId && !this.isMobile) {
+                    void openTab({app: this.app, doc: {id: rootId}});
+                    closeOverlay();
+                } else {
+                    this.activateCardByElement(targetCard, closeOverlay);
+                }
                 return;
             } else if (/^[1-9]$/.test(key) && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
                 // T-6820 数字直达：1-9 打开第 n 个可见卡片（与 R3 面板数字快选同构；

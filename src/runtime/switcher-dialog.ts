@@ -934,12 +934,14 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
     };
 
     const bindSplitter = (el: HTMLElement, side: SplitterSide) => {
+        let dragMoved = false;
         const onPointerDown = (event: PointerEvent) => {
             if (event.button !== 0 || active) return;
             if (side === "preview" && root.classList.contains("sw--layout-rail")) return;
             event.preventDefault();
             active = side;
             dragStartX = event.clientX;
+            dragMoved = false;
             const fit = setVars();
             dragStartWidth = side === "left" ? fit.leftWidth : fit.previewWidth;
             root.classList.add("sw--resizing");
@@ -959,21 +961,32 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
         const onPointerMove = (event: PointerEvent) => {
             if (active !== side) return;
             event.preventDefault();
+            if (event.clientX !== dragStartX) dragMoved = true;
             pendingDrag = { side, clientX: event.clientX, clientY: event.clientY };
             if (!dragRafId) dragRafId = rafFn(flushDrag);
         };
-        const finish = (event: PointerEvent) => {
-            if (active !== side) return;
+        const cleanupDrag = (event: PointerEvent) => {
             cancelRafFn(dragRafId);
             dragRafId = 0;
             pendingDrag = null;
             active = null;
+            dragMoved = false;
             root.classList.remove("sw--resizing");
             hideBadge();
             try { el.releasePointerCapture?.(event.pointerId); } catch { /* soft */ }
+        };
+        const finish = (event: PointerEvent) => {
+            if (active !== side) return;
             const delta = event.clientX - dragStartX;
+            const shouldPersist = dragMoved && delta !== 0;
+            cleanupDrag(event);
+            if (!shouldPersist) return;
             const raw = side === "left" ? dragStartWidth + delta : dragStartWidth - delta;
             persist(side, raw);
+        };
+        const cancel = (event: PointerEvent) => {
+            if (active !== side) return;
+            cleanupDrag(event);
         };
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === "Enter" || event.key === " " || event.key === "Spacebar" || event.key === "0") {
@@ -1004,14 +1017,14 @@ export function mountSwitcherLayout(host: any, dialog: any): () => void {
         el.addEventListener("pointerdown", onPointerDown);
         el.addEventListener("pointermove", onPointerMove);
         el.addEventListener("pointerup", finish);
-        el.addEventListener("pointercancel", finish);
+        el.addEventListener("pointercancel", cancel);
         el.addEventListener("keydown", onKeyDown);
         el.addEventListener("dblclick", onDoubleClick);
         return () => {
             el.removeEventListener("pointerdown", onPointerDown);
             el.removeEventListener("pointermove", onPointerMove);
             el.removeEventListener("pointerup", finish);
-            el.removeEventListener("pointercancel", finish);
+            el.removeEventListener("pointercancel", cancel);
             el.removeEventListener("keydown", onKeyDown);
             el.removeEventListener("dblclick", onDoubleClick);
         };
