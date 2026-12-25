@@ -14,6 +14,7 @@
 - **Keyboard modifiers**: `src/runtime/switcher-keyboard-nav.ts` / `doc-search-ui.ts` handle Ctrl/Cmd+Enter, Shift+Enter and symmetric modifier dispatch.
 - **Regression tests**: new `tests/12343-wave1-speed.test.cjs` covers all four areas.
 - **Docs & verification**: `package.json` / `plugin.json` / `src/constants.ts` and the version contract test move to 2026.12.43; bilingual README, ROADMAP, CHANGELOG and readiness metadata follow; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass.
+- **Release receipt**: v2026.12.43 was published via tag CI GitHub Release (release id 496887881, published 2026-12-25T03:29:02Z); Linux CI `package.zip` 1280408 B / SHA-256 `d50303d4f6252b15c7039bdd56695d0a38a33812e36d0cf82d9e969f32b9429c` (local Windows build SHA `e72daa250c30edeb9cb5e4c044ba4da25f6b04c9d9f5e558410cabf499762764` differs); Release assets include `package.zip` and `package.zip.sha256` (bare-hex 65 B / asset digest `62cd94b206c343bf5f223ff290325ea4756dc6d693bb37c39ade0463d6dce7b0`).
 
 ### v2026.12.42 (2026-12-25)
 

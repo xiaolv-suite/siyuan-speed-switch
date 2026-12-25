@@ -14,6 +14,7 @@
 - **回归测试**：新增 `tests/12343-wave1-speed.test.cjs` 覆盖上述四类改动。
 - **验证与文档**：`package.json` / `plugin.json` / `src/constants.ts` 与版本契约测试同步 2026.12.43；README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步本版基线；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n` 通过。
 - **本地构建复核（2026-12-25）**：`dist/index.js` 1,290,424 B（gzip 373,390 B）、`dist/index.css` 541,564 B、`package.zip` 1,280,408 B / SHA-256 `e72daa250c30edeb9cb5e4c044ba4da25f6b04c9d9f5e558410cabf499762764`（本地快照；`package.zip.sha256` 一致；check/build/check:bundle/release:check/test PASS）。
+- **发布回执**：v2026.12.43 已由 tag CI 发布 GitHub Release（release id 496887881，published 2026-12-25T03:29:02Z）；Linux CI 构建 `package.zip` 1280408 B / SHA-256 `d50303d4f6252b15c7039bdd56695d0a38a33812e36d0cf82d9e969f32b9429c`（本地 Windows 构建 SHA `e72daa250c30edeb9cb5e4c044ba4da25f6b04c9d9f5e558410cabf499762764` 不同）；Release 资产含 `package.zip`、`package.zip.sha256`（bare-hex 65 B / asset digest `62cd94b206c343bf5f223ff290325ea4756dc6d693bb37c39ade0463d6dce7b0`）。
 
 ### v2026.12.42（2026-12-25）
 
