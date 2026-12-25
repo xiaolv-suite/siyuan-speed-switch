@@ -13,6 +13,7 @@
 - **键盘修饰键**：`src/runtime/switcher-keyboard-nav.ts` / `doc-search-ui.ts` 补齐 Ctrl/Cmd+Enter、Shift+Enter 等修饰键分派与对称行为。
 - **回归测试**：新增 `tests/12343-wave1-speed.test.cjs` 覆盖上述四类改动。
 - **验证与文档**：`package.json` / `plugin.json` / `src/constants.ts` 与版本契约测试同步 2026.12.43；README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步本版基线；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n` 通过。
+- **本地构建复核（2026-12-25）**：`dist/index.js` 1,290,424 B（gzip 373,390 B）、`dist/index.css` 541,564 B、`package.zip` 1,280,408 B / SHA-256 `e72daa250c30edeb9cb5e4c044ba4da25f6b04c9d9f5e558410cabf499762764`（本地快照；`package.zip.sha256` 一致；check/build/check:bundle/release:check/test PASS）。
 
 ### v2026.12.42（2026-12-25）
 

@@ -14,6 +14,7 @@
 
 ## 下一版本本地候选（未发布，版本号仍 2026.12.28）
 
+- 本地 Windows 构建复核（2026-12-25，v2026.12.43 候选）：`dist/index.js` 1,290,424 B（gzip 373,390 B）、`dist/index.css` 541,564 B、`package.zip` 1,280,408 B / SHA-256 `e72daa250c30edeb9cb5e4c044ba4da25f6b04c9d9f5e558410cabf499762764`（本地快照，`package.zip.sha256` 与 package.zip 实算一致）；`pnpm check`、`pnpm build`、`check:bundle`、`release:check`、`pnpm test` 通过。
 - tag `v2026.12.28` 之后的本地提交：Release 状态/readiness 回写与 Linux zip preflight CI；topic#139 切换器中间卡片与自适应预览栏、64–72px 插件行与无文档时隐藏预览栏、readiness 本地快照刷新；Wave1 kit 同步（共享 K-03~K-06 与 sponsor-card 无损重压）；阶段 1 R-01/R-02/R-03（4 处原生 `confirm` 降级清零、动态浮层层级、近期搜索 Enter/关面板记录并持久化 + 焦点陷阱清理挂销毁回调）；Q-01 收藏/历史面板、FAB、片段浮层收敛到令牌与动态上限。
 - 测试夹具更新（2026-12-19，本地候选）：`tests/fixtures/siyuan-api-contract.json` 从 SiYuan `3.8.8` 刷到 `3.9.0`（上游 tag `v3.9.0` 的 `kernel/apicontract/schema.json`，39 条内核端点、4 条非内核字面量，`subsetSha256` 见夹具 `source`）；`scripts/gen-api-contract.cjs` 补 `/api/ai/`、`/api/network/` 前缀归类与公共包/契约事实端点清单，移除不再命中的旧归类。仅测试夹具与生成脚本，不改产品行为，雷切冻结面未动。
 - 以上仅为本地提交与本地验证记录，不代表已发布或已同步 live；发版仍需门禁、构建与验收复核。
