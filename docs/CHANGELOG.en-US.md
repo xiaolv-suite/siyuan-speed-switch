@@ -12,6 +12,7 @@
 - **Maintenance version sync**: `package.json` / `plugin.json` / `src/constants.ts` and the version contract test move to 2026.12.42; ROADMAP, bilingual README and readiness metadata follow the same baseline.
 - **Release-doc correction**: the README stays byte-identical to the release package; release receipts are written only to `docs/*` and `package.zip.sha256`, avoiding post-release edits to the packaged README that caused the Linux CI T-7350 byte-assertion drift.
 - **Checks & docs**: `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; the README shows only the latest v2026.12.42 directly with v2026.12.41 in the single history collapsible; budget JSON unchanged.
+- **Release receipt**: v2026.12.42 was published via tag CI GitHub Release (release id 496756000, published 2026-12-25T00:22:19Z); Linux CI `package.zip` 1274699 B / SHA-256 `86458308fed816bc189bc4db09c50e7063fedb61d1e5325a2a883f0dd6a3cda3` (local Windows build SHA `207600fb4daec9fe796cdf849e3841376acbbe8de49fb32548c1e40ae046b020` differs); Release assets include `package.zip` and `package.zip.sha256` (bare-hex 65 B / asset digest `ef9391684f4cf0d18fb7f75ae4607210b08bb38dd6b8192d6392022e8e3fdab6`).
 
 ### v2026.12.41 (2026-12-25)
 

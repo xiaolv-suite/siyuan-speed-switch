@@ -11,6 +11,7 @@
 - **维护性版本同步**：`package.json` / `plugin.json` / `src/constants.ts` 与版本契约测试同步 2026.12.42；ROADMAP、README 双语与 readiness 元数据同步本版基线。
 - **回写文档修正**：README 与发版包保持字节一致；发布回执仅写入 `docs/*` 与 `package.zip.sha256`，回写阶段不改打包 README，避免 Linux CI T-7350 字节断言漂移。
 - **验证与文档**：`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n` 通过；README 仅最新 v2026.12.42 直显、v2026.12.41 移入唯一历史折叠区，中英对齐；预算 JSON 未改。
+- **发布回执**：v2026.12.42 已由 tag CI 发布 GitHub Release（release id 496756000，published 2026-12-25T00:22:19Z）；Linux CI 构建 `package.zip` 1274699 B / SHA-256 `86458308fed816bc189bc4db09c50e7063fedb61d1e5325a2a883f0dd6a3cda3`（本地 Windows 构建 SHA `207600fb4daec9fe796cdf849e3841376acbbe8de49fb32548c1e40ae046b020` 不同）；Release 资产含 `package.zip`、`package.zip.sha256`（bare-hex 65 B / asset digest `ef9391684f4cf0d18fb7f75ae4607210b08bb38dd6b8192d6392022e8e3fdab6`）。
 
 ### v2026.12.41（2026-12-25）
 
