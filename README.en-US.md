@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.41-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.42-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.41 (2026-12-25)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.42 (2026-12-25)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,18 +21,18 @@
 
 ---
 
-## What's New In v2026.12.41 (2026-12-25)
+## What's New In v2026.12.42 (2026-12-25)
 
-> Follows the previous release. The 2026.12.41 Wave1 budget-slimming release for Lv Speed Switch moves the settings panel sections into a lazy `settings-sections.js` chunk loaded only when settings opens; main entry raw 1,377,842→1,287,965 B, gzip 395,003→372,583 B (ratchet 396,106 with 23,523 B headroom); settings load failures now show a visible bilingual error notice and can be retried; behavior semantics, budget JSON, test gates and existing English key semantics stay unchanged.
+> Follows the previous release. The 2026.12.42 maintenance patch (8-repo unified) for Lv Speed Switch is a maintenance version sync plus release-doc correction (README matches the release package), with no user-facing feature changes; behavior semantics, budget JSON, test gates and existing English key semantics stay unchanged.
 
-- **Main entry slimming (P0)**: `src/runtime/settings-host.ts` adds `loadSettingsSections()` dynamic import (`webpackChunkName:"settings-sections"`, clears promise on failure for retry and caches on success); `openSetting` awaits the load on first open and keeps the existing live-value builders shape; `plugin.json.publish.resources` registers `settings-sections.js`.
-- **Failure notice & retry (review P2)**: on load failure `openSetting` calls `showMessage(this.i18n.settingsChunkLoadFailed, 5000, "error")` instead of failing silently, and clicking settings again retries; adds zh/en `settingsChunkLoadFailed` keys.
-- **Tests & archive contract**: new `tests/settings-sections-chunk-retry.test.cjs` (real SettingsHostRuntime failure notice, retry success, concurrent single-flight, cache reuse, no repeated notice); archive allowlists/resource baseline add the new chunk (25 entries, 22,882 compressed bytes); readiness local snapshot refreshed.
-- **Docs & verification**: `src/constants.ts`, contract tests and readiness metadata sync to 2026.12.41; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; the README shows only the latest release directly and folds older summaries into the single history collapsible; budget JSON unchanged.
+- **Maintenance version sync**: `package.json` / `plugin.json` / `src/constants.ts` and the version contract test move to 2026.12.42; ROADMAP, bilingual docs and readiness metadata follow the same baseline.
+- **Release-doc correction**: the README stays byte-identical to the release package; release receipts are written only to `docs/*` and `package.zip.sha256`, avoiding post-release edits to the packaged README that caused the Linux CI T-7350 byte-assertion drift.
+- **Docs & verification**: `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; the README shows only the latest release directly and folds older summaries into the single history collapsible; budget JSON unchanged.
 
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
 
+- **v2026.12.41 (2026-12-25)**: Wave1 budget slimming: lazy `settings-sections.js` chunk for settings sections (main entry raw 1,377,842→1,287,965 B / gzip 395,003→372,583 B) with a bilingual failure notice and retry.
 - **v2026.12.40 (2026-12-24)**: UI detail polish P0/P1: layout-size badge z-index local token 1340, floating-ball more tabs/pin and settings search/chips 44px/16px mobile touch, narrow settings wrap/shrink, 640px tab breakpoint with edge fade, splitter keyboard reset with aria-valuetext; constants, contract tests and readiness synced; budget JSON unchanged.
 - **v2026.12.39 (2026-12-24)**: Switcher three-column drag layout with persisted widths, keyboard adjustment, double-click reset and narrow rail folding; 1/2/3 visual and fullscreen-exit fixes; English confirm/cancel i18n; batch-close confirmation with whole-batch undo; focus search and first-card live announcement; version/readiness synced, budget JSON unchanged.
 - **v2026.12.38 (2026-12-24)**: Experience first batch: single-owner 1–9 digit badges in search state, unified search keyboard contract and explicit empty-state buttons, README default hotkey corrected to `Alt/Option + Shift + R`; version metadata and readiness snapshot synced, budget JSON unchanged.
@@ -216,10 +216,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.41`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.42`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.41`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.42`.

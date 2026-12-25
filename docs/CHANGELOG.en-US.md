@@ -5,6 +5,14 @@
 
 ## Changelog (full history)
 
+### v2026.12.42 (2026-12-25)
+
+> Follows the previous release. The 2026.12.42 maintenance patch (8-repo unified) for Lv Speed Switch is a maintenance version sync plus release-doc correction (README matches the release package), with no user-facing feature changes; behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
+
+- **Maintenance version sync**: `package.json` / `plugin.json` / `src/constants.ts` and the version contract test move to 2026.12.42; ROADMAP, bilingual README and readiness metadata follow the same baseline.
+- **Release-doc correction**: the README stays byte-identical to the release package; release receipts are written only to `docs/*` and `package.zip.sha256`, avoiding post-release edits to the packaged README that caused the Linux CI T-7350 byte-assertion drift.
+- **Checks & docs**: `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; the README shows only the latest v2026.12.42 directly with v2026.12.41 in the single history collapsible; budget JSON unchanged.
+
 ### v2026.12.41 (2026-12-25)
 
 > Follows the previous release. The 2026.12.41 Wave1 budget-slimming release for Lv Speed Switch moves the settings panel sections (`settings-sections.ts`) into a lazy `settings-sections.js` chunk loaded only when the settings dialog opens; main entry raw 1,377,842→1,287,965 B, gzip 395,003→372,583 B (ratchet 396,106 with 23,523 B headroom); settings-chunk load failures now show a user-visible bilingual error notice and remain retryable; behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
