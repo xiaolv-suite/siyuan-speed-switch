@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.42-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.43-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.42 (2026-12-25)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.43 (2026-12-25)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,17 +21,19 @@
 
 ---
 
-## What's New In v2026.12.42 (2026-12-25)
+## What's New In v2026.12.43 (2026-12-25)
 
-> Follows the previous release. The 2026.12.42 maintenance patch (8-repo unified) for Lv Speed Switch is a maintenance version sync plus release-doc correction (README matches the release package), with no user-facing feature changes; behavior semantics, budget JSON, test gates and existing English key semantics stay unchanged.
+> Follows the previous release. The 2026.12.43 Wave 1 core-UX release for Lv Speed Switch adds splitter drag cancel protection and narrow-window shrinking, NFKC-normalized search and cross-tab find, and keyboard modifier handling; behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
 
-- **Maintenance version sync**: `package.json` / `plugin.json` / `src/constants.ts` and the version contract test move to 2026.12.42; ROADMAP, bilingual docs and readiness metadata follow the same baseline.
-- **Release-doc correction**: the README stays byte-identical to the release package; release receipts are written only to `docs/*` and `package.zip.sha256`, avoiding post-release edits to the packaged README that caused the Linux CI T-7350 byte-assertion drift.
-- **Docs & verification**: `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; the README shows only the latest release directly and folds older summaries into the single history collapsible; budget JSON unchanged.
+- **Splitter drag**: `src/settings-model.js` / `src/runtime/switcher-dialog.ts` handle pointercancel/blur cancellation and narrow-window shrink so interrupted drags cannot stick or break the layout.
+- **Search & cross-tab find**: `src/search-model.js` normalizes queries with Unicode NFKC, and `src/doc-preview-find.js` supports cross-tab find with focus/scroll restoration.
+- **Keyboard modifiers**: `src/runtime/switcher-keyboard-nav.ts` / `doc-search-ui.ts` handle Ctrl/Cmd+Enter, Shift+Enter and symmetric modifier dispatch.
+- **Tests & docs**: new `tests/12343-wave1-speed.test.cjs`; `package.json` / `plugin.json` / `src/constants.ts`, version contract tests, README, ROADMAP, CHANGELOG and readiness metadata move to 2026.12.43; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass.
 
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
 
+- **v2026.12.42 (2026-12-25)**: maintenance patch (8-repo unified): version sync plus release-doc correction, no user-facing feature changes; README stays byte-identical to the release package.
 - **v2026.12.41 (2026-12-25)**: Wave1 budget slimming: lazy `settings-sections.js` chunk for settings sections (main entry raw 1,377,842→1,287,965 B / gzip 395,003→372,583 B) with a bilingual failure notice and retry.
 - **v2026.12.40 (2026-12-24)**: UI detail polish P0/P1: layout-size badge z-index local token 1340, floating-ball more tabs/pin and settings search/chips 44px/16px mobile touch, narrow settings wrap/shrink, 640px tab breakpoint with edge fade, splitter keyboard reset with aria-valuetext; constants, contract tests and readiness synced; budget JSON unchanged.
 - **v2026.12.39 (2026-12-24)**: Switcher three-column drag layout with persisted widths, keyboard adjustment, double-click reset and narrow rail folding; 1/2/3 visual and fullscreen-exit fixes; English confirm/cancel i18n; batch-close confirmation with whole-batch undo; focus search and first-card live announcement; version/readiness synced, budget JSON unchanged.
@@ -216,10 +218,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.42`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.43`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.42`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.43`.

@@ -4,6 +4,16 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.43（2026-12-25）
+
+> 承接上一版。本版为 2026.12.43 第一波核心流程打磨之雷切：切换器分隔条拖拽取消保护与窄窗收缩、NFKC 归一化搜索与跨标签查找、键盘修饰键补齐；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
+
+- **分隔条拖拽**：`src/settings-model.js` / `src/runtime/switcher-dialog.ts` 增加拖拽取消（pointercancel/失焦）与窄窗收缩处理，避免拖拽中断后半路卡死或挤坏布局。
+- **搜索与跨标签查找**：`src/search-model.js` 查询做 Unicode NFKC 归一化，`src/doc-preview-find.js` 支持跨标签查找与焦点/滚动定位。
+- **键盘修饰键**：`src/runtime/switcher-keyboard-nav.ts` / `doc-search-ui.ts` 补齐 Ctrl/Cmd+Enter、Shift+Enter 等修饰键分派与对称行为。
+- **回归测试**：新增 `tests/12343-wave1-speed.test.cjs` 覆盖上述四类改动。
+- **验证与文档**：`package.json` / `plugin.json` / `src/constants.ts` 与版本契约测试同步 2026.12.43；README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步本版基线；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n` 通过。
+
 ### v2026.12.42（2026-12-25）
 
 > 承接上一版。本版为 2026.12.42 维护补丁（8 仓统一）之雷切：维护性版本同步 + 回写文档修正（README 与发版包一致），无用户功能改动；不改行为语义、预算 JSON、测试门禁与既有英文键语义。

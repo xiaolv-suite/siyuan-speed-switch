@@ -5,6 +5,16 @@
 
 ## Changelog (full history)
 
+### v2026.12.43 (2026-12-25)
+
+> Follows the previous release. The 2026.12.43 Wave 1 core-UX release for Lv Speed Switch adds splitter drag cancel protection and narrow-window shrinking, NFKC-normalized search and cross-tab find, and keyboard modifier handling; behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
+
+- **Splitter drag**: `src/settings-model.js` / `src/runtime/switcher-dialog.ts` handle pointercancel/blur cancellation and narrow-window shrink so interrupted drags cannot stick or break the layout.
+- **Search & cross-tab find**: `src/search-model.js` normalizes queries with Unicode NFKC, and `src/doc-preview-find.js` supports cross-tab find with focus/scroll restoration.
+- **Keyboard modifiers**: `src/runtime/switcher-keyboard-nav.ts` / `doc-search-ui.ts` handle Ctrl/Cmd+Enter, Shift+Enter and symmetric modifier dispatch.
+- **Regression tests**: new `tests/12343-wave1-speed.test.cjs` covers all four areas.
+- **Docs & verification**: `package.json` / `plugin.json` / `src/constants.ts` and the version contract test move to 2026.12.43; bilingual README, ROADMAP, CHANGELOG and readiness metadata follow; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass.
+
 ### v2026.12.42 (2026-12-25)
 
 > Follows the previous release. The 2026.12.42 maintenance patch (8-repo unified) for Lv Speed Switch is a maintenance version sync plus release-doc correction (README matches the release package), with no user-facing feature changes; behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
