@@ -1136,15 +1136,15 @@
         }
 
         &[data-category-value="community"] {
-            border-color: color-mix(in srgb, #ff6b35 45%, var(--studio-line));
-            background: color-mix(in srgb, #ff6b35 10%, var(--studio-surface));
-            color: #ff6b35;
+            border-color: color-mix(in srgb, var(--studio-accent) 45%, var(--studio-line));
+            background: color-mix(in srgb, var(--studio-accent) 10%, var(--studio-surface));
+            color: var(--studio-accent);
             font-weight: var(--sw-weight-semibold, 600);
 
             &:hover, &.is-active {
-                background: #ff6b35;
-                border-color: #ff6b35;
-                color: #0f1722;
+                background: var(--studio-accent);
+                border-color: var(--studio-accent);
+                color: var(--sw-color-on-accent);
             }
         }
     }
