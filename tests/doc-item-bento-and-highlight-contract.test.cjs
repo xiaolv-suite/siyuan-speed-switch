@@ -37,11 +37,11 @@ test("T-7746: 全库搜索卡片双层微底白卡浮起与 Bento 深度软影�
     );
 });
 
-test("T-7747: 左侧能量指示光条与悬停平滑展开动效统合", () => {
+test("T-7747: 左侧单色主色指示条与悬停平滑展开动效统合", () => {
     assert.match(
         polishScss,
-        /\.sw__doc-item\s*\{[\s\S]*?&::before\s*\{[^}]*background:\s*linear-gradient\(180deg,\s*var\(--lv-brand/s,
-        ".sw__doc-item 必须保留能量指示光条渐变"
+        /\.sw__doc-item\s*\{[\s\S]*?&::before\s*\{[^}]*background:\s*var\(--sw-color-accent\);/s,
+        ".sw__doc-item 必须保留单色主色指示条（不再使用霓虹渐变）"
     );
     assert.match(
         polishScss,

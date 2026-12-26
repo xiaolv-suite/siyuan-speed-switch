@@ -47,16 +47,16 @@
 // 与思源笔记窗口右上角的系统方块关闭按钮在轮廓形态与语义色彩上形成强烈对比，杜绝误认。
 .sw-platform-header__close {
     border-radius: var(--sw-platform-radius-pill, 999px) !important;
-    background: color-mix(in srgb, var(--sw-color-error, #f43f5e) 12%, var(--sw-platform-surface)) !important;
-    color: var(--sw-color-error, #f43f5e) !important;
-    border: 1px solid color-mix(in srgb, var(--sw-color-error, #f43f5e) 38%, var(--sw-polish-line-soft)) !important;
-    box-shadow: 0 1px 3px color-mix(in srgb, var(--sw-color-error, #f43f5e) 16%, transparent);
+    background: color-mix(in srgb, var(--sw-color-error) 12%, var(--sw-platform-surface)) !important;
+    color: var(--sw-color-error) !important;
+    border: 1px solid color-mix(in srgb, var(--sw-color-error) 38%, var(--sw-polish-line-soft)) !important;
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--sw-color-error) 16%, transparent);
 
     &:hover {
-        background: color-mix(in srgb, var(--sw-color-error, #f43f5e) 22%, var(--sw-platform-surface)) !important;
-        border-color: var(--sw-color-error, #f43f5e) !important;
-        color: var(--sw-color-error, #f43f5e) !important;
-        box-shadow: 0 0 12px color-mix(in srgb, var(--sw-color-error, #f43f5e) 40%, transparent);
+        background: color-mix(in srgb, var(--sw-color-error) 18%, var(--sw-platform-surface)) !important;
+        border-color: color-mix(in srgb, var(--sw-color-error) 55%, var(--sw-polish-line-soft)) !important;
+        color: var(--sw-color-error) !important;
+        box-shadow: 0 1px 4px color-mix(in srgb, var(--sw-color-error) 20%, transparent);
     }
 
     svg {
@@ -430,8 +430,7 @@
             bottom: 14px;
             width: 3px;
             border-radius: 0 var(--sw-platform-radius-pill, 999px) var(--sw-platform-radius-pill, 999px) 0;
-            background: linear-gradient(180deg, var(--lv-brand, var(--sw-color-accent)) 0%, var(--lv-accent-gold, #FACC15) 100%);
-            box-shadow: 0 0 8px color-mix(in srgb, var(--lv-brand, var(--sw-color-accent)) 60%, transparent);
+            background: var(--sw-color-accent);
             opacity: 0;
             transform: scaleY(0.4);
             transition: opacity $sw-dur-fast $sw-ease, transform $sw-dur-fast $sw-ease;
@@ -611,8 +610,7 @@
             bottom: 12px;
             width: 3px;
             border-radius: 0 var(--sw-platform-radius-pill, 999px) var(--sw-platform-radius-pill, 999px) 0;
-            background: linear-gradient(180deg, var(--lv-brand, var(--sw-color-accent)) 0%, var(--lv-accent-gold, #FACC15) 100%);
-            box-shadow: 0 0 8px color-mix(in srgb, var(--lv-brand, var(--sw-color-accent)) 60%, transparent);
+            background: var(--sw-color-accent);
             opacity: 0;
             transform: scaleY(0.4);
             transition: opacity $sw-dur-fast $sw-ease, transform $sw-dur-fast $sw-ease;
@@ -2520,8 +2518,6 @@ mark.sw__search-mark,
     border-radius: var(--sw-radius-card, 14px);
     background: var(--sw-card-float-bg, var(--sw-color-surface));
     box-shadow: var(--sw-shadow-bento);
-    backdrop-filter: var(--sw-blur-md, blur(8px));
-    -webkit-backdrop-filter: var(--sw-blur-md, blur(8px));
     animation: swPaletteScaleIn $sw-dur-base $sw-ease;
 
     .sw__sort-menu-option {
