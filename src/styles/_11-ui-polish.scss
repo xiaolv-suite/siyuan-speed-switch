@@ -2518,8 +2518,6 @@ mark.sw__search-mark,
     border-radius: var(--sw-radius-card, 14px);
     background: var(--sw-card-float-bg, var(--sw-color-surface));
     box-shadow: var(--sw-shadow-bento);
-    backdrop-filter: var(--sw-blur-md, blur(8px));
-    -webkit-backdrop-filter: var(--sw-blur-md, blur(8px));
     animation: swPaletteScaleIn $sw-dur-base $sw-ease;
 
     .sw__sort-menu-option {
