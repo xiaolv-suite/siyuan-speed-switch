@@ -448,7 +448,8 @@
             .sw__search {
                 height: 44px !important;
                 min-height: 44px !important;
-                padding-right: var(--sw-space-xs, 4px) !important;
+                // 清空钮 44px 热区占 right 52..96px，padding-right 100px 留 4px 干净间隙，长查询不压 × 热区/SVG
+                padding-right: 100px !important;
             }
 
             .sw__search-clear {
@@ -628,6 +629,12 @@
         .sw__doc-tree-search {
             padding: 0 var(--sw-space-lg, 12px);
             box-sizing: border-box;
+
+            // 图标相对搜索容器定位：输入框从 padding 12px 处开始，left 22px 落在输入框内 10px，
+            // 与输入框 padding-left 36px 形成 13px 间隙，不再贴住文档树弹窗的圆角边框。
+            > svg {
+                left: 22px;
+            }
         }
 
         .sw__doc-tree-filter {
@@ -635,6 +642,7 @@
             height: 44px;
             min-height: 44px;
             box-sizing: border-box;
+            padding-left: 36px;
             font-size: 16px;
         }
 

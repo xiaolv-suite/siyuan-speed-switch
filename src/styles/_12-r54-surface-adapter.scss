@@ -1704,8 +1704,9 @@
     min-width: 100%;
 }
 
+// 左侧留出搜索图标区域：padding-left 36px，实测图标右缘到占位符间隙为 20px，避免占位符紧贴放大镜。
 .sw-mobile-switcher-dialog .sw__mobile .sw__mobile-toolbar .sw__search {
-    padding: 0 68px 0 var(--sw-space-xs, 4px) !important;
+    padding: 0 68px 0 36px !important;
 }
 
 // topic#83 P2：手机端关闭按钮统一为中性色（保留桌面红色语义）。

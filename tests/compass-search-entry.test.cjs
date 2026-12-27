@@ -239,7 +239,15 @@ test("mobile entry behaviors remain: command / ordinary open", () => {
             assert.equal(run.input.value, "> ");
             assert.ok(run.calls.applySearch.length >= 1);
             assert.equal(run.calls.applySearch.at(-1).value, "> ");
-            assert.equal(run.dom.window.document.activeElement, run.input, "command 入口保持聚焦策略");
+            assert.notEqual(run.dom.window.document.activeElement, run.input, "command 入口显式 focusSearch=false 时尊重不聚焦");
+        } finally { run.dialog.destroy(); run.dom.window.close(); }
+    }
+    {
+        const run = runMobile({entry: "command"}, {focusSearch: true});
+        try {
+            assert.equal(run.input.value, "> ");
+            assert.ok(run.calls.applySearch.length >= 1);
+            assert.equal(run.dom.window.document.activeElement, run.input, "command 入口显式 focusSearch=true 时聚焦搜索框");
         } finally { run.dialog.destroy(); run.dom.window.close(); }
     }
     {
