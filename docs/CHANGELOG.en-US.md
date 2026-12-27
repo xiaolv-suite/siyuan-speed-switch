@@ -5,6 +5,15 @@
 
 ## Changelog (full history)
 
+### v2026.12.48 (2026-12-27)
+
+> Follows the previous release. The v2026.12.48 unified release for Lv Speed Switch completes the scoped UI modernization pilot (neon gradients/glow replaced by a single-color primary indicator bar and hairline shadow, fallback/hard-coded dark colors converged to semantic tokens, redundant backdrop-filter removed from opaque size/sort menus) and ships mobile real-shot fixes (6.5px vertical spacing between the switcher topbar pill and search box), plus lv-kit T0 sync (real-time `getDoc()` slimming for document and the kernel MCP wrapper); behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
+
+- **UI modernization P0/P1**: neon gradients and glow removed in favor of a single-color primary indicator bar plus hairline shadow; fallback and hard-coded dark colors converged to semantic tokens; redundant `backdrop-filter` removed from opaque size/sort menus while keeping shell glass and reduced-motion.
+- **Mobile real-shot fix**: the switcher topbar pill and search box now keep a 6.5px vertical gap so narrow screens no longer press them together.
+- **Shared lv-kit T0**: synced the slimmed real-time `getDoc()` `lv-notice-kit.ts` projection and the new `lv-kernel-mcp.ts` wrapper (30 generated lock entries, `sourceCommit` stays `2397956b…`).
+- **Docs & verification**: `package.json` / `plugin.json` / `src/constants.ts` and the version contract test move to 2026.12.48; bilingual README, ROADMAP, CHANGELOG and readiness metadata follow; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; budget JSON untouched.
+- **Local build review (2026-12-27)**: `dist/index.js` 1287400 B (gzip 373349 B), `dist/index.css` 541082 B, `package.zip` 1280715 B / SHA-256 `d3561d6fdd09af61273cadcc3ca6c9a3df40561ad86772e21da3e04771e7dabd` (local snapshot; `package.zip.sha256` matches; GitHub Release asset is authoritative).
 ### v2026.12.43 (2026-12-25)
 
 > Follows the previous release. The 2026.12.43 Wave 1 core-UX release for Lv Speed Switch adds splitter drag cancel protection and narrow-window shrinking, NFKC-normalized search and cross-tab find, and keyboard modifier handling; behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
