@@ -24,9 +24,10 @@ export class SwitcherDialogRuntime {
         this.notePlatformSurface("switcher", context);
         // T-7163：新入口（热键/悬浮球等无 context）重置会话现场；往返（带 context）恢复。
         if (!context) this.switcherScene = null;
-        // 手机端走独立适配
+        // 手机端走独立适配：默认不聚焦搜索框，避免打开切换器就弹出输入法；
+        // 仅用户显式点击底栏搜索按钮或空态语法胶囊时才由移动端界面自行聚焦。
         if (this.isMobile) {
-            this.showMobileSwitcher(focusSearch, returnTo, context);
+            this.showMobileSwitcher(false, returnTo, context);
             return;
         }
 

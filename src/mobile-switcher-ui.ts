@@ -335,7 +335,13 @@ export function openMobileSwitcherDialog(this: MobileSwitcherUiHost, tabs: Tab[]
             searchInput.value = "> ";
             if (scrollElement) this.applySearch(scrollElement, searchInput, closeOverlay);
         }
-        if ((focusSearch || context?.entry === "command") && searchInput) {
+        // Mobile default: never auto-focus on ordinary opens, even when a caller
+        // leaves focusSearch at its desktop default (true). Only explicit command
+        // entry or an explicit compass-search focus request may focus here; the
+        // bottom search tab and empty-state syntax chips focus themselves on tap.
+        const shouldFocusSearch = context?.entry === "command"
+            || (focusSearch && context?.entry === "compass-search");
+        if (shouldFocusSearch && searchInput) {
             searchInput.focus();
         }
         if (context?.entry === "command" && searchInput) {
@@ -1608,7 +1614,9 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
         if (sheet.isConnected) sheet.classList.add("sw__mobile-sheet--open");
     });
     void loadNotebooks();
-    input.focus({preventScroll: true});
+    // 移动端文档树 sheet 是浏览型弹层：入焦关闭钮而非筛选输入框，避免打开即弹输入法；
+    // 仍把焦点留在 overlay 内，保持 Escape/Tab 键盘契约。
+    overlay.querySelector<HTMLButtonElement>(".sw__mobile-sheet-close")?.focus({preventScroll: true});
 }
 
 // ==================== 手机端悬浮按钮（FAB）与顶栏入口 ====================
