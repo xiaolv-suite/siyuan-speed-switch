@@ -4,6 +4,15 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.51（2026-12-28）
+
+> 承接上一版。本版为 v2026.12.51 统一发版之雷切：完成 M-Speed 移动端切换器禁自动弹键盘与搜索避让/缩略图限高精修、剩余 8 处裸中文清零，并同步 `lv-kernel-mcp` union `schema.type` 校验与 `lv-kit` 548af397 加固；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
+
+- **M-Speed 移动端精修**：移动端切换器不再自动弹出软键盘；搜索清空按钮 100px 避让、文档树搜索框图标内收与焦点/缩略图契约补齐。
+- **裸中文清零（8→0）**：选区动作、关闭页签撤销与文档集截断提示的剩余裸中文迁入中英文 i18n 键。
+- **共享底座同步**：同步 `lv-kernel-mcp` union `schema.type` 校验与 `lv-kit` 548af397 加固投影（sync-kit PR #52）。
+- **文档与验证**：`package.json` / `plugin.json` / `src/constants.ts` 与版本契约测试同步 2026.12.51；README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步本版基线；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n` 通过；预算 JSON 未改。
+
 ### v2026.12.48（2026-12-27）
 
 > 承接上一版。本版为 v2026.12.48 统一发版之雷切：完成 UI 现代化缩范围试点（去霓虹渐变/发光改单色主色指示条与发丝微阴影、回退/硬编码暗色收口语义令牌、清理不透明尺寸/排序菜单的冗余 backdrop-filter）与移动端实拍小修（切换器顶栏胶囊与搜索框垂直间距补齐 6.5px），并同步 lv-kit T0（document 实时 getDoc 瘦身与内核 MCP 封装）；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
