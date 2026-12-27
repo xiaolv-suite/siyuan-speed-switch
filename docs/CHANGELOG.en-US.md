@@ -5,6 +5,15 @@
 
 ## Changelog (full history)
 
+### v2026.12.51 (2026-12-28)
+
+> Follows the previous release. The v2026.12.51 unified release for Lv Speed Switch ships M-Speed mobile polish (no auto keyboard popup in the mobile switcher, 100px search clear-button avoidance, document-tree search icon inset and focus/thumbnail contract), zeroes the remaining 8 bare Chinese literals, and syncs the `lv-kernel-mcp` union `schema.type` validation plus `lv-kit` 548af397 hardening; behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
+
+- **M-Speed mobile polish**: the mobile switcher no longer auto-focuses inputs / pops the soft keyboard; the search clear button keeps 100px avoidance, the document-tree search icon is inset, and focus/thumbnail contracts are covered.
+- **Bare Chinese zeroed (8→0)**: remaining literals in selection actions, undo-close-tab and document-set truncation notices moved to zh-CN/en i18n keys.
+- **Shared base sync**: synced `lv-kernel-mcp` union `schema.type` validation and the `lv-kit` 548af397 hardening projection (sync-kit PR #52).
+- **Docs & verification**: `package.json` / `plugin.json` / `src/constants.ts` and the version contract test move to 2026.12.51; bilingual README, ROADMAP, CHANGELOG and readiness metadata follow; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; budget JSON untouched.
+
 ### v2026.12.48 (2026-12-27)
 
 > Follows the previous release. The v2026.12.48 unified release for Lv Speed Switch completes the scoped UI modernization pilot (neon gradients/glow replaced by a single-color primary indicator bar and hairline shadow, fallback/hard-coded dark colors converged to semantic tokens, redundant backdrop-filter removed from opaque size/sort menus) and ships mobile real-shot fixes (6.5px vertical spacing between the switcher topbar pill and search box), plus lv-kit T0 sync (real-time `getDoc()` slimming for document and the kernel MCP wrapper); behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.

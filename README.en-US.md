@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.48-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.51-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.48 (2026-12-27)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.51 (2026-12-28)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,18 +21,19 @@
 
 ---
 
-## What's New In v2026.12.48 (2026-12-27)
+## What's New In v2026.12.51 (2026-12-28)
 
-> Follows the previous release. The v2026.12.48 unified release for Lv Speed Switch completes the scoped UI modernization pilot (neon gradients/glow replaced by a single-color primary indicator bar and hairline shadow, fallback/hard-coded dark colors converged to semantic tokens, redundant backdrop-filter removed from opaque size/sort menus) and ships mobile real-shot fixes (6.5px vertical spacing between the switcher topbar pill and search box), plus lv-kit T0 sync (real-time `getDoc()` slimming for document and the kernel MCP wrapper); behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
+> Follows the previous release. The v2026.12.51 unified release for Lv Speed Switch ships M-Speed mobile polish (no auto keyboard popup in the mobile switcher, 100px search clear-button avoidance, document-tree search icon inset and focus/thumbnail contract), zeroes the remaining 8 bare Chinese literals, and syncs the `lv-kernel-mcp` union `schema.type` validation plus `lv-kit` 548af397 hardening; behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
 
-- **UI modernization P0/P1**: neon gradients and glow removed in favor of a single-color primary indicator bar plus hairline shadow; fallback and hard-coded dark colors converged to semantic tokens; redundant `backdrop-filter` removed from opaque size/sort menus while keeping shell glass and reduced-motion.
-- **Mobile real-shot fix**: the switcher topbar pill and search box now keep a 6.5px vertical gap so narrow screens no longer press them together.
-- **Shared lv-kit T0**: synced the slimmed real-time `getDoc()` `lv-notice-kit.ts` projection and the new `lv-kernel-mcp.ts` wrapper (30 generated lock entries, `sourceCommit` stays `2397956b…`).
-- **Tests & docs**: `package.json` / `plugin.json` / `src/constants.ts`, version contract tests, README, ROADMAP, CHANGELOG and readiness metadata move to 2026.12.48; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; budget JSON untouched.
+- **M-Speed mobile polish**: the mobile switcher no longer auto-focuses inputs / pops the soft keyboard; the search clear button keeps 100px avoidance, the document-tree search icon is inset, and focus/thumbnail contracts are covered.
+- **Bare Chinese zeroed (8→0)**: remaining literals in selection actions, undo-close-tab and document-set truncation notices moved to zh-CN/en i18n keys.
+- **Shared base sync**: synced `lv-kernel-mcp` union `schema.type` validation and the `lv-kit` 548af397 hardening projection (sync-kit PR #52).
+- **Tests & docs**: `package.json` / `plugin.json` / `src/constants.ts`, version contract tests, README, ROADMAP, CHANGELOG and readiness metadata move to 2026.12.51; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; budget JSON untouched.
 
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
 
+- **v2026.12.48 (2026-12-27)**: UI modernization pilot (single-color primary indicator bar and hairline shadow instead of neon gradients/glow, semantic tokens for fallback/hard-coded dark colors, redundant backdrop-filter removed from opaque size/sort menus), 6.5px vertical gap fix between the switcher topbar pill and search box, and shared lv-kit T0 sync (real-time `getDoc()` slimming and kernel MCP wrapper); behavior semantics, budget JSON, test gates and existing English key semantics unchanged.
 - **v2026.12.43 (2026-12-25)**: Wave 1 core UX for Lv Speed Switch — splitter drag cancel protection and narrow-window shrinking, NFKC-normalized search and cross-tab find, and keyboard modifier handling; budget JSON and test gates unchanged.
 - **v2026.12.42 (2026-12-25)**: maintenance patch (8-repo unified): version sync plus release-doc correction, no user-facing feature changes; README stays byte-identical to the release package.
 - **v2026.12.41 (2026-12-25)**: Wave1 budget slimming: lazy `settings-sections.js` chunk for settings sections (main entry raw 1,377,842→1,287,965 B / gzip 395,003→372,583 B) with a bilingual failure notice and retry.
@@ -219,10 +220,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.48`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.51`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.48`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.51`.
