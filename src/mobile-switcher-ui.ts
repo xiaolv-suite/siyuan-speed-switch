@@ -335,16 +335,12 @@ export function openMobileSwitcherDialog(this: MobileSwitcherUiHost, tabs: Tab[]
             searchInput.value = "> ";
             if (scrollElement) this.applySearch(scrollElement, searchInput, closeOverlay);
         }
-        // Mobile default: never auto-focus on ordinary opens, even when a caller
-        // leaves focusSearch at its desktop default (true). Only explicit command
-        // entry or an explicit compass-search focus request may focus here; the
-        // bottom search tab and empty-state syntax chips focus themselves on tap.
-        const shouldFocusSearch = context?.entry === "command"
-            || (focusSearch && context?.entry === "compass-search");
-        if (shouldFocusSearch && searchInput) {
+        // 移动端正常打开由 showSwitcher/showMobileSwitcher 传入 false，不自动聚焦；
+        // 调用方显式请求 focusSearch=true（含 command 入口）时才聚焦，显式 false 一律尊重。
+        if (focusSearch && searchInput) {
             searchInput.focus();
         }
-        if (context?.entry === "command" && searchInput) {
+        if (focusSearch && context?.entry === "command" && searchInput) {
             searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
         }
 

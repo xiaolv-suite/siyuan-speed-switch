@@ -170,7 +170,7 @@
             .sw__search {
                 width: 100%;
                 height: var(--sw-control-h);
-                padding-left: 36px;
+                padding-left: 30px;
                 padding-right: 68px;
                 border: 1px solid var(--sw-color-line-soft, var(--sw-color-line));
                 background: var(--sw-control-bg);
@@ -3086,7 +3086,7 @@
 
                 // 手机端缩略图和元信息更紧凑；无预览内容（纯占位或未加载出缩略图）时收窄至 32px，释放首屏空间
                 .sw__thumb {
-                    height: min(var(--sw-thumb-height, 80px), 64px);
+                    height: var(--sw-thumb-height, 80px);
                     border-bottom: 1px solid var(--sw-color-line);
 
                     &.sw__thumb--compact {

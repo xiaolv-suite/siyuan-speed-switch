@@ -510,7 +510,7 @@ export const DEFAULT_SETTINGS: ISwSettings = {
     fabEnabled: false,     // 手机端悬浮按钮默认关闭，需要的用户在设置中打开
     floatingBall: createDefaultFloatingBallConfig(), // T-6757 版本化悬浮球配置（旧 fabEnabled 仍兼容）
     mobileColumns: MOBILE_COLUMNS_AUTO, // 默认自动（竖屏单列，横屏双列）
-    mobileThumbHeight: 80, // 手机端缩略图高度
+    mobileThumbHeight: 64, // 手机端缩略图高度（默认紧凑 64px，用户显式设置 48–200px 仍生效）
     journalNotebook: "",   // 默认日记笔记本 id，空=未设置（首次点击日记按钮时弹出选择）
     journalAutoCreate: true, // 日记不存在时自动创建
     rememberScrollPosition: true, // 会话级文档滚动位置记忆
