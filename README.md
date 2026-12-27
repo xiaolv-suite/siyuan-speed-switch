@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.43** ｜ 最近正式版：v2026.12.43（2026-12-25） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.48** ｜ 最近正式版：v2026.12.48（2026-12-27） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.43-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.48-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,18 +25,19 @@
 
 ---
 
-## 本次更新（v2026.12.43 · 2026-12-25）
+## 本次更新（v2026.12.48 · 2026-12-27）
 
-> 承接上一版。本版为 2026.12.43 第一波核心流程打磨之雷切：切换器分隔条拖拽取消保护与窄窗收缩、NFKC 归一化搜索与跨标签查找、键盘修饰键补齐；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
+> 承接上一版。本版为 v2026.12.48 统一发版之雷切：完成 UI 现代化缩范围试点（去霓虹渐变/发光改单色主色指示条与发丝微阴影、回退/硬编码暗色收口语义令牌、清理不透明尺寸/排序菜单的冗余 backdrop-filter）与移动端实拍小修（切换器顶栏胶囊与搜索框垂直间距补齐 6.5px），并同步 lv-kit T0（document 实时 getDoc 瘦身与内核 MCP 封装）；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
 
-- **分隔条拖拽**：`src/settings-model.js` / `src/runtime/switcher-dialog.ts` 增加 pointercancel/失焦取消与窄窗收缩，拖拽中断不再卡死或挤坏布局。
-- **搜索与跨标签查找**：`src/search-model.js` 查询做 Unicode NFKC 归一化；`src/doc-preview-find.js` 支持跨标签查找并恢复焦点/滚动。
-- **键盘修饰键**：`src/runtime/switcher-keyboard-nav.ts` / `doc-search-ui.ts` 补齐 Ctrl/Cmd+Enter、Shift+Enter 等修饰键分派与对称行为。
-- **测试与文档**：新增 `tests/12343-wave1-speed.test.cjs`；`package.json` / `plugin.json` / `src/constants.ts`、版本契约测试、README、ROADMAP、CHANGELOG 与 readiness 元数据同步 2026.12.43；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n` 通过。
+- **UI 现代化 P0/P1**：去掉霓虹渐变与发光，改为单色主色指示条 + 发丝微阴影；回退与硬编码暗色收口语义令牌；清理不透明尺寸/排序菜单的冗余 `backdrop-filter`，保留外壳玻璃与 reduced-motion。
+- **移动端实拍修复**：切换器顶栏胶囊与搜索框垂直间距补齐 6.5px，窄屏不再贴死。
+- **共享 lv-kit T0**：同步 `lv-notice-kit.ts` 实时 `getDoc()` 瘦身投影与新增 `lv-kernel-mcp.ts` 封装（lock 30 项，sourceCommit 保持 `2397956b…`）。
+- **测试与文档**：`package.json` / `plugin.json` / `src/constants.ts`、版本契约测试、README、ROADMAP、CHANGELOG 与 readiness 元数据同步 2026.12.48；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n` 通过；预算 JSON 未改。
 
 <details>
 <summary>展开查看历史版本更新摘要 · 📜 历史版本更新日志摘要（点击展开 / 收起）</summary>
 
+- **v2026.12.43（2026-12-25）**：第一波核心流程打磨之雷切——切换器分隔条拖拽取消保护与窄窗收缩、NFKC 归一化搜索与跨标签查找、键盘修饰键补齐；预算 JSON 与测试门禁未改。
 - **v2026.12.42（2026-12-25）**：维护补丁（8 仓统一）：版本同步 + 回写文档修正，无用户功能改动；不打包 README 回写，避免 Linux CI T-7350 字节漂移。
 - **v2026.12.41（2026-12-25）**：Wave1 预算瘦身：设置页 `settings-sections.js` 动态分包（主入口 raw 1,377,842→1,287,965 B / gzip 395,003→372,583 B）；分包加载失败给出中英错误提示并保留重试。
 - **v2026.12.40（2026-12-24）**：全插件 UI 细节优化专项·雷切 P0/P1：布局尺寸徽标 z-index 局部令牌 1340、悬浮球更多面板 tab/pin 与设置搜索/chips 移动端 44px/16px、窄屏设置换行收缩、设置标签 640 断点与渐隐、切换器分隔条键盘复位与 aria-valuetext；`src/constants.ts`、契约测试与 readiness 同步，预算 JSON 未改。
@@ -226,10 +227,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.43`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.48`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.43`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.48`

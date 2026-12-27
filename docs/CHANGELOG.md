@@ -4,6 +4,15 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.48（2026-12-27）
+
+> 承接上一版。本版为 v2026.12.48 统一发版之雷切：完成 UI 现代化缩范围试点（去霓虹渐变/发光改单色主色指示条与发丝微阴影、回退/硬编码暗色收口语义令牌、清理不透明尺寸/排序菜单的冗余 backdrop-filter）与移动端实拍小修（切换器顶栏胶囊与搜索框垂直间距补齐 6.5px），并同步 lv-kit T0（document 实时 getDoc 瘦身与内核 MCP 封装）；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
+
+- **UI 现代化 P0/P1**：去掉霓虹渐变与发光，改为单色主色指示条 + 发丝微阴影；回退与硬编码暗色收口语义令牌；清理不透明尺寸/排序菜单的冗余 `backdrop-filter`，保留外壳玻璃与 reduced-motion。
+- **移动端实拍修复**：切换器顶栏胶囊与搜索框垂直间距补齐 6.5px，窄屏不再贴死。
+- **共享 lv-kit T0**：同步 `lv-notice-kit.ts` 实时 `getDoc()` 瘦身投影与新增 `lv-kernel-mcp.ts` 封装（lock 30 项，sourceCommit 保持 `2397956b…`）。
+- **验证与文档**：`package.json` / `plugin.json` / `src/constants.ts` 与版本契约测试同步 2026.12.48；README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步本版基线；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n` 通过；预算 JSON 未改。
+- **本地构建复核（2026-12-27）**：`dist/index.js` 1287400 B（gzip 373349 B）、`dist/index.css` 541082 B、`package.zip` 1280715 B / SHA-256 `d3561d6fdd09af61273cadcc3ca6c9a3df40561ad86772e21da3e04771e7dabd`（本地快照；`package.zip.sha256` 一致；正式资产以 GitHub Release 为准）。
 ### v2026.12.43（2026-12-25）
 
 > 承接上一版。本版为 2026.12.43 第一波核心流程打磨之雷切：切换器分隔条拖拽取消保护与窄窗收缩、NFKC 归一化搜索与跨标签查找、键盘修饰键补齐；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
