@@ -216,11 +216,11 @@ export class MruTracker {
                     );
                 }
             }
-            this.showMessage((i18n.restoredClosedTabs || "Restored {x} tabs").replace("{x}", String(entries.length)));
+            this.showMessage(((i18n && i18n.restoredClosedTabs) || "Restored {x} tabs").replace("{x}", String(entries.length)));
             return true;
         }
         if (!history || history.length === 0) {
-            this.showMessage(i18n.noClosedTabsToRestore || "暂无可撤销关闭的页签");
+            this.showMessage((i18n && i18n.noClosedTabsToRestore) || "No closed tabs to restore");
             return false;
         }
         const last = history[0];
@@ -234,7 +234,7 @@ export class MruTracker {
         } else {
             void this.bridge.openTab({ app: this.getApp(), doc: { id: last.rootId } });
         }
-        this.showMessage((i18n.restoredClosedTab || "已恢复页签：{x}").replace("{x}", last.title || last.rootId));
+        this.showMessage(((i18n && i18n.restoredClosedTab) || "Restored closed tab: {x}").replace("{x}", last.title || last.rootId));
         return true;
     }
 

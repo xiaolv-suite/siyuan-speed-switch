@@ -361,7 +361,7 @@ export class StorageSyncRuntime {
             this.data[DOCUMENT_SETS_KEY] = {schemaVersion: documentSets.schemaVersion, sets: documentSets.sets};
             if (!this.docSetTruncationNoticeShown) {
                 this.docSetTruncationNoticeShown = true;
-                showMessage((this.i18n?.documentSetTruncatedNotice || "文档集超出上限，已截断显示（{x} 项未载入，未覆盖磁盘数据）").replace("{x}", String((documentSets.droppedEntries || 0) + (documentSets.droppedSets || 0))));
+                showMessage(((this.i18n && this.i18n.documentSetTruncatedNotice) || "{x} document-set items exceed limits and were truncated (disk data kept)").replace("{x}", String((documentSets.droppedEntries || 0) + (documentSets.droppedSets || 0))));
             }
         } else {
             // 只持久化稳定字段 {schemaVersion, sets}，不写 changed/truncated/droppedEntries/droppedSets 等

@@ -1539,5 +1539,11 @@
   "mobileViewAllUnsupported": "手机端暂不支持原生搜索页签，请直接使用上方筛选缩窄结果",
   "mobileEntryModeSwitched": "已切换至: {x}",
   "legacyWorkbenchMigrated": "「小驴雷切」已回归极速切换器与片段工坊，原工作台已整合至「小驴罗盘 · 极速工作台」",
-  "legacyWorkbenchOpenCompass": "打开小驴罗盘"
+  "legacyWorkbenchOpenCompass": "打开小驴罗盘",
+  "selectionCopiedToClipboard": "已复制选区到剪贴板",
+  "selectionCopiedWithReason": "{reason}，已复制选区到剪贴板",
+  "selectionNoValidText": "未检测到有效划选文本",
+  "selectionGleanClipped": "已收录至小驴拾遗 🔖",
+  "selectionCommonSaved": "已存入小驴常用 🔤",
+  "selectionCardsCreated": "已生成记忆闪卡 🎴"
 }

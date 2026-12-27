@@ -350,7 +350,9 @@ export class SelectionActionsRuntime {
                 : {ok: false, method: "none" as const, reason: "unsupported" as const};
             lvLaunchpad.haptic(8);
             if (copyResult.ok) {
-                showMessage(reasonNote ? `${reasonNote}，已复制选区到剪贴板` : "已复制选区到剪贴板", 3000, "info");
+                showMessage(reasonNote
+                    ? ((this.i18n && this.i18n.selectionCopiedWithReason) || "{reason}; selection copied to clipboard").replace("{reason}", reasonNote)
+                    : ((this.i18n && this.i18n.selectionCopiedToClipboard) || "Selection copied to clipboard"), 3000, "info");
             } else {
                 showMessage(reasonNote
                     ? `${reasonNote}，${resolveClipboardFailureMessage(copyResult.reason, this.i18n)}`
@@ -360,7 +362,7 @@ export class SelectionActionsRuntime {
         };
 
         if (!text) {
-            showMessage("未检测到有效划选文本", 2000, "info");
+            showMessage((this.i18n && this.i18n.selectionNoValidText) || "No valid selected text detected", 2000, "info");
             return false;
         }
 
@@ -385,7 +387,7 @@ export class SelectionActionsRuntime {
                         return await copyFallback("小驴拾遗收录未确认");
                     }
                     lvLaunchpad.haptic(8);
-                    showMessage("已收录至小驴拾遗 🔖", 2000, "info");
+                    showMessage((this.i18n && this.i18n.selectionGleanClipped) || "Saved to Lv Glean 🔖", 2000, "info");
                     return true;
                 }
                 return await copyFallback("未检测到小驴拾遗插件");
@@ -409,7 +411,7 @@ export class SelectionActionsRuntime {
                         return await copyFallback("小驴常用存入未确认");
                     }
                     lvLaunchpad.haptic(8);
-                    showMessage("已存入小驴常用 🔤", 2000, "info");
+                    showMessage((this.i18n && this.i18n.selectionCommonSaved) || "Saved to Lv Common 🔤", 2000, "info");
                     return true;
                 }
                 return await copyFallback("未检测到小驴常用插件");
@@ -438,7 +440,7 @@ export class SelectionActionsRuntime {
                         await Promise.resolve(bridge.openReview({ text }));
                     }
                     lvLaunchpad.haptic(8);
-                    showMessage("已生成记忆闪卡 🎴", 2000, "info");
+                    showMessage((this.i18n && this.i18n.selectionCardsCreated) || "Memory flashcard created 🎴", 2000, "info");
                     return true;
                 }
                 return await copyFallback("未检测到小驴闪卡插件");
