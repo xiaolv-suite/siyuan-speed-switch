@@ -12,6 +12,7 @@
 - **裸中文清零（8→0）**：选区动作、关闭页签撤销与文档集截断提示的剩余裸中文迁入中英文 i18n 键。
 - **共享底座同步**：同步 `lv-kernel-mcp` union `schema.type` 校验与 `lv-kit` 548af397 加固投影（sync-kit PR #52）。
 - **文档与验证**：`package.json` / `plugin.json` / `src/constants.ts` 与版本契约测试同步 2026.12.51；README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步本版基线；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n` 通过；预算 JSON 未改。
+- **发布回执**：v2026.12.51 已由 tag CI 发布 GitHub Release（release id 500175745，published 2026-12-28T00:40:08Z）；Linux CI 构建 `package.zip` 1281263 B / SHA-256 `28622949947d677f9158c3b8b514547b321d7de3a12df0b44051fd7077cfa055`（与本地 Windows 构建 1281263 B / `b5ba1fe88ba8245b585686e06850fd5a63762b161fb0435062d7211f034adbcd` 哈希不同，以 Release 为准）；Release 资产含 `package.zip`、`package.zip.sha256`（bare-hex + 换行 65 B / asset digest `4085df16377e44167829e5050de25a2233d9bbab706307949ee7169e410014e1`）。
 
 ### v2026.12.48（2026-12-27）
 

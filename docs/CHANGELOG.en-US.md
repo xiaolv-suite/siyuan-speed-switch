@@ -13,6 +13,7 @@
 - **Bare Chinese zeroed (8→0)**: remaining literals in selection actions, undo-close-tab and document-set truncation notices moved to zh-CN/en i18n keys.
 - **Shared base sync**: synced `lv-kernel-mcp` union `schema.type` validation and the `lv-kit` 548af397 hardening projection (sync-kit PR #52).
 - **Docs & verification**: `package.json` / `plugin.json` / `src/constants.ts` and the version contract test move to 2026.12.51; bilingual README, ROADMAP, CHANGELOG and readiness metadata follow; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; budget JSON untouched.
+- **Release receipt**: v2026.12.51 was published via tag CI GitHub Release (release id 500175745, published 2026-12-28T00:40:08Z); Linux CI `package.zip` 1281263 B / SHA-256 `28622949947d677f9158c3b8b514547b321d7de3a12df0b44051fd7077cfa055` (local Windows build 1281263 B / `b5ba1fe88ba8245b585686e06850fd5a63762b161fb0435062d7211f034adbcd` differs; Release is authoritative); Release assets include `package.zip` and `package.zip.sha256` (bare-hex + newline 65 B / asset digest `4085df16377e44167829e5050de25a2233d9bbab706307949ee7169e410014e1`).
 
 ### v2026.12.48 (2026-12-27)
 
