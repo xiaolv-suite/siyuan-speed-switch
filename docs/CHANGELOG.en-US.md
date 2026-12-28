@@ -5,6 +5,15 @@
 
 ## Changelog (full history)
 
+### v2026.12.54 (2026-12-28)
+
+> Follows the previous release. This v2026.12.54 unified release for Lv Speed Switch upgrades seven devDependencies (replacing Dependabot #38: `@playwright/test` 1.66.1 / `jsdom` 30.1.3 / `sass` 1.109.0 / `sass-loader` 17.2.0 / `tslib` 2.9.1 / `webpack` 5.114.4 / `webpack-cli` 7.3.4) and fixes the floating-ball panel focus regression exposed by jsdom 30.1.3 (blur the active element before hiding the panel so focus no longer lingers in a hidden panel and is returned after close/outside click/Esc); behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
+
+- **Dependency upgrade (replacing Dependabot #38)**: upgrades seven devDependencies to the latest versions resolved by the current lockfile; budget JSON, ratchets, gates and test baselines untouched.
+- **Floating-ball focus regression fix**: `createFloatingBallPanelController` blurs the active element inside the more panel before hiding it, fixing jsdom 30.1.3's no-op `blur()` on elements inside a hidden ancestor that left focus behind; close/outside-click/Esc still return focus to the trigger as before, matching real browsers.
+- **Tests & docs**: existing floating-ball focus/close regressions pass; `package.json` / `plugin.json` / `src/constants.ts` and the version contract test move to 2026.12.54; bilingual README, ROADMAP, CHANGELOG and readiness metadata follow.
+- **Local build (2026-12-28)**: to be filled in the following build commit.
+
 ### v2026.12.53 (2026-12-28)
 
 > Follows the previous release. The v2026.12.53 hotfix for Lv Speed Switch fixes sparse groups in grouped mode (by notebook/favorites etc.) with columns=2 (wide cards) occupying only 1/N column width and clipping text in a narrow middle pane: grouped grids now collapse explicit columns to the actual card count, and narrow wide cards degrade to a vertical layout with wrapping meta so titles, paths and badges stay readable; wide-screen appearance, ungrouped explicit columns and mobile stay unchanged; behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.

@@ -4,6 +4,15 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.54（2026-12-28）
+
+> 承接上一版。本版为 v2026.12.54 统一发版之雷切：升级 7 项 devDependencies（替代 Dependabot #38：`@playwright/test` 1.66.1 / `jsdom` 30.1.3 / `sass` 1.109.0 / `sass-loader` 17.2.0 / `tslib` 2.9.1 / `webpack` 5.114.4 / `webpack-cli` 7.3.4），并修复 jsdom 30.1.3 暴露的 floating-ball 面板焦点回归（隐藏前先 blur，避免焦点滞留在不可见面板，关闭/外部点击/Esc 后正确归还焦点）；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
+
+- **依赖升级（替代 Dependabot #38）**：升级 7 项 devDependencies 并按当前锁文件解析最新版本；未改预算 JSON/棘轮/门禁/测试基线。
+- **floating-ball 焦点回归修复**：`createFloatingBallPanelController` 在隐藏面板前先对 more 面板内当前焦点元素 `blur()`，修复 jsdom 30.1.3 对已 hidden 祖先内元素 `blur()` 为 no-op 导致焦点残留；关闭/外部点击/Esc 后仍按既有逻辑将焦点归还触发器，真实浏览器行为保持一致。
+- **测试与文档**：既有 floating-ball 焦点/关闭回归通过；`package.json` / `plugin.json` / `src/constants.ts` 与版本契约测试同步 2026.12.54；README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步本版基线。
+- **本地构建（2026-12-28）**：待回填（见随后 build 提交）。
+
 ### v2026.12.53（2026-12-28）
 
 > 承接上一版。本版为 v2026.12.53 热修之雷切：修复切换器按笔记本/收藏等分组且列数为 2（宽卡）时，稀疏分组只占 1/N 列宽、窄中栏文字被裁成半截的问题；分组内按实际卡片数收敛列数，窄中栏宽卡自动降级纵向并允许信息行换行，标题、路径与角标完整可读；宽屏外观、无分组显式列数与移动端保持不变；不改行为语义、预算 JSON、测试门禁与既有英文键语义。

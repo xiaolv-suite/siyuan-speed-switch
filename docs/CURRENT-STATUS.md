@@ -1,6 +1,6 @@
 # 当前状态与开放待办指针
 
-更新：2026-12-28（`v2026.12.53` 已由 tag CI 发布 GitHub Release（release id 500591310，published 2026-12-28T08:58:27Z），Linux CI 实测资产与 sidecar 已回写；tag 已发布、未同步 live）。
+更新：2026-12-28（`v2026.12.53` 已由 tag CI 发布 GitHub Release（release id 500591310，published 2026-12-28T08:58:27Z），Linux CI 实测资产与 sidecar 已回写；tag 已发布、未同步 live；现进入 `v2026.12.54` 统一发版准备：Dependabot #38 依赖升级适配（7 项 devDependencies）与 floating-ball 焦点回归修复，未打 tag）。
 - Release 实际构建（2026-12-28，v2026.12.53 tag CI Linux，release id 500591310，published 2026-12-28T08:58:27Z）：`package.zip` 1282300 B / SHA-256 `ef9f79f63ff44dfff410361a64f71e10802b53b37681d38f16367bada75685de`；`package.zip.sha256` 已按 Release 实际资产回写（bare-hex + 换行 65 B，asset digest `f93f67e35fb00feaf78d84ea5cac73e997da7b9da421c9f7c23d45691dd7e1b9`），发行校验以 GitHub Release 实际资产为准（本地 Windows 快照 1282300 B 字节相同、SHA `97374b196d2dd922f81a9a34c6b04d9718fbbaed524191ea866e476c4481afa6` 不同；Release 资产含 `package.zip`、`package.zip.sha256`）。
 - Release 实际构建（2026-12-28，v2026.12.51 tag CI Linux，release id 500175745，published 2026-12-28T00:40:08Z）：`package.zip` 1281263 B / SHA-256 `28622949947d677f9158c3b8b514547b321d7de3a12df0b44051fd7077cfa055`；`package.zip.sha256` 已按 Release 实际资产回写（bare-hex + 换行 65 B，asset digest `4085df16377e44167829e5050de25a2233d9bbab706307949ee7169e410014e1`），发行校验以 GitHub Release 实际资产为准（本地 Windows 快照 1281263 B 字节相同、SHA `b5ba1fe88ba8245b585686e06850fd5a63762b161fb0435062d7211f034adbcd` 不同；Release 资产含 `package.zip`、`package.zip.sha256`）。
 - Release 实际构建（2026-12-27，v2026.12.48 tag CI Linux，release id 499231257，published 2026-12-27T05:59:42Z）：`package.zip` 1280720 B / SHA-256 `a970c24095760073c2b3626a25f882db38c18e0d785e03da8987fac1d5d1214a`；`package.zip.sha256` 已按 Release 实际资产回写（bare-hex + 换行 65 B，asset digest `77c822b81173e43eaf6071751666ea3f6d900479cbc3da908ef3cdb5ee2d1b1e`），发行校验以 GitHub Release 实际资产为准（本地 Windows 快照 1280715 B 字节数不同、SHA `d3561d6fdd09af61273cadcc3ca6c9a3df40561ad86772e21da3e04771e7dabd` 不同；Release 资产含 `package.zip`、`package.zip.sha256`）。
@@ -14,7 +14,11 @@
 - Release 实际构建（2026-12-22，v2026.12.36 tag CI Linux，release id 493106368）：`package.zip` 1271316 B / SHA-256 `eb96287c5655ce01bd345620e7064ca59a8660d5277c7b753ef22b00c1031e22`；`package.zip.sha256` 已按 Release 实际资产回写，发行校验以 GitHub Release 实际资产为准（本地 Windows 快照 1271316 B 字节相同、SHA `3efc2dcf7e82ecd367d0e3fda86ad7969949d6da4ccae17bccd26afd844a22c0` 不同；Release 资产含 `package.zip`、`package.zip.sha256`）。
 - Release 实际构建（2026-12-21，v2026.12.34 tag CI Linux，release id 491282005）：`package.zip` 1283977 B / SHA-256 `cece6a999502527f22a88809fffb0a227f835a718ce797a635668fc2a247e15d`；`package.zip.sha256` 已按 Release 实际资产回写，发行校验以 GitHub Release 实际资产为准（本地 Windows 快照 1283977 B 字节相同、SHA `429830e652886a354014228f13bf9054e155252b3f2052e5f8d730100564586e` 不同；Release 资产含 `package.zip`、`package.zip.sha256`）。
 
-> **发布状态口径（2026-12-28）**：最新已发布的是 `v2026.12.53`（GitHub Release，release id 500591310；tag CI Linux 实测资产与 sidecar 已回写）。tag `v2026.12.53` 已发布、未同步 live；`package.json` / `plugin.json` 与代码常量、README/ROADMAP/CHANGELOG、readiness 版本元数据均为 `2026.12.53`。下文归档条目与更早记录描述已发布基线与历史。
+> **发布状态口径（2026-12-28）**：最新已发布的是 `v2026.12.53`（GitHub Release，release id 500591310；tag CI Linux 实测资产与 sidecar 已回写）。当前本地 HEAD 领先 `v2026.12.53` tag，属于 **`v2026.12.54` 本地候选**：Dependabot #38 依赖升级适配与 floating-ball 焦点回归修复（发版准备中，未打 tag）；tag `v2026.12.53` 已发布、未同步 live；`package.json` / `plugin.json` 与代码常量、README/ROADMAP/CHANGELOG、readiness 版本元数据均为 `2026.12.54`。下文归档条目与更早记录描述已发布基线与历史。
+
+## v2026.12.54 本地候选（未发布，v2026.12.54）
+
+- 版本与文档升版（2026-12-28，v2026.12.54 发版准备）：升级 7 项 devDependencies（替代 Dependabot #38：@playwright/test 1.66.1 / jsdom 30.1.3 / sass 1.109.0 / sass-loader 17.2.0 / tslib 2.9.1 / webpack 5.114.4 / webpack-cli 7.3.4）并修复 floating-ball 面板隐藏前未失焦导致焦点残留回归；`package.json` / `plugin.json` / `src/constants.ts` 与版本契约测试、README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步 2026.12.54；未打 tag。
 
 ## v2026.12.53 发布记录（已发布，live 待同步）
 
