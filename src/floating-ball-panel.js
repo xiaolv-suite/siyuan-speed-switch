@@ -1326,7 +1326,11 @@ function createFloatingBallPanelController(options = {}) {
         clearConfigureTimer();
         detachMorePanelListeners();
         const restore = lastFocusedElement;
-        const shouldRestore = closeOptions.restoreFocus !== false && moreHost?.contains(documentRef.activeElement);
+        const activeInsideMore = Boolean(moreHost?.contains(documentRef.activeElement));
+        const shouldRestore = closeOptions.restoreFocus !== false && activeInsideMore;
+        // 隐藏面板前先 blur：部分 DOM 实现（如 jsdom 30.1.3+）对已 hidden 祖先内的元素 blur 会变成 no-op，
+        // 焦点会滞留在不可见面板；先失焦可确保与真实浏览器隐藏面板后的最终焦点状态一致。
+        if (activeInsideMore) documentRef.activeElement?.blur?.();
         open = false;
         if (backdropHost) backdropHost.hidden = true;
         moreHost.hidden = true;
@@ -1341,7 +1345,6 @@ function createFloatingBallPanelController(options = {}) {
         }
         if (!canFocus(focusTarget)) focusTarget = container.querySelector?.(".sw-fab-trigger");
         if (shouldRestore && canFocus(focusTarget)) focusTarget.focus({preventScroll: true});
-        if (moreHost?.contains(documentRef.activeElement)) documentRef.activeElement?.blur?.();
         lastFocusedElement = null;
         lastFocusedActionId = null;
     }
