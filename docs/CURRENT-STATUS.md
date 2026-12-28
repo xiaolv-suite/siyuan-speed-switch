@@ -18,6 +18,7 @@
 
 ## v2026.12.54 本地候选（未发布，v2026.12.54）
 
+- 本地 Windows 构建复核（2026-12-28，v2026.12.54 候选）：`dist/index.js` 1287388 B（gzip 373497 B）、`dist/index.css` 544309 B、`package.zip` 1282639 B（本地 Windows 快照 SHA-256 `57f61d47fb3de7f42c1e601a4b5249f87f3ca675ffb4a99c3eca8341e597727b`）；PR #60 Linux CI 实测 `package.zip` 1282639 B / SHA-256 `9d0c7b7c409dfa7256dbff246d02ff99805fb4697f8a978711f41272ea54b6d9`，`package.zip.sha256` 已对齐 Linux CI 快照（bare-hex 65 B）；正式资产待 tag 后按 Release 回写；`pnpm check`、`pnpm check:i18n`、`pnpm build`、`check:bundle`（373497 B ≤ 396106 B）、`release:check`、`current-status:audit`（197 tasks valid）、`release:audit` 49/49、`pnpm test`（4453 tests / 4452 pass / 0 fail / 1 skipped）、`bazaar-release-preflight --tag v2026.12.54` BAZAAR_PREFLIGHT_OK（listed=2026.12.53）通过。
 - 版本与文档升版（2026-12-28，v2026.12.54 发版准备）：升级 7 项 devDependencies（替代 Dependabot #38：@playwright/test 1.66.1 / jsdom 30.1.3 / sass 1.109.0 / sass-loader 17.2.0 / tslib 2.9.1 / webpack 5.114.4 / webpack-cli 7.3.4）并修复 floating-ball 面板隐藏前未失焦导致焦点残留回归；`package.json` / `plugin.json` / `src/constants.ts` 与版本契约测试、README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步 2026.12.54；未打 tag。
 
 ## v2026.12.53 发布记录（已发布，live 待同步）

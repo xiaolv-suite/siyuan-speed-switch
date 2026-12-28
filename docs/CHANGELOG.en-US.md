@@ -12,7 +12,7 @@
 - **Dependency upgrade (replacing Dependabot #38)**: upgrades seven devDependencies to the latest versions resolved by the current lockfile; budget JSON, ratchets, gates and test baselines untouched.
 - **Floating-ball focus regression fix**: `createFloatingBallPanelController` blurs the active element inside the more panel before hiding it, fixing jsdom 30.1.3's no-op `blur()` on elements inside a hidden ancestor that left focus behind; close/outside-click/Esc still return focus to the trigger as before, matching real browsers.
 - **Tests & docs**: existing floating-ball focus/close regressions pass; `package.json` / `plugin.json` / `src/constants.ts` and the version contract test move to 2026.12.54; bilingual README, ROADMAP, CHANGELOG and readiness metadata follow.
-- **Local build (2026-12-28)**: to be filled in the following build commit.
+- **Local build check (2026-12-28)**: `dist/index.js` 1287388 B (gzip 373497 B), `dist/index.css` 544309 B, `package.zip` 1282639 B (local Windows snapshot SHA-256 `57f61d47fb3de7f42c1e601a4b5249f87f3ca675ffb4a99c3eca8341e597727b`); PR #60 Linux CI measured `package.zip` 1282639 B / SHA-256 `9d0c7b7c409dfa7256dbff246d02ff99805fb4697f8a978711f41272ea54b6d9`, and `package.zip.sha256` is aligned to the Linux CI snapshot (bare-hex 65 B); `pnpm check`, `pnpm check:i18n` PASS (723 entries, baseline 723, delta +0), `pnpm test` 4453 tests / 4452 pass / 0 fail / 1 skipped, `pnpm build`, `check:bundle` PASS (373497 B <= 396106 B), `release:check`, `current-status:audit` (197 tasks valid), `release:audit` 49/49 and `bazaar-release-preflight --tag v2026.12.54` BAZAAR_PREFLIGHT_OK (listed=2026.12.53, zip=1282639B) all pass; the tag Linux Release asset remains authoritative.
 
 ### v2026.12.53 (2026-12-28)
 
