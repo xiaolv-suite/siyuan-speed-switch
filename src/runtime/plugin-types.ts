@@ -1174,7 +1174,7 @@ export interface ISpeedSwitchHost extends Plugin {
     loadRootNotebookMap(rootIds: string[]): Promise<any>;
     renderNamedTabGroup(scrollElement: HTMLElement, def: {key: string; label: string; icon: string; items: Tab[]}, ordered: IGroupedTab[], ctx: ITabGroupRenderCtx, all: IGroupedTab[], focusState: {defaultFocusIndex: number; matchedActive?: boolean; matchedMru?: boolean}, span?: number, cellWidth?: number): any;
     acquireGroupCard(item: IGroupedTab, ctx: ITabGroupRenderCtx, mobile: boolean): HTMLElement;
-    buildTabGroupGrid(scrollElement: HTMLElement, count: number, settings: ISwSettings): HTMLElement;
+    buildTabGroupGrid(scrollElement: HTMLElement, count: number, settings: ISwSettings, grouped?: boolean): HTMLElement;
     syncCardState(card: HTMLElement, tab: Tab, isActive: boolean, isPinned: boolean, isFaved: boolean, ctx: ITabGroupRenderCtx): any;
     resolveLvMascotHtml(): string;
     buildEmptyState(surfaceRoot?: Element | null): HTMLElement;

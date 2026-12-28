@@ -840,6 +840,13 @@
 // ============================================================================
 .speed-switch .sw__card-path { display: none; }
 
+// 列表卡片列宽容器：窄中栏（右侧速览展开 / 高缩放）时按实际列宽降级，
+// 不依赖整窗宽度猜测。桌面宽卡网格在此容器内查询，移动端不命中。
+.speed-switch .sw__tab-content {
+    container-type: inline-size;
+    container-name: sw-tab-content;
+}
+
 @media (min-width: 769px) {
     .speed-switch {
         .sw__grid--wide-cards {
@@ -869,6 +876,7 @@
                 grid-area: meta;
                 display: grid;
                 grid-template-columns: auto minmax(0, 1fr) auto auto;
+                min-width: 0;
                 grid-template-areas:
                     "icon title title title"
                     "path path updated changed";
@@ -885,6 +893,7 @@
 
             .sw__card:not(.sw__card--special) .sw__meta .sw__title {
                 grid-area: title;
+                min-width: 0;
                 font-size: var(--sw-font-lg, 15px);
                 font-weight: var(--sw-weight-semibold, 600);
                 line-height: 1.4;
@@ -946,6 +955,87 @@
                 min-height: 68px;
                 box-sizing: border-box;
             }
+        }
+    }
+}
+
+// 窄中栏（右侧速览展开/高缩放/窄窗口）：按卡片列实际宽度把宽卡降级回纵向卡片，
+// 缩略图回到常规高度并铺满卡片宽度，信息列获得整行宽度；显式列数保持用户选择不变。
+// 1 列宽卡在 <=320px 时降级；2 列网格每张卡在 <=620px 容器时只剩约 300px 以下，同样降级。
+@media (min-width: 769px) {
+    @mixin sw-wide-card-stack {
+        .sw__card {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            contain-intrinsic-size: 220px 176px;
+        }
+
+        .sw__card .sw__thumb {
+            height: var(--sw-thumb-height, 128px);
+            min-height: 0;
+            max-height: none;
+            border-right: 0;
+            border-bottom: 1px solid var(--sw-color-line);
+        }
+
+        // 极窄列（如 2 列组在 244px 中栏）：信息行改可换行 flex，标题独享整行，
+        // 路径/更新时间/改动角标按需换行，不产生横向 scrollWidth 或角标挤压。
+        .sw__card:not(.sw__card--special) .sw__meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            align-content: flex-start;
+            gap: var(--sw-space-2xs, 2px) var(--sw-space-sm, 6px);
+            min-width: 0;
+            min-height: 0;
+            padding: var(--sw-space-md, 8px) var(--sw-space-md, 10px);
+        }
+
+        .sw__card .sw__meta .sw__icon {
+            flex: 0 0 auto;
+        }
+
+        .sw__card:not(.sw__card--special) .sw__meta .sw__title {
+            flex: 1 1 80px;
+            min-width: 0;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            overflow: hidden;
+        }
+
+        .sw__card .sw__card-path {
+            flex: 1 1 100%;
+            order: 5;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .sw__card .sw__updated-badge {
+            flex: 0 0 auto;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        .sw__card .sw__changed-badge {
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
+    }
+
+    @container sw-tab-content (max-width: 620px) {
+        .speed-switch .sw__grid--wide-cards[data-sw-grid-columns="2"] {
+            @include sw-wide-card-stack;
+        }
+    }
+
+    @container sw-tab-content (max-width: 320px) {
+        .speed-switch .sw__grid--wide-cards[data-sw-grid-columns="1"] {
+            @include sw-wide-card-stack;
         }
     }
 }
