@@ -533,7 +533,7 @@ export class SwitcherCardsRuntime {
         });
         groupEl.appendChild(header);
 
-        const grid = this.buildTabGroupGrid(scrollElement, ordered.length, ctx.settings);
+        const grid = this.buildTabGroupGrid(scrollElement, ordered.length, ctx.settings, true);
         if (span > 0 && cellWidth > 0) {
             // 组块宽度 = span 张标准卡片 + 块间距；内部 repeat(span, 1fr) 在确定宽度下每列
             // 恰好等于标准网格的 1fr 宽——卡片尺寸与不分组时逐像素一致
@@ -589,13 +589,17 @@ export class SwitcherCardsRuntime {
         return card;
     }
 
-    // 构造分组卡片网格；侧边栏由专用设置 sidebarLayout 控制列数（CSS 自动响应宽度），弹窗仍用全局 columns
-    private buildTabGroupGrid(scrollElement: HTMLElement, count: number, settings: ISwSettings): HTMLElement {
+    // 构造分组卡片网格；侧边栏由专用设置 sidebarLayout 控制列数（CSS 自动响应宽度），弹窗仍用全局 columns。
+    // grouped=true 时按组内实际卡片数收窄显式列数（稀疏组不保留空列），避免 1 卡组只占 1/N 列宽后
+    // 与宽卡横向布局叠加把信息列挤到不可读；无分组路径的显式列数行为保持不变。
+    private buildTabGroupGrid(scrollElement: HTMLElement, count: number, settings: ISwSettings, grouped = false): HTMLElement {
         const grid = document.createElement("div");
         grid.className = "sw__grid";
         const isSidebar = !!scrollElement.closest(".sw--sidebar");
         if (!isSidebar && settings.columns >= 2) {
-            grid.style.gridTemplateColumns = `repeat(${settings.columns}, 1fr)`;
+            const columns = grouped ? Math.max(1, Math.min(settings.columns, Math.max(1, count))) : settings.columns;
+            grid.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
+            grid.dataset.swGridColumns = String(columns);
             // 显式 2 列在宽桌面会得到 600px+ 单卡：切横向宽卡（左缩略图/右标题+路径摘要），
             // 避免纵向大缩略图只放大出一行巨型文档标题；其余列数与移动端保持原布局。
             if (settings.columns === 2) grid.classList.add("sw__grid--wide-cards");
