@@ -4,6 +4,14 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.53（2026-12-28）
+
+> 承接上一版。本版为 v2026.12.53 热修之雷切：修复切换器按笔记本/收藏等分组且列数为 2（宽卡）时，稀疏分组只占 1/N 列宽、窄中栏文字被裁成半截的问题；分组内按实际卡片数收敛列数，窄中栏宽卡自动降级纵向并允许信息行换行，标题、路径与角标完整可读；宽屏外观、无分组显式列数与移动端保持不变；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
+
+- **分组稀疏卡片修复**：`buildTabGroupGrid()` 分组渲染时按组内实际卡片数收敛显式列数（1 卡组 1 列满宽，多卡组保留上限列数）；`data-sw-grid-columns` 标记实际列数供容器查询匹配；无分组 `columns=2/3` 行为不变。
+- **窄中栏宽卡降级**：`.sw__tab-content` inline-size 容器；1 列宽卡容器 ≤320px、2 列宽卡容器 ≤620px 时 `sw-wide-card-stack` 切回纵向卡片，缩略图回常规高度，信息行可换行、标题 2 行截断、`min-width:0` 防溢出；桌面宽栏宽卡与移动端保持原外观。
+- **测试与文档**：新增 `tests/topic187-grouped-sparse-cards.test.cjs` 5 项回归；`package.json` / `plugin.json` / `src/constants.ts` 与版本契约测试同步 2026.12.53；README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步本版基线；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n` 通过；预算 JSON 未改。
+
 ### v2026.12.51（2026-12-28）
 
 > 承接上一版。本版为 v2026.12.51 统一发版之雷切：完成 M-Speed 移动端切换器禁自动弹键盘与搜索避让/缩略图限高精修、剩余 8 处裸中文清零，并同步 `lv-kernel-mcp` union `schema.type` 校验与 `lv-kit` 548af397 加固；不改行为语义、预算 JSON、测试门禁与既有英文键语义。

@@ -5,6 +5,14 @@
 
 ## Changelog (full history)
 
+### v2026.12.53 (2026-12-28)
+
+> Follows the previous release. The v2026.12.53 hotfix for Lv Speed Switch fixes sparse groups in grouped mode (by notebook/favorites etc.) with columns=2 (wide cards) occupying only 1/N column width and clipping text in a narrow middle pane: grouped grids now collapse explicit columns to the actual card count, and narrow wide cards degrade to a vertical layout with wrapping meta so titles, paths and badges stay readable; wide-screen appearance, ungrouped explicit columns and mobile stay unchanged; behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
+
+- **Grouped sparse cards fix**: `buildTabGroupGrid()` now collapses explicit columns to the actual card count in grouped rendering (a 1-card group fills one full-width column; multi-card groups keep the configured upper bound); `data-sw-grid-columns` marks the effective column count for container queries; ungrouped `columns=2/3` behavior is unchanged.
+- **Narrow wide-card fallback**: `.sw__tab-content` becomes an inline-size container; at ≤320px for 1-column wide cards and ≤620px for 2-column wide cards, `sw-wide-card-stack` switches to vertical cards with normal thumbnail height, wrapping meta rows, 2-line title clamp and `min-width:0`; desktop wide-card appearance and mobile stay unchanged.
+- **Docs & verification**: added 5 regressions in `tests/topic187-grouped-sparse-cards.test.cjs`; `package.json` / `plugin.json` / `src/constants.ts` and the version contract test move to 2026.12.53; bilingual README, ROADMAP, CHANGELOG and readiness metadata follow; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; budget JSON untouched.
+
 ### v2026.12.51 (2026-12-28)
 
 > Follows the previous release. The v2026.12.51 unified release for Lv Speed Switch ships M-Speed mobile polish (no auto keyboard popup in the mobile switcher, 100px search clear-button avoidance, document-tree search icon inset and focus/thumbnail contract), zeroes the remaining 8 bare Chinese literals, and syncs the `lv-kernel-mcp` union `schema.type` validation plus `lv-kit` 548af397 hardening; behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
