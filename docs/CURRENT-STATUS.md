@@ -17,6 +17,7 @@
 
 ## v2026.12.53 热修本地候选（未发布，v2026.12.53）
 
+- 本地 Windows 构建复核（2026-12-28，v2026.12.53 候选）：`dist/index.js` 1287821 B（gzip 373342 B）、`dist/index.css` 544309 B、`package.zip` 1282300 B（本地 Windows 快照 SHA-256 `97374b196d2dd922f81a9a34c6b04d9718fbbaed524191ea866e476c4481afa6`）；PR #57 Linux CI 实测 `package.zip` 1282300 B / SHA-256 `ef9f79f63ff44dfff410361a64f71e10802b53b37681d38f16367bada75685de`，`package.zip.sha256` 已对齐 Linux CI 快照；正式资产待 tag 后按 Release 回写；`pnpm check`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`pnpm test` 通过。
 - 版本与文档升版（2026-12-28，v2026.12.53 发版准备）：修复切换器按笔记本/收藏等分组且列数为 2（宽卡）时，稀疏组只占 1/N 列宽、窄中栏文字被裁切的问题；分组内按实际卡片数收敛列数，窄中栏宽卡自动降级纵向并允许信息行换行；宽屏外观、无分组显式列数与移动端保持不变；`package.json` / `plugin.json` / `src/constants.ts` 与版本契约测试、README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步 2026.12.53；未打 tag。
 
 ## v2026.12.51 发布记录（已发布，live 待同步）
