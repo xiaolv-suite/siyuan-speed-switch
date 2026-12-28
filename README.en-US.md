@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.53-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.54-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.53 (2026-12-28)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.54 (2026-12-28)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,17 +21,18 @@
 
 ---
 
-## What's New In v2026.12.53 (2026-12-28)
+## What's New In v2026.12.54 (2026-12-28)
 
-> Follows the previous release. The v2026.12.53 hotfix for Lv Speed Switch fixes sparse groups in grouped mode (by notebook/favorites etc.) with columns=2 (wide cards) occupying only 1/N column width and clipping text in a narrow middle pane: grouped grids now collapse explicit columns to the actual card count, and narrow wide cards degrade to a vertical layout with wrapping meta so titles, paths and badges stay readable; wide-screen appearance, ungrouped explicit columns and mobile stay unchanged; behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
+> Follows the previous release. This v2026.12.54 unified release for Lv Speed Switch upgrades seven devDependencies (replacing Dependabot #38: `@playwright/test` 1.66.1 / `jsdom` 30.1.3 / `sass` 1.109.0 / `sass-loader` 17.2.0 / `tslib` 2.9.1 / `webpack` 5.114.4 / `webpack-cli` 7.3.4) and fixes the floating-ball panel focus regression exposed by jsdom 30.1.3 (blur the active element before hiding the panel so focus no longer lingers in a hidden panel and is properly returned after close/outside click/Esc); behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
 
-- **Grouped sparse cards fix**: `buildTabGroupGrid()` now collapses explicit columns to the actual card count in grouped rendering (a 1-card group fills one full-width column; multi-card groups keep the configured upper bound); ungrouped `columns=2/3` behavior is unchanged; `data-sw-grid-columns` marks the effective column count for container queries.
-- **Narrow wide-card fallback**: `.sw__tab-content` becomes an inline-size container; at ≤320px for 1-column wide cards and ≤620px for 2-column wide cards, cards switch back to a vertical layout with normal thumbnail height, wrapping meta rows, 2-line title clamp, wrapped path/updated/changed badges and `min-width:0`; desktop wide-card appearance and mobile stay unchanged.
-- **Tests & docs**: added 5 regressions in `tests/topic187-grouped-sparse-cards.test.cjs`; `package.json` / `plugin.json` / `src/constants.ts`, version contract tests, README, ROADMAP, CHANGELOG and readiness metadata move to 2026.12.53; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; budget JSON untouched.
+- **Dependency upgrade (replacing Dependabot #38)**: upgrades seven devDependencies to the latest versions resolved by the current lockfile; budget JSON, ratchets, gates and test baselines untouched.
+- **Floating-ball focus regression fix**: `createFloatingBallPanelController` blurs the active element inside the more panel before hiding it, fixing jsdom 30.1.3's no-op `blur()` on elements inside a hidden ancestor that left focus behind; close/outside-click/Esc still return focus to the trigger as before, matching real browsers.
+- **Tests & docs**: existing floating-ball focus/close regressions pass; `package.json` / `plugin.json` / `src/constants.ts`, version contract tests, bilingual README, ROADMAP, CHANGELOG and readiness metadata move to 2026.12.54; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check` and `check:i18n` pass; budget JSON untouched.
 
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
 
+- **v2026.12.53 (2026-12-28)**: Grouped sparse cards fix and narrow wide-card fallback (hotfix) — grouped grids collapse explicit columns to the actual card count, and narrow wide cards degrade to a vertical layout at ≤320px (1 column) / ≤620px (2 columns) with wrapping meta so titles, paths and badges stay readable; wide-screen appearance, ungrouped explicit columns and mobile stay unchanged; behavior semantics, budget JSON and test gates unchanged.
 - **v2026.12.51 (2026-12-28)**: M-Speed mobile polish (no auto keyboard popup in the mobile switcher, 100px search clear-button avoidance, document-tree search icon inset and focus/thumbnail contract), remaining 8 bare Chinese literals zeroed (8→0), and shared `lv-kernel-mcp` union `schema.type` validation plus `lv-kit` 548af397 hardening; budget JSON and test gates unchanged.
 - **v2026.12.48 (2026-12-27)**: UI modernization pilot (single-color primary indicator bar and hairline shadow instead of neon gradients/glow, semantic tokens for fallback/hard-coded dark colors, redundant backdrop-filter removed from opaque size/sort menus), 6.5px vertical gap fix between the switcher topbar pill and search box, and shared lv-kit T0 sync (real-time `getDoc()` slimming and kernel MCP wrapper); behavior semantics, budget JSON, test gates and existing English key semantics unchanged.
 - **v2026.12.43 (2026-12-25)**: Wave 1 core UX for Lv Speed Switch — splitter drag cancel protection and narrow-window shrinking, NFKC-normalized search and cross-tab find, and keyboard modifier handling; budget JSON and test gates unchanged.
@@ -220,10 +221,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.53`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.54`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.53`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.54`.

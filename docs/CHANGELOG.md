@@ -4,6 +4,15 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.54（2026-12-28）
+
+> 承接上一版。本版为 v2026.12.54 统一发版之雷切：升级 7 项 devDependencies（替代 Dependabot #38：`@playwright/test` 1.66.1 / `jsdom` 30.1.3 / `sass` 1.109.0 / `sass-loader` 17.2.0 / `tslib` 2.9.1 / `webpack` 5.114.4 / `webpack-cli` 7.3.4），并修复 jsdom 30.1.3 暴露的 floating-ball 面板焦点回归（隐藏前先 blur，避免焦点滞留在不可见面板，关闭/外部点击/Esc 后正确归还焦点）；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
+
+- **依赖升级（替代 Dependabot #38）**：升级 7 项 devDependencies 并按当前锁文件解析最新版本；未改预算 JSON/棘轮/门禁/测试基线。
+- **floating-ball 焦点回归修复**：`createFloatingBallPanelController` 在隐藏面板前先对 more 面板内当前焦点元素 `blur()`，修复 jsdom 30.1.3 对已 hidden 祖先内元素 `blur()` 为 no-op 导致焦点残留；关闭/外部点击/Esc 后仍按既有逻辑将焦点归还触发器，真实浏览器行为保持一致。
+- **测试与文档**：既有 floating-ball 焦点/关闭回归通过；`package.json` / `plugin.json` / `src/constants.ts` 与版本契约测试同步 2026.12.54；README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步本版基线。
+- **本地构建复核（2026-12-28）**：`dist/index.js` 1287388 B（gzip 373497 B）、`dist/index.css` 544309 B、`package.zip` 1282639 B（本地 Windows 快照 SHA-256 `57f61d47fb3de7f42c1e601a4b5249f87f3ca675ffb4a99c3eca8341e597727b`）；PR #60 Linux CI 实测 `package.zip` 1282639 B / SHA-256 `9d0c7b7c409dfa7256dbff246d02ff99805fb4697f8a978711f41272ea54b6d9`，`package.zip.sha256` 已对齐 Linux CI 快照（bare-hex 65 B）；`pnpm check`、`pnpm check:i18n` PASS（723 处，基线 723，变化 +0）、`pnpm test` 4453 tests / 4452 pass / 0 fail / 1 skipped、`pnpm build`、`check:bundle` PASS（373497 B ≤ 396106 B）、`release:check`、`current-status:audit`（197 tasks valid）、`release:audit` 49/49、`bazaar-release-preflight --tag v2026.12.54` BAZAAR_PREFLIGHT_OK（listed=2026.12.53, zip=1282639B）均通过；正式资产以 tag Linux Release 为准。
+
 ### v2026.12.53（2026-12-28）
 
 > 承接上一版。本版为 v2026.12.53 热修之雷切：修复切换器按笔记本/收藏等分组且列数为 2（宽卡）时，稀疏分组只占 1/N 列宽、窄中栏文字被裁成半截的问题；分组内按实际卡片数收敛列数，窄中栏宽卡自动降级纵向并允许信息行换行，标题、路径与角标完整可读；宽屏外观、无分组显式列数与移动端保持不变；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
