@@ -12,6 +12,7 @@
 - **窄中栏宽卡降级**：`.sw__tab-content` inline-size 容器；1 列宽卡容器 ≤320px、2 列宽卡容器 ≤620px 时 `sw-wide-card-stack` 切回纵向卡片，缩略图回常规高度，信息行可换行、标题 2 行截断、`min-width:0` 防溢出；桌面宽栏宽卡与移动端保持原外观。
 - **测试与文档**：新增 `tests/topic187-grouped-sparse-cards.test.cjs` 5 项回归；`package.json` / `plugin.json` / `src/constants.ts` 与版本契约测试同步 2026.12.53；README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步本版基线；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n` 通过；预算 JSON 未改。
 - **本地构建复核（2026-12-28）**：`dist/index.js` 1287821 B（gzip 373342 B）、`dist/index.css` 544309 B、`package.zip` 1282300 B（本地 Windows 快照 SHA-256 `97374b196d2dd922f81a9a34c6b04d9718fbbaed524191ea866e476c4481afa6`）；PR #57 Linux CI 实测 `package.zip` 1282300 B / SHA-256 `ef9f79f63ff44dfff410361a64f71e10802b53b37681d38f16367bada75685de`，`package.zip.sha256` 已对齐 Linux CI 快照；正式资产以 tag Linux Release 为准。
+- **发布回执**：v2026.12.53 已由 tag CI 发布 GitHub Release（release id 500591310，published 2026-12-28T08:58:27Z）；Linux CI 构建 `package.zip` 1282300 B / SHA-256 `ef9f79f63ff44dfff410361a64f71e10802b53b37681d38f16367bada75685de`（与本地 Windows 构建 1282300 B / `97374b196d2dd922f81a9a34c6b04d9718fbbaed524191ea866e476c4481afa6` 哈希不同，以 Release 为准）；Release 资产含 `package.zip`、`package.zip.sha256`（bare-hex 65 B / asset digest `f93f67e35fb00feaf78d84ea5cac73e997da7b9da421c9f7c23d45691dd7e1b9`）。
 
 ### v2026.12.51（2026-12-28）
 
