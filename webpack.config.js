@@ -15,25 +15,28 @@ const pluginManifest = require("./plugin.json");
 // 构建仍逐字节一致（可复现性保持），且安装文件的 mtime 足够新，同步会上传而
 // 非回滚。git 不可用时回退到 2026-01-01（仍远离纪元，防回归）。
 //
-// CI 修正：PR 的 merge commit、rebase/squash 后的 main 提交都会带来新的
-// committer time，直接取 HEAD 提交时间会让同一份源码在不同提交上构建出不同
-// zip 字节，已提交的 package.zip.sha256 必然失配。现在优先 SOURCE_DATE_EPOCH，
-// 其次按 CalVer 版本号（YYYY.M.D）取当天中午的固定时刻；安装 mtime 仍贴近发版日，
+// 修正：优先 SOURCE_DATE_EPOCH；其次按三段 CalVer 版本号 YYYY.M.N 取发版日 12:00Z。
+// 第三段是发版序号而非日期：超出当月天数时锚定当月最后一日 12:00Z，并按 DOS 2 秒精度单调递增，
+// 绝不跨月溢出到次年（2026.12.31 -> 2026-12-31T12:00:00Z；2026.12.61 -> 2026-12-31T12:01:00Z）。
 // 非 CalVer 版本才回退到提交时间，保持旧行为。
 function resolveReleaseZipMtime() {
     const envEpoch = Number.parseInt(process.env.SOURCE_DATE_EPOCH || "", 10);
     if (Number.isFinite(envEpoch) && envEpoch > 0) {
         return new Date(envEpoch * 1000);
     }
-    const calver = /^(\d{4})\.(\d{1,2})\.(\d{1,2})(?:$|[.-])/.exec(String(pluginManifest.version || ""));
+    const calver = /^(\d{4})\.(\d{1,2})\.(\d{1,3})(?:$|[.-])/.exec(String(pluginManifest.version || ""));
     if (calver) {
-        // 中午 UTC：Unix 时间戳固定，常规时区里 DOS 日期也落在同一天。
-        // CalVer 第三段是发版序号而非日期：锚定发版月 30 日 12:00 UTC
-        //（2026.12.61 -> 2026-12-30，避免溢出到 2027-01-30）。
         const year = Number(calver[1]);
         const month = Number(calver[2]);
-        const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
-        return new Date(Date.UTC(year, month - 1, Math.min(30, lastDay), 12, 0, 0));
+        const patch = Number(calver[3]);
+        if (year >= 2000 && month >= 1 && month <= 12 && patch >= 0) {
+            const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+            if (patch <= lastDay) {
+                return new Date(Date.UTC(year, month - 1, Math.max(1, patch), 12, 0, 0));
+            }
+            const extraSeconds = (patch - lastDay) * 2;
+            return new Date(Date.UTC(year, month - 1, lastDay, 12, 0, 0) + extraSeconds * 1000);
+        }
     }
     try {
         const committedAtSeconds = Number.parseInt(
