@@ -12,6 +12,7 @@ const NOTEBOOK_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const HIERARCHY_CACHE_TTL_MS = 30_000;
 const HIERARCHY_CACHE_MAX = 128;
 const DEFAULT_CHILDREN_PREVIEW_LIMIT = 5;
+const DEFAULT_CHILDREN_RENDER_BATCH = 24;
 
 const HIERARCHY_INVALIDATE_WS_CMDS = new Set([
     "create",
@@ -342,6 +343,36 @@ function resolveHierarchySnapshot(input = {}) {
 }
 
 /**
+ * 规划子文档渲染批次：折叠态只取预览上限；展开态按固定批大小分次返回，
+ * 供 UI 用同步首帧 + 异步小批次追加，避免千篇大目录切换时一次性阻塞主线程。
+ */
+function planHierarchyChildrenRender(children, options = {}) {
+    const list = Array.isArray(children) ? children : [];
+    const previewLimitRaw = Number(options.previewLimit);
+    const previewLimit = Number.isFinite(previewLimitRaw) && previewLimitRaw >= 0
+        ? Math.trunc(previewLimitRaw)
+        : DEFAULT_CHILDREN_PREVIEW_LIMIT;
+    const batchSizeRaw = Number(options.batchSize);
+    const batchSize = Number.isFinite(batchSizeRaw) && batchSizeRaw > 0
+        ? Math.trunc(batchSizeRaw)
+        : DEFAULT_CHILDREN_RENDER_BATCH;
+    const expanded = options.expanded === true;
+    const total = expanded ? list.length : Math.min(list.length, previewLimit);
+    const renderedRaw = Number(options.rendered);
+    const rendered = Number.isFinite(renderedRaw) && renderedRaw > 0
+        ? Math.min(total, Math.trunc(renderedRaw))
+        : 0;
+    const next = Math.min(total, rendered + batchSize);
+    return {
+        items: list.slice(rendered, next),
+        rendered,
+        next,
+        total,
+        hasMore: next < total,
+    };
+}
+
+/**
  * 判断页签是否处于固定（pinned）态：固定页签在原地替换翻篇时绝不可误关闭。
  */
 function isTabPinned(tab) {
@@ -387,6 +418,7 @@ module.exports = {
     HIERARCHY_CACHE_TTL_MS,
     HIERARCHY_CACHE_MAX,
     DEFAULT_CHILDREN_PREVIEW_LIMIT,
+    DEFAULT_CHILDREN_RENDER_BATCH,
     HIERARCHY_INVALIDATE_WS_CMDS,
     normalizeHierarchyTreePath,
     parseHierarchyDocPath,
@@ -395,6 +427,7 @@ module.exports = {
     isHierarchyInvalidationWsCmd,
     createHierarchyDirCache,
     resolveHierarchySnapshot,
+    planHierarchyChildrenRender,
     isTabPinned,
     shouldRemovePreviousTab,
     filterHierarchyEntries,

@@ -123,11 +123,17 @@ function sortItems(items, sortBy, mru = [], options = {}) {
             return ua < ub ? 1 : ua > ub ? -1 : 0;
         });
     } else if (sortBy === "mru") {
-        ordered.sort((a, b) => {
-            const ra = mru.indexOf(pinKeyOf(a));
-            const rb = mru.indexOf(pinKeyOf(b));
-            return (ra < 0 ? Number.MAX_SAFE_INTEGER : ra) - (rb < 0 ? Number.MAX_SAFE_INTEGER : rb);
-        });
+        // 预建 MRU 下标表，比较时 O(1) 查询；避免每次比较都 mru.indexOf 导致 O(N log N · M)。
+        const mruIndex = new Map();
+        for (let i = 0; i < mru.length; i += 1) {
+            const key = mru[i];
+            if (!mruIndex.has(key)) mruIndex.set(key, i);
+        }
+        const rankOf = (item) => {
+            const key = pinKeyOf(item);
+            return mruIndex.has(key) ? mruIndex.get(key) : Number.MAX_SAFE_INTEGER;
+        };
+        ordered.sort((a, b) => rankOf(a) - rankOf(b));
     }
     return ordered;
 }

@@ -13,7 +13,7 @@ import {createSearchSession, cacheSearchResult, disposeSearchSession} from "./se
 import {aggregateSearchResults, buildDocPreviewSnapshot, buildFullTextSearchRequest, buildKeywordHighlightSegments, buildNativeSearchTabConfig, buildOpenedDocumentSearchRequests, buildSearchCacheKey, buildSearchHealthSnapshot, canUseTitleSearch, extractSearchRecords, filterSearchDocuments as filterNativeSearchDocuments, matchesParsedQuery, normalizeSearchResult, normalizeTitleSearchDocuments, pickDocViewportAnchor, planDocResultsPage, planDocViewportRestore, rankDocumentsByPathAcronym, resolveDocSearchResultId, resolveSearchNotebookId, SAVED_SEARCH_NAME_MAX, SAVED_SEARCH_QUERY_MAX, buildSavedSearchReplayFilters, planPenetrationSearchRequest, aggregatePenetrationResults, SEARCH_MODES, stripSiYuanInlineMarkup} from "./search-model";
 import {MAX_PATH_ITEMS, buildPathFilterListRequest, normalizePathFilterProbeOutcome} from "./path-filter-model";
 import {openDocumentOnDesktop} from "./document-actions";
-import {DEFAULT_CHILDREN_PREVIEW_LIMIT} from "./hierarchy-nav-model";
+import {DEFAULT_CHILDREN_PREVIEW_LIMIT, DEFAULT_CHILDREN_RENDER_BATCH, planHierarchyChildrenRender} from "./hierarchy-nav-model";
 import {applyPreviewFind, clampScrollTop, clearPreviewFind, HIT_CLASS, nextHitIndex} from "./doc-preview-find";
 import {logger} from "./logger";
 import {escapeBlockRefAnchor, getVisibleSwitcherCards} from "./util";
@@ -2595,59 +2595,88 @@ function renderPreviewHierarchyIntoBody(
             childList.className = "sw__doc-preview-children-list";
 
             let expanded = false;
-            const renderChildItems = () => {
-                childList.textContent = "";
-                const visible = expanded
-                    ? snapshot.children
-                    : snapshot.children.slice(0, DEFAULT_CHILDREN_PREVIEW_LIMIT);
-                visible.forEach((child) => {
-                    const row = document.createElement("li");
-                    row.className = "sw__doc-preview-child-row";
+            let renderGeneration = 0;
+            let pendingBatchTimer: ReturnType<typeof setTimeout> | null = null;
+            const appendChildRow = (child: any) => {
+                const row = document.createElement("li");
+                row.className = "sw__doc-preview-child-row";
 
-                    const mainBtn = document.createElement("button");
-                    mainBtn.type = "button";
-                    mainBtn.className = "sw__doc-preview-child-btn";
-                    mainBtn.dataset.docId = child.id;
-                    mainBtn.title = `${child.title}（${this.i18n.hierarchyClickPreviewTip || ""}）`;
-                    const titleSpan = document.createElement("span");
-                    titleSpan.className = "sw__doc-preview-child-title";
-                    titleSpan.textContent = child.title;
-                    mainBtn.appendChild(titleSpan);
-                    if (child.subFileCount > 0) {
-                        const countSpan = document.createElement("span");
-                        countSpan.className = "sw__doc-preview-child-count";
-                        countSpan.textContent = String(child.subFileCount);
-                        mainBtn.appendChild(countSpan);
+                const mainBtn = document.createElement("button");
+                mainBtn.type = "button";
+                mainBtn.className = "sw__doc-preview-child-btn";
+                mainBtn.dataset.docId = child.id;
+                mainBtn.title = `${child.title}（${this.i18n.hierarchyClickPreviewTip || ""}）`;
+                const titleSpan = document.createElement("span");
+                titleSpan.className = "sw__doc-preview-child-title";
+                titleSpan.textContent = child.title;
+                mainBtn.appendChild(titleSpan);
+                if (child.subFileCount > 0) {
+                    const countSpan = document.createElement("span");
+                    countSpan.className = "sw__doc-preview-child-count";
+                    countSpan.textContent = String(child.subFileCount);
+                    mainBtn.appendChild(countSpan);
+                }
+                mainBtn.addEventListener("click", (ev) => {
+                    ev.stopPropagation();
+                    if (ev.shiftKey) {
+                        openPreviewHierarchyTarget.call(this, pane, child.id, child.title, true);
+                        return;
                     }
-                    mainBtn.addEventListener("click", (ev) => {
-                        ev.stopPropagation();
-                        if (ev.shiftKey) {
-                            openPreviewHierarchyTarget.call(this, pane, child.id, child.title, true);
-                            return;
-                        }
-                        if (scrollElement) {
-                            previewHierarchyDocInPane.call(this, scrollElement, child.id, child.title);
-                        }
-                    });
-                    mainBtn.addEventListener("dblclick", (ev) => {
-                        ev.stopPropagation();
-                        openPreviewHierarchyTarget.call(this, pane, child.id, child.title, ev.shiftKey);
-                    });
-
-                    const openIconBtn = document.createElement("button");
-                    openIconBtn.type = "button";
-                    openIconBtn.className = "sw__doc-preview-child-open";
-                    openIconBtn.textContent = "↗";
-                    openIconBtn.setAttribute("aria-label", `${this.i18n.hierarchyOpenBtn || ""} ${child.title}`);
-                    openIconBtn.title = this.i18n.hierarchyOpenChildTip || "";
-                    openIconBtn.addEventListener("click", (ev) => {
-                        ev.stopPropagation();
-                        openPreviewHierarchyTarget.call(this, pane, child.id, child.title, ev.shiftKey);
-                    });
-
-                    row.append(mainBtn, openIconBtn);
-                    childList.appendChild(row);
+                    if (scrollElement) {
+                        previewHierarchyDocInPane.call(this, scrollElement, child.id, child.title);
+                    }
                 });
+                mainBtn.addEventListener("dblclick", (ev) => {
+                    ev.stopPropagation();
+                    openPreviewHierarchyTarget.call(this, pane, child.id, child.title, ev.shiftKey);
+                });
+
+                const openIconBtn = document.createElement("button");
+                openIconBtn.type = "button";
+                openIconBtn.className = "sw__doc-preview-child-open";
+                openIconBtn.textContent = "↗";
+                openIconBtn.setAttribute("aria-label", `${this.i18n.hierarchyOpenBtn || ""} ${child.title}`);
+                openIconBtn.title = this.i18n.hierarchyOpenChildTip || "";
+                openIconBtn.addEventListener("click", (ev) => {
+                    ev.stopPropagation();
+                    openPreviewHierarchyTarget.call(this, pane, child.id, child.title, ev.shiftKey);
+                });
+
+                row.append(mainBtn, openIconBtn);
+                childList.appendChild(row);
+            };
+            const renderChildItems = () => {
+                const generation = ++renderGeneration;
+                if (pendingBatchTimer !== null) {
+                    clearTimeout(pendingBatchTimer);
+                    pendingBatchTimer = null;
+                }
+                childList.textContent = "";
+                let rendered = 0;
+                const appendNextBatch = (syncFirst = false) => {
+                    if (generation !== renderGeneration) return;
+                    if (!syncFirst && !childList.isConnected) return;
+                    const batch = planHierarchyChildrenRender(snapshot.children, {
+                        expanded,
+                        previewLimit: DEFAULT_CHILDREN_PREVIEW_LIMIT,
+                        batchSize: DEFAULT_CHILDREN_RENDER_BATCH,
+                        rendered,
+                    });
+                    batch.items.forEach(appendChildRow);
+                    rendered = batch.next;
+                    childList.dataset.renderTotal = String(batch.total);
+                    childList.dataset.renderDone = String(!batch.hasMore);
+                    if (batch.hasMore) {
+                        childList.dataset.renderPending = "1";
+                        pendingBatchTimer = setTimeout(() => {
+                            pendingBatchTimer = null;
+                            appendNextBatch();
+                        }, 0);
+                    } else {
+                        delete childList.dataset.renderPending;
+                    }
+                };
+                appendNextBatch(true);
             };
             renderChildItems();
             childSection.append(childHeading, childList);
