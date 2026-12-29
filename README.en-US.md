@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.56-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.57-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.56 (2026-12-29)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.57 (2026-12-29)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,18 +21,19 @@
 
 ---
 
-## What's New In v2026.12.56 (2026-12-29)
+## What's New In v2026.12.57 (2026-12-29)
 
-> Follows the previous release. This v2026.12.56 unified release for Lv Speed Switch (PR #62) closes the remaining accessibility gaps: localized `aria-label` and `aria-pressed` state for the 9 built-in dock icon buttons in collapsed mode; accessible names on the switcher dialog root/container; and visible-text-aligned names for the document-tree rail, sort trigger and group headers (eliminating axe critical `button-name` and serious `aria-dialog-name` / `label-content-name-mismatch`). Zero new features; behavior semantics, budget JSON, test gates and existing English key semantics are unchanged.
+> Follows the previous release. This v2026.12.57 unified release for Lv Speed Switch: T-W1-07 lazy-loads `lv-ai-router` and `mobile-switcher-ui` chunks and unifies budget single-source-of-truth; T-W1-12 tiers local storage and throttles sync (thumbnail/related caches move to the plugin's own IndexedDB LRU; MRU/history move to localStorage); and syncs lv-kit 2026.12.57 plus the `check-redlines` gate. Behavior semantics, budget ceilings and existing English key semantics are unchanged.
 
-- **AXE-SW-01 (critical)**: `createDockItem` gives the 9 built-in dock buttons (`file/outline/inbox/bookmark/tag/agentChat/graph/globalGraph/backlink`) localized `aria-label` values (new bilingual keys `dockAgentChat/dockGraph/dockGlobalGraph`) and `aria-pressed` state; custom panels fall back to the panel title.
-- **AXE-SW-02 (serious)**: `mountPlatformDialogTitleWrap` labels both the `.b3-dialog.sw-dialog-host` root and `.b3-dialog__container` with the localized title (existing `aria-label`/`aria-labelledby` is preserved).
-- **AXE-SW-03 (serious)**: the document-tree rail name includes the visible "Document tree" text plus the expand action; the sort trigger `aria-label` tracks the visible group/sort label; the group header drops the mismatched parenthesized `aria-label` and derives its name from visible title + count.
-- **Tests & docs**: adds `tests/axe-speed-switch-a11y.test.cjs` plus 4 existing regression assertions, with 3 negative injection checks failing precisely; targeted axe-core 4.14.1 in real Chrome reports 0 violations for the three rules; `package.json` / `plugin.json` / `src/constants.ts`, version contract tests, bilingual README, ROADMAP, CHANGELOG and readiness metadata move to 2026.12.56; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n` and `pnpm repro:audit` pass; budget JSON untouched.
+- **T-W1-07 lazy main bundle & single budget source (PR #65)**: `lv-ai-router` (webpackChunkName) and `mobile-switcher-ui` become lazy chunks registered in `publish.resources`; main raw 1,288,343 → 1,185,859 B and gzip 373,737 → 346,162 B (see build records after lv-kit sync); `release-readiness-metrics` now reads `bundle-budget.json` as the single source; the version contract test reads `package.json.version` dynamically; sidecar format unified to 78 B `<hex>  package.zip`; CI/release Node locked to `"24"`.
+- **T-W1-12 tiered local storage & sync throttling (PR #65)**: `sw_thumb_cache` / `sw_related_swr` move to the plugin's own IndexedDB LRU (≤20 MB) while MRU/open history/closed history/`FAV_COLLAPSED` use localStorage (≤50 KB with try/catch fallback) and `FAV_COLLAPSED` leaves `VAULT_CORE_KEYS`; `TieredStorageEngine` gains a stable-serialization content-hash short-circuit and a 5s debounce; adds `tests/local-storage-tiering-1257.test.cjs` covering L0a/L0b/migration/fallback/idle-60s zero sync writes.
+- **lv-kit sync & red-line gate (PR #66)**: syncs `.lv-kit.lock.json`, `lv-encrypted-notebook` (shared `sqlAll` / `sqlChunked` explicit LIMIT ≤64 paging and fail-closed block lookup with encrypted notebooks), `lv-ui` cleanup and `lv-kit-vault.js`; wires `scripts/check-redlines.mjs`; `docs/release-readiness.md` carries this branch's Linux/UTC build snapshot while tracked `package.zip.sha256` stays the official v2026.12.56 sidecar.
+- **Tests & docs**: adds `tests/wave1-lazy-chunks-and-sidecar-1257.test.cjs` and `tests/local-storage-tiering-1257.test.cjs`; `tests/release-candidate-hash-audit.test.cjs` checks readiness hash against the current Linux build and validates the 78 B sidecar format on all platforms; `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG and readiness metadata move to 2026.12.57; budget ceilings not raised.
 
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
 
+- **v2026.12.56 (2026-12-29)**: accessibility close-out AXE-SW-01/02/03 — localized `aria-label` and `aria-pressed` for the 9 built-in dock icon buttons, accessible names on the switcher dialog root/container, and visible-text-aligned names for the document-tree rail, sort trigger and group headers; zero new features; budget JSON, test gates and existing English key semantics unchanged.
 - **v2026.12.54 (2026-12-28)**: Dependabot #38 dependency upgrade adaptation and floating-ball focus regression fix — upgrades seven devDependencies (@playwright/test 1.66.1 / jsdom 30.1.3 / sass 1.109.0 / sass-loader 17.2.0 / tslib 2.9.1 / webpack 5.114.4 / webpack-cli 7.3.4); blurs the active element before hiding the floating-ball panel so focus is returned after close/outside click/Esc; behavior semantics, budget JSON, test gates and existing English key semantics unchanged.
 - **v2026.12.53 (2026-12-28)**: Grouped sparse cards fix and narrow wide-card fallback (hotfix) — grouped grids collapse explicit columns to the actual card count, and narrow wide cards degrade to a vertical layout at ≤320px (1 column) / ≤620px (2 columns) with wrapping meta so titles, paths and badges stay readable; wide-screen appearance, ungrouped explicit columns and mobile stay unchanged; behavior semantics, budget JSON and test gates unchanged.
 - **v2026.12.51 (2026-12-28)**: M-Speed mobile polish (no auto keyboard popup in the mobile switcher, 100px search clear-button avoidance, document-tree search icon inset and focus/thumbnail contract), remaining 8 bare Chinese literals zeroed (8→0), and shared `lv-kernel-mcp` union `schema.type` validation plus `lv-kit` 548af397 hardening; budget JSON and test gates unchanged.
@@ -223,10 +224,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.56`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.57`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.56`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.57`.

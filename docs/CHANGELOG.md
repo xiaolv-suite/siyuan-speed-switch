@@ -4,6 +4,17 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.57（2026-12-29）
+
+> 承接上一版。本版为 v2026.12.57 统一发版之雷切：T-W1-07 懒拆 `lv-ai-router` 与 `mobile-switcher-ui` 分包并统一预算单一事实源；T-W1-12 本机分级存储与同步降频（缩略图/相关推荐迁插件独立 IndexedDB LRU，MRU/历史走 localStorage）；同步 lv-kit 2026.12.57 与 `check-redlines` 门禁。不改行为语义、预算上限与既有英文键语义。
+
+- **T-W1-07 主包懒拆与预算单一事实源（PR #65）**：`lv-ai-router`（webpackChunkName）与 `mobile-switcher-ui` 改为懒分包并登记 `plugin.json publish.resources`；`bundle-budget.json` 增加 `rawBundleBudgetBytes` / `rawBundleBudgetAdr` / `archiveBudgetBytes` 作为 release-readiness 预算单一事实源（原硬编码值迁入，阈值未抬高）；版本契约测试改为动态读取 `package.json.version`；sidecar 统一为 78 B `<hex>  package.zip`；CI/release Node 锁定 `"24"`。
+- **T-W1-12 本机分级存储与同步降频（PR #65）**：`sw_thumb_cache` / `sw_related_swr` 迁至插件独立 IndexedDB LRU（≤20 MB），MRU/打开历史/关闭历史/`FAV_COLLAPSED` 走 localStorage（≤50 KB，try/catch 降级）并从 `VAULT_CORE_KEYS` 移除 `FAV_COLLAPSED`；`TieredStorageEngine` 增加稳定序列化内容哈希短路与 5s 防抖；新增 `tests/local-storage-tiering-1257.test.cjs` 覆盖 L0a/L0b/迁移/降级/静置 60s 零同步写盘。
+- **lv-kit 同步与红线门禁（PR #66）**：同步 `.lv-kit.lock.json`、`lv-encrypted-notebook`（共享 `sqlAll` / `sqlChunked` 显式 LIMIT ≤64 分页与加密本块归属 fail-closed）、`lv-ui` 清理与 `lv-kit-vault.js`，接入 `scripts/check-redlines.mjs`；`docs/release-readiness.md` 更新为本分支 Linux/UTC 构建快照，tracked `package.zip.sha256` 保持官方 v2026.12.56 sidecar 不动。
+- **测试与文档**：新增 `tests/wave1-lazy-chunks-and-sidecar-1257.test.cjs`、`tests/local-storage-tiering-1257.test.cjs`；`tests/release-candidate-hash-audit.test.cjs` 在 Linux 校验 readiness 快照与当前构建哈希一致、所有平台校验 sidecar 78 B 格式；`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步 2026.12.57；预算上限未抬高。
+- **本地构建（2026-12-29）**：`dist/index.js` 1188754 B（gzip 346513 B ≤ 396106 B，余 49593 B）、`dist/index.css` 544309 B、`package.zip` 1293381 B / SHA-256 `1ea35aac17f40720718f8ab2fdccf26dbd3a9681053a8621de07ec97c8cfc308`（本地 Windows TZ=UTC 快照留档；`package.zip.sha256` 保持官方 v2026.12.56 sidecar 不动）；`check:bundle` PASS（346513 B ≤ 396106 B）。
+- **本地验证（2026-12-29）**：`pnpm check` PASS；完整 `pnpm test` PASS（4464 tests / 4463 pass / 0 fail / 1 skipped）；`pnpm build` PASS；`check:bundle` PASS（346513 B ≤ 396106 B）；`release:check` PASS；`check:i18n` PASS（721 处，基线 721，变化 +0）；`repro:audit` 3/3；`current-status:audit` 197 tasks valid；`release:audit` 49/49；`node scripts/check-redlines.mjs` 0 违规；`bazaar-release-preflight --tag v2026.12.57` `BAZAAR_PREFLIGHT_OK`（listed=2026.12.56，zip=1293381B）；devkit `bazaar-check` `BAZAAR_GATE_OK`（issues 0，entries 27）。
+
 ### v2026.12.56（2026-12-29）
 
 > 承接上一版。本版为 v2026.12.56 统一发版之雷切（PR #62）：无障碍补齐——折叠态 9 个内置 dock 图标按钮补本地化 `aria-label` 与 `aria-pressed` 激活态；切换器弹窗根/容器补可访问名称；文档树 rail、排序触发器、分组头名称与可见文案一致（消除 axe critical `button-name` 与 serious `aria-dialog-name` / `label-content-name-mismatch`）。零新功能，不改行为语义、预算 JSON、测试门禁与既有英文键语义。
