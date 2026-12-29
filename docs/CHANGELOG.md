@@ -12,6 +12,8 @@
 - **确定性 zip mtime 修正**：`webpack.config.js` 的 CalVer 分支锚定发版月 30 日 12:00 UTC（第三段为发版序号），`v2026.12.61` 的 `package.zip` 条目 mtime 固定为 2026-12-30 而非溢出到 2027-01-30；连续构建逐字节一致。
 - **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.61`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight`、`bazaar-check` 均通过（见 `docs/CURRENT-STATUS.md`）；最终发行资产以 `v2026.12.61` tag CI Release 为准。
 
+- **发布回执**：v2026.12.61 已由 tag CI 发布 GitHub Release（release id 503127200，published 2026-12-29T22:41:54Z）；Linux CI 构建 `package.zip` 1290096 B / SHA-256 `56513e39de6503f80d33e7a34662c4c37dcd4501408381a156fc130411f0ea32`（本地 Windows 构建 1290096 B / SHA-256 `57c309b31162d4038aac00834447871e82ed512f7a24361e0c7d48537d8479a5`，字节数相同、散列不同，以 Release 为准）；Release 资产含 `package.zip`、`package.zip.sha256`（78 B `<hex>  package.zip` / asset digest `1d04ac41dbb224b4109d928a3f2d9ee26e8edd9115663a0a0fcddc651f6e3084`）与 `release-provenance.json` 7314 B / SHA-256 `65bd84d4d658039dd83c373e676d3428e69b1c000ed118f199539a00a3f37994`；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已精确对齐本 Release。
+
 ### v2026.12.60（2026-12-30）
 
 > 承接上一版。本版为 v2026.12.60 统一发版之雷切（Wave 2）：T-W2-10 导航 MRU/分批渲染与 E2E 显式跳过；Stage B 同步 lv-kit 共享底座（36 项，含 6 个新 core 原语）与 CI/发布元数据；T-W2-16 核心搜索/命令框统一接入共享 IME 守卫。不改行为语义、预算上限与既有英文键语义。
