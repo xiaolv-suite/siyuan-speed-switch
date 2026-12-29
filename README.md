@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.60** ｜ 最近正式版：v2026.12.60（2026-12-30） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.61** ｜ 最近正式版：v2026.12.61（2026-12-30） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.60-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.61-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,18 +25,16 @@
 
 ---
 
-## 本次更新（v2026.12.60 · 2026-12-30）
+## 本次更新（v2026.12.61 · 2026-12-30）
 
-> 承接上一版。本版为 v2026.12.60 统一发版之雷切（Wave 2）：T-W2-10 导航 MRU/分批渲染与 E2E 显式跳过；Stage B 同步 lv-kit 共享底座（6 个新 core 原语）与 CI/发布元数据；T-W2-16 核心搜索/命令框统一接入共享 IME 守卫。不改行为语义、预算上限与既有英文键语义。
+> 承接上一版。本版为 v2026.12.61 统一发版之雷切：同步 Wave 3 Stage B lv-kit 42 项 lock（含 6 个 core 原语补齐、`lv-kit-compass.js` 瘦身）与 `scripts/check-redlines.mjs` / `important-baseline.json` 基线；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
 
-- **T-W2-10 导航性能与渲染收敛（PR #69）**：MRU 排序预建 Map（O(N log N·M)→O(N log N)）；文档树/层级导航模型首批 24 条、其余分批追加并支持取消/脱离文档停止；无核 CI 门禁明确输出 `SKIPPED` 回执；英文词表清 2 处残中。
-- **Stage B 共享底座与发布元数据（PR #70）**：`.lv-kit.lock.json` 同步 36 项（含 `lv-sync-safe-persist`、`lv-concurrency`、`lv-storage-layers`、`lv-ime`、`lv-lunar`、`lv-kernel-readonly` 6 个新 `core/` 原语）；更新 `lv-kit-*.js`、`lv-notice-kit`、`lv-encrypted-notebook` 与 `scripts/check-redlines.mjs`；预检 Action 锁 40 位 SHA，原样接入 `release-provenance.mjs` 与 Release 资产清单。
-- **T-W2-16 共享 IME 守卫（PR #71）**：`quick-actions-ui`、动作画板、文档搜索、悬浮球、移动切换器及 runtime 核心搜索/命令框统一接入共享 `isImeComposing(e)`（`src/libs/core/lv-ime.ts`）；旧内联守卫契约测试同步，生产模块图观测上界 148→149。
-- **测试与文档**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步 2026.12.60；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight`、`bazaar-check` 全过；budget JSON 未改。
-
+- **Stage B 共享底座与红线基线（T-W3-03 / Stage B）**：根仓 b42e9a1b 执行 `sync-kit --emit-lock` 42 项生成条目；同步 `.lv-kit.lock.json`、`lv-notice-kit`、`lv-kit-*.js` 与 6 个新 core 原语；原样同步 `scripts/check-redlines.mjs` 与 `scripts/important-baseline.json`，`check-redlines` 0 违规、`!important` 基线内。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.61`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight`、`bazaar-check` 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.61` tag CI Release 为准。
 <details>
 <summary>展开查看历史版本更新摘要 · 📜 历史版本更新日志摘要（点击展开 / 收起）</summary>
 
+- **v2026.12.60（2026-12-30）**：Wave 2 T-W2-10 导航 MRU/分批渲染与 E2E 显式跳过；Stage B 共享底座 36 项（6 个新 core 原语）与 CI/发布元数据；T-W2-16 共享 IME 守卫统一。
 - **v2026.12.57（2026-12-29）**：T-W1-07 懒拆 `lv-ai-router` / `mobile-switcher-ui` 与预算单一事实源；T-W1-12 本机分级存储与同步降频；同步 lv-kit 与 `check-redlines` 门禁。
 
 - **v2026.12.56（2026-12-29）**：无障碍补齐 AXE-SW-01/02/03——9 个内置 dock 图标按钮本地化 `aria-label` 与 `aria-pressed`、切换器弹窗根/容器可访问名称、文档树 rail/排序触发器/分组头名称与可见文案一致；零新功能，预算 JSON、测试门禁与既有英文键语义未改。
@@ -234,10 +232,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.60`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.61`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.60`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.61`

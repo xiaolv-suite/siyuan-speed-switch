@@ -5,6 +5,13 @@
 
 ## Changelog (full history)
 
+### v2026.12.61 (2026-12-30)
+
+> Follows the previous release. This v2026.12.61 unified release for Lv Speed Switch syncs Wave 3 Stage B lv-kit (42 lock entries, complete 6 core primitives and slimmed `lv-kit-compass.js`) with verbatim `scripts/check-redlines.mjs` / `important-baseline.json` baselines; no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
+
+- **Stage B shared base & red-line baseline (T-W3-03 / Stage B)**: runs `sync-kit --emit-lock` from root b42e9a1b for 42 generated entries; syncs `.lv-kit.lock.json`, `lv-notice-kit`, `lv-kit-*.js`, the 6 core primitives and `scripts/important-baseline.json`; syncs `scripts/check-redlines.mjs` verbatim with 0 `check-redlines` violations and `!important` within baseline.
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.61`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, `bazaar-release-preflight` and `bazaar-check` all pass (see `docs/CURRENT-STATUS.md`); release artifacts follow the actual `v2026.12.61` tag CI Release.
+
 ### v2026.12.60 (2026-12-30)
 
 > Follows the previous release. This v2026.12.60 unified release for Lv Speed Switch (Wave 2): T-W2-10 navigation MRU/batched rendering and explicit E2E skip; Stage B syncs the shared lv-kit foundation (36 entries including 6 new `core/` primitives) and CI/release metadata; T-W2-16 routes core search/command Enter handling through the shared IME guard. Behavior semantics, budget ceilings and existing English key semantics are unchanged.
