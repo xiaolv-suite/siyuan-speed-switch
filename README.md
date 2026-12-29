@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.54** ｜ 最近正式版：v2026.12.54（2026-12-28） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.56** ｜ 最近正式版：v2026.12.56（2026-12-29） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.54-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.56-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,17 +25,19 @@
 
 ---
 
-## 本次更新（v2026.12.54 · 2026-12-28）
+## 本次更新（v2026.12.56 · 2026-12-29）
 
-> 承接上一版。本版为 v2026.12.54 统一发版之雷切：升级 7 项 devDependencies（替代 Dependabot #38：`@playwright/test` 1.66.1 / `jsdom` 30.1.3 / `sass` 1.109.0 / `sass-loader` 17.2.0 / `tslib` 2.9.1 / `webpack` 5.114.4 / `webpack-cli` 7.3.4），并修复 jsdom 30.1.3 暴露的全局智能悬浮球面板焦点回归（隐藏面板前先失焦，避免焦点滞留在不可见面板，关闭/外部点击/Esc 后焦点正确归还）；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
+> 承接上一版。本版为 v2026.12.56 统一发版之雷切（PR #62）：无障碍补齐——折叠态 9 个内置 dock 图标按钮补本地化 `aria-label` 与 `aria-pressed` 激活态；切换器弹窗根/容器补可访问名称；文档树 rail、排序触发器、分组头名称与可见文案一致（消除 axe critical `button-name` 与 serious `aria-dialog-name` / `label-content-name-mismatch`）。零新功能，不改行为语义、预算 JSON、测试门禁与既有英文键语义。
 
-- **依赖升级（替代 Dependabot #38）**：升级 7 项 devDependencies 并按当前锁文件解析最新版本；未改预算 JSON/棘轮/门禁/测试基线。
-- **floating-ball 焦点回归修复**：`createFloatingBallPanelController` 在隐藏面板前先对 more 面板内当前焦点元素 `blur()`，修复 jsdom 30.1.3 对已处于 `hidden` 祖先内元素 `blur()` 为 no-op 导致焦点残留；关闭/外部点击/Esc 后仍按既有逻辑将焦点归还触发器，真实浏览器行为保持一致。
-- **测试与文档**：既有 floating-ball 焦点/关闭回归通过；`package.json` / `plugin.json` / `src/constants.ts`、版本契约测试、README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步 2026.12.54；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n` 通过；预算 JSON 未改。
+- **AXE-SW-01（critical）**：`createDockItem` 为 `file/outline/inbox/bookmark/tag/agentChat/graph/globalGraph/backlink` 9 个内置 dock 按钮提供本地化 `aria-label`（新增 `dockAgentChat/dockGraph/dockGlobalGraph` 双语键）与 `aria-pressed` 激活态；自定义面板回退面板标题。
+- **AXE-SW-02（serious）**：`mountPlatformDialogTitleWrap` 为 `.b3-dialog.sw-dialog-host` 根与 `.b3-dialog__container` 补本地化 `aria-label`（已有 `aria-label`/`aria-labelledby` 不覆盖）。
+- **AXE-SW-03（serious）**：文档树 rail 名称含可见文案「文档树」与展开动作；排序触发器 `aria-label` 随可见「分组 · 排序」标签同步更新；分组头移除与可见「标题 + 计数」括号/空格不一致的 `aria-label`。
+- **测试与文档**：新增 `tests/axe-speed-switch-a11y.test.cjs` 与 4 处既有回归断言，3 项负向注入验证精准失败；定向 axe-core 4.14.1 + 真实 Chrome 三项规则 0 violations；`package.json` / `plugin.json` / `src/constants.ts`、版本契约测试、README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步 2026.12.56；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`pnpm repro:audit` 通过；预算 JSON 未改。
 
 <details>
 <summary>展开查看历史版本更新摘要 · 📜 历史版本更新日志摘要（点击展开 / 收起）</summary>
 
+- **v2026.12.54（2026-12-28）**：Dependabot #38 依赖升级适配与 floating-ball 焦点回归修复——升级 7 项 devDependencies（@playwright/test 1.66.1 / jsdom 30.1.3 / sass 1.109.0 / sass-loader 17.2.0 / tslib 2.9.1 / webpack 5.114.4 / webpack-cli 7.3.4）；悬浮球面板隐藏前先 blur 避免焦点滞留，关闭/外部点击/Esc 后正确归还焦点；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
 - **v2026.12.53（2026-12-28）**：切换器分组稀疏卡片修复与窄中栏宽卡降级（热修）——分组内按实际卡片数收敛显式列数，1 列宽卡容器 ≤320px、2 列宽卡容器 ≤620px 时切回纵向卡片并允许信息行换行，标题/路径/角标完整可读；宽屏外观、无分组显式列数与移动端保持不变；不改行为语义、预算 JSON 与测试门禁。
 - **v2026.12.51（2026-12-28）**：M-Speed 移动端精修（禁自动弹键盘、搜索清空 100px 避让、文档树搜索图标内收与焦点/缩略图契约）、剩余 8 处裸中文清零（8→0），并同步 `lv-kernel-mcp` union `schema.type` 校验与 `lv-kit` 548af397 加固；预算 JSON 与测试门禁未改。
 - **v2026.12.48（2026-12-27）**：UI 现代化缩范围试点（去霓虹渐变/发光改单色主色指示条与发丝微阴影、回退/硬编码暗色收口语义令牌、清理不透明尺寸/排序菜单冗余 backdrop-filter）、移动端切换器顶栏胶囊与搜索框 6.5px 垂直间距修复，以及共享 lv-kit T0 同步（document 实时 getDoc 瘦身与内核 MCP 封装）；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
@@ -229,10 +231,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.54`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.56`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.54`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.56`

@@ -4,6 +4,16 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.56（2026-12-29）
+
+> 承接上一版。本版为 v2026.12.56 统一发版之雷切（PR #62）：无障碍补齐——折叠态 9 个内置 dock 图标按钮补本地化 `aria-label` 与 `aria-pressed` 激活态；切换器弹窗根/容器补可访问名称；文档树 rail、排序触发器、分组头名称与可见文案一致（消除 axe critical `button-name` 与 serious `aria-dialog-name` / `label-content-name-mismatch`）。零新功能，不改行为语义、预算 JSON、测试门禁与既有英文键语义。
+
+- **AXE-SW-01（critical）**：`createDockItem` 为 `file/outline/inbox/bookmark/tag/agentChat/graph/globalGraph/backlink` 9 个内置 dock 按钮提供本地化 `aria-label`（新增 `dockAgentChat/dockGraph/dockGlobalGraph` 双语键，`src/runtime/protyle-sidebar-host.ts:90-102`）与 `aria-pressed` 激活态；自定义面板回退面板标题。
+- **AXE-SW-02（serious）**：`mountPlatformDialogTitleWrap`（`src/platform-dom.js:122-134,367`）为 `.b3-dialog.sw-dialog-host` 根与 `.b3-dialog__container` 补本地化 `aria-label`（已有 `aria-label`/`aria-labelledby` 不覆盖；无 `getAttribute` 的测试替身安全跳过）。
+- **AXE-SW-03（serious）**：`doc-tree-host.ts:228-229` rail 名称含可见「文档树」与展开动作（说明进 `title`）；`switcher-dialog.ts:660-661` 排序触发器 `aria-label` 随可见「分组 · 排序」标签同步；`switcher-cards.ts:513-515` 分组头移除与可见「标题 + 计数」括号/空格不一致的 `aria-label`。
+- **测试与文档**：新增 `tests/axe-speed-switch-a11y.test.cjs`（9 节点 zh/en + 激活态 + 自定义回退）及 `platform-dom.test.cjs` / `round2-ux-regression.test.cjs` / `scoutfix-speed-round2-regressions.test.cjs` / `doc-tree-host.switcher.test.cjs` 行为断言；3 项负向注入验证精准失败；定向 axe-core 4.14.1 + 真实 Chrome 三项规则 0 violations；`tests/fixtures/i18n-literals-baseline.json` 723→721 收紧；`package.json` / `plugin.json` / `src/constants.ts` 与版本契约测试同步 2026.12.56；README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步本版基线。
+- **本地构建（2026-12-29）**：`dist/index.js` 1288343 B（gzip 373737 B）、`dist/index.css` 544309 B、`package.zip` 1283820 B（本地 Windows 快照 SHA-256 `b3a06e4a3dfdbdba515a94afc5e785b9b4abd8b842027366dd3b2bc0d81e36fa`）；`package.zip.sha256` bare-hex 65 B（`b3a06e4a3dfdbdba515a94afc5e785b9b4abd8b842027366dd3b2bc0d81e36fa\n`）；`pnpm check` PASS、`pnpm check:i18n` PASS（721 处，基线 721，变化 +0）、`pnpm build` PASS、`check:bundle` PASS（373737 B ≤ 396106 B，余 22369 B）、`release:check` PASS、`pnpm test` 4455 tests / 4454 pass / 0 fail / 1 skipped、`pnpm test:ecosystem:reliability` 81/81、`pnpm repro:audit` 3/3、`current-status:audit` 197 tasks valid、`release:audit` 49/49、`bazaar-release-preflight --tag v2026.12.56` BAZAAR_PREFLIGHT_OK（listed=2026.12.54, zip=1283820B）、`release.py bazaar-check --repo siyuan-speed-switch --version 2026.12.56` BAZAAR_GATE_OK 均通过；正式资产以 tag Linux CI 为准。
+
 ### v2026.12.54（2026-12-28）
 
 > 承接上一版。本版为 v2026.12.54 统一发版之雷切：升级 7 项 devDependencies（替代 Dependabot #38：`@playwright/test` 1.66.1 / `jsdom` 30.1.3 / `sass` 1.109.0 / `sass-loader` 17.2.0 / `tslib` 2.9.1 / `webpack` 5.114.4 / `webpack-cli` 7.3.4），并修复 jsdom 30.1.3 暴露的 floating-ball 面板焦点回归（隐藏前先 blur，避免焦点滞留在不可见面板，关闭/外部点击/Esc 后正确归还焦点）；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
