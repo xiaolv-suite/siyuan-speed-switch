@@ -13,6 +13,8 @@
 - **T-W2-16 共享 IME 守卫（PR #71）**：`quick-actions-ui`、动作画板、文档搜索、悬浮球、移动切换器、设置区与 runtime 核心搜索/命令框 Enter 处理统一改用共享 `isImeComposing(e)`（`src/libs/core/lv-ime.ts`）；旧内联守卫契约测试与提取函数夹具同步；生产模块图观测上界 148→149（不改预算 JSON）。
 - **测试与文档**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步 2026.12.60；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight`、`bazaar-check` 全过；tracked `package.zip.sha256` 保持官方 v2026.12.57 sidecar 不动。
 
+- **发布回执**：v2026.12.60 已由 tag CI 发布 GitHub Release（release id 502708866 / `RE_kwDOVo4twc4d9rqC`，published 2026-12-29T16:50:21Z）；Linux CI 构建 `package.zip` 1289941 B / SHA-256 `7dad92a193793e3fa8963a60ee65984d22bf8918019163bacd3bbc2acc8d78af`（本地 Windows TZ=UTC 快照 1289930 B / SHA-256 `8370b41b9653b967e6064afd06d8537ec72ed742c0ec4e08407d1a17c7fff766`，字节差 11 B、散列不同，以 Release 为准）；Release 资产含 `package.zip`、`package.zip.sha256`（78 B `<hex>  package.zip` / asset digest `94e803ceb5224f664220220db9736c864751ffcce319255257b6d224dac27611`）与 `release-provenance.json` 7314 B / asset digest `8f3f0226ba752c68b65cc3211a2d5a171dd600187444bfc4d406bbc40aee067a`；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已精确对齐本 Release。
+
 ### v2026.12.57（2026-12-29）
 
 > 承接上一版。本版为 v2026.12.57 统一发版之雷切：T-W1-07 懒拆 `lv-ai-router` 与 `mobile-switcher-ui` 分包并统一预算单一事实源；T-W1-12 本机分级存储与同步降频（缩略图/相关推荐迁插件独立 IndexedDB LRU，MRU/历史走 localStorage）；同步 lv-kit 2026.12.57 与 `check-redlines` 门禁。不改行为语义、预算上限与既有英文键语义。
