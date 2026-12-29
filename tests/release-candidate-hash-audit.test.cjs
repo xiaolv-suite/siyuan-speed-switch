@@ -101,19 +101,23 @@ test("T-7350: package.zip、dist/index.js 与 release-readiness.md 记录的散�
     assert.ok(zipStat.size <= metrics.ARCHIVE_BUDGET_BYTES, `package.zip 物理大小必须处于 ${metrics.ARCHIVE_BUDGET_BYTES} 门禁内（当前 ${zipStat.size}）`);
     assert.ok(bundleStat.size <= metrics.RAW_BUNDLE_BUDGET_BYTES, `dist/index.js 物理大小必须处于自律线预算内（当前 ${bundleStat.size}）`);
 
-    // 2/3. sidecar 统一为 78 B `<64-hex>  package.zip\n` 格式（T-W1-07）；所有平台校验格式与长度，
+    // 2/3. sidecar 统一为 78 B `<64-hex>  package.zip\n` 格式（T-W1-07）；所有平台校验格式与长度。
     // 内容散列与 readiness 快照以 Linux/UTC 发版构建为权威（Windows 非 UTC 构建的 ZIP 本地时区时间戳会漂移）。
+    // 同步波次约束：tracked package.zip.sha256 保留官方 Release sidecar 直至发版流程（release.yml checksum-mode: sidecar）回写；
+    // PR 候选构建的实测 SHA-256 必须与 docs/release-readiness.md 当前工作树快照一致。
     const sidecarRaw = fs.readFileSync(shaPath, "utf8");
     const sidecarMatch = sidecarRaw.match(/^([0-9a-f]{64})  package\.zip\n$/);
     assert.ok(sidecarMatch, "package.zip.sha256 必须为 78 B `<hex>  package.zip\\n` 格式");
     assert.equal(Buffer.byteLength(sidecarRaw, "utf8"), 78, "package.zip.sha256 必须精确 78 字节");
     assert.equal(sidecarMatch[1].length, 64, "sidecar 必须含 64 位小写 hex");
     if (process.platform !== "linux") {
-        t.diagnostic(`非 Linux 宿主（${process.platform}）：跳过 readiness 快照与 package.zip.sha256 字节对齐，预算、sidecar 格式与归档内容仍校验`);
+        t.diagnostic(`非 Linux 宿主（${process.platform}）：跳过 readiness 快照与 package.zip 构建哈希字节对齐，预算、sidecar 格式与归档内容仍校验`);
     } else {
         assert.ok(readinessContent.includes(String(zipStat.size)), `release-readiness.md 必须包含当前构建 package.zip 字节数（当前 ${zipStat.size}）`);
         assert.ok(readinessContent.includes(String(bundleStat.size)), `release-readiness.md 必须包含当前构建 dist/index.js 字节数（当前 ${bundleStat.size}）`);
-        assert.equal(sidecarMatch[1], actualSha, "package.zip.sha256 必须与磁盘 package.zip 实测 SHA-256 绝对一致");
+        const readinessShaMatch = readinessContent.match(/`package\.zip` \d+ bytes \(SHA-256 `([0-9a-f]{64})`\)/);
+        assert.ok(readinessShaMatch, "release-readiness.md Current 行必须记录 package.zip SHA-256");
+        assert.equal(readinessShaMatch[1], actualSha, "release-readiness.md 记录的 package.zip SHA-256 必须与磁盘实测绝对一致");
     }
 
     // 4. 验证 zip 内部 index.js 与磁盘 dist/index.js 字节绝对一致
