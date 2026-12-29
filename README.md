@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.57** ｜ 最近正式版：v2026.12.57（2026-12-29） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.60** ｜ 最近正式版：v2026.12.60（2026-12-30） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.57-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.60-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,17 +25,19 @@
 
 ---
 
-## 本次更新（v2026.12.57 · 2026-12-29）
+## 本次更新（v2026.12.60 · 2026-12-30）
 
-> 承接上一版。本版为 v2026.12.57 统一发版之雷切：T-W1-07 懒拆 `lv-ai-router` 与 `mobile-switcher-ui` 分包并统一预算单一事实源；T-W1-12 本机分级存储与同步降频（缩略图/相关推荐迁插件独立 IndexedDB LRU，MRU/历史走 localStorage）；同步 lv-kit 2026.12.57 与 `check-redlines` 门禁。不改行为语义、预算上限与既有英文键语义。
+> 承接上一版。本版为 v2026.12.60 统一发版之雷切（Wave 2）：T-W2-10 导航 MRU/分批渲染与 E2E 显式跳过；Stage B 同步 lv-kit 共享底座（6 个新 core 原语）与 CI/发布元数据；T-W2-16 核心搜索/命令框统一接入共享 IME 守卫。不改行为语义、预算上限与既有英文键语义。
 
-- **T-W1-07 主包懒拆与预算单一事实源（PR #65）**：`lv-ai-router`（webpackChunkName）与 `mobile-switcher-ui` 改为懒分包并登记 `publish.resources`，主包 raw 1,288,343 → 1,185,859 B、gzip 373,737 → 346,162 B（同步 lv-kit 后构建数字见发版记录）；`release-readiness-metrics` 统一读取 `bundle-budget.json`，版本契约测试动态读取 `package.json.version`；sidecar 统一为 78 B `<hex>  package.zip`；CI/release Node 统一 `"24"`。
-- **T-W1-12 本机分级存储与同步降频（PR #65）**：`sw_thumb_cache` / `sw_related_swr` 迁至插件独立 IndexedDB LRU（≤20 MB），MRU/打开历史/关闭历史/`FAV_COLLAPSED` 走 localStorage（≤50 KB，try/catch 降级）并从 `VAULT_CORE_KEYS` 移除 `FAV_COLLAPSED`；`TieredStorageEngine` 增加稳定序列化内容哈希短路与 5s 防抖；新增 `tests/local-storage-tiering-1257.test.cjs` 覆盖 L0a/L0b/迁移/降级/静置 60s 零同步写盘。
-- **lv-kit 同步与红线门禁（PR #66）**：同步 `.lv-kit.lock.json`、`lv-encrypted-notebook`（共享 `sqlAll` / `sqlChunked` 显式 LIMIT ≤64 分页与加密本块归属 fail-closed）、`lv-ui` 清理与 `lv-kit-vault.js`，接入 `scripts/check-redlines.mjs`；`docs/release-readiness.md` 更新为本分支 Linux/UTC 构建快照，tracked `package.zip.sha256` 保持官方 v2026.12.56 sidecar 不动。
-- **测试与文档**：新增 `tests/wave1-lazy-chunks-and-sidecar-1257.test.cjs`、`tests/local-storage-tiering-1257.test.cjs`；`tests/release-candidate-hash-audit.test.cjs` 在 Linux 校验 readiness 快照与当前构建哈希一致、所有平台校验 sidecar 78 B 格式；`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步 2026.12.57；预算上限未抬高。
+- **T-W2-10 导航性能与渲染收敛（PR #69）**：MRU 排序预建 Map（O(N log N·M)→O(N log N)）；文档树/层级导航模型首批 24 条、其余分批追加并支持取消/脱离文档停止；无核 CI 门禁明确输出 `SKIPPED` 回执；英文词表清 2 处残中。
+- **Stage B 共享底座与发布元数据（PR #70）**：`.lv-kit.lock.json` 同步 36 项（含 `lv-sync-safe-persist`、`lv-concurrency`、`lv-storage-layers`、`lv-ime`、`lv-lunar`、`lv-kernel-readonly` 6 个新 `core/` 原语）；更新 `lv-kit-*.js`、`lv-notice-kit`、`lv-encrypted-notebook` 与 `scripts/check-redlines.mjs`；预检 Action 锁 40 位 SHA，原样接入 `release-provenance.mjs` 与 Release 资产清单。
+- **T-W2-16 共享 IME 守卫（PR #71）**：`quick-actions-ui`、动作画板、文档搜索、悬浮球、移动切换器及 runtime 核心搜索/命令框统一接入共享 `isImeComposing(e)`（`src/libs/core/lv-ime.ts`）；旧内联守卫契约测试同步，生产模块图观测上界 148→149。
+- **测试与文档**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步 2026.12.60；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight`、`bazaar-check` 全过；budget JSON 未改。
 
 <details>
 <summary>展开查看历史版本更新摘要 · 📜 历史版本更新日志摘要（点击展开 / 收起）</summary>
+
+- **v2026.12.57（2026-12-29）**：T-W1-07 懒拆 `lv-ai-router` / `mobile-switcher-ui` 与预算单一事实源；T-W1-12 本机分级存储与同步降频；同步 lv-kit 与 `check-redlines` 门禁。
 
 - **v2026.12.56（2026-12-29）**：无障碍补齐 AXE-SW-01/02/03——9 个内置 dock 图标按钮本地化 `aria-label` 与 `aria-pressed`、切换器弹窗根/容器可访问名称、文档树 rail/排序触发器/分组头名称与可见文案一致；零新功能，预算 JSON、测试门禁与既有英文键语义未改。
 - **v2026.12.54（2026-12-28）**：Dependabot #38 依赖升级适配与 floating-ball 焦点回归修复——升级 7 项 devDependencies（@playwright/test 1.66.1 / jsdom 30.1.3 / sass 1.109.0 / sass-loader 17.2.0 / tslib 2.9.1 / webpack 5.114.4 / webpack-cli 7.3.4）；悬浮球面板隐藏前先 blur 避免焦点滞留，关闭/外部点击/Esc 后正确归还焦点；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
@@ -232,10 +234,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.57`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.60`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.57`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.60`

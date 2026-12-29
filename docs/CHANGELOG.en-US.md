@@ -5,6 +5,15 @@
 
 ## Changelog (full history)
 
+### v2026.12.60 (2026-12-30)
+
+> Follows the previous release. This v2026.12.60 unified release for Lv Speed Switch (Wave 2): T-W2-10 navigation MRU/batched rendering and explicit E2E skip; Stage B syncs the shared lv-kit foundation (36 entries including 6 new `core/` primitives) and CI/release metadata; T-W2-16 routes core search/command Enter handling through the shared IME guard. Behavior semantics, budget ceilings and existing English key semantics are unchanged.
+
+- **T-W2-10 navigation performance & rendering (PR #69)**: `util.sortItems` prebuilds MRU ordering with a Map (O(N log N·M)→O(N log N)); `hierarchy-nav-model` adds a batched-render planner so doc-tree children show 24 items on the first frame and append the rest via setTimeout with cancel/detach support; `run-e2e-core-gate` emits an explicit `SKIPPED` receipt plus GitHub warning/step summary/skip output instead of silent exit(0); `en.json` clears 2 residual CJK entries (`pinyinMatchTip` / `snippetSampleParagraph`).
+- **Stage B shared foundation & release metadata (PR #70)**: `.lv-kit.lock.json` syncs 36 entries including 6 new `core/` primitives (`lv-sync-safe-persist`, `lv-concurrency`, `lv-storage-layers`, `lv-ime`, `lv-lunar`, `lv-kernel-readonly`); updates `lv-kit-*.js`, `lv-notice-kit`, `lv-encrypted-notebook`, and `tests/ecosystem-reliability.test.cjs`; pins preflight/release Actions to 40-char SHAs and wires the verbatim `release-provenance.mjs`, `run-provenance`, and extra Release assets; syncs the root `scripts/check-redlines.mjs`.
+- **T-W2-16 shared IME guard (PR #71)**: quick actions, action palette, doc search, floating ball, mobile switcher, settings, and runtime core search/command Enter handlers now use the shared `isImeComposing(e)` (`src/libs/core/lv-ime.ts`); legacy inline-guard contract tests and extracted-function fixtures updated; the observed production module graph ceiling moves 148→149 (budget JSON unchanged).
+- **Tests & docs**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, and readiness metadata move to 2026.12.60; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check:redlines`, `bazaar-release-preflight`, and `bazaar-check` all pass; tracked `package.zip.sha256` stays the official v2026.12.57 sidecar.
+
 ### v2026.12.57 (2026-12-29)
 
 > Follows the previous release. This v2026.12.57 unified release for Lv Speed Switch: T-W1-07 lazy-loads `lv-ai-router` and `mobile-switcher-ui` chunks and unifies the budget single source of truth; T-W1-12 tiers local storage and throttles sync (thumbnail/related caches move to the plugin's own IndexedDB LRU; MRU/history move to localStorage); and syncs lv-kit 2026.12.57 plus the `check-redlines` gate. Behavior semantics, budget ceilings and existing English key semantics are unchanged.

@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.57-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.60-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.57 (2026-12-29)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.60 (2026-12-30)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,17 +21,19 @@
 
 ---
 
-## What's New In v2026.12.57 (2026-12-29)
+## What's New In v2026.12.60 (2026-12-30)
 
-> Follows the previous release. This v2026.12.57 unified release for Lv Speed Switch: T-W1-07 lazy-loads `lv-ai-router` and `mobile-switcher-ui` chunks and unifies budget single-source-of-truth; T-W1-12 tiers local storage and throttles sync (thumbnail/related caches move to the plugin's own IndexedDB LRU; MRU/history move to localStorage); and syncs lv-kit 2026.12.57 plus the `check-redlines` gate. Behavior semantics, budget ceilings and existing English key semantics are unchanged.
+> Follows the previous release. This v2026.12.60 unified release for Lv Speed Switch (Wave 2): T-W2-10 navigation MRU/batched rendering and explicit E2E skip; Stage B syncs the shared lv-kit primitives (6 new `core/` primitives) and CI/release metadata; T-W2-16 routes core search/command Enter handling through the shared IME guard. Behavior semantics, budget ceilings and existing English key semantics are unchanged.
 
-- **T-W1-07 lazy main bundle & single budget source (PR #65)**: `lv-ai-router` (webpackChunkName) and `mobile-switcher-ui` become lazy chunks registered in `publish.resources`; main raw 1,288,343 → 1,185,859 B and gzip 373,737 → 346,162 B (see build records after lv-kit sync); `release-readiness-metrics` now reads `bundle-budget.json` as the single source; the version contract test reads `package.json.version` dynamically; sidecar format unified to 78 B `<hex>  package.zip`; CI/release Node locked to `"24"`.
-- **T-W1-12 tiered local storage & sync throttling (PR #65)**: `sw_thumb_cache` / `sw_related_swr` move to the plugin's own IndexedDB LRU (≤20 MB) while MRU/open history/closed history/`FAV_COLLAPSED` use localStorage (≤50 KB with try/catch fallback) and `FAV_COLLAPSED` leaves `VAULT_CORE_KEYS`; `TieredStorageEngine` gains a stable-serialization content-hash short-circuit and a 5s debounce; adds `tests/local-storage-tiering-1257.test.cjs` covering L0a/L0b/migration/fallback/idle-60s zero sync writes.
-- **lv-kit sync & red-line gate (PR #66)**: syncs `.lv-kit.lock.json`, `lv-encrypted-notebook` (shared `sqlAll` / `sqlChunked` explicit LIMIT ≤64 paging and fail-closed block lookup with encrypted notebooks), `lv-ui` cleanup and `lv-kit-vault.js`; wires `scripts/check-redlines.mjs`; `docs/release-readiness.md` carries this branch's Linux/UTC build snapshot while tracked `package.zip.sha256` stays the official v2026.12.56 sidecar.
-- **Tests & docs**: adds `tests/wave1-lazy-chunks-and-sidecar-1257.test.cjs` and `tests/local-storage-tiering-1257.test.cjs`; `tests/release-candidate-hash-audit.test.cjs` checks readiness hash against the current Linux build and validates the 78 B sidecar format on all platforms; `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG and readiness metadata move to 2026.12.57; budget ceilings not raised.
+- **T-W2-10 navigation performance & rendering (PR #69)**: prebuild MRU ordering with a Map (O(N log N·M)→O(N log N)); hierarchy-navigation renders 24 items on the first frame and appends the rest in batches with cancel/detach support; headless E2E gate emits an explicit `SKIPPED` receipt; clears 2 residual CJK entries in the English locale.
+- **Stage B shared foundation & release metadata (PR #70)**: `.lv-kit.lock.json` syncs 36 entries including the 6 new `core/` primitives (`lv-sync-safe-persist`, `lv-concurrency`, `lv-storage-layers`, `lv-ime`, `lv-lunar`, `lv-kernel-readonly`); updates `lv-kit-*.js`, `lv-notice-kit`, `lv-encrypted-notebook` and `scripts/check-redlines.mjs`; pins preflight Actions to 40-char SHAs and wires the verbatim `release-provenance.mjs` plus extra Release assets.
+- **T-W2-16 shared IME guard (PR #71)**: quick actions, action palette, doc search, floating ball, mobile switcher and runtime core search/command handlers now use the shared `isImeComposing(e)` (`src/libs/core/lv-ime.ts`); legacy inline-guard contract tests updated; the observed production module graph ceiling moves 148→149.
+- **Tests & docs**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG and readiness metadata move to 2026.12.60; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check:redlines`, `bazaar-release-preflight` and `bazaar-check` all pass; budget JSON unchanged.
 
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
+
+- **v2026.12.57 (2026-12-29)**: T-W1-07 lazy `lv-ai-router` / `mobile-switcher-ui` chunks and single budget source; T-W1-12 tiered local storage and sync throttling; lv-kit and `check-redlines` sync.
 
 - **v2026.12.56 (2026-12-29)**: accessibility close-out AXE-SW-01/02/03 — localized `aria-label` and `aria-pressed` for the 9 built-in dock icon buttons, accessible names on the switcher dialog root/container, and visible-text-aligned names for the document-tree rail, sort trigger and group headers; zero new features; budget JSON, test gates and existing English key semantics unchanged.
 - **v2026.12.54 (2026-12-28)**: Dependabot #38 dependency upgrade adaptation and floating-ball focus regression fix — upgrades seven devDependencies (@playwright/test 1.66.1 / jsdom 30.1.3 / sass 1.109.0 / sass-loader 17.2.0 / tslib 2.9.1 / webpack 5.114.4 / webpack-cli 7.3.4); blurs the active element before hiding the floating-ball panel so focus is returned after close/outside click/Esc; behavior semantics, budget JSON, test gates and existing English key semantics unchanged.
@@ -224,10 +226,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.57`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.60`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.57`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.60`.

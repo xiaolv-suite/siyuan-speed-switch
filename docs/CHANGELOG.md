@@ -4,6 +4,15 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.60（2026-12-30）
+
+> 承接上一版。本版为 v2026.12.60 统一发版之雷切（Wave 2）：T-W2-10 导航 MRU/分批渲染与 E2E 显式跳过；Stage B 同步 lv-kit 共享底座（36 项，含 6 个新 core 原语）与 CI/发布元数据；T-W2-16 核心搜索/命令框统一接入共享 IME 守卫。不改行为语义、预算上限与既有英文键语义。
+
+- **T-W2-10 导航性能与渲染收敛（PR #69）**：`util.sortItems` MRU 排序预建 Map（O(N log N·M)→O(N log N)）；`hierarchy-nav-model` 新增分批渲染规划器，文档树子文档展开首帧 24 条、其余 setTimeout 分批追加并支持取消/脱离文档停止；`run-e2e-core-gate` 无核 CI 显式输出 `SKIPPED` + GitHub warning/step summary/skip 回执，移除静默 exit(0)；`en.json` 清 2 处残中（`pinyinMatchTip` / `snippetSampleParagraph`）。
+- **Stage B 共享底座与发布元数据（PR #70）**：`.lv-kit.lock.json` 同步 36 项（包括 6 个新 `core/` 原语：`lv-sync-safe-persist`、`lv-concurrency`、`lv-storage-layers`、`lv-ime`、`lv-lunar`、`lv-kernel-readonly`）；更新 `lv-kit-*.js`、`lv-notice-kit`、`lv-encrypted-notebook` 与 `tests/ecosystem-reliability.test.cjs`；`linux-zip-preflight.yml`/`release.yml` Action 锁 40 位 SHA，原样接入 `release-provenance.mjs`、`run-provenance` 与额外 Release 资产；同步根仓 `scripts/check-redlines.mjs`。
+- **T-W2-16 共享 IME 守卫（PR #71）**：`quick-actions-ui`、动作画板、文档搜索、悬浮球、移动切换器、设置区与 runtime 核心搜索/命令框 Enter 处理统一改用共享 `isImeComposing(e)`（`src/libs/core/lv-ime.ts`）；旧内联守卫契约测试与提取函数夹具同步；生产模块图观测上界 148→149（不改预算 JSON）。
+- **测试与文档**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步 2026.12.60；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight`、`bazaar-check` 全过；tracked `package.zip.sha256` 保持官方 v2026.12.57 sidecar 不动。
+
 ### v2026.12.57（2026-12-29）
 
 > 承接上一版。本版为 v2026.12.57 统一发版之雷切：T-W1-07 懒拆 `lv-ai-router` 与 `mobile-switcher-ui` 分包并统一预算单一事实源；T-W1-12 本机分级存储与同步降频（缩略图/相关推荐迁插件独立 IndexedDB LRU，MRU/历史走 localStorage）；同步 lv-kit 2026.12.57 与 `check-redlines` 门禁。不改行为语义、预算上限与既有英文键语义。
