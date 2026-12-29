@@ -49,11 +49,14 @@ test('release browser setup runs before the complete gate and package gate', () 
 });
 
 test('dry-run asset list remains bounded and explicit', () => {
-    // 复用 reusable-plugin-release.yml 后默认仅上传 package.zip 与 sidecar（2 项 <= 4）；
-    // 此处校验 caller 未注入无界 extra-release-assets，并显式锁定 78 B sidecar 与包结构校验。
+    // 复用 reusable-plugin-release.yml 后默认上传 package.zip 与 sidecar（2 项）；
+    // run-provenance 接入后显式追加 dist/index.js、dist/index.css、plugin.json 三项（共 5 项有界白名单），
+    // 此处校验 caller 使用精确白名单、未注入通配符或无界 extra-release-assets，并锁定 78 B sidecar 与包结构校验。
     const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'release.yml'), 'utf8');
     assert.match(workflow, /checksum-mode:\s*sidecar/);
     assert.match(workflow, /verify-archive-layout:\s*true/);
-    assert.doesNotMatch(workflow, /^\s*extra-release-assets:/m,
-        'caller must not widen uploaded release assets beyond package.zip + package.zip.sha256');
+    assert.match(workflow, /^\s*run-provenance:\s*true\s*$/m, 'release must enable run-provenance for .artifacts/release-provenance.json');
+    assert.match(workflow, /^\s*extra-release-assets:\s*dist\/index\.js,dist\/index\.css,plugin\.json\s*$/m,
+        'caller extra-release-assets must stay the bounded explicit provenance list');
+    assert.doesNotMatch(workflow, /^\s*extra-release-assets:.*\*/m, 'caller must not use wildcard release assets');
 });

@@ -41,6 +41,8 @@ jobs:
       post-verify-commands: SW_REQUIRE_PACKAGE=1 node --test tests/host/package-integrity.test.cjs tests/host/final-package-audit.test.cjs
       verify-archive-layout: true
       release-notes-mode: generated
+      run-provenance: true
+      extra-release-assets: dist/index.js,dist/index.css,plugin.json
       timeout-minutes: 15
       # Manual workflow_dispatch runs always execute as dry-run (cannot cut a Release from main).
       dry-run: ${{ github.event_name == 'workflow_dispatch' }}
