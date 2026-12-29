@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.56** ｜ 最近正式版：v2026.12.56（2026-12-29） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.57** ｜ 最近正式版：v2026.12.57（2026-12-29） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.56-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.57-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,18 +25,19 @@
 
 ---
 
-## 本次更新（v2026.12.56 · 2026-12-29）
+## 本次更新（v2026.12.57 · 2026-12-29）
 
-> 承接上一版。本版为 v2026.12.56 统一发版之雷切（PR #62）：无障碍补齐——折叠态 9 个内置 dock 图标按钮补本地化 `aria-label` 与 `aria-pressed` 激活态；切换器弹窗根/容器补可访问名称；文档树 rail、排序触发器、分组头名称与可见文案一致（消除 axe critical `button-name` 与 serious `aria-dialog-name` / `label-content-name-mismatch`）。零新功能，不改行为语义、预算 JSON、测试门禁与既有英文键语义。
+> 承接上一版。本版为 v2026.12.57 统一发版之雷切：T-W1-07 懒拆 `lv-ai-router` 与 `mobile-switcher-ui` 分包并统一预算单一事实源；T-W1-12 本机分级存储与同步降频（缩略图/相关推荐迁插件独立 IndexedDB LRU，MRU/历史走 localStorage）；同步 lv-kit 2026.12.57 与 `check-redlines` 门禁。不改行为语义、预算上限与既有英文键语义。
 
-- **AXE-SW-01（critical）**：`createDockItem` 为 `file/outline/inbox/bookmark/tag/agentChat/graph/globalGraph/backlink` 9 个内置 dock 按钮提供本地化 `aria-label`（新增 `dockAgentChat/dockGraph/dockGlobalGraph` 双语键）与 `aria-pressed` 激活态；自定义面板回退面板标题。
-- **AXE-SW-02（serious）**：`mountPlatformDialogTitleWrap` 为 `.b3-dialog.sw-dialog-host` 根与 `.b3-dialog__container` 补本地化 `aria-label`（已有 `aria-label`/`aria-labelledby` 不覆盖）。
-- **AXE-SW-03（serious）**：文档树 rail 名称含可见文案「文档树」与展开动作；排序触发器 `aria-label` 随可见「分组 · 排序」标签同步更新；分组头移除与可见「标题 + 计数」括号/空格不一致的 `aria-label`。
-- **测试与文档**：新增 `tests/axe-speed-switch-a11y.test.cjs` 与 4 处既有回归断言，3 项负向注入验证精准失败；定向 axe-core 4.14.1 + 真实 Chrome 三项规则 0 violations；`package.json` / `plugin.json` / `src/constants.ts`、版本契约测试、README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步 2026.12.56；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`pnpm repro:audit` 通过；预算 JSON 未改。
+- **T-W1-07 主包懒拆与预算单一事实源（PR #65）**：`lv-ai-router`（webpackChunkName）与 `mobile-switcher-ui` 改为懒分包并登记 `publish.resources`，主包 raw 1,288,343 → 1,185,859 B、gzip 373,737 → 346,162 B（同步 lv-kit 后构建数字见发版记录）；`release-readiness-metrics` 统一读取 `bundle-budget.json`，版本契约测试动态读取 `package.json.version`；sidecar 统一为 78 B `<hex>  package.zip`；CI/release Node 统一 `"24"`。
+- **T-W1-12 本机分级存储与同步降频（PR #65）**：`sw_thumb_cache` / `sw_related_swr` 迁至插件独立 IndexedDB LRU（≤20 MB），MRU/打开历史/关闭历史/`FAV_COLLAPSED` 走 localStorage（≤50 KB，try/catch 降级）并从 `VAULT_CORE_KEYS` 移除 `FAV_COLLAPSED`；`TieredStorageEngine` 增加稳定序列化内容哈希短路与 5s 防抖；新增 `tests/local-storage-tiering-1257.test.cjs` 覆盖 L0a/L0b/迁移/降级/静置 60s 零同步写盘。
+- **lv-kit 同步与红线门禁（PR #66）**：同步 `.lv-kit.lock.json`、`lv-encrypted-notebook`（共享 `sqlAll` / `sqlChunked` 显式 LIMIT ≤64 分页与加密本块归属 fail-closed）、`lv-ui` 清理与 `lv-kit-vault.js`，接入 `scripts/check-redlines.mjs`；`docs/release-readiness.md` 更新为本分支 Linux/UTC 构建快照，tracked `package.zip.sha256` 保持官方 v2026.12.56 sidecar 不动。
+- **测试与文档**：新增 `tests/wave1-lazy-chunks-and-sidecar-1257.test.cjs`、`tests/local-storage-tiering-1257.test.cjs`；`tests/release-candidate-hash-audit.test.cjs` 在 Linux 校验 readiness 快照与当前构建哈希一致、所有平台校验 sidecar 78 B 格式；`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG 与 readiness 元数据同步 2026.12.57；预算上限未抬高。
 
 <details>
 <summary>展开查看历史版本更新摘要 · 📜 历史版本更新日志摘要（点击展开 / 收起）</summary>
 
+- **v2026.12.56（2026-12-29）**：无障碍补齐 AXE-SW-01/02/03——9 个内置 dock 图标按钮本地化 `aria-label` 与 `aria-pressed`、切换器弹窗根/容器可访问名称、文档树 rail/排序触发器/分组头名称与可见文案一致；零新功能，预算 JSON、测试门禁与既有英文键语义未改。
 - **v2026.12.54（2026-12-28）**：Dependabot #38 依赖升级适配与 floating-ball 焦点回归修复——升级 7 项 devDependencies（@playwright/test 1.66.1 / jsdom 30.1.3 / sass 1.109.0 / sass-loader 17.2.0 / tslib 2.9.1 / webpack 5.114.4 / webpack-cli 7.3.4）；悬浮球面板隐藏前先 blur 避免焦点滞留，关闭/外部点击/Esc 后正确归还焦点；不改行为语义、预算 JSON、测试门禁与既有英文键语义。
 - **v2026.12.53（2026-12-28）**：切换器分组稀疏卡片修复与窄中栏宽卡降级（热修）——分组内按实际卡片数收敛显式列数，1 列宽卡容器 ≤320px、2 列宽卡容器 ≤620px 时切回纵向卡片并允许信息行换行，标题/路径/角标完整可读；宽屏外观、无分组显式列数与移动端保持不变；不改行为语义、预算 JSON 与测试门禁。
 - **v2026.12.51（2026-12-28）**：M-Speed 移动端精修（禁自动弹键盘、搜索清空 100px 避让、文档树搜索图标内收与焦点/缩略图契约）、剩余 8 处裸中文清零（8→0），并同步 `lv-kernel-mcp` union `schema.type` 校验与 `lv-kit` 548af397 加固；预算 JSON 与测试门禁未改。
@@ -231,10 +232,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.56`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.57`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.56`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.57`
