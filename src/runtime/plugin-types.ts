@@ -27,7 +27,12 @@ import type {HierarchySnapshot} from "./hierarchy-nav-host";
 declare module "../util" {
     // 使 TS 仍能从 ./util.js 拿到函数签名；运行时 import.js 走 Node CJS
     export function isDeviceLocalKey(key: string): boolean;
+    export function isIndexedDbCacheKey(key: string): boolean;
     export function hasDeviceLocalStorage(): boolean;
+    export function hasIndexedDbCache(): boolean;
+    export function readIndexedDbCache(key: string): Promise<{found: boolean; value: any}>;
+    export function writeIndexedDbCache(key: string, value: any): Promise<boolean>;
+    export function removeIndexedDbCache(key: string): Promise<boolean>;
     export function loadWithDeviceLocal(key: string, hooks: {legacyLoad: (key: string) => Promise<any>; legacyRemove?: (key: string) => Promise<any>}): Promise<any>;
     export function saveWithDeviceLocal(key: string, data: any, hooks: {legacySave: (key: string, data: any) => Promise<any>}): Promise<any>;
     export function escapeBlockRefAnchor(title: unknown): string;

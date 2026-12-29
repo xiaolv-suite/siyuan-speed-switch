@@ -56,7 +56,9 @@
       "lv-kit-vault.js",
       "lv-sponsor-card.png",
       "snippet-studio.js",
-    "settings-sections.js",
+      "settings-sections.js",
+      "mobile-switcher-ui.js",
+      "lv-ai-router.js",
       "lv-kit-compass-settings.js",
       "lv-kit-capture.js"
     ]

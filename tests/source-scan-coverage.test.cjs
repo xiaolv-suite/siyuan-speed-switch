@@ -59,6 +59,8 @@ const SOURCE_SCAN_DEBT = [
     {file: "tests/storage-migration.test.cjs", reason: "doc-comment-contract"},
     // T-7018：对 webpackChunkName 魔法注释的断言对象就是注释本身（readSourceText 会剥掉）
     {file: "tests/snippet-studio-bundle.test.cjs", reason: "doc-comment-contract"},
+    // T-W1-07：懒分包 magic comment 断言对象就是注释本身（并附 stripComments 双视图自证）
+    {file: "tests/wave1-lazy-chunks-and-sidecar-1257.test.cjs", reason: "doc-comment-contract"},
     // T-7114：生命周期探针需要在生产源码中替换公开清理语句，断言注释之外的原文合同
     {file: "tests/siyuan-compatibility-probe.test.cjs", reason: "source-rewrite-contract"},
     {file: "tests/shipped-i18n-parity.test.cjs", reason: "json-data"},

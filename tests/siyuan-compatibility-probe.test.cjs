@@ -34,11 +34,17 @@ test("T-7114 probe runs under plain Node without TS loader and util keys stay al
         "util.js must not require TS constants at runtime (plain Node probe breaks)");
     const util = require("../src/util.js");
     const constants = require("../src/constants.ts");
-    const expected = [constants.MRU_KEY, constants.HISTORY_KEY, constants.CLOSED_HISTORY_KEY, constants.THUMB_CACHE_KEY];
+    const expected = [constants.MRU_KEY, constants.HISTORY_KEY, constants.CLOSED_HISTORY_KEY, constants.FAV_COLLAPSED_KEY];
     assert.deepEqual([...util.DEVICE_LOCAL_KEYS].sort(), [...expected].sort(),
-        "util.js DEVICE_LOCAL_KEYS must match src/constants.ts exports");
+        "util.js L0a DEVICE_LOCAL_KEYS must match src/constants.ts exports");
     for (const key of expected) assert.equal(util.isDeviceLocalKey(key), true);
     assert.equal(util.isDeviceLocalKey(constants.PINNED_KEY), false);
+    assert.equal(util.isDeviceLocalKey(constants.THUMB_CACHE_KEY), false,
+        "thumb cache must stay out of the 5MB shared localStorage quota");
+    const expectedCache = [constants.THUMB_CACHE_KEY, constants.RELATED_SWR_KEY];
+    assert.deepEqual([...util.INDEXEDDB_CACHE_KEYS].sort(), [...expectedCache].sort(),
+        "util.js L0b INDEXEDDB_CACHE_KEYS must match src/constants.ts exports");
+    for (const key of expectedCache) assert.equal(util.isIndexedDbCacheKey(key), true);
     const {spawnSync} = require("node:child_process");
     const result = spawnSync(process.execPath, ["scripts/siyuan-compatibility-probe.cjs"], {
         cwd: root,

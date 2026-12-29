@@ -266,10 +266,14 @@ test("SPEED-04: 块/待办 SQL LIKE 转义 % _ \\ 且不静默截断关键词", 
     assert.ok(filterSql.includes("box = 'box_main'"), "笔记本 ID 过滤保持字面等值（不按 LIKE 转义）");
 });
 
-test("sync P1: 设备本地缓存写入 localStorage、首次读旧 petal 文件迁移并清理", async (t) => {
+test("T-W1-12: L0a 小状态写 localStorage（≤50KB）、旧 petal 一次性迁移并清理，大缓存不进 localStorage", async (t) => {
     const store = require("../src/util.js");
-    const {MRU_KEY, HISTORY_KEY, CLOSED_HISTORY_KEY, THUMB_CACHE_KEY, SETTINGS_KEY} = require("../src/constants.ts");
-    assert.deepEqual([...store.DEVICE_LOCAL_KEYS].sort(), [MRU_KEY, HISTORY_KEY, CLOSED_HISTORY_KEY, THUMB_CACHE_KEY].sort());
+    const {MRU_KEY, HISTORY_KEY, CLOSED_HISTORY_KEY, FAV_COLLAPSED_KEY, THUMB_CACHE_KEY, RELATED_SWR_KEY, SETTINGS_KEY} = require("../src/constants.ts");
+    assert.deepEqual([...store.DEVICE_LOCAL_KEYS].sort(), [MRU_KEY, HISTORY_KEY, CLOSED_HISTORY_KEY, FAV_COLLAPSED_KEY].sort());
+    assert.deepEqual([...store.INDEXEDDB_CACHE_KEYS].sort(), [THUMB_CACHE_KEY, RELATED_SWR_KEY].sort());
+    assert.equal(store.isDeviceLocalKey(THUMB_CACHE_KEY), false, "缩略图大缓存严禁归入 localStorage L0a");
+    assert.equal(store.isIndexedDbCacheKey(THUMB_CACHE_KEY), true, "缩略图大缓存必须归入 IndexedDB L0b");
+    assert.equal(store.isIndexedDbCacheKey(RELATED_SWR_KEY), true, "关联 SWR 大缓存必须归入 IndexedDB L0b");
     const mem = new Map();
     const prevWindow = global.window;
     global.window = {localStorage: {
@@ -286,7 +290,7 @@ test("sync P1: 设备本地缓存写入 localStorage、首次读旧 petal 文件
         legacyRemove: async (key) => { calls.remove.push(key); delete legacy[key]; },
     };
     await store.saveWithDeviceLocal(MRU_KEY, ["a"], hooks);
-    assert.deepEqual(calls.save, [], "设备本地 key 不得再写同步 petal 目录");
+    assert.deepEqual(calls.save, [], "小状态 key 不得再写同步 petal 目录");
     assert.deepEqual(await store.loadWithDeviceLocal(MRU_KEY, hooks), ["a"]);
     assert.deepEqual(calls.load, [], "本地命中时不得读取或回退同步文件");
 
@@ -299,32 +303,47 @@ test("sync P1: 设备本地缓存写入 localStorage、首次读旧 petal 文件
     assert.equal(reloaded.length, 1, "迁移后第二次读取来自 localStorage");
     assert.deepEqual(calls.load, [], "迁移完成后不再读旧同步文件");
 
-    await store.saveWithDeviceLocal(SETTINGS_KEY, {a: 1}, hooks);
-    assert.deepEqual(calls.save, [SETTINGS_KEY], "非设备本地 key 继续走同步存储");
-    assert.deepEqual(await store.loadWithDeviceLocal(SETTINGS_KEY, hooks), {a: 1}, "非设备本地 key 走 legacyLoad");
+    // 收藏折叠态也属小状态：迁移旧 petal 到 localStorage 并清理同步文件
+    legacy[FAV_COLLAPSED_KEY] = ["研究"];
+    assert.deepEqual(await store.loadWithDeviceLocal(FAV_COLLAPSED_KEY, hooks), ["研究"]);
+    assert.ok(calls.remove.includes(FAV_COLLAPSED_KEY), "收藏折叠态旧 petal 文件迁移后必须清理");
 
+    await store.saveWithDeviceLocal(SETTINGS_KEY, {a: 1}, hooks);
+    assert.deepEqual(calls.save, [SETTINGS_KEY], "非本机分级 key 继续走同步存储");
+    assert.deepEqual(await store.loadWithDeviceLocal(SETTINGS_KEY, hooks), {a: 1}, "非本机分级 key 走 legacyLoad");
+
+    // localStorage 50KB 总限额：单值超限时拒绝写 localStorage 并回落同步存储避免丢数据
+    const beforeSaveCount = calls.save.length;
+    const oversized = "x".repeat(50 * 1024 + 1);
+    const favLocalBefore = mem.get(`siyuan-speed-switch:local:${FAV_COLLAPSED_KEY}`);
+    await store.saveWithDeviceLocal(FAV_COLLAPSED_KEY, [oversized], hooks);
+    assert.equal(calls.save.length, beforeSaveCount + 1, "超出 50KB 限额时回落同步存储");
+    assert.equal(mem.get(`siyuan-speed-switch:local:${FAV_COLLAPSED_KEY}`), favLocalBefore, "超限值不得覆盖 localStorage 已有小状态");
     global.window = {localStorage: {
         getItem: () => null,
         setItem: () => { throw new Error("QuotaExceededError"); },
     }};
-    legacy[THUMB_CACHE_KEY] = {r: {html: "<p>x</p>", title: "t", ts: 1}};
-    const fallback = await store.loadWithDeviceLocal(THUMB_CACHE_KEY, hooks);
-    assert.equal(fallback.r.html, "<p>x</p>", "本地写入失败时保留旧文件读取");
-    assert.equal(calls.remove.includes(THUMB_CACHE_KEY), false, "本地写入失败不得删除旧同步文件");
-    await store.saveWithDeviceLocal(THUMB_CACHE_KEY, {r: {}}, hooks);
-    assert.deepEqual(calls.save.slice(-1), [THUMB_CACHE_KEY], "本地不可写时回落同步存储");
+    legacy[HISTORY_KEY] = [{key: "20260101000000-bbbbbbb", rootId: "20260101000000-bbbbbbb", title: "Old2", ts: 1}];
+    const removeHistoryCountBefore = calls.remove.filter((key) => key === HISTORY_KEY).length;
+    const fallback = await store.loadWithDeviceLocal(HISTORY_KEY, hooks);
+    assert.equal(fallback[0].title, "Old2", "本地写入失败时保留旧文件读取");
+    assert.equal(calls.remove.filter((key) => key === HISTORY_KEY).length, removeHistoryCountBefore,
+        "本地写入失败不得删除旧同步文件");
+    await store.saveWithDeviceLocal(HISTORY_KEY, [], hooks);
+    assert.deepEqual(calls.save.slice(-1), [HISTORY_KEY], "本地不可写时回落同步存储");
 
     const indexSource = readSourceFile("src/index.ts");
-    assert.match(indexSource, /public async loadData\(key: string\): Promise<any>\s*\{[\s\S]*?loadWithDeviceLocal\(/, "入口必须覆盖 loadData 走设备本地区");
-    assert.match(indexSource, /public async saveData\(key: string, data: any\)[\s\S]*?saveWithDeviceLocal\(/, "入口必须覆盖 saveData 走设备本地区");
+    assert.match(indexSource, /public async loadData\(key: string\): Promise<any>\s*\{[\s\S]*?loadWithDeviceLocal\(/, "入口必须覆盖 loadData 走本机分级存储");
+    assert.match(indexSource, /public async saveData\(key: string, data: any\)[\s\S]*?saveWithDeviceLocal\(/, "入口必须覆盖 saveData 走本机分级存储");
 });
 
-test("sync P1 回归：loadData 缺失（null/undefined）不得把 this.data[key] 写成 null", async () => {
+test("T-W1-12 回归：loadData 缺失（null/undefined）不得把 this.data[key] 写成 null", async () => {
     const indexSource = readSourceFile("src/index.ts");
-    assert.match(indexSource, /if \(isDeviceLocalKey\(key\) && hasDeviceLocalStorage\(\) && this\.data && value !== null && value !== undefined\) this\.data\[key\] = value;/,
-        "缺失值必须跳过 this.data 写入，避免迁移演练误报 sw_mru:reset");
+    assert.match(indexSource, /if \(\(\(isDeviceLocalKey\(key\) && hasDeviceLocalStorage\(\)\) \|\| \(isIndexedDbCacheKey\(key\) && hasIndexedDbCache\(\)\)\) && this\.data && value !== null && value !== undefined\) this\.data\[key\] = value;/,
+        "缺失值/存储不可用时必须跳过 this.data 写入，避免迁移演练误报 sw_mru:reset");
     assert.doesNotMatch(indexSource, /if \(isDeviceLocalKey\(key\) && hasDeviceLocalStorage\(\) && this\.data\) this\.data\[key\] = value;/,
         "旧的无值守卫写入形态不得回潮");
+    assert.match(indexSource, /this\.storage\?\.noteLoaded\?\.\(key, value\)/, "加载完成必须把已落盘内容登记为哈希基线");
     const smokeSource = readSourceFile("tests/surface-switch-browser-smoke.cjs");
     assert.match(smokeSource, /define:\s*\{__LOG_ENABLED__:\s*"false"\}/, "冒烟 esbuild 必须补日志闸 define");
     const {loadWithDeviceLocal} = require("../src/util.js");

@@ -101,15 +101,19 @@ test("T-7350: package.zip、dist/index.js 与 release-readiness.md 记录的散�
     assert.ok(zipStat.size <= metrics.ARCHIVE_BUDGET_BYTES, `package.zip 物理大小必须处于 ${metrics.ARCHIVE_BUDGET_BYTES} 门禁内（当前 ${zipStat.size}）`);
     assert.ok(bundleStat.size <= metrics.RAW_BUNDLE_BUDGET_BYTES, `dist/index.js 物理大小必须处于自律线预算内（当前 ${bundleStat.size}）`);
 
-    // 2/3. 快照与 SHA 以 Linux 发版构建为权威：esbuild/zip 字节随构建平台漂移，
-    // Windows 开发机重建成品与 CI 记录本就不同，只在 Linux（CI/Release）上核对。
+    // 2/3. sidecar 统一为 78 B `<64-hex>  package.zip\n` 格式（T-W1-07）；所有平台校验格式与长度，
+    // 内容散列与 readiness 快照以 Linux/UTC 发版构建为权威（Windows 非 UTC 构建的 ZIP 本地时区时间戳会漂移）。
+    const sidecarRaw = fs.readFileSync(shaPath, "utf8");
+    const sidecarMatch = sidecarRaw.match(/^([0-9a-f]{64})  package\.zip\n$/);
+    assert.ok(sidecarMatch, "package.zip.sha256 必须为 78 B `<hex>  package.zip\\n` 格式");
+    assert.equal(Buffer.byteLength(sidecarRaw, "utf8"), 78, "package.zip.sha256 必须精确 78 字节");
+    assert.equal(sidecarMatch[1].length, 64, "sidecar 必须含 64 位小写 hex");
     if (process.platform !== "linux") {
-        t.diagnostic(`非 Linux 宿主（${process.platform}）：跳过 readiness 快照与 package.zip.sha256 字节对齐，预算与归档内容仍校验`);
+        t.diagnostic(`非 Linux 宿主（${process.platform}）：跳过 readiness 快照与 package.zip.sha256 字节对齐，预算、sidecar 格式与归档内容仍校验`);
     } else {
         assert.ok(readinessContent.includes(String(zipStat.size)), `release-readiness.md 必须包含当前构建 package.zip 字节数（当前 ${zipStat.size}）`);
         assert.ok(readinessContent.includes(String(bundleStat.size)), `release-readiness.md 必须包含当前构建 dist/index.js 字节数（当前 ${bundleStat.size}）`);
-        const recordedSha = fs.readFileSync(shaPath, "utf8").trim();
-        assert.equal(recordedSha, actualSha, "package.zip.sha256 必须与磁盘 package.zip 实测 SHA-256 绝对一致");
+        assert.equal(sidecarMatch[1], actualSha, "package.zip.sha256 必须与磁盘 package.zip 实测 SHA-256 绝对一致");
     }
 
     // 4. 验证 zip 内部 index.js 与磁盘 dist/index.js 字节绝对一致
@@ -143,12 +147,14 @@ test("T-7350: package.zip 内部包含完整受控文件且版本号严格等于
     const buf = fs.readFileSync(zipPath);
     const entries = parseZipEntryNames(buf);
 
-    assert.equal(entries.length, 25, "package.zip 必须严格包含 25 个受控条目（含 snippet-studio / settings-sections 动态 chunk、8 个 lv-kit 分包/图片资产，以及 OPT-11b 的 zh_CN/en_US 两个 locale 别名）");
+    assert.equal(entries.length, 27, "package.zip 必须严格包含 27 个受控条目（含 snippet-studio / settings-sections / mobile-switcher-ui / lv-ai-router 动态 chunk、8 个 lv-kit 分包/图片资产，以及 OPT-11b 的 zh_CN/en_US 两个 locale 别名）");
     assert.ok(entries.includes("plugin.json"));
     assert.ok(entries.includes("index.js"));
     assert.ok(entries.includes("index.css"));
     assert.ok(entries.includes("snippet-studio.js"));
     assert.ok(entries.includes("settings-sections.js"));
+    assert.ok(entries.includes("mobile-switcher-ui.js"));
+    assert.ok(entries.includes("lv-ai-router.js"));
     assert.ok(entries.includes("lv-kit-ai-hub.js"));
     assert.ok(entries.includes("lv-kit-ba-store.js"));
     assert.ok(entries.includes("lv-kit-compass.js"));

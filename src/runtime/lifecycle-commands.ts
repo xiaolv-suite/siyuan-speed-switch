@@ -5,7 +5,7 @@ import {runPluginCommand} from "../api/plugin-command";
 import {createExternalCommandReceiver, mountExternalCommandTransport, publishExternalReceipt, isExternalNavigationCommand, type ExternalCommandPolicy} from "../api/external-command-receiver";
 import {installLvNoticeRuntime, lvNotify, lvBackup, lvSnapshotVault, lvLaunchpad, lvOmnisearch, lvTicker, ensureXiaolvDiaryZone, buildXiaolvLifeLogAttrs, sanitizeFileNameSegment} from "../libs/lv-notice-kit";
 import {installLvAiGateRuntime} from "../libs/lv-ai-gate";
-import {installLvAiRouterRuntime} from "../libs/lv-ai-router";
+import {loadChunkWithRetry} from "../core/chunk-loader";
 import {installLvUiPrefsRuntime} from "../libs/lv-ui-prefs";
 import {attachXiaolvLifeLogIal} from "../journal-actions";
 import {logger} from "../logger";
@@ -81,9 +81,21 @@ export class LifecycleCommandsRuntime {
         }
         this.isUnloading = false;
         this.lifecycleGeneration += 1;
+        const generation = this.lifecycleGeneration;
+        // T-W1-07：lv-ai-router 为 168.5K 源码的共享套件，改由 webpackChunkName 固定
+        // 的懒分包加载（不静态进主入口）。启动后并行加载并按 owner 安装，失败仅降级日志，
+        // 不阻塞 onload 关键路径；卸载时由 disposer 统一释放。
+        void loadChunkWithRetry(() => new Promise<any>((resolve, reject) => {
+            void import(/* webpackChunkName: "lv-ai-router" */ "../libs/lv-ai-router").then(resolve, reject);
+        })).then((mod: {installLvAiRouterRuntime?: (owner: string) => () => void}) => {
+            if (this.isUnloading || this.disposer.isDisposed || this.lifecycleGeneration !== generation) return;
+            if (typeof mod?.installLvAiRouterRuntime !== "function") return;
+            this.disposer.registerFn(mod.installLvAiRouterRuntime("siyuan-speed-switch"));
+        }).catch((err) => {
+            logger.warn("load lv-ai-router chunk fail", err);
+        });
         // KIT-10：共享 kit 显式 owner 安装（随 disposer 统一释放）
         this.disposer.registerFn(installLvAiGateRuntime("siyuan-speed-switch"));
-        this.disposer.registerFn(installLvAiRouterRuntime("siyuan-speed-switch"));
         this.disposer.registerFn(installLvUiPrefsRuntime("siyuan-speed-switch"));
         this.disposer.registerFn(installLvNoticeRuntime("siyuan-speed-switch"));
         this.bridgeCallerProofSession?.dispose();

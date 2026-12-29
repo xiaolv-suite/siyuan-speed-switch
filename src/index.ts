@@ -36,7 +36,7 @@ import {PlatformSurfaceRuntime} from "./runtime/platform-surface-host";
 import {SwitcherDialogRuntime} from "./runtime/switcher-dialog";
 import {MobileSwitcherRuntime} from "./runtime/mobile-switcher-host";
 import {createWorkspacePlanWriteHandlers} from "./runtime/capture-journal-host";
-import {hasDeviceLocalStorage, isDeviceLocalKey, loadWithDeviceLocal, saveWithDeviceLocal} from "./util";
+import {hasDeviceLocalStorage, hasIndexedDbCache, isDeviceLocalKey, isIndexedDbCacheKey, loadWithDeviceLocal, saveWithDeviceLocal} from "./util";
 
 const scopedLvShowMessage = createScopedShowMessage("小驴雷切");
 export {mountPlatformChrome, resolvePlatformSurfaceLabels, PLATFORM_SURFACES} from "./runtime/platform-chrome";
@@ -81,7 +81,7 @@ export class SpeedSwitchPlugin extends Plugin {
             loadData: (key: string) => this["loadData"](key),
             saveData: (key: string, data: any) => this["saveData"](key, data),
         },
-        defaultDebounceMs: 800,
+        defaultDebounceMs: 5000,
         beforeSave: async (key: string) => {
             if (PERSISTENT_TIER2_KEYS.includes(key) && !this.tier2Ready && !this.isUnloading && typeof this.ensureTier2Loaded === "function") {
                 await this.ensureTier2Loaded();
@@ -162,16 +162,18 @@ export class SpeedSwitchPlugin extends Plugin {
         bindRuntimeDomains(this, RUNTIME_DOMAINS);
     }
 
-    // 设备本地缓存（MRU/打开历史/关闭历史/缩略图）改存 localStorage，不再写入随思源同步的
-    // petal 目录；旧同步文件在首次读取时一次性迁移并清理。其余 key 原样走宿主存储。
+    // 本机分级存储（T-W1-12）：小状态（MRU/打开历史/关闭历史/收藏折叠态）写 localStorage（≤50KB），
+    // 大缓存（缩略图/关联 SWR）写插件独立 IndexedDB LRU（≤20MB），均不再写入随思源同步的 petal 目录；
+    // 旧同步文件/旧 localStorage 副本在首次读取时一次性迁移并清理。其余 key 原样走宿主同步存储。
     public async loadData(key: string): Promise<any> {
         const value = await loadWithDeviceLocal(key, {
             legacyLoad: (name) => super.loadData(name),
             legacyRemove: (name) => super.removeData(name),
         });
-        // 缺失（localStorage 无值且旧 petal 文件也不存在）时返回 null 但不写入 this.data，
+        // 缺失（本机存储无值且旧 petal 文件也不存在）时返回 null 但不写入 this.data，
         // 与宿主 loadData 缺失语义一致：避免新设备首启写出 data.sw_mru=null 造成迁移演练误报 reset。
-        if (isDeviceLocalKey(key) && hasDeviceLocalStorage() && this.data && value !== null && value !== undefined) this.data[key] = value;
+        if (((isDeviceLocalKey(key) && hasDeviceLocalStorage()) || (isIndexedDbCacheKey(key) && hasIndexedDbCache())) && this.data && value !== null && value !== undefined) this.data[key] = value;
+        if (value !== null && value !== undefined) this.storage?.noteLoaded?.(key, value);
         return value;
     }
 

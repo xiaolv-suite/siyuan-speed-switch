@@ -34,7 +34,7 @@ test('CI and release workflows invoke the same core local gates', () => {
         'release archive gate must run after the complete local gate builds package.zip');
     assert.match(release, /SW_REQUIRE_PACKAGE=1/,
         'release archive gate must require a generated package.zip');
-    assert.match(release, /checksum-mode:\s*bare-hex/);
+    assert.match(release, /checksum-mode:\s*sidecar/);
     const checklist = fs.readFileSync(path.join(root, 'docs', 'gate-audit-checklist.md'), 'utf8');
     assert.match(checklist, /构建产物两次构建对比已完成（T-6659/);
     assert.doesNotMatch(checklist, /\| 构建产物无两次构建对比 \|/);
