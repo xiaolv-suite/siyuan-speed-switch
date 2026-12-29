@@ -150,11 +150,10 @@ test("ROUND2-SPEED-01: 切换器调整「排序方式」保留当前搜索词并
     assert.equal(searchInput.value, "周报", "调整排序方式后不得清空搜索词");
     assert.deepEqual(renderCalls, ["titleAsc"]);
     assert.deepEqual(applySearchCalls, ["周报"], "调整排序方式后必须保留关键词并重放 applySearch");
-    assert.match(
-        dom.window.document.querySelector(".sw__sort-trigger-label").textContent,
-        /标题升序/,
-        "排序触发器标签必须同步更新为新排序方式",
-    );
+    const sortTrigger = dom.window.document.querySelector(".sw__sort-trigger");
+    const sortLabelText = dom.window.document.querySelector(".sw__sort-trigger-label").textContent;
+    assert.match(sortLabelText, /标题升序/, "排序触发器标签必须同步更新为新排序方式");
+    assert.equal(sortTrigger.getAttribute("aria-label"), sortLabelText, "AXE-SW-03: 排序触发器 accessible name 必须与可见标签一致");
 
     // 2. 通过 sortSelect 切换为 titleDesc，同样保留搜索词并重放
     sortSelect.value = "titleDesc";

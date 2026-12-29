@@ -81,10 +81,25 @@ export class ProtyleSidebarRuntime {
         item.className = "sw__dock-item";
         item.dataset.dockType = panel.type;
 
+        const active = activeDockType ? activeDockType === panel.type : false;
         // 面板当前已展开时高亮标识（复用父级单次捕获结果）
-        if (activeDockType ? activeDockType === panel.type : false) {
+        if (active) {
             item.classList.add("sw__active");
         }
+        // 折叠态隐藏 .sw__dock-title，必须为图标按钮提供本地化可读名称与激活态。
+        const dockLabels: Record<string, string> = {
+            file: this.i18n.actionFileTree,
+            outline: this.i18n.actionOutline,
+            inbox: this.i18n.actionInbox,
+            bookmark: this.i18n.actionBookmark,
+            tag: this.i18n.actionTag,
+            backlink: this.i18n.actionBacklinks,
+            agentChat: this.i18n.dockAgentChat,
+            graph: this.i18n.dockGraph,
+            globalGraph: this.i18n.dockGlobalGraph,
+        };
+        item.setAttribute("aria-label", dockLabels[panel.type] || panel.title || panel.type);
+        item.setAttribute("aria-pressed", active ? "true" : "false");
 
         const icon = document.createElement("span");
         icon.className = "sw__dock-icon";
@@ -849,7 +864,7 @@ export class ProtyleSidebarRuntime {
             <div class="sw__fav-dd"></div>
         </div>
         <div class="sw__select-wrap">
-            <button type="button" class="b3-button b3-button--text sw__sort-trigger b3-tooltips b3-tooltips__s" aria-label="${this.i18n.setSortBy} · 排序与分组">
+            <button type="button" class="b3-button b3-button--text sw__sort-trigger b3-tooltips b3-tooltips__s" aria-label="${this.i18n.setSortBy}" title="${this.i18n.setSortBy}">
                 <svg width="18" height="18"><use xlink:href="#iconSort"></use></svg>
                 <span class="sw__sort-trigger-label"></span>
             </button>

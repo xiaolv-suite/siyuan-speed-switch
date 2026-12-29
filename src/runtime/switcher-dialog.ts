@@ -653,7 +653,13 @@ export class SwitcherDialogRuntime {
             titleAsc: this.i18n.sortTitleAsc,
             titleDesc: this.i18n.sortTitleDesc,
         };
-        labelEl.textContent = (groupLabels[s.groupBy] || s.groupBy) + " · " + (sortLabels[s.sortBy] || s.sortBy);
+        const label = (groupLabels[s.groupBy] || s.groupBy) + " · " + (sortLabels[s.sortBy] || s.sortBy);
+        labelEl.textContent = label;
+        const trigger = scope.querySelector<HTMLButtonElement>(".sw__sort-trigger");
+        if (trigger) {
+            trigger.setAttribute("aria-label", label);
+            trigger.setAttribute("title", this.i18n.setSortBy || "");
+        }
     }
 
     private bindSortTriggerMenu(

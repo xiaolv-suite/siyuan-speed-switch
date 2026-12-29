@@ -11,6 +11,7 @@ const {
     createPlatformSegmented,
     createPlatformPillAction,
     mountPlatformDialogCloseHint,
+    mountPlatformDialogTitleWrap,
 } = require("../src/platform-dom.js");
 
 function withDom(fn) {
@@ -115,6 +116,29 @@ test("native dialog close hint: mounts beside host close button and stays idempo
         assert.equal(dialog.querySelectorAll(".sw-platform-dialog__close-hint").length, 1);
         assert.equal(mountPlatformDialogCloseHint(dialog, "退出", doc), first, "重复挂载不得复制提示");
         assert.equal(dialog.querySelector(".b3-dialog__close").classList.contains("sw-platform-dialog__close-button"), true);
+    });
+});
+
+test("AXE-SW-02: 弹窗标题栏装配为 dialog 根/容器补本地化 aria-label 且不覆盖已有名称", () => {
+    withDom((doc) => {
+        const root = doc.createElement("div");
+        root.className = "b3-dialog b3-dialog--open";
+        root.innerHTML = '<div class="b3-dialog__container"><div class="b3-dialog__header"><span class="b3-dialog__title">页签切换器</span><button class="b3-dialog__close" type="button"></button></div></div>';
+        mountPlatformDialogTitleWrap(root, "页签切换器", "", "iconLvSpeedSwitch", doc);
+        assert.equal(root.getAttribute("role"), "dialog");
+        assert.equal(root.getAttribute("aria-label"), "页签切换器");
+        assert.equal(root.querySelector(".b3-dialog__container").getAttribute("aria-label"), "页签切换器");
+        mountPlatformDialogTitleWrap(root, "另一个标题", "", "iconLvSpeedSwitch", doc);
+        assert.equal(root.getAttribute("aria-label"), "页签切换器", "重复装配不得覆盖已有 accessible name");
+    });
+    withDom((doc) => {
+        const root = doc.createElement("div");
+        root.className = "b3-dialog";
+        root.setAttribute("aria-labelledby", "existing-title");
+        root.innerHTML = '<div class="b3-dialog__header"><span class="b3-dialog__title">T</span><button class="b3-dialog__close"></button></div>';
+        mountPlatformDialogTitleWrap(root, "新标题", "", "iconLvSpeedSwitch", doc);
+        assert.equal(root.getAttribute("aria-label"), null, "已有 aria-labelledby 时不得叠写 aria-label");
+        assert.equal(root.getAttribute("aria-labelledby"), "existing-title");
     });
 });
 

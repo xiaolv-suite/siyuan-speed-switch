@@ -203,6 +203,11 @@ test("R2-P1-1: collapsing a named group clears digits from hidden cards and re-i
 
     const headers = scrollEl.querySelectorAll(".sw__group-header");
     assert.equal(headers.length, 2, "必须渲染两个笔记本分组");
+    headers.forEach((header) => {
+        assert.equal(header.getAttribute("aria-label"), null, "AXE-SW-03: 分组头名称应来自可见标题与计数，避免与可见文字不一致");
+        assert.ok(header.querySelector(".sw__group-title")?.textContent, "分组头必须有可见标题");
+        assert.ok(header.querySelector(".sw__group-count")?.textContent, "分组头必须有可见计数");
+    });
 
     // Collapse first group Audit-NB-1
     headers[0].click();
