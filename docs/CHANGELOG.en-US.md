@@ -10,6 +10,7 @@
 > Follows the previous release. This v2026.12.61 unified release for Lv Speed Switch syncs Wave 3 Stage B lv-kit (42 lock entries, complete 6 core primitives and slimmed `lv-kit-compass.js`) with verbatim `scripts/check-redlines.mjs` / `important-baseline.json` baselines; no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
 
 - **Stage B shared base & red-line baseline (T-W3-03 / Stage B)**: runs `sync-kit --emit-lock` from root b42e9a1b for 42 generated entries; syncs `.lv-kit.lock.json`, `lv-notice-kit`, `lv-kit-*.js`, the 6 core primitives and `scripts/important-baseline.json`; syncs `scripts/check-redlines.mjs` verbatim with 0 `check-redlines` violations and `!important` within baseline.
+- **Deterministic zip mtime fix**: `webpack.config.js` CalVer branch anchors to the release month 30th 12:00 UTC (third segment is release sequence), so `v2026.12.61` `package.zip` entries are fixed at 2026-12-30 instead of overflowing to 2027-01-30; consecutive builds remain byte-identical.
 - **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.61`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, `bazaar-release-preflight` and `bazaar-check` all pass (see `docs/CURRENT-STATUS.md`); release artifacts follow the actual `v2026.12.61` tag CI Release.
 
 ### v2026.12.60 (2026-12-30)

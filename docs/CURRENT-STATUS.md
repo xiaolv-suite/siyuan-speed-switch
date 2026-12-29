@@ -3,7 +3,7 @@
 ## v2026.12.61 发版准备记录（未发布）
 
 - 源码版本：`2026.12.61`（发版准备中，未发布）。
-- 变更范围：Wave 3 Stage B sync-kit 42 项 lock（含 6 个 core 原语、`lv-kit-compass.js` 瘦身）+ `scripts/check-redlines.mjs` / `scripts/important-baseline.json` 逐字节同步；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.60 官方 sidecar 不动。
+- 变更范围：Wave 3 Stage B sync-kit 42 项 lock（含 6 个 core 原语、`lv-kit-compass.js` 瘦身）+ `scripts/check-redlines.mjs` / `scripts/important-baseline.json` 逐字节同步；`webpack.config.js` 修正 CalVer 确定性 zip mtime 锚定 2026-12-30；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.60 官方 sidecar 不动。
 - 本地验证（2026-12-30）：`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`node scripts/check-redlines.mjs`、`bazaar-release-preflight --tag v2026.12.61` 与 devkit `bazaar-check --version 2026.12.61` 以实际执行日志为准。
 
 更新：2026-12-30（`v2026.12.53` 已由 tag CI 发布 GitHub Release（release id 500591310，published 2026-12-28T08:58:27Z），Linux CI 实测资产与 sidecar 已回写；tag 已发布、未同步 live；`v2026.12.54` 已由 tag CI 发布 GitHub Release（release id 501170505，published 2026-12-28T16:45:57Z），Linux CI 实测资产与 sidecar 已回写；tag 已发布、未同步 live；v2026.12.56 已由 tag CI 发布 GitHub Release（release id 501758153，published 2026-12-29T02:21:03Z），Linux CI 实测资产与 sidecar 已回写；tag 已发布、未同步 live；v2026.12.57 已由 tag CI 发布 GitHub Release（release id 502151366，published 2026-12-29T09:31:10Z），Linux CI 实测资产与 sidecar 已回写；tag 已发布、未同步 live；v2026.12.60 已由 tag CI 发布 GitHub Release（release id 502708866 / `RE_kwDOVo4twc4d9rqC`，published 2026-12-29T16:50:21Z），Linux CI 实测资产与 sidecar 已回写；tag 已发布、未同步 live）。
