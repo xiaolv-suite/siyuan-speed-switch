@@ -52,6 +52,7 @@ export interface ITieredStorageEngine {
     setTier2Sync?<T = any>(key: string, value: T, debounceMs?: number): void;
     ensureTier2Loaded?(): Promise<void>;
     saveDataDebounced(key: string, data: any, delayMs?: number): void;
+    noteLoaded?(key: string, value: any): void;
     flush(): Promise<void>;
     readonly isFlushing: boolean;
 }

@@ -18,7 +18,7 @@ test('GitHub release workflow has a safe tag/version preflight', () => {
     assert.match(preflight, /package\.json/);
     assert.match(preflight, /plugin\.json/);
     assert.match(workflow, /uses:\s*xiaolv-suite\/\.github\/\.github\/workflows\/reusable-plugin-release\.yml@main/);
-    assert.match(workflow, /checksum-mode:\s*bare-hex/);
+    assert.match(workflow, /checksum-mode:\s*sidecar/);
     assert.doesNotMatch(workflow, /softprops\/action-gh-release/);
     assert.doesNotMatch(workflow, /^concurrency:/m);
 });

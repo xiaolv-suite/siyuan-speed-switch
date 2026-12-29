@@ -5,10 +5,10 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..', '..');
 
-test('release dry-run contract names reusable release template, bare-hex sidecar, and generated notes', () => {
+test('release dry-run contract names reusable release template, sidecar checksum, and generated notes', () => {
     const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'release.yml'), 'utf8');
     assert.match(workflow, /uses:\s*xiaolv-suite\/\.github\/\.github\/workflows\/reusable-plugin-release\.yml@main/);
-    assert.match(workflow, /checksum-mode:\s*bare-hex/);
+    assert.match(workflow, /checksum-mode:\s*sidecar/);
     assert.match(workflow, /release-notes-mode:\s*generated/);
     assert.match(workflow, /tags:[\s\S]{0,40}["']?v\*["']?/);
     assert.match(workflow, /dry-run:\s*\$\{\{\s*github\.event_name\s*==\s*'workflow_dispatch'\s*\}\}/);
@@ -50,9 +50,9 @@ test('release browser setup runs before the complete gate and package gate', () 
 
 test('dry-run asset list remains bounded and explicit', () => {
     // 复用 reusable-plugin-release.yml 后默认仅上传 package.zip 与 sidecar（2 项 <= 4）；
-    // 此处校验 caller 未注入无界 extra-release-assets，并显式锁定 bare-hex 与包结构校验。
+    // 此处校验 caller 未注入无界 extra-release-assets，并显式锁定 78 B sidecar 与包结构校验。
     const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'release.yml'), 'utf8');
-    assert.match(workflow, /checksum-mode:\s*bare-hex/);
+    assert.match(workflow, /checksum-mode:\s*sidecar/);
     assert.match(workflow, /verify-archive-layout:\s*true/);
     assert.doesNotMatch(workflow, /^\s*extra-release-assets:/m,
         'caller must not widen uploaded release assets beyond package.zip + package.zip.sha256');

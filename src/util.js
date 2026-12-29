@@ -1763,13 +1763,22 @@ function escapeBlockRefAnchor(title) {
         .slice(0, 120);
 }
 
-// ==================== 设备本地缓存（sync P1） ====================
-// MRU/打开历史/关闭历史/缩略图只对当前设备有意义，写入同步目录（storage/petal/siyuan-speed-switch）
-// 会在多端产生冲突副本与写盘噪音，故迁到 localStorage；首次读取旧 petal 文件时一次性迁移并清理。
-// 与 src/constants.ts 的 MRU_KEY/HISTORY_KEY/CLOSED_HISTORY_KEY/THUMB_CACHE_KEY 保持一致；
-// util.js 会被 plain Node 直接 require（siyuan-compatibility-probe / util.test），不能 runtime require TS 模块。
-const DEVICE_LOCAL_KEYS = new Set(["sw_mru", "sw_open_history", "sw_closed_history", "sw_thumb_cache"]);
+// ==================== 本机分级存储（T-W1-12：L0a localStorage / L0b IndexedDB） ====================
+// 思源宿主与 8 插件共用同一 Origin 的 5MB localStorage 硬帽，因此按体积与语义分层：
+// - L0a 小状态（MRU/打开历史/关闭历史/收藏折叠态）→ localStorage（≤50KB 总限额，try/catch 降级）；
+// - L0b 大缓存（缩略图 sw_thumb_cache / 关联 SWR sw_related_swr）→ 插件独立 IndexedDB LRU（≤20MB），
+//   严禁写入 localStorage；首次读取时从旧 petal 文件/旧 localStorage 键一次性迁移并清理；
+// - 其余用户配置与数据原样走宿主同步存储（storage/petal/siyuan-speed-switch）。
+// 与 src/constants.ts 的 key 保持一致；util.js 会被 plain Node 直接 require（compatibility-probe/util.test），
+// 不能 runtime require TS 模块。
+const DEVICE_LOCAL_KEYS = new Set(["sw_mru", "sw_open_history", "sw_closed_history", "sw_fav_collapsed"]);
+const INDEXEDDB_CACHE_KEYS = new Set(["sw_thumb_cache", "sw_related_swr"]);
 const DEVICE_LOCAL_PREFIX = "siyuan-speed-switch:local:";
+const DEVICE_LOCAL_MAX_TOTAL_BYTES = 50 * 1024;
+const INDEXEDDB_CACHE_DB_NAME = "siyuan-speed-switch-l0b";
+const INDEXEDDB_CACHE_DB_VERSION = 1;
+const INDEXEDDB_CACHE_STORE = "lru_cache";
+const INDEXEDDB_CACHE_MAX_BYTES = 20 * 1024 * 1024;
 
 function deviceLocalStore() {
     try {
@@ -1787,6 +1796,30 @@ function isDeviceLocalKey(key) {
     return DEVICE_LOCAL_KEYS.has(key);
 }
 
+function isIndexedDbCacheKey(key) {
+    return INDEXEDDB_CACHE_KEYS.has(key);
+}
+
+function utf8ByteLength(text) {
+    const str = String(text);
+    try {
+        if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str).length;
+    } catch { /* fallback below */ }
+    let bytes = 0;
+    for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if (code < 0x80) bytes += 1;
+        else if (code < 0x800) bytes += 2;
+        else if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) { bytes += 4; i++; }
+        else bytes += 3;
+    }
+    return bytes;
+}
+
+function serializeLocalValue(value) {
+    return JSON.stringify(value === undefined ? null : value);
+}
+
 function readDeviceLocal(key) {
     const ls = deviceLocalStore();
     if (!ls) return {found: false, value: null};
@@ -1799,19 +1832,246 @@ function readDeviceLocal(key) {
     }
 }
 
+function deviceLocalTotalBytes(excludeKey) {
+    const ls = deviceLocalStore();
+    if (!ls) return 0;
+    let total = 0;
+    for (const key of DEVICE_LOCAL_KEYS) {
+        if (key === excludeKey) continue;
+        try {
+            const raw = ls.getItem(DEVICE_LOCAL_PREFIX + key);
+            if (raw !== null && raw !== undefined) total += utf8ByteLength(raw);
+        } catch { /* ignore blocked entry */ }
+    }
+    return total;
+}
+
 function writeDeviceLocal(key, value) {
     const ls = deviceLocalStore();
-    if (!ls) return false;
+    if (!ls || !isDeviceLocalKey(key)) return false;
     try {
-        ls.setItem(DEVICE_LOCAL_PREFIX + key, JSON.stringify(value === undefined ? null : value));
+        const raw = serializeLocalValue(value);
+        const bytes = utf8ByteLength(raw);
+        if (bytes > DEVICE_LOCAL_MAX_TOTAL_BYTES) return false;
+        if (deviceLocalTotalBytes(key) + bytes > DEVICE_LOCAL_MAX_TOTAL_BYTES) return false;
+        ls.setItem(DEVICE_LOCAL_PREFIX + key, raw);
         return true;
     } catch {
         return false;
     }
 }
 
-// 读取：设备本地 key 优先 localStorage，未命中时从旧 petal 文件迁移并清理；其余 key 原样委托。
+function removeDeviceLocal(key) {
+    const ls = deviceLocalStore();
+    if (!ls) return false;
+    try {
+        ls.removeItem(DEVICE_LOCAL_PREFIX + key);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+// ---------- L0b：插件独立 IndexedDB LRU（≤20MB） ----------
+function indexedDbFactory() {
+    try {
+        if (typeof window !== "undefined" && window.indexedDB) return window.indexedDB;
+        if (typeof indexedDB !== "undefined") return indexedDB;
+    } catch { /* blocked storage */ }
+    return null;
+}
+
+function hasIndexedDbCache() {
+    return indexedDbFactory() !== null;
+}
+
+let cachedIndexedDbFactory = null;
+let cachedIndexedDbPromise = null;
+let cacheAccessSeq = 0;
+
+function nextCacheAccessSeq() {
+    cacheAccessSeq += 1;
+    return cacheAccessSeq;
+}
+
+function openIndexedDbCache() {
+    const factory = indexedDbFactory();
+    if (!factory) return Promise.resolve(null);
+    if (cachedIndexedDbPromise && cachedIndexedDbFactory === factory) return cachedIndexedDbPromise;
+    cachedIndexedDbFactory = factory;
+    cachedIndexedDbPromise = new Promise((resolve) => {
+        let request;
+        try {
+            request = factory.open(INDEXEDDB_CACHE_DB_NAME, INDEXEDDB_CACHE_DB_VERSION);
+        } catch {
+            resolve(null);
+            return;
+        }
+        if (!request) { resolve(null); return; }
+        request.onupgradeneeded = () => {
+            try {
+                const db = request.result;
+                if (!db.objectStoreNames || !db.objectStoreNames.contains(INDEXEDDB_CACHE_STORE)) {
+                    db.createObjectStore(INDEXEDDB_CACHE_STORE, {keyPath: "key"});
+                }
+            } catch { /* upgrade errors surface via onerror */ }
+        };
+        request.onsuccess = () => {
+            const db = request.result;
+            try {
+                db.onversionchange = () => {
+                    try { db.close(); } catch { /* ignore */ }
+                    if (cachedIndexedDbFactory === factory) {
+                        cachedIndexedDbFactory = null;
+                        cachedIndexedDbPromise = null;
+                    }
+                };
+            } catch { /* ignore */ }
+            resolve(db);
+        };
+        request.onerror = () => resolve(null);
+        request.onblocked = () => resolve(null);
+    }).then((db) => {
+        if (!db && cachedIndexedDbFactory === factory) {
+            cachedIndexedDbFactory = null;
+            cachedIndexedDbPromise = null;
+        }
+        return db;
+    });
+    return cachedIndexedDbPromise;
+}
+
+function idbRequestPromise(request) {
+    return new Promise((resolve, reject) => {
+        if (!request) { reject(new Error("IndexedDB request missing")); return; }
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error("IndexedDB request failed"));
+    });
+}
+
+function idbTransactionDone(tx) {
+    return new Promise((resolve, reject) => {
+        if (!tx) { resolve(); return; }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error("IndexedDB transaction failed"));
+        tx.onabort = () => reject(tx.error || new Error("IndexedDB transaction aborted"));
+    });
+}
+
+function decodeCacheRecord(record) {
+    if (!record || typeof record !== "object" || typeof record.raw !== "string") {
+        return {found: false, value: null};
+    }
+    try {
+        return {found: true, value: JSON.parse(record.raw)};
+    } catch {
+        return {found: false, value: null};
+    }
+}
+
+async function readIndexedDbCache(key) {
+    const db = await openIndexedDbCache();
+    if (!db) return {found: false, value: null};
+    try {
+        const tx = db.transaction(INDEXEDDB_CACHE_STORE, "readwrite");
+        const store = tx.objectStore(INDEXEDDB_CACHE_STORE);
+        const record = await idbRequestPromise(store.get(key));
+        const decoded = decodeCacheRecord(record);
+        if (!decoded.found) return decoded;
+        try {
+            const now = Date.now();
+            store.put({...record, lastAccess: now, accessSeq: nextCacheAccessSeq()});
+            await idbTransactionDone(tx);
+        } catch { /* LRU touch is best-effort; return decoded value */ }
+        return decoded;
+    } catch {
+        return {found: false, value: null};
+    }
+}
+
+async function writeIndexedDbCache(key, value) {
+    const db = await openIndexedDbCache();
+    if (!db) return false;
+    let raw;
+    try {
+        raw = serializeLocalValue(value);
+    } catch {
+        return false;
+    }
+    const bytes = utf8ByteLength(raw);
+    if (bytes > INDEXEDDB_CACHE_MAX_BYTES) return false;
+    try {
+        const tx = db.transaction(INDEXEDDB_CACHE_STORE, "readwrite");
+        const store = tx.objectStore(INDEXEDDB_CACHE_STORE);
+        const records = await idbRequestPromise(store.getAll()).catch(() => []);
+        const others = (Array.isArray(records) ? records : []).filter((record) => record && record.key !== key);
+        const byteSizeOf = (record) => Number.isFinite(record.bytes) ? record.bytes : utf8ByteLength(String(record.raw || ""));
+        let total = bytes + others.reduce((sum, record) => sum + byteSizeOf(record), 0);
+        if (total > INDEXEDDB_CACHE_MAX_BYTES) {
+            const ordered = others.slice().sort((a, b) =>
+                (Number(a.lastAccess) || 0) - (Number(b.lastAccess) || 0)
+                || (Number(a.accessSeq) || 0) - (Number(b.accessSeq) || 0));
+            for (const victim of ordered) {
+                if (total <= INDEXEDDB_CACHE_MAX_BYTES) break;
+                store.delete(victim.key);
+                total -= byteSizeOf(victim);
+            }
+        }
+        const now = Date.now();
+        store.put({key, raw, bytes, updatedAt: now, lastAccess: now, accessSeq: nextCacheAccessSeq()});
+        await idbTransactionDone(tx);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+async function removeIndexedDbCache(key) {
+    const db = await openIndexedDbCache();
+    if (!db) return false;
+    try {
+        const tx = db.transaction(INDEXEDDB_CACHE_STORE, "readwrite");
+        tx.objectStore(INDEXEDDB_CACHE_STORE).delete(key);
+        await idbTransactionDone(tx);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+// 读取：大缓存优先 IndexedDB（旧 localStorage/petal 一次性迁移清理）；小状态优先 localStorage；
+// 其余 key 原样委托宿主同步存储。IndexedDB/localStorage 不可用或写失败时回落旧同步存储，避免丢数据。
 async function loadWithDeviceLocal(key, hooks) {
+    if (isIndexedDbCacheKey(key)) {
+        let idb = {found: false, value: null};
+        try { idb = await readIndexedDbCache(key); } catch { idb = {found: false, value: null}; }
+        if (idb.found) {
+            // 旧版 sync P1 曾把 sw_thumb_cache 放进 localStorage；IDB 命中后清掉遗留副本释放宿主配额。
+            removeDeviceLocal(key);
+            return idb.value;
+        }
+        let legacyValue = null;
+        let legacyFromLocal = false;
+        const oldLocal = readDeviceLocal(key);
+        if (oldLocal.found) {
+            legacyValue = oldLocal.value;
+            legacyFromLocal = true;
+        } else {
+            try { legacyValue = await hooks.legacyLoad(key); } catch { legacyValue = null; }
+        }
+        if (legacyValue !== null && legacyValue !== undefined) {
+            let migrated = false;
+            try { migrated = await writeIndexedDbCache(key, legacyValue); } catch { migrated = false; }
+            if (migrated) {
+                if (legacyFromLocal) removeDeviceLocal(key);
+                else if (hooks.legacyRemove) {
+                    try { await hooks.legacyRemove(key); } catch { /* best-effort: legacy file cleanup */ }
+                }
+                return legacyValue;
+            }
+        }
+        return legacyValue === undefined ? null : legacyValue;
+    }
     if (!isDeviceLocalKey(key) || !hasDeviceLocalStorage()) return hooks.legacyLoad(key);
     const local = readDeviceLocal(key);
     if (local.found) return local.value;
@@ -1830,10 +2090,22 @@ async function loadWithDeviceLocal(key, hooks) {
     return legacy === undefined ? null : legacy;
 }
 
-// 写入：设备本地 key 写 localStorage（失败时回落旧同步存储，避免丢数据）；其余 key 原样委托。
+// 写入：小状态写 localStorage（≤50KB，失败回落同步存储）；大缓存写 IndexedDB（失败回落同步存储，绝不进 localStorage）。
 async function saveWithDeviceLocal(key, data, hooks) {
-    if (isDeviceLocalKey(key) && writeDeviceLocal(key, data)) return true;
+    if (isDeviceLocalKey(key)) {
+        if (writeDeviceLocal(key, data)) return true;
+        return hooks.legacySave(key, data);
+    }
+    if (isIndexedDbCacheKey(key)) {
+        let saved = false;
+        try { saved = await writeIndexedDbCache(key, data); } catch { saved = false; }
+        if (saved) {
+            removeDeviceLocal(key);
+            return true;
+        }
+        return hooks.legacySave(key, data);
+    }
     return hooks.legacySave(key, data);
 }
 
-module.exports = {DEVICE_LOCAL_KEYS, isDeviceLocalKey, hasDeviceLocalStorage, loadWithDeviceLocal, saveWithDeviceLocal, escapeBlockRefAnchor, getVisibleSwitcherCards, detectSpecialTabKind, isGlobalShortcutHostReady, safeRegisterPluginCommand, MOBILE_ICON_SIZE_FALLBACKS, clampOversizedIcons, graphemeLength, graphemeSlice, graphemeSliceByCodePoints, clampNum, stableSortBy, normalizeSortBy, sortItems, sortGroupItems, resolveQuickActionSurfaceState, groupFavoritesByGroup, groupTabsByMode, resolveIconFallback, resolveIconReference, normalizeCustomIcon, isImageIconReference, buildTabGroupsByParent, resolveTabRootId, resolveFavoriteRootId, planGroupOpenFavorites, sanitizeDocIds, normalizeSqlResult, normalizeCapacityLimit, buildCapacitySummary, buildStorageCapacitySnapshot, normalizeStorageCapacitySnapshot, serializeStorageCapacitySnapshot, parseStorageCapacitySnapshot, mergeStorageCapacitySnapshots, diffStorageCapacitySnapshots, summarizeStorageCapacityDiff, classifyStorageCapacityRisk, buildStorageCapacityHealth, normalizeStorageCapacityHealth, serializeStorageCapacityHealth, parseStorageCapacityHealth, diffStorageCapacityHealth, assessStorageCapacityTrend, normalizeStorageCapacityTrend, serializeStorageCapacityTrend, parseStorageCapacityTrend, buildStorageCapacityReport, normalizeStorageCapacityReport, serializeStorageCapacityReport, parseStorageCapacityReport, summarizeStorageCapacityReports, trimStorageCapacityReportHistory, selectStorageCapacityReportWindow, summarizeStorageCapacityReportWindow, normalizeStorageCapacityReportWindow, serializeStorageCapacityReportWindow, parseStorageCapacityReportWindow, validateStorageCapacityReportWindow, validateStorageCapacityReport, reconcileStorageCapacityReport, buildStorageCapacityReportEvents, normalizeStorageCapacityReportEvents, serializeStorageCapacityReportEvents, parseStorageCapacityReportEvents, createStorageCapacityReportEventQueue, replayStorageCapacityReportEvents, recoverStorageCapacityReportEventQueue, createStorageCapacityReportEventCoordinator, readStorageCapacityReportEventsWithSignal, readStorageCapacityReportEventsWithDeadline, normalizeStorageCapacityReportEventQueueStatus, getStorageCapacityReportEventQueueStatus, normalizeStorageCapacityReportEventQueueSummary, serializeStorageCapacityReportEventQueueSummary, parseStorageCapacityReportEventQueueSummary, diffStorageCapacityReportEventQueueSummary, buildStorageCapacityReportEventQueueSummaryEvents, normalizeStorageCapacityReportEventQueueSummaryHistory, summarizeStorageCapacityReportEventQueueSummaryHistory, serializeStorageCapacityReportEventQueueSummaryHistory, parseStorageCapacityReportEventQueueSummaryHistory, validateStorageCapacityReportEventQueueSummary, capMru, sanitizeStringList, sanitizeFavorites, sanitizeOpenHistory, isSuccessfulMobileTabsResult, normalizeQuickActionText, normalizeThumbCache, compareText, isBlankThumbNode, trimLeadingBlankThumbNodes, hasVisibleThumbContent};
+module.exports = {DEVICE_LOCAL_KEYS, INDEXEDDB_CACHE_KEYS, DEVICE_LOCAL_MAX_TOTAL_BYTES, INDEXEDDB_CACHE_MAX_BYTES, isDeviceLocalKey, isIndexedDbCacheKey, hasDeviceLocalStorage, hasIndexedDbCache, readIndexedDbCache, writeIndexedDbCache, removeIndexedDbCache, loadWithDeviceLocal, saveWithDeviceLocal, escapeBlockRefAnchor, getVisibleSwitcherCards, detectSpecialTabKind, isGlobalShortcutHostReady, safeRegisterPluginCommand, MOBILE_ICON_SIZE_FALLBACKS, clampOversizedIcons, graphemeLength, graphemeSlice, graphemeSliceByCodePoints, clampNum, stableSortBy, normalizeSortBy, sortItems, sortGroupItems, resolveQuickActionSurfaceState, groupFavoritesByGroup, groupTabsByMode, resolveIconFallback, resolveIconReference, normalizeCustomIcon, isImageIconReference, buildTabGroupsByParent, resolveTabRootId, resolveFavoriteRootId, planGroupOpenFavorites, sanitizeDocIds, normalizeSqlResult, normalizeCapacityLimit, buildCapacitySummary, buildStorageCapacitySnapshot, normalizeStorageCapacitySnapshot, serializeStorageCapacitySnapshot, parseStorageCapacitySnapshot, mergeStorageCapacitySnapshots, diffStorageCapacitySnapshots, summarizeStorageCapacityDiff, classifyStorageCapacityRisk, buildStorageCapacityHealth, normalizeStorageCapacityHealth, serializeStorageCapacityHealth, parseStorageCapacityHealth, diffStorageCapacityHealth, assessStorageCapacityTrend, normalizeStorageCapacityTrend, serializeStorageCapacityTrend, parseStorageCapacityTrend, buildStorageCapacityReport, normalizeStorageCapacityReport, serializeStorageCapacityReport, parseStorageCapacityReport, summarizeStorageCapacityReports, trimStorageCapacityReportHistory, selectStorageCapacityReportWindow, summarizeStorageCapacityReportWindow, normalizeStorageCapacityReportWindow, serializeStorageCapacityReportWindow, parseStorageCapacityReportWindow, validateStorageCapacityReportWindow, validateStorageCapacityReport, reconcileStorageCapacityReport, buildStorageCapacityReportEvents, normalizeStorageCapacityReportEvents, serializeStorageCapacityReportEvents, parseStorageCapacityReportEvents, createStorageCapacityReportEventQueue, replayStorageCapacityReportEvents, recoverStorageCapacityReportEventQueue, createStorageCapacityReportEventCoordinator, readStorageCapacityReportEventsWithSignal, readStorageCapacityReportEventsWithDeadline, normalizeStorageCapacityReportEventQueueStatus, getStorageCapacityReportEventQueueStatus, normalizeStorageCapacityReportEventQueueSummary, serializeStorageCapacityReportEventQueueSummary, parseStorageCapacityReportEventQueueSummary, diffStorageCapacityReportEventQueueSummary, buildStorageCapacityReportEventQueueSummaryEvents, normalizeStorageCapacityReportEventQueueSummaryHistory, summarizeStorageCapacityReportEventQueueSummaryHistory, serializeStorageCapacityReportEventQueueSummaryHistory, parseStorageCapacityReportEventQueueSummaryHistory, validateStorageCapacityReportEventQueueSummary, capMru, sanitizeStringList, sanitizeFavorites, sanitizeOpenHistory, isSuccessfulMobileTabsResult, normalizeQuickActionText, normalizeThumbCache, compareText, isBlankThumbNode, trimLeadingBlankThumbNodes, hasVisibleThumbContent};

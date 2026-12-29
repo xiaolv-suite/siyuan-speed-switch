@@ -105,11 +105,13 @@ test("T-7347: 生产构建产物严格服从最新 ADR 校准的 raw / 归档 / 
         );
     }
 
-    // ADR 0573：raw 2295 KiB（ADR 0572 归档 1360 KiB、压缩 705 KiB）。
-    assert.equal(metrics.RAW_BUNDLE_BUDGET_BYTES, 2295 * 1024);
-    assert.equal(metrics.RAW_BUNDLE_BUDGET_ADR, "0573");
-    assert.equal(metrics.ARCHIVE_BUDGET_BYTES, 1360 * 1024);
-    assert.equal(metrics.COMPRESSED_ENTRY_BUDGET_BYTES, 705 * 1024);
+    // T-W1-07：所有预算单一事实源来自 bundle-budget.json，消除旧 705 KiB 硬编码漂移。
+    const budget = require("../bundle-budget.json");
+    assert.equal(metrics.RAW_BUNDLE_BUDGET_BYTES, budget.rawBundleBudgetBytes);
+    assert.equal(metrics.RAW_BUNDLE_BUDGET_ADR, budget.rawBundleBudgetAdr);
+    assert.equal(metrics.ARCHIVE_BUDGET_BYTES, budget.archiveBudgetBytes);
+    assert.equal(metrics.COMPRESSED_ENTRY_BUDGET_BYTES, budget.hardMaxBytes);
+    assert.equal(metrics.COMPRESSED_ENTRY_BUDGET_BYTES, 400000);
 });
 
 test("T-7347 门禁负向验证：若缺失核心模块或预算篡改，断言必须精确红", () => {

@@ -3,7 +3,7 @@ import {buildMobileSwitcherHtml as buildMobileSwitcherHtmlSurface} from "../surf
 import {logger} from "../logger";
 import {groupFavoritesByGroup} from "../util";
 import {hasDocSearchFilter} from "../doc-search-ui";
-import {openMobileSwitcherDialog, renderMobileList, openMobileGroupActions, registerMobileSheetCloser, showMobileDocTreeSheet} from "../mobile-switcher-ui";
+import {loadChunkWithRetry} from "../core/chunk-loader";
 import {applyDynamicOverlayLayer, mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap} from "../platform-dom";
 import {holdPlatformSurfaceDialog} from "./platform-chrome";
 import {openDocumentOnMobile} from "../document-actions";
@@ -11,6 +11,38 @@ import {FAB_HIDE_DELAY_MS, MOBILE_COLUMNS_DOUBLE, MOBILE_COLUMNS_AUTO, BLOCK_ID_
 import {getSiyuan} from "../types";
 import {type ITabGroupRenderCtx, type Tab, type PlatformSurface, type PlatformSurfaceContext, type SortBy, type IOverlayClose, type ISwSettings, type IGroupedTab, type IFavoriteItem, type ISpeedSwitchHost} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
+
+interface MobileSwitcherUiModule {
+    openMobileSwitcherDialog: (this: any, tabs: Tab[], focusSearch?: boolean, returnTo?: PlatformSurface, context?: PlatformSurfaceContext | null) => any;
+    renderMobileList: (this: any, scrollElement: HTMLElement, tabs: Tab[], activeTab: Tab | undefined, opts: any, sortBy: SortBy, updatedMap: any) => any;
+    showMobileDocTreeSheet: (this: any, dialog: Dialog, closeOverlay: IOverlayClose, returnFocus?: HTMLElement | null) => void;
+    registerMobileSheetCloser: (closer: () => void) => () => void;
+    openMobileGroupActions: (this: any, groupName: string, items: IFavoriteItem[], onChanged: () => void, returnFocus?: HTMLElement | null) => void;
+}
+let mobileSwitcherUiModule: MobileSwitcherUiModule | null = null;
+let mobileSwitcherUiLoading: Promise<MobileSwitcherUiModule | null> | null = null;
+
+/** T-W1-07：移动端切换器 UI（88.5K 源码）按需懒加载，主入口不再静态引入。 */
+export async function loadMobileSwitcherUi(): Promise<MobileSwitcherUiModule | null> {
+    if (mobileSwitcherUiModule) return mobileSwitcherUiModule;
+    if (!mobileSwitcherUiLoading) {
+        mobileSwitcherUiLoading = loadChunkWithRetry<MobileSwitcherUiModule>(() => new Promise<MobileSwitcherUiModule>((resolve, reject) => {
+            void import(/* webpackChunkName: "mobile-switcher-ui" */ "../mobile-switcher-ui").then(
+                (mod) => resolve(mod as unknown as MobileSwitcherUiModule),
+                reject,
+            );
+        })).then((mod: MobileSwitcherUiModule): MobileSwitcherUiModule => {
+            mobileSwitcherUiModule = mod;
+            return mod;
+        }).catch((err: unknown): null => {
+            logger.warn("load mobile-switcher-ui chunk fail", err);
+            return null;
+        }).finally((): void => {
+            if (!mobileSwitcherUiModule) mobileSwitcherUiLoading = null;
+        });
+    }
+    return mobileSwitcherUiLoading;
+}
 
 export interface MobileSwitcherRuntime extends Omit<ISpeedSwitchHost, "getMobileTabs" | "getMobileActiveTabId" | "mobileOpenDoc" | "showMobileSwitcher" | "renderMobileSwitcherList" | "buildMobileGroupGrid" | "renderMobileCardsInGroup" | "showMobileFavSheet" | "showMobileDocTreeSheet" | "buildMobileFavSheetHtml" | "renderMobileFavSheetBody" | "appendMobileFavSheetSection" | "buildMobileFavSheetList" | "closeMobileFavSheetOverlay" | "bindMobileFavSheetBackdropClose" | "restoreMobileSwitcherAboveHostPanels" | "hideMobileKeyboard"> {}
 export class MobileSwitcherRuntime {
@@ -85,8 +117,11 @@ export class MobileSwitcherRuntime {
                 logger.warn("showMobileSwitcher tier2 load fail", err);
             });
         }
-        const tabs = this.getMobileTabs();
-        openMobileSwitcherDialog.call(this, tabs, focusSearch, returnTo, context);
+        void loadMobileSwitcherUi().then((ui) => {
+            if (!ui || this.isUnloading || this.disposer?.isDisposed) return;
+            const tabs = this.getMobileTabs();
+            ui.openMobileSwitcherDialog.call(this, tabs, focusSearch, returnTo, context);
+        });
     }
 
     // 打开手机端切换器 Dialog：装配顶栏、列表、搜索、FAB 隐藏等
@@ -132,9 +167,14 @@ export class MobileSwitcherRuntime {
                 }
             },
         };
+        const ui = mobileSwitcherUiModule;
+        if (!ui) {
+            void loadMobileSwitcherUi();
+            return {renderMobileList: () => {}};
+        }
         let updatedMap: {[rootId: string]: string} = {};
         const refreshMobileList = () => {
-            renderMobileList.call(this, scrollElement, this.getMobileTabs(),
+            ui.renderMobileList.call(this, scrollElement, this.getMobileTabs(),
                 {id: this.getMobileActiveTabId()} as Tab, listOpts, sortSelect.value as SortBy, updatedMap);
         };
         refreshMobileList();
@@ -195,7 +235,12 @@ export class MobileSwitcherRuntime {
 
     // 手机端文档树抽屉：委托纯 UI 方法，宿主只负责转交 closeOverlay/焦点
     private showMobileDocTreeSheet(dialog: Dialog, closeOverlay: IOverlayClose, returnFocus?: HTMLElement | null) {
-        showMobileDocTreeSheet.call(this, dialog, closeOverlay, returnFocus);
+        const ui = mobileSwitcherUiModule;
+        if (!ui) {
+            void loadMobileSwitcherUi();
+            return;
+        }
+        ui.showMobileDocTreeSheet.call(this, dialog, closeOverlay, returnFocus);
     }
 
     // 手机端收藏底部弹窗；onTabsChanged：组内页签批量开/关后刷新背后的切换器列表
@@ -224,7 +269,12 @@ export class MobileSwitcherRuntime {
         }
         overlay.tabIndex = -1;
 
-        const unregisterFavSheet = registerMobileSheetCloser(() => {
+        const ui = mobileSwitcherUiModule;
+        if (!ui) {
+            overlay.remove();
+            return;
+        }
+        const unregisterFavSheet = ui.registerMobileSheetCloser(() => {
             overlay.dataset.closing = "true";
             overlay.remove();
         });
@@ -364,7 +414,7 @@ export class MobileSwitcherRuntime {
                 closeSheet();
                 onTabsChanged?.();
             };
-            openMobileGroupActions.call(this, name, items, onNestedClosed, moreBtn);
+            mobileSwitcherUiModule?.openMobileGroupActions.call(this, name, items, onNestedClosed, moreBtn);
         });
         section.appendChild(header);
         section.appendChild(this.buildMobileFavSheetList(items, overlay, closeOverlay, closeSheet));

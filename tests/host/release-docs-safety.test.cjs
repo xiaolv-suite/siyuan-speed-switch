@@ -14,7 +14,7 @@ test('release documentation consistently names package.zip and tag format', () =
     }
     const workflow = fs.readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8');
     assert.match(workflow, /uses:\s*xiaolv-suite\/\.github\/\.github\/workflows\/reusable-plugin-release\.yml@main/);
-    assert.match(workflow, /checksum-mode:\s*bare-hex/);
+    assert.match(workflow, /checksum-mode:\s*sidecar/);
     assert.match(workflow, /v(?:\*|\d+\.\d+\.\d+)/);
 });
 

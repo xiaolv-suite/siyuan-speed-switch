@@ -31,7 +31,8 @@ export const DOC_SEARCH_FETCH_LIMIT = 33;
 export const DOC_SEARCH_CACHE_LIMIT = 50;
 
 // 持久化数据落盘去抖（MRU / 收藏 / 设置等高频键）
-export const SAVE_DEBOUNCE_MS = 500;
+// T-W1-12：落盘防抖统一收敛到 3–10s 区间（5s），配合内容哈希短路避免无真变更唤醒思源同步。
+export const SAVE_DEBOUNCE_MS = 5000;
 
 // 「最近编辑」排序 SQL 结果短缓存有效期
 export const UPDATED_CACHE_MS = 3000;

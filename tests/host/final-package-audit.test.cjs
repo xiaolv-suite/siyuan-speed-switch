@@ -13,7 +13,7 @@ test('final package audit matches manifest, readme, and workflow claims', () => 
     assert.equal(manifest.preview, 'preview.png');
     assert.match(readme, /package\.zip/);
     assert.match(workflow, /uses:\s*xiaolv-suite\/\.github\/\.github\/workflows\/reusable-plugin-release\.yml@main/);
-    assert.match(workflow, /checksum-mode:\s*bare-hex/);
+    assert.match(workflow, /checksum-mode:\s*sidecar/);
     assert.match(workflow, /SW_REQUIRE_PACKAGE=1/);
 });
 

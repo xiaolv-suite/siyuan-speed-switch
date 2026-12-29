@@ -24,15 +24,16 @@ jobs:
     uses: xiaolv-suite/.github/.github/workflows/reusable-plugin-release.yml@main
     with:
       plugin-name: siyuan-speed-switch
-      node-version: "24.15.0"
+      node-version: "24"
       browser-mode: playwright
       chromium-wrapper: true
       install-cjk-fonts: true
       cjk-evidence-script: scripts/gh5-font-evidence.cjs
       build-command: pnpm run build
       zip-from-dist: false
-      # 模板在 post-verify 后自动按 bare-hex 刷新 package.zip.sha256（修复 repro:audit 双次 build 覆盖）。
-      checksum-mode: bare-hex
+      # T-W1-07：模板在 post-verify 后按 sha256sum 同口径刷新 package.zip.sha256，
+      # 统一为 78 B `<64-hex>  package.zip\n` 格式（修复 repro:audit 双次 build 覆盖）。
+      checksum-mode: sidecar
       bundle-budget-command: pnpm run check:bundle
       verify-commands: |-
         node scripts/release-version-preflight.cjs

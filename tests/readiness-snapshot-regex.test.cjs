@@ -7,15 +7,16 @@ const { parseArtifactSnapshot } = require("../scripts/release-readiness-metrics.
 
 const ROOT = path.resolve(__dirname, "..");
 
+const BUNDLE_BUDGET = require("../bundle-budget.json");
 const VALUES = {
     size: 1377000,
     css: 530500,
     zip: 1283000,
-    compressed: 400000,
-    rawBundleBudget: 2295 * 1024,
-    rawBundleBudgetAdr: "0573",
-    archiveBudget: 1360 * 1024,
-    compressedEntryBudget: 705 * 1024,
+    compressed: 320000,
+    rawBundleBudget: BUNDLE_BUDGET.rawBundleBudgetBytes,
+    rawBundleBudgetAdr: BUNDLE_BUDGET.rawBundleBudgetAdr,
+    archiveBudget: BUNDLE_BUDGET.archiveBudgetBytes,
+    compressedEntryBudget: BUNDLE_BUDGET.hardMaxBytes,
 };
 
 const FIXTURE = `# Release readiness

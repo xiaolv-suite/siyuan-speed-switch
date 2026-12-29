@@ -112,6 +112,7 @@ for (const [file, job, expectedUses] of [
 ]) {
     test(`${file} selects an explicit Node version supported by the project and dependencies`, () => {
         const rawVersion = reusableNodeVersion(file, job, expectedUses);
+        assert.equal(rawVersion, "24", `${file} must pin CI node-version to "24"`);
         const version = /^\d+$/.test(rawVersion) ? `${rawVersion}.15.0` : rawVersion;
         assert.ok(semver.valid(version), `${file} must pin a supported Node version (got ${rawVersion})`);
         assert.ok(semver.satisfies(version, project().engines.node),
