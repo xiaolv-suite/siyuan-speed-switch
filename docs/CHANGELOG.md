@@ -4,6 +4,14 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.61（2026-12-30）
+
+> 承接上一版。本版为 v2026.12.61 统一发版之雷切：同步 Wave 3 Stage B lv-kit 42 项 lock（含 6 个 core 原语补齐、`lv-kit-compass.js` 瘦身）与 `scripts/check-redlines.mjs` / `important-baseline.json` 基线；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
+
+- **Stage B 共享底座与红线基线（T-W3-03 / Stage B）**：根仓 b42e9a1b 执行 `sync-kit --emit-lock` 42 项生成条目；同步 `.lv-kit.lock.json`、`lv-notice-kit`、`lv-kit-*.js`、6 个新 core 原语与 `scripts/important-baseline.json`；原样同步 `scripts/check-redlines.mjs`，`check-redlines` 0 违规、`!important` 基线内。
+- **确定性 zip mtime 修正**：`webpack.config.js` 的 CalVer 分支锚定发版月 30 日 12:00 UTC（第三段为发版序号），`v2026.12.61` 的 `package.zip` 条目 mtime 固定为 2026-12-30 而非溢出到 2027-01-30；连续构建逐字节一致。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.61`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight`、`bazaar-check` 均通过（见 `docs/CURRENT-STATUS.md`）；最终发行资产以 `v2026.12.61` tag CI Release 为准。
+
 ### v2026.12.60（2026-12-30）
 
 > 承接上一版。本版为 v2026.12.60 统一发版之雷切（Wave 2）：T-W2-10 导航 MRU/分批渲染与 E2E 显式跳过；Stage B 同步 lv-kit 共享底座（36 项，含 6 个新 core 原语）与 CI/发布元数据；T-W2-16 核心搜索/命令框统一接入共享 IME 守卫。不改行为语义、预算上限与既有英文键语义。

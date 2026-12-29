@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.60-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.61-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.60 (2026-12-30)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.61 (2026-12-30)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,18 +21,17 @@
 
 ---
 
-## What's New In v2026.12.60 (2026-12-30)
+## What's New In v2026.12.61 (2026-12-30)
 
-> Follows the previous release. This v2026.12.60 unified release for Lv Speed Switch (Wave 2): T-W2-10 navigation MRU/batched rendering and explicit E2E skip; Stage B syncs the shared lv-kit primitives (6 new `core/` primitives) and CI/release metadata; T-W2-16 routes core search/command Enter handling through the shared IME guard. Behavior semantics, budget ceilings and existing English key semantics are unchanged.
+> Follows the previous release. This v2026.12.61 unified release for Lv Speed Switch syncs Wave 3 Stage B lv-kit (42 lock entries, complete 6 core primitives and slimmed `lv-kit-compass.js`) with verbatim `scripts/check-redlines.mjs` / `important-baseline.json` baselines; no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
 
-- **T-W2-10 navigation performance & rendering (PR #69)**: prebuild MRU ordering with a Map (O(N log N·M)→O(N log N)); hierarchy-navigation renders 24 items on the first frame and appends the rest in batches with cancel/detach support; headless E2E gate emits an explicit `SKIPPED` receipt; clears 2 residual CJK entries in the English locale.
-- **Stage B shared foundation & release metadata (PR #70)**: `.lv-kit.lock.json` syncs 36 entries including the 6 new `core/` primitives (`lv-sync-safe-persist`, `lv-concurrency`, `lv-storage-layers`, `lv-ime`, `lv-lunar`, `lv-kernel-readonly`); updates `lv-kit-*.js`, `lv-notice-kit`, `lv-encrypted-notebook` and `scripts/check-redlines.mjs`; pins preflight Actions to 40-char SHAs and wires the verbatim `release-provenance.mjs` plus extra Release assets.
-- **T-W2-16 shared IME guard (PR #71)**: quick actions, action palette, doc search, floating ball, mobile switcher and runtime core search/command handlers now use the shared `isImeComposing(e)` (`src/libs/core/lv-ime.ts`); legacy inline-guard contract tests updated; the observed production module graph ceiling moves 148→149.
-- **Tests & docs**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG and readiness metadata move to 2026.12.60; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check:redlines`, `bazaar-release-preflight` and `bazaar-check` all pass; budget JSON unchanged.
-
+- **Stage B shared base & red-line baseline (T-W3-03 / Stage B)**: runs `sync-kit --emit-lock` from root b42e9a1b for 42 generated entries; syncs `.lv-kit.lock.json`, `lv-notice-kit`, `lv-kit-*.js` and the 6 core primitives; syncs `scripts/check-redlines.mjs` and `scripts/important-baseline.json` verbatim with 0 `check-redlines` violations and `!important` within baseline.
+- **Deterministic zip mtime fix**: `webpack.config.js` CalVer branch anchors to the release month 30th 12:00 UTC (third segment is release sequence), so `v2026.12.61` `package.zip` entries are fixed at 2026-12-30 instead of overflowing to 2027-01-30; consecutive builds remain byte-identical.
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.61`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, `bazaar-release-preflight` and `bazaar-check` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.61` tag CI Release.
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
 
+- **v2026.12.60 (2026-12-30)**: Wave 2 T-W2-10 navigation MRU/batched rendering and explicit E2E skip; Stage B 36-entry shared base (6 new core primitives) and CI/release metadata; T-W2-16 shared IME guard unification.
 - **v2026.12.57 (2026-12-29)**: T-W1-07 lazy `lv-ai-router` / `mobile-switcher-ui` chunks and single budget source; T-W1-12 tiered local storage and sync throttling; lv-kit and `check-redlines` sync.
 
 - **v2026.12.56 (2026-12-29)**: accessibility close-out AXE-SW-01/02/03 — localized `aria-label` and `aria-pressed` for the 9 built-in dock icon buttons, accessible names on the switcher dialog root/container, and visible-text-aligned names for the document-tree rail, sort trigger and group headers; zero new features; budget JSON, test gates and existing English key semantics unchanged.
@@ -226,10 +225,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.60`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.61`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.60`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.61`.
