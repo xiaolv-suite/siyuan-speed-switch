@@ -1,3 +1,4 @@
+import { isImeComposing } from "../libs/core/lv-ime";
 import {holdPlatformSurfaceDialog, mountPlatformChrome} from "./platform-chrome";
 import {Dialog, getAllTabs, getActiveTab} from "siyuan";
 import {buildSwitcherHtml as buildSwitcherHtmlSurface} from "../surfaces/switcher/switcher-surface";
@@ -798,7 +799,7 @@ export class SwitcherDialogRuntime {
             const menuItems = Array.from(panel.querySelectorAll<HTMLButtonElement>(".sw__sort-menu-option"));
             if (menuItems.length > 0) menuItems[0].focus({preventScroll: true});
             panel.addEventListener("keydown", (event: KeyboardEvent) => {
-                if (event.isComposing || event.keyCode === 229) return;
+                if (isImeComposing(event)) return;
                 const items = Array.from(panel.querySelectorAll<HTMLButtonElement>(".sw__sort-menu-option"));
                 if (items.length === 0) return;
                 const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
@@ -820,7 +821,7 @@ export class SwitcherDialogRuntime {
             };
             document.addEventListener("pointerdown", outsideHandler, true);
             keyHandler = (event) => {
-                if (event.isComposing || event.keyCode === 229 || event.key === "Process") return;
+                if (isImeComposing(event)) return;
                 if (event.key === "Escape") {
                     event.preventDefault();
                     event.stopPropagation();

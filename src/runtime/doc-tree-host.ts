@@ -1,3 +1,4 @@
+import { isImeComposing } from "../libs/core/lv-ime";
 import {Dialog} from "siyuan";
 import {logger} from "../logger";
 import {BLOCK_ID_RE} from "../constants";
@@ -255,7 +256,7 @@ function ensureTreeDom(host: ISpeedSwitchHost, state: DocTreeState): void {
         renderTree(host, state);
     });
     input.addEventListener("keydown", (event: KeyboardEvent) => {
-        if (event.isComposing || event.keyCode === 229) return;
+        if (isImeComposing(event)) return;
         if (event.key === "Escape" && input.value) {
             event.preventDefault();
             event.stopPropagation();
@@ -475,7 +476,7 @@ function createRow(host: ISpeedSwitchHost, state: DocTreeState, row: any): HTMLE
         openNode(host, state, node);
     });
     el.addEventListener("keydown", (event: KeyboardEvent) => {
-        if (event.isComposing || event.keyCode === 229) return;
+        if (isImeComposing(event)) return;
         if (event.key === "Enter") {
             event.preventDefault();
             if (node.kind === "notebook") {

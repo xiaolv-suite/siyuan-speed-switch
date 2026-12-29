@@ -42,7 +42,7 @@ test("T-7376: 移动端切换器弹窗标题栏装配 mountPlatformDialogTitleWr
 test("T-7376: bindSearchInputComposition 的 Escape 键拦截具备 isComposing 与 keyCode === 229 防线", () => {
     assert.match(
         indexTs,
-        /if\s*\(composing\s*\|\|\s*event\.isComposing\s*\|\|\s*event\.keyCode === 229\)\s*return;/s,
+        /if\s*\(composing\s*\|\|\s*isImeComposing\(event\)\)\s*return;/s,
         "bindSearchInputComposition 必须具备多重 IME 状态与 keyCode 229 守卫",
     );
 });

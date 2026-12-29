@@ -22,7 +22,7 @@ test("T-7414: doc-search-ui.ts 包含 focus select() 与 Enter 快捷保存", ()
     );
     assert.match(
         searchTs,
-        /if\s*\(e\.key === "Enter" && !saveBtn\.disabled && !e\.isComposing\)\s*\{[\s\S]*?saveBtn\.click\(\);/,
+        /if\s*\(e\.key === "Enter" && !saveBtn\.disabled && !isImeComposing\(e\)\)\s*\{[\s\S]*?saveBtn\.click\(\);/,
         "TS 文件必须绑定 Enter saveBtn.click()",
     );
 });
@@ -35,7 +35,7 @@ test("T-7414: doc-search-ui.js 包含 focus select() 与 Enter 快捷保存", ()
     );
     assert.match(
         searchJs,
-        /if\s*\(e\.key === "Enter" && !saveBtn\.disabled && !e\.isComposing\)\s*\{[\s\S]*?saveBtn\.click\(\);/,
+        /if\s*\(e\.key === "Enter" && !saveBtn\.disabled && !(?:\(0,\s*[\w$]+\.isImeComposing\)|isImeComposing)\(e\)\)\s*\{[\s\S]*?saveBtn\.click\(\);/,
         "JS 文件必须绑定 Enter saveBtn.click()",
     );
 });

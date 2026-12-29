@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const ts = require('typescript');
 const {JSDOM} = require('jsdom');
 const {readSourceFile} = require('./source-scan.cjs');
+const {isImeComposing} = require('../src/libs/core/lv-ime.ts');
 
 // MC-SPEED-01：移动端搜索结果 1–9 数字角标此前没有键盘通路（仅桌面 SwitcherKeyboardNavRuntime
 // 绑定 .sw__scroll）。移动工具栏绑定后：滚动区/结果行聚焦按 1–9 直达并关闭；搜索框内输入数字
@@ -57,12 +58,13 @@ function fixture({docHit = true, cardHit = true} = {}) {
             close();
         },
     };
-    const api = new Function('document', 'window', 'HTMLElement', 'Event', 'bindDocSearchFilter', 'requestAnimationFrame', 'cancelAnimationFrame', 'disposeDocSearchSession', 'hasDocSearchFilter', 'FAB_HIDE_DELAY_MS', 'MESSAGE_DEFAULT_MS', 'logger', 'showMessage', 'getComputedStyle', compiled + '\nreturn {bindMobileSwitcherToolbarActions};')(
+    const api = new Function('document', 'window', 'HTMLElement', 'Event', 'bindDocSearchFilter', 'requestAnimationFrame', 'cancelAnimationFrame', 'disposeDocSearchSession', 'hasDocSearchFilter', 'FAB_HIDE_DELAY_MS', 'MESSAGE_DEFAULT_MS', 'logger', 'showMessage', 'getComputedStyle', 'isImeComposing', compiled + '\nreturn {bindMobileSwitcherToolbarActions};')(
         document, dom.window, dom.window.HTMLElement, dom.window.Event,
         () => () => {calls.disposedFilter++;},
         () => 0, () => {}, () => {}, () => false,
         200, 5000, {warn() {}}, () => {},
         dom.window.getComputedStyle,
+        isImeComposing,
     );
     scroll.dataset.swDocSearchQuery = 'de';
     const dispose = api.bindMobileSwitcherToolbarActions.call(host, dialog, input, select, scroll, closeOverlay, () => {});

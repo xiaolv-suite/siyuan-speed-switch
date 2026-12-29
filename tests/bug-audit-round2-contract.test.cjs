@@ -53,7 +53,7 @@ test("T-7369/SS-UX-02: bindSearchInputComposition 不再用 Escape 清词，Ctrl
     );
     assert.match(
         fn,
-        /event\.key\.toLowerCase\(\) === "u"[\s\S]*?if \(composing \|\| event\.isComposing \|\| event\.keyCode === 229\) return;[\s\S]*?input\.value = "";/,
+        /event\.key\.toLowerCase\(\) === "u"[\s\S]*?if \(composing \|\| isImeComposing\(event\)\) return;[\s\S]*?input\.value = "";/,
         "显式 Ctrl/Cmd+U 清词必须保留 IME composing/keyCode 229 守卫",
     );
 });

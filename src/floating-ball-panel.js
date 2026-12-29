@@ -1,5 +1,6 @@
 "use strict";
 
+const {isImeComposing} = require("./libs/core/lv-ime.ts");
 // B2 action panel boundary.  The floating-ball lifecycle controller owns the
 // portal and pointer gestures; this module owns only action selection and the
 // small first-layer/more-actions DOM subtree.  Keeping the two boundaries
@@ -647,7 +648,7 @@ function createFloatingBallPanelController(options = {}) {
     function onMorePanelKeydown(event) {
         if (!open || disposed) return;
         if (isEditableTarget(event.target) || isEditableTarget(documentRef.activeElement)) return;
-        if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.isComposing) return;
+        if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || isImeComposing(event)) return;
         if (/^[1-9]$/.test(event.key)) {
             const target = digitTargets[Number(event.key) - 1];
             if (target?.fixed && !target.candidate) {
@@ -1158,7 +1159,7 @@ function createFloatingBallPanelController(options = {}) {
         });
         searchInput.addEventListener("keydown", (event) => {
             if (event.key === "Escape") {
-                if (searchComposing || event.isComposing || event.keyCode === 229) return;
+                if (searchComposing || isImeComposing(event)) return;
                 event.preventDefault();
                 event.stopPropagation();
                 event.stopImmediatePropagation?.();
@@ -1172,7 +1173,7 @@ function createFloatingBallPanelController(options = {}) {
                 return;
             }
             if (event.key === "ArrowDown") {
-                if (searchComposing || event.isComposing || event.keyCode === 229) return;
+                if (searchComposing || isImeComposing(event)) return;
                 const firstVisible = listHost?.querySelector(".sw__floating-ball-more-row:not([hidden]) button:not(:disabled)");
                 if (firstVisible) {
                     event.preventDefault();
@@ -1182,7 +1183,7 @@ function createFloatingBallPanelController(options = {}) {
                 }
             }
             if (event.key === "Enter") {
-                if (searchComposing || event.isComposing || event.keyCode === 229) return;
+                if (searchComposing || isImeComposing(event)) return;
                 const firstVisible = listHost?.querySelector(".sw__floating-ball-more-row:not([hidden]) button:not(:disabled)");
                 if (firstVisible) {
                     event.preventDefault();
@@ -1267,7 +1268,7 @@ function createFloatingBallPanelController(options = {}) {
     function onDocumentEscape(event) {
         if (!open || disposed) return;
         if (event.key === "Escape") {
-            if (event.isComposing || event.keyCode === 229) return;
+            if (isImeComposing(event)) return;
             if (searchInput && documentRef.activeElement === searchInput && searchInput.value) {
                 return;
             }
@@ -1389,7 +1390,7 @@ function createFloatingBallPanelController(options = {}) {
     }
 
     function handleKeydown(event) {
-        if (event.isComposing || event.keyCode === 229) return;
+        if (isImeComposing(event)) return;
         if (event.key === "Escape" && open) {
             event.preventDefault();
             event.stopPropagation();

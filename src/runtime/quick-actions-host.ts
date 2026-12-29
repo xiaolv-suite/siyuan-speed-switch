@@ -1,3 +1,4 @@
+import { isImeComposing } from "../libs/core/lv-ime";
 import {lvLaunchpad} from "../libs/lv-notice-kit";
 import {logger} from "../logger";
 import {resolveQuickActionSurfaceState, resolveIconReference, normalizeCustomIcon, isImageIconReference, normalizeQuickActionText} from "../util";
@@ -743,7 +744,7 @@ export class QuickActionsHostRuntime {
             });
         };
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.isComposing || event.keyCode === 229) return;
+            if (isImeComposing(event)) return;
             if (event.key === "Escape") {
                 cleanup();
                 if (iconOpener) iconOpener.focus({preventScroll: true});

@@ -3,6 +3,7 @@
 // host 契约见 MobileSwitcherUiHost；群内互调在本模块内直接 .call(this)，
 // 留宿主的成员保持 this.xxx。
 // 注意：下列签名是从迁移前 index.ts 的类声明逐项同步而来，改宿主实现时此处须同步。
+import { isImeComposing } from "./libs/core/lv-ime";
 import {Dialog, Menu, getFrontend, getAllTabs} from "siyuan";
 import {showMessage, lvNotify, lvLaunchpad} from "./libs/lv-notice-kit";
 import type {IMenu} from "siyuan";
@@ -411,7 +412,7 @@ export function bindMobileSwitcherToolbarActions(this: MobileSwitcherUiHost,
             return false;
         };
         const onScrollDigitKeyDown = (event: KeyboardEvent) => {
-            if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+            if (event.defaultPrevented || isImeComposing(event)) return;
             if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
             const key = event.key;
             if (!/^[1-9]$/.test(key)) return;
@@ -1425,7 +1426,7 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
                 }
             });
             el.addEventListener("keydown", (event) => {
-                if (event.isComposing || event.keyCode === 229) return;
+                if (isImeComposing(event)) return;
                 if (event.key === "Enter") {
                     event.preventDefault();
                     if (node.kind === "notebook") toggleNode(node.key);
@@ -1570,7 +1571,7 @@ export function showMobileDocTreeSheet(this: MobileSwitcherUiHost, dialog: Dialo
         renderRows();
     });
     input.addEventListener("keydown", (event) => {
-        if (event.isComposing || event.keyCode === 229) return;
+        if (isImeComposing(event)) return;
         if (event.key === "Escape" && input.value) {
             event.preventDefault();
             event.stopPropagation();

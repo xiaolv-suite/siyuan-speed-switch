@@ -4,6 +4,7 @@ const ts = require('typescript');
 const {JSDOM} = require('jsdom');
 const {readSourceFile} = require('./source-scan.cjs');
 const {bindSettingControlSemantics} = require('../src/settings-control-dom');
+const {isImeComposing} = require('../src/libs/core/lv-ime.ts');
 
 const source = readSourceFile('src/index.ts');
 const ast = ts.createSourceFile('index.ts', source, ts.ScriptTarget.Latest, true);
@@ -18,7 +19,7 @@ const methodText = (name) => {
 const compiled = ts.transpileModule(`class KeyboardHarness { ${methodText('bindKeydown')} ${methodText('cycleSearchChip')} } return KeyboardHarness;`, {
     compilerOptions: {target: ts.ScriptTarget.ES2020},
 }).outputText;
-const KeyboardHarness = new Function('getComputedStyle', compiled)((element) => ({gridTemplateColumns: element.dataset.columns || '1fr'}));
+const KeyboardHarness = new Function('getComputedStyle', 'isImeComposing', compiled)((element) => ({gridTemplateColumns: element.dataset.columns || '1fr'}), isImeComposing);
 
 function keyboardFixture({cards = 2, chips = true} = {}) {
     const dom = new JSDOM('<!doctype html><body><section id="scroll"><input id="search"><div class="sw__search-chips">'

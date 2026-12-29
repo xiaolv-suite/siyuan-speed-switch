@@ -6,6 +6,7 @@
 //      引用键记忆化读缓存（readDataMemo）与缩略图单帧两阶段批量缩放（applyThumbContent）；
 //   4. 独立负向验证：注入退化逻辑断言门禁必定精准红。
 
+const {isImeComposing} = require("../src/libs/core/lv-ime.ts");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const ts = require("typescript");
@@ -224,9 +225,9 @@ test("T-7821 & T-7822: 第一面板卡片聚焦盲打即搜、引用键记忆化
     const js = compilePluginSubset(["bindKeydown", "readDataMemo", "applyThumbContent", "flushPendingThumbScales"]);
     const {trimLeadingBlankThumbNodes, hasVisibleThumbContent} = require("../src/util.js");
     const Host = new Function(
-        "document", "window", "Event", "CONTENT_WIDTH_PX", "trimLeadingBlankThumbNodes", "hasVisibleThumbContent",
+        "document", "window", "Event", "CONTENT_WIDTH_PX", "trimLeadingBlankThumbNodes", "hasVisibleThumbContent", "isImeComposing",
         `${js}\nreturn SubsetHost;`,
-    )(document, dom.window, dom.window.Event, 800, trimLeadingBlankThumbNodes, hasVisibleThumbContent);
+    )(document, dom.window, dom.window.Event, 800, trimLeadingBlankThumbNodes, hasVisibleThumbContent, isImeComposing);
 
     const activatedCards = [];
     const rafQueue = [];

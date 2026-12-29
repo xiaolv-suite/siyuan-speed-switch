@@ -1,5 +1,6 @@
 'use strict';
 
+const {isImeComposing} = require("./libs/core/lv-ime.ts");
 // ==================== T-7339 Action Palette 键盘导航状态机 ====================
 // 目标：为次级动作画板提供纯函数式键盘交互状态机（Tab/⌘K 唤出、上下导航、Enter 执行与 Escape 退出）。
 // 借鉴 Raycast / Alfred：
@@ -105,7 +106,7 @@ function dispatchPaletteKey(state, event) {
     if (!state || typeof state !== "object") {
         return {state: createPaletteNavigationState(), intent: PALETTE_KEY_ACTIONS.NOOP};
     }
-    if (event && (event.isComposing || event.keyCode === 229)) {
+    if (isImeComposing(event)) {
         return {state, intent: PALETTE_KEY_ACTIONS.NOOP};
     }
     const key = event && typeof event.key === "string" ? event.key : "";

@@ -1,3 +1,4 @@
+import { isImeComposing } from "../libs/core/lv-ime";
 import {Dialog, Menu, openTab} from "siyuan";
 import {lvNotify, safeDocTitleFromHPath} from "../libs/lv-notice-kit";
 import {logger} from "../logger";
@@ -1084,7 +1085,7 @@ export class FavoritesHostRuntime {
             dialog.destroy();
         };
         input.addEventListener("keydown", (event) => {
-            if (event.isComposing || event.keyCode === 229) return;
+            if (isImeComposing(event)) return;
             if (event.key === "Enter") {
                 event.preventDefault();
                 submitConfirm();
@@ -1133,7 +1134,7 @@ export class FavoritesHostRuntime {
             dialog.destroy();
         };
         input.addEventListener("keydown", (event) => {
-            if (event.isComposing || event.keyCode === 229) return;
+            if (isImeComposing(event)) return;
             if (event.key === "Enter") {
                 event.preventDefault();
                 submitConfirm();

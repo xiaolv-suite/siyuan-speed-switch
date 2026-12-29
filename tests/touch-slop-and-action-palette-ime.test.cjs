@@ -46,7 +46,7 @@ test("T-7371: dispatchPaletteKey 在拼音输入法候选期间 (isComposing) �
 test("T-7371: action-palette-ui 具备 isComposing 守卫与 focusTimer 销毁保护", () => {
     assert.match(
         paletteUi,
-        /if \(e\.isComposing \|\| e\.keyCode === 229\) \{\s*\n\s*return;\s*\n\s*\}/,
+        /if \(isImeComposing\(e\)\) \{\s*\n\s*return;\s*\n\s*\}/,
         "action-palette-ui 必须在 keydown 头部拦截输入法候选事件",
     );
     assert.match(
