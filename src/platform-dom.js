@@ -1,5 +1,6 @@
 "use strict";
 
+const {isImeComposing} = require("./libs/core/lv-ime.ts");
 // T-6871 平台 UI 原语 DOM 构造助手（RZ-1，ADR 0079）。
 // 只产出 sw-platform-* class 的元素（样式见 _platform-shell.scss），不持有业务状态；
 // document 由调用方注入（缺省取全局 document），便于 jsdom 单测与宿主装配模块复用。
@@ -182,7 +183,7 @@ function trapDialogFocus(dialogElement) {
     const previousActive = root.ownerDocument?.activeElement;
 
     const onKeydown = (event) => {
-        if (event.isComposing || event.keyCode === 229 || event.key === "Process" || event.defaultPrevented) return;
+        if (isImeComposing(event) || event.defaultPrevented) return;
         const doc = root.ownerDocument || (typeof document !== "undefined" ? document : null);
         const commonMenu = doc?.getElementById ? doc.getElementById("commonMenu") : null;
         if (commonMenu && !commonMenu.classList?.contains?.("fn__none")) return;
@@ -535,7 +536,7 @@ function openDomConfirmDialog(message, options = {}, opener = null, doc = null) 
             cleanup();
         };
         const onKeydown = (e) => {
-            if (e.isComposing || e.keyCode === 229) return;
+            if (isImeComposing(e)) return;
             if (e.key === "Escape") {
                 e.preventDefault();
                 e.stopPropagation();

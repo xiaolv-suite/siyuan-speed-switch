@@ -1,3 +1,4 @@
+import { isImeComposing } from "../libs/core/lv-ime";
 import {Dialog, getActiveTab, openTab} from "siyuan";
 import {logger} from "../logger";
 import {getVisibleSwitcherCards} from "../util";
@@ -94,7 +95,7 @@ export class DocSearchHostRuntime {
             // 清词仅由显式 × 按钮或 Ctrl/Cmd+U 触发。
             if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey
                 && event.key.toLowerCase() === "u") {
-                if (composing || event.isComposing || event.keyCode === 229) return;
+                if (composing || isImeComposing(event)) return;
                 event.preventDefault();
                 event.stopPropagation();
                 if (input.value) {
@@ -105,7 +106,7 @@ export class DocSearchHostRuntime {
                 return;
             }
             if (event.key === "ArrowDown") {
-                if (composing || event.isComposing || event.keyCode === 229) return;
+                if (composing || isImeComposing(event)) return;
                 const scrollEl = scrollElement
                     || input.closest(".sw__body")?.querySelector<HTMLElement>(".sw__scroll")
                     || input.closest(".sw-platform-surface")?.querySelector<HTMLElement>(".sw__scroll");
@@ -132,7 +133,7 @@ export class DocSearchHostRuntime {
                 }
             }
             if (event.key === "Enter") {
-                if (composing || event.isComposing || event.keyCode === 229) return;
+                if (composing || isImeComposing(event)) return;
                 // R-03：仅在 Enter 提交检索时记录近期搜索（输入过程不记录，避免半成品词入库）
                 this.recordRecentSearchQuery?.(input.value);
                 if (inputDebounceTimer !== null) {

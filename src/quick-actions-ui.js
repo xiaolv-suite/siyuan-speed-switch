@@ -1,3 +1,4 @@
+const {isImeComposing} = require("./libs/core/lv-ime.ts");
 const {normalizeQuickActionText, resolveIconReference} = require("./util.js");
 
 function makeQuickEl(doc, tag) { return doc.createElement(tag); }
@@ -146,7 +147,7 @@ function mountQuickActionPicker(options) {
         if (search.value) search.select();
     });
     picker.addEventListener("keydown", (event) => {
-        if (event.isComposing || event.keyCode === 229) return;
+        if (isImeComposing(event)) return;
         if (event.key === "Escape") {
             if (document.activeElement === search && search.value) {
                 event.preventDefault();

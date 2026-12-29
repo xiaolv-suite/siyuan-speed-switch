@@ -4,6 +4,7 @@
 // DOM 构建器（settingItem/select/num 等）与数据访问方法，签名见 SettingsSectionsHost。
 // 分节内的相互调用改为同模块直接调用（.call(this)），不再绕道宿主。
 // ISwSettings/IFavoriteItem 等类型经 import type 引用（编译期擦除，无运行时循环依赖）。
+import { isImeComposing } from "./libs/core/lv-ime";
 import {Dialog, getAllTabs, openTab} from "siyuan";
 import {showMessage, lvNotify, lvEcosystem, lvLaunchpad, lvSnapshotVault} from "./libs/lv-notice-kit";
 import {mountPlatformDialogCloseHint, mountPlatformDialogMobileClose, mountPlatformDialogTitleWrap, openDomConfirmDialog} from "./platform-dom";
@@ -63,7 +64,7 @@ function openSettingConfirmDialog(message: string, title = "确认操作", dange
             if (started && upOnScrim) { finish(false); dialog.destroy(); }
         });
         dialog.element.addEventListener("keydown", (e: KeyboardEvent) => {
-            if (e.keyCode === 229 || e.isComposing) return;
+            if (isImeComposing(e)) return;
             if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(false); dialog.destroy(); return; }
             if (e.key === "Tab") {
                 const ring = [cancelBtn, okBtn].filter((btn): btn is HTMLButtonElement => Boolean(btn && !btn.disabled));
@@ -844,7 +845,7 @@ export function buildSettingsFavCreateRow(this: SettingsSectionsHost, render: ()
         createBtn.addEventListener("click", doCreate);
         nameInput.addEventListener("keydown", (event) => {
             /* IME 合成期让路：Enter 属确认选字，误触会以拼音半成品创建。 */
-            if (event.isComposing || event.keyCode === 229) return;
+            if (isImeComposing(event)) return;
             if (event.key === "Enter") {
                 event.preventDefault();
                 doCreate();
@@ -982,7 +983,7 @@ export function buildFavGroupRowActions(this: SettingsSectionsHost, name: string
                     dialog.destroy();
                 };
                 input?.addEventListener("keydown", (e) => {
-                    if (e.isComposing || e.keyCode === 229) return;
+                    if (isImeComposing(e)) return;
                     if (e.key === "Enter") submit();
                 });
                 btns[0]?.addEventListener("click", () => dialog.destroy());
@@ -1523,7 +1524,7 @@ export function buildSettingsDocumentSets(this: SettingsSectionsHost, ): HTMLEle
                     cancel.addEventListener("click", () => finishRename(false));
                     edit.addEventListener("keydown", (event) => {
                         /* IME 合成期让路：Enter 确认选字、Escape 取消候选。 */
-                        if (event.isComposing || event.keyCode === 229) return;
+                        if (isImeComposing(event)) return;
                         if (event.key === "Enter") {
                             event.preventDefault();
                             finishRename(true);

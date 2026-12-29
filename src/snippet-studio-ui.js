@@ -1,3 +1,4 @@
+const {isImeComposing} = require("./libs/core/lv-ime.ts");
 const {Dialog} = require("siyuan");
 const {mountPlatformDialogTitleWrap, mountPlatformDialogCloseHint} = require("./platform-dom.js");
 const {buildEditorLineNumbers, analyzeEditorBrackets} = require("./snippet-editor-model.js");
@@ -1059,13 +1060,13 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
             onCommit();
         });
         field.addEventListener("input", (event) => {
-            if (composingFindInputs.has(field) || event.isComposing) return;
+            if (composingFindInputs.has(field) || isImeComposing(event)) return;
             const alreadyCommitted = committedValue !== null && committedValue === field.value;
             committedValue = null;
             if (!alreadyCommitted) onCommit();
         });
         field.addEventListener("keydown", (event) => {
-            if (composingFindInputs.has(field) || event.isComposing || event.keyCode === 229) event.stopPropagation();
+            if (composingFindInputs.has(field) || isImeComposing(event)) event.stopPropagation();
         });
     }
     bindFindInput(findQueryInput, () => {
@@ -1078,7 +1079,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         replaceAllButton.textContent = t("snippetFindReplaceAll");
     });
     findQueryInput.addEventListener("keydown", (event) => {
-        if (composingFindInputs.has(findQueryInput) || event.isComposing || event.keyCode === 229) return;
+        if (composingFindInputs.has(findQueryInput) || isImeComposing(event)) return;
         if (event.key === "Enter") {
             event.preventDefault();
             moveFindCursor(event.shiftKey ? -1 : 1);
@@ -2321,7 +2322,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         });
     }, {passive: true});
     root.addEventListener("keydown", (event) => {
-        if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === "s" && !event.isComposing) {
+        if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === "s" && !isImeComposing(event)) {
             event.preventDefault();
             event.stopPropagation();
             if (!saveButton.disabled) {
@@ -2331,7 +2332,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
             }
         }
         // T-7499: Ctrl/Cmd+Shift+D 或 Alt+D 快捷切换 CSS 样式诊断抽屉
-        if (!event.isComposing && (((event.ctrlKey || event.metaKey) && event.shiftKey && String(event.key).toLowerCase() === "d") || (event.altKey && String(event.key).toLowerCase() === "d"))) {
+        if (!isImeComposing(event) && (((event.ctrlKey || event.metaKey) && event.shiftKey && String(event.key).toLowerCase() === "d") || (event.altKey && String(event.key).toLowerCase() === "d"))) {
             if (!diagnosticsDetails.hidden) {
                 event.preventDefault();
                 event.stopPropagation();
@@ -2865,7 +2866,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
                 confirmButton.click();
                 return;
             }
-            if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === "a" && !event.isComposing) {
+            if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === "a" && !isImeComposing(event)) {
                 event.preventDefault();
                 event.stopPropagation();
                 const checkboxes = Array.from(list.querySelectorAll('input[type="checkbox"]'));
@@ -3470,7 +3471,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         cancelBtn.addEventListener("click", () => dialog.destroy());
         confirmBtn.addEventListener("click", submit);
         input.addEventListener("keydown", (event) => {
-            if (event.isComposing || event.keyCode === 229) return;
+            if (isImeComposing(event)) return;
             if (event.key === "Enter") {
                 event.preventDefault();
                 event.stopPropagation();
@@ -3479,7 +3480,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         });
         dialog.element.addEventListener("keydown", (event) => {
             if (event.key === "Escape") {
-                if (event.isComposing || event.keyCode === 229) return;
+                if (isImeComposing(event)) return;
                 event.preventDefault();
                 event.stopPropagation();
                 dialog.destroy();
@@ -3579,7 +3580,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
                 }
             });
             dialog.element.addEventListener("keydown", (event) => {
-                if (event.isComposing || event.keyCode === 229) return;
+                if (isImeComposing(event)) return;
                 if (event.key === "Escape") {
                     event.preventDefault();
                     event.stopPropagation();
@@ -4447,7 +4448,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
             justCommittedQuery = null;
         });
         query.addEventListener("keydown", (event) => {
-            if (queryComposing || event.isComposing || event.keyCode === 229) {
+            if (queryComposing || isImeComposing(event)) {
                 event.stopPropagation();
                 return;
             }
@@ -4482,7 +4483,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         });
         let catalogQueryTimer = null;
         query.addEventListener("input", (event) => {
-            if (queryComposing || event.isComposing) return;
+            if (queryComposing || isImeComposing(event)) return;
             const alreadyCommitted = justCommittedQuery !== null && justCommittedQuery === query.value;
             justCommittedQuery = null;
             if (alreadyCommitted) return;
@@ -4532,7 +4533,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         root.appendChild(picker);
         const keydown = (event) => {
             if (!isTopOverlayKeyTarget(picker)) return;
-            if (queryComposing || event.isComposing || event.keyCode === 229) return;
+            if (queryComposing || isImeComposing(event)) return;
             if (event.key === "Escape") {
                 event.preventDefault();
                 event.stopPropagation();
@@ -4640,7 +4641,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
     // Escape 退出语义。选择器/回收站各自拦截更深层的 Escape；事件能到达这里时，
     // 只处理主表面，并继续经过脏稿守卫。
     const onStudioKeydown = (event) => {
-        if (event.isComposing || event.keyCode === 229) return;
+        if (isImeComposing(event)) return;
         if (event.key !== "Escape" || event.defaultPrevented) return;
         if (root.querySelector(".sw-studio__picker, .sw-studio__recycle")) return;
         event.preventDefault();

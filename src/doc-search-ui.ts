@@ -2,6 +2,7 @@
 // 搜索方法群以 this 参数模式运行：调用方式 renderDocResults.call(host, ...)。
 // host 契约见 DocSearchUiHost；群内互调在本模块内直接 .call(this)，
 // 状态对象（sessions/filters/...）由 host.docSearchState 持有（R5a，D-381）。
+import { isImeComposing } from "./libs/core/lv-ime";
 import {Dialog, Menu, getAllTabs, openTab} from "siyuan";
 import {showMessage, lvNotify, safeDocTitleFromHPath, showDocTreeNativeMenu} from "./libs/lv-notice-kit";
 import {createEncryptedNotebookGate, createBlockNotebookLookup, type EncryptedNotebookGate, type NotebookAccessLike} from "./libs/lv-encrypted-notebook";
@@ -815,7 +816,7 @@ export function openSavedSearchEditor(this: DocSearchUiHost, id: string): void {
         queryField.input.addEventListener("input", validate);
         nameField.input.addEventListener("input", validate);
         const onFieldKeydown = (e: KeyboardEvent) => {
-            if (e.key === "Enter" && !saveBtn.disabled && !e.isComposing) {
+            if (e.key === "Enter" && !saveBtn.disabled && !isImeComposing(e)) {
                 e.preventDefault();
                 saveBtn.click();
             }
@@ -1756,7 +1757,7 @@ function buildDocPreviewFindBar(this: DocSearchUiHost, pane: HTMLElement): HTMLE
         });
         let findDebounceTimer: number | null = null;
         input.addEventListener("input", (event) => {
-            if (composing || (event as InputEvent).isComposing) return;
+            if (composing || isImeComposing(event as any)) return;
             const alreadyCommitted = committedValue !== null && committedValue === input.value;
             committedValue = null;
             if (alreadyCommitted) return;
@@ -1771,7 +1772,7 @@ function buildDocPreviewFindBar(this: DocSearchUiHost, pane: HTMLElement): HTMLE
             }, 120);
         });
         input.addEventListener("keydown", (event) => {
-            if (composing || event.isComposing || event.keyCode === 229) {
+            if (composing || isImeComposing(event)) {
                 event.stopPropagation();
                 return;
             }
@@ -1790,7 +1791,7 @@ function buildDocPreviewFindBar(this: DocSearchUiHost, pane: HTMLElement): HTMLE
         });
         bar.append(input, count, prev, next, close);
         pane.addEventListener("keydown", (event) => {
-            if (composing || event.isComposing || event.keyCode === 229) return;
+            if (composing || isImeComposing(event)) return;
             if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === "f") {
                 event.preventDefault();
                 setDocPreviewFindOpen.call(this, pane, true);

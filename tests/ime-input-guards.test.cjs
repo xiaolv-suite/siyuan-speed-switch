@@ -14,6 +14,6 @@ const root = path.resolve(__dirname, "..");
 
 test("雷切 · 设置区输入框 IME 合成期让路 (R18/R19)", () => {
     const src = readSourceText(path.join(root, "src", "settings-sections.ts"));
-    const count = (src.match(/(?:e|event)\.isComposing\s*\|\|\s*(?:e|event)\.keyCode === 229/g) || []).length;
-    assert.equal(count, 3, "settings-sections.ts 三处输入 keydown 处理器必须有 IME 守卫");
+    const count = (src.match(/isImeComposing\((?:e|event)\)/g) || []).length;
+    assert.ok(count >= 3, "settings-sections.ts 输入 keydown 处理器必须接入共享 IME 守卫");
 });

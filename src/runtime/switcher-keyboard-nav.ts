@@ -1,3 +1,4 @@
+import { isImeComposing } from "../libs/core/lv-ime";
 import {getAllTabs, getActiveTab, openTab} from "siyuan";
 import {logger} from "../logger";
 import {capMru} from "../util";
@@ -15,7 +16,7 @@ export class SwitcherKeyboardNavRuntime {
         scrollElement.addEventListener("keydown", (event) => {
             const target = event.target as HTMLElement;
             const key = event.key;
-            if (event.isComposing || event.keyCode === 229) {
+            if (isImeComposing(event)) {
                 event.stopPropagation();
                 return;
             }

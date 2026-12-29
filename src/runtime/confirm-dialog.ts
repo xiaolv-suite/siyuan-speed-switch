@@ -1,3 +1,4 @@
+import { isImeComposing } from "../libs/core/lv-ime";
 import {Dialog} from "siyuan";
 import {openDomConfirmDialog} from "../platform-dom";
 
@@ -69,7 +70,7 @@ export function openAsyncConfirmDialog(message: string, options: ConfirmDialogOp
             }
         });
         dialog.element.addEventListener("keydown", (e: KeyboardEvent) => {
-            if (e.isComposing || e.keyCode === 229) return;
+            if (isImeComposing(e)) return;
             if (e.key === "Escape") {
                 e.preventDefault();
                 e.stopPropagation();

@@ -1,5 +1,6 @@
 'use strict';
 
+const {isImeComposing} = require("./libs/core/lv-ime.ts");
 // ==================== T-7341 Action Palette 真实 DOM 装配层 ====================
 // 目标：基于 T-7335 / T-7339 / T-7340 纯领域模型，将声明式面板结构装配为原生 HTMLElement。
 // 契约与特性：
@@ -319,7 +320,7 @@ function mountActionPalette(container, actions = [], options = {}) {
     // (2) 键盘导航调度
     const onKeydown = (e) => {
         if (disposed) return;
-        if (e.isComposing || e.keyCode === 229) {
+        if (isImeComposing(e)) {
             return;
         }
         const res = dispatchPaletteKey(state, {

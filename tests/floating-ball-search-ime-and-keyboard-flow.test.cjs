@@ -31,8 +31,8 @@ test("T-7382: 悬浮球更多面板 searchInput 具备 IME 输入法合成状态
 test("T-7382: handleKeydown 在输入法候选期间阻止误关闭更多抽屉", () => {
     assert.match(
         ballPanelJs,
-        /function\s+handleKeydown\(event\)\s*\{\s*if\s*\(event\.isComposing\s*\|\|\s*event\.keyCode === 229\)\s*return;/s,
-        "handleKeydown 必须具备 isComposing 与 keyCode === 229 双重防线",
+        /function\s+handleKeydown\(event\)\s*\{\s*if\s*\(isImeComposing\(event\)\)\s*return;/s,
+        "handleKeydown 必须接入共享 isImeComposing 防线",
     );
 });
 

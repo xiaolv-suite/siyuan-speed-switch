@@ -1,3 +1,4 @@
+import { isImeComposing } from "../libs/core/lv-ime";
 import {Dialog, fetchSyncPost} from "siyuan";
 import {logger} from "../logger";
 import {clampNum, normalizeSortBy} from "../util";
@@ -1141,7 +1142,7 @@ export class SettingsHostRuntime {
             renderSettingsSearchResults();
         });
         searchInput.addEventListener("input", (event) => {
-            if (settingsSearchComposing || (event as InputEvent).isComposing) return;
+            if (settingsSearchComposing || isImeComposing(event as any)) return;
             if (settingsSearchCommittedValue === searchInput.value) {
                 settingsSearchCommittedValue = null;
                 return;
@@ -1160,7 +1161,7 @@ export class SettingsHostRuntime {
             ? searchMatches.filter((entry) => entry.group === searchGroupFilter)
             : searchMatches;
         searchInput.addEventListener("keydown", (event) => {
-            if (settingsSearchComposing || event.isComposing || event.keyCode === 229) {
+            if (settingsSearchComposing || isImeComposing(event)) {
                 event.stopPropagation();
                 return;
             }
@@ -1330,7 +1331,7 @@ export class SettingsHostRuntime {
         // T-7002：`/` 与 Ctrl/Cmd+K 直达搜索——只在设置页根容器内监听（不注册全局
         // 命令、不抢宿主快捷键）；焦点已在输入框/其他可编辑控件内时不接管。
         root.addEventListener("keydown", (event) => {
-            if (settingsSearchComposing || event.isComposing || event.keyCode === 229) {
+            if (settingsSearchComposing || isImeComposing(event)) {
                 event.stopPropagation();
                 return;
             }
