@@ -118,6 +118,21 @@ function markSwDialogHostElement(root) {
     if (dialogRoot && dialogRoot.classList) dialogRoot.classList.add("sw-dialog-host");
 }
 
+/** 为弹窗根与 role=dialog 容器补可访问名称（已有 aria-label/aria-labelledby 时保留调用方语义）。 */
+function applySwDialogAccessibleName(root, titleText) {
+    const name = String(titleText || "").trim();
+    if (!name || !root) return;
+    const container = (root.querySelector && root.querySelector(".b3-dialog__container"))
+        || (root.closest && root.closest(".b3-dialog__container"))
+        || root;
+    for (const el of [root, container]) {
+        if (!el || typeof el.setAttribute !== "function" || typeof el.getAttribute !== "function") continue;
+        if (!el.getAttribute("aria-label") && !el.getAttribute("aria-labelledby")) {
+            el.setAttribute("aria-label", name);
+        }
+    }
+}
+
 function markSwMobileCloseContainers(root, header) {
     if (header && header.classList) header.classList.add("sw-dialog--has-mobile-close");
     const container = (header && header.closest ? header.closest(".b3-dialog__container") : null)
@@ -349,6 +364,7 @@ function mountPlatformDialogTitleWrap(dialogElement, titleText, badgeText, iconN
     const root = dialogElement && typeof dialogElement.querySelector === "function" ? dialogElement : null;
     if (!root) return null;
     markSwDialogHostElement(root);
+    applySwDialogAccessibleName(root, titleText);
     const header = root.querySelector(".b3-dialog__header");
     const titleEl = header && (header.querySelector(".b3-dialog__title") || (header.textContent && header.textContent.trim() ? header : null));
     if (!header || !titleEl) return null;

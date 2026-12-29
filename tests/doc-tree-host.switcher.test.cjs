@@ -277,7 +277,10 @@ test("左栏文档树：默认树、懒加载、单击速览/双击打开、页�
         });
         dock.querySelector(".sw__dock-toggle").dispatchEvent(new dom.window.MouseEvent("click", {bubbles: true}));
         assert.ok(dock.classList.contains("sw__dock--collapsed"));
-        assert.ok(dock.querySelector(".sw__doc-tree-rail"));
+        const treeRail = dock.querySelector(".sw__doc-tree-rail");
+        assert.ok(treeRail);
+        assert.ok(treeRail.getAttribute("aria-label").includes(zh.docTreeSideTree), "AXE-SW-03: rail 的 accessible name 必须包含可见文字「文档树」");
+        assert.ok(treeRail.getAttribute("aria-label").includes(zh.docTreeExpandNode), "AXE-SW-03: rail 的 accessible name 应保留展开动作");
 
         host.disposeSwitcherDocTree(dialog);
     } finally {

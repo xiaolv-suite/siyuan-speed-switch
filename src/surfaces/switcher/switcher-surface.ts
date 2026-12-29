@@ -41,7 +41,7 @@ export function buildSwitcherHtml(fullscreen: boolean, i18n: ISwitcherSurfaceLab
                     <div class="sw__history-dd"></div>
                 </div>
                 <div class="sw__select-wrap">
-                    <button type="button" class="b3-button b3-button--text sw__sort-trigger b3-tooltips b3-tooltips__s" aria-label="${i18n.setSortBy} · 排序与分组">
+                    <button type="button" class="b3-button b3-button--text sw__sort-trigger b3-tooltips b3-tooltips__s" aria-label="${i18n.setSortBy}" title="${i18n.setSortBy}">
                         <svg width="16" height="16"><use xlink:href="#iconSort"></use></svg>
                         <span class="sw__sort-trigger-label"></span>
                     </button>

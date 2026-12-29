@@ -511,7 +511,7 @@ export class SwitcherCardsRuntime {
             + '<span class="sw__group-title"></span>'
             + '<span class="sw__group-count">' + ordered.length + '</span>';
         header.querySelector<HTMLElement>(".sw__group-title")!.textContent = def.label;
-        header.setAttribute("aria-label", def.label + " (" + ordered.length + ")");
+        // 名称直接来自可见的标题 + 计数，避免括号/空格差异触发 label-content-name-mismatch。
         header.addEventListener("click", () => {
             const nextCollapsed = !this.groupCollapseState.has(def.key);
             if (nextCollapsed) {

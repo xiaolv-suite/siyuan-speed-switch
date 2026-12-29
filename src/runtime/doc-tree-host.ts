@@ -225,7 +225,8 @@ function ensureTreeDom(host: ISpeedSwitchHost, state: DocTreeState): void {
         rail = document.createElement("button");
         rail.type = "button";
         rail.className = "sw__doc-tree-rail";
-        rail.setAttribute("aria-label", host.i18n.docTreeExpandNode || "");
+        rail.setAttribute("aria-label", `${host.i18n.docTreeSideTree || ""} · ${host.i18n.docTreeExpandNode || ""}`);
+        rail.setAttribute("title", host.i18n.docTreeExpandNode || "");
         rail.innerHTML = `<svg aria-hidden="true"><use xlink:href="#iconFolder"></use></svg><span>${escapeHtml(host.i18n.docTreeSideTree || "")}</span>`;
         rail.addEventListener("click", () => {
             const toggle = state.dock.querySelector<HTMLButtonElement>(".sw__dock-toggle");
