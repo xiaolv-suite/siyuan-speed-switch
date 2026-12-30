@@ -8,7 +8,7 @@ const index = readSourceFile('src/index.ts');
 
 test('cancelDocPreview aborts the in-flight preview controllers (T-7165)', () => {
     const fnStart = ui.indexOf('export function cancelDocPreview');
-    const body = ui.slice(fnStart, ui.indexOf('\n}', fnStart) + 2);
+    const body = ui.slice(fnStart, ui.indexOf('\n    }\n', fnStart) + 6);
     assert.match(body, /docPreviewControllers\.get\(scrollElement\)/, '必须取在途 controller');
     assert.match(body, /inflight\.abort\(\)/, '必须真正 abort（历史只递增代际）');
     assert.match(ui, /const docPreviewControllers = new WeakMap<HTMLElement, AbortController>\(\);/, '容器必须声明');

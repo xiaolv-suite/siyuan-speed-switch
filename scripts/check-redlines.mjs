@@ -269,7 +269,8 @@ export const REDLINE_BASELINE = {
     },
     "siyuan-speed-switch": {
         "naked-sql-query": {
-            "src/doc-search-ui.ts": 4,
+            "src/doc-search-preview-pane.ts": 2,
+            "src/doc-search-ui.ts": 2,
             "src/journal-actions.js": 4,
             "src/penetration-search-orchestration.js": 2,
             "src/runtime/agent-host.ts": 1,
@@ -284,7 +285,8 @@ export const REDLINE_BASELINE = {
         },
         "naked-innerhtml": {
             "src/action-palette-ui.js": 1,
-            "src/doc-search-ui.ts": 7,
+            "src/doc-search-preview-pane.ts": 5,
+            "src/doc-search-ui.ts": 2,
             "src/floating-ball-ui.ts": 1,
             "src/mobile-snippet-toggles.ts": 1,
             "src/mobile-switcher-ui.ts": 14,

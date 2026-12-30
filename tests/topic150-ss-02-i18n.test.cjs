@@ -8,6 +8,7 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
+const {readSourceText} = require("./source-scan.cjs");
 
 const NEW_KEYS = [
     "paletteCheckinOpened", "paletteCheckinMissingJournal", "paletteContactsOpened",
@@ -53,7 +54,7 @@ test("topic#150 SS-02：清单范围内硬编码中文文案已改为 i18n 键�
         assert.ok(palette.includes(`this.i18n.${k}`), `palette-host.ts 未使用 ${k}`);
     }
 
-    const docSearch = read("src/doc-search-ui.ts");
+    const docSearch = readSourceText(path.join(root, "src/doc-search-ui.ts"));
     for (const s of [
         'hintEl.textContent = "即时流式加载预览中"', 'metaTitle.textContent = "文档概览与快捷操作"',
         'copyBtn.textContent = "复制块引用"', 'copyLinkBtn.textContent = "复制超链接"',

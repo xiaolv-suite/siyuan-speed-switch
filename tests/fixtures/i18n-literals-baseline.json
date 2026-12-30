@@ -20,7 +20,7 @@
     ],
     "unit": "occurrences of string/template literal segments containing CJK"
   },
-  "total": 721,
+  "total": 717,
   "files": {
     "src/action-palette-model.js": 10,
     "src/action-palette-panel.js": 12,
@@ -61,7 +61,7 @@
     "src/runtime/switcher-dialog.ts": 2,
     "src/selection-context-classifier.js": 16,
     "src/settings-sections.ts": 5,
-    "src/snippet-studio-ui.js": 62,
+    "src/snippet-studio-ui.js": 58,
     "src/surfaces/switcher/switcher-surface.ts": 8,
     "src/util.js": 33
   }

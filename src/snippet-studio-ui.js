@@ -15,6 +15,9 @@ const {formatWithCursor} = require("./snippet-formatter.js");
 const {planSnippetImport} = require("./snippet-import-plan.js");
 const {mountLvAiThinkingCard} = require("./libs/lv-notice-kit");
 const {copyTextToClipboard, resolveClipboardFailureMessage} = require("./libs/clipboard");
+const {createSnippetStyleSettingsPanel} = require("./snippet-studio-style-settings.ts");
+const {createSnippetOverlayController} = require("./snippet-studio-overlay.ts");
+const {createSnippetDialogs} = require("./snippet-studio-dialogs.ts");
 
 // T-6978：预览样例与探针文案共用一份构造——主编辑器实时预览与商店预览同源，
 // 新增样例/探针文案只改这里（labels 缺键回落到 preview 模块的中文兜底）。
@@ -136,35 +139,18 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
     let importPlanDialog = null;
     let importPlanCancel = null;
     let groupNameDialog = null;
-    const overlayDisposables = new Set();
-    const overlayKeyStack = [];
-    let overlayZCounter = 0;
-    // Q-01：片段工坊浮层统一上界 1349（低于确认框 1350）；无宿主时回退从 901 起单调递增。
-    const OVERLAY_Z_MAX = 1349;
-    const OVERLAY_Z_FALLBACK_BASE = 900;
-    // 片段工坊的浮层不再写死 10001：优先占用宿主 zIndex 栈，保证后开的浮层
-    // （投稿指南、原生确认框/菜单）始终高于先开的商店/回收站；宿主未提供
-    // zIndex 时才使用内部单调递增回退，避免测试/旧宿主退化成固定层级。
-    const nextOverlayZIndex = () => {
-        try {
-            const host = win?.siyuan;
-            const current = Number(host?.zIndex);
-            if (host && Number.isFinite(current) && current >= 0) {
-                const next = Math.min(OVERLAY_Z_MAX, Math.max(current, 200) + 1);
-                if (next > current) host.zIndex = next;
-                return next;
-            }
-        } catch (_) { /* ignore host stack access */ }
-        overlayZCounter += 1;
-        return Math.min(OVERLAY_Z_MAX, OVERLAY_Z_FALLBACK_BASE + overlayZCounter);
-    };
-    const applyOverlayLayer = (el) => {
-        try { el.style.zIndex = String(nextOverlayZIndex()); } catch (_) { /* ignore */ }
-        return el;
-    };
-    const popOverlayKeyTarget = (t) => { const i = overlayKeyStack.indexOf(t); if (i >= 0) overlayKeyStack.splice(i, 1); };
-    const pushOverlayKeyTarget = (t) => { popOverlayKeyTarget(t); overlayKeyStack.push(t); };
-    const isTopOverlayKeyTarget = (t) => overlayKeyStack[overlayKeyStack.length - 1] === t;
+    const {
+        overlayDisposables, overlayKeyStack, nextOverlayZIndex, applyOverlayLayer,
+        popOverlayKeyTarget, pushOverlayKeyTarget, isTopOverlayKeyTarget, disposeAllOverlays,
+    } = createSnippetOverlayController(win);
+    const {promptSnippetGroupName, confirmStudioDialog} = createSnippetDialogs({
+        Dialog, doc, win, locale, overlayDisposables,
+        t: (key) => t(key),
+        node: (tag, className, text) => node(tag, className, text),
+        isDisposed: () => disposed,
+        getGroupNameDialog: () => groupNameDialog,
+        setGroupNameDialog: (dialog) => { groupNameDialog = dialog; },
+    });
     let gistSettings = (() => {
         try { return normalizeGistSettings(gist?.load?.()); } catch (_) { return normalizeGistSettings(null); }
     })();
@@ -599,256 +585,23 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
     // controls are inserted around that stable spine so the details panel remains
     // ordered without forcing every consumer to understand the newer fields.
     details.append(detailsTitle, selection, nameLabel, typeSelect, typeNote, state, commands, description, capabilities);
-    // 思源版 Style Settings 可视化调参面板：复用 UserStyle @var/@advanced 解析能力，无 @var 时自动隐藏。
-    const styleSettingsSection = node("section", "sw-studio__style-settings");
-    styleSettingsSection.setAttribute("aria-label", t("snippetStyleSettingsTitle"));
-    styleSettingsSection.hidden = true;
-    const styleSettingsHeader = node("div", "sw-studio__style-settings-header");
-    const styleSettingsTitleWrap = node("div", "sw-studio__style-settings-title-wrap");
-    const styleSettingsTitle = node("strong", "sw-studio__style-settings-title", t("snippetStyleSettingsTitle"));
-    const styleSettingsCount = node("span", "sw-studio__tag sw-studio__style-settings-count");
-    styleSettingsTitleWrap.append(styleSettingsTitle, styleSettingsCount);
-    const styleSettingsResetBtn = node("button", "sw-studio__button is-quiet sw-studio__style-settings-reset", t("snippetStyleSettingsReset"));
-    styleSettingsResetBtn.type = "button";
-    styleSettingsResetBtn.dataset.action = "reset-style-settings";
-    styleSettingsHeader.append(styleSettingsTitleWrap, styleSettingsResetBtn);
-    const styleSettingsHint = node("p", "sw-studio__hint sw-studio__style-settings-hint", t("snippetStyleSettingsHint"));
-    const stylePlaceholderBanner = node("div", "sw-studio__style-placeholder-banner");
-    stylePlaceholderBanner.hidden = true;
-    const stylePlaceholderText = node("div", "sw-studio__style-placeholder-text");
-    const stylePlaceholderPreview = node("code", "sw-studio__style-placeholder-preview");
-    const stylePlaceholderActions = node("div", "sw-studio__style-placeholder-actions");
-    const stylePlaceholderConvertBtn = node("button", "sw-studio__button is-primary sw-studio__style-placeholder-convert", t("snippetStylePlaceholderConvert"));
-    stylePlaceholderConvertBtn.type = "button";
-    stylePlaceholderConvertBtn.dataset.action = "convert-usercss-placeholders";
-    const stylePlaceholderUndoBtn = node("button", "sw-studio__button is-quiet sw-studio__style-placeholder-undo", t("snippetStylePlaceholderUndo"));
-    stylePlaceholderUndoBtn.type = "button";
-    stylePlaceholderUndoBtn.dataset.action = "undo-usercss-placeholders";
-    stylePlaceholderUndoBtn.hidden = true;
-    stylePlaceholderActions.append(stylePlaceholderConvertBtn, stylePlaceholderUndoBtn);
-    stylePlaceholderBanner.append(stylePlaceholderText, stylePlaceholderPreview, stylePlaceholderActions);
-    const styleSettingsList = node("div", "sw-studio__style-settings-list");
-    styleSettingsSection.append(styleSettingsHeader, styleSettingsHint, stylePlaceholderBanner, styleSettingsList);
-    let currentStyleSchema = {hasHeader: false, vars: [], values: {}};
-    let currentStyleValues = {};
-    let styleSchemaSignature = "";
-    let lastPlaceholderUndo = null;
-    const styleControlRefs = new Map();
-    const applyLiveStyleSettings = (nextValues, commitHistory = false) => {
-        if (draft.type !== "css" || !currentStyleSchema.vars.length) return;
-        currentStyleValues = {...currentStyleValues, ...nextValues};
-        const updatedCss = applyStyleSettingsOverrides(draft.content, currentStyleValues, currentStyleSchema);
-        if (updatedCss !== editor.value) {
-            editor.value = updatedCss;
-            revision += 1;
-            draft = {...draft, content: updatedCss};
-            syncFields(true);
-            if (commitHistory) commitDraftHistory();
-            else scheduleDraftHistoryCommit();
-            clearTimeout(previewTimer);
-            previewTimer = win.setTimeout(() => renderPreview(), 60);
-        }
-    };
-    stylePlaceholderConvertBtn.addEventListener("click", () => {
-        if (draft.type !== "css" || !currentStyleSchema.vars.length || busy || gistWriting) return;
-        const beforeContent = draft.content;
-        const result = convertUsercssPlaceholdersToCssVars(beforeContent, currentStyleSchema);
-        if (!result.convertedCount || result.text === beforeContent) return;
-        commitDraftHistory();
-        lastPlaceholderUndo = {before: beforeContent, after: result.text, convertedCount: result.convertedCount};
-        editor.value = result.text;
-        revision += 1;
-        draft = {...draft, content: result.text};
-        commitDraftHistory();
-        syncFields(true);
-        clearTimeout(previewTimer);
-        renderPreview();
-        setStatus(t("snippetStylePlaceholderConverted").replace("{count}", String(result.convertedCount)), "ready");
+    // 思源版 Style Settings 可视化调参面板（拆分至 snippet-studio-style-settings.ts）
+    const styleSettingsPanel = createSnippetStyleSettingsPanel({
+        node, t, doc, win,
+        getDraft: () => draft,
+        getEditorValue: () => editor.value,
+        setEditorAndDraft: (content) => { editor.value = content; revision += 1; draft = {...draft, content}; },
+        commitDraftHistory: () => commitDraftHistory(),
+        scheduleDraftHistoryCommit: () => scheduleDraftHistoryCommit(),
+        syncFields: (preserve) => syncFields(preserve),
+        clearPreviewTimer: () => clearTimeout(previewTimer),
+        schedulePreview: (delay) => { previewTimer = win.setTimeout(() => renderPreview(), delay); },
+        renderPreview: () => renderPreview(),
+        setStatus: (message, state) => setStatus(message, state),
+        isBusy: () => busy,
+        isGistWriting: () => gistWriting,
     });
-    stylePlaceholderUndoBtn.addEventListener("click", () => {
-        if (!lastPlaceholderUndo || busy || gistWriting) return;
-        const restored = lastPlaceholderUndo.before;
-        lastPlaceholderUndo = null;
-        editor.value = restored;
-        revision += 1;
-        draft = {...draft, content: restored};
-        commitDraftHistory();
-        syncFields(true);
-        clearTimeout(previewTimer);
-        renderPreview();
-        setStatus(t("snippetStylePlaceholderUndone"), "ready");
-    });
-    styleSettingsResetBtn.addEventListener("click", () => {
-        if (!currentStyleSchema.vars.length || busy) return;
-        const defaults = {};
-        for (const v of currentStyleSchema.vars) defaults[v.name] = v.defaultValue;
-        applyLiveStyleSettings(defaults, true);
-        setStatus(t("snippetStyleSettingsResetDone") || t("snippetStyleSettingsReset"), "ready");
-    });
-    function syncStyleSettingsPanel() {
-        if (draft.type !== "css") {
-            styleSettingsSection.hidden = true;
-            stylePlaceholderBanner.hidden = true;
-            lastPlaceholderUndo = null;
-            return;
-        }
-        const parsed = parseStyleSettingsSchema(draft.content);
-        currentStyleSchema = parsed;
-        currentStyleValues = {...parsed.values};
-        if (!parsed.vars.length) {
-            styleSettingsSection.hidden = true;
-            stylePlaceholderBanner.hidden = true;
-            lastPlaceholderUndo = null;
-            styleSchemaSignature = "";
-            styleControlRefs.clear();
-            styleSettingsList.replaceChildren();
-            return;
-        }
-        styleSettingsSection.hidden = false;
-        styleSettingsCount.textContent = String(parsed.vars.length);
-        const placeholderInfo = findUsercssPlaceholders(draft.content, parsed);
-        if (lastPlaceholderUndo && draft.content !== lastPlaceholderUndo.after) {
-            lastPlaceholderUndo = null;
-        }
-        if (placeholderInfo.count > 0) {
-            stylePlaceholderBanner.hidden = false;
-            stylePlaceholderText.textContent = t("snippetStylePlaceholderNotice").replace("{count}", String(placeholderInfo.count));
-            const previewSample = placeholderInfo.previewPairs.slice(0, 3).map((p) => `${p.before} → ${p.after}`).join(" · ");
-            stylePlaceholderPreview.textContent = previewSample + (placeholderInfo.previewPairs.length > 3 ? " …" : "");
-            stylePlaceholderPreview.hidden = !previewSample;
-            stylePlaceholderConvertBtn.hidden = false;
-            stylePlaceholderConvertBtn.disabled = busy || gistWriting;
-            stylePlaceholderUndoBtn.hidden = true;
-        } else if (lastPlaceholderUndo && draft.content === lastPlaceholderUndo.after) {
-            stylePlaceholderBanner.hidden = false;
-            stylePlaceholderText.textContent = t("snippetStylePlaceholderConverted").replace("{count}", String(lastPlaceholderUndo.convertedCount));
-            stylePlaceholderPreview.textContent = "";
-            stylePlaceholderPreview.hidden = true;
-            stylePlaceholderConvertBtn.hidden = true;
-            stylePlaceholderUndoBtn.hidden = false;
-            stylePlaceholderUndoBtn.disabled = busy || gistWriting;
-        } else {
-            stylePlaceholderBanner.hidden = true;
-        }
-        const hasAnyOverride = parsed.vars.some((v) => String(currentStyleValues[v.name]) !== String(v.defaultValue));
-        styleSettingsResetBtn.disabled = busy || !hasAnyOverride;
-        const nextSig = JSON.stringify(parsed.vars);
-        if (nextSig !== styleSchemaSignature) {
-            styleSchemaSignature = nextSig;
-            styleControlRefs.clear();
-            styleSettingsList.replaceChildren();
-            for (const v of parsed.vars) {
-                const row = node("div", `sw-studio__style-var is-${v.type}`);
-                const labelRow = node("div", "sw-studio__style-var-head");
-                const labelEl = node("label", "sw-studio__style-var-label", v.label || v.name);
-                const controlId = `sw-style-var-${v.name}`;
-                labelEl.setAttribute("for", controlId);
-                const readout = node("span", "sw-studio__style-var-value");
-                labelRow.append(labelEl, readout);
-
-                const controlWrap = node("div", "sw-studio__style-var-control");
-                let inputEl;
-                const updateReadout = (val) => {
-                    readout.textContent = v.unit && (v.type === "range" || v.type === "number") ? `${val}${v.unit}` : String(val);
-                };
-                if (v.type === "color") {
-                    inputEl = node("input", "sw-studio__style-color");
-                    inputEl.type = "color";
-                    inputEl.value = normalizePickerHexColor(currentStyleValues[v.name]);
-                    updateReadout(currentStyleValues[v.name]);
-                    inputEl.addEventListener("input", () => {
-                        updateReadout(inputEl.value);
-                        applyLiveStyleSettings({[v.name]: inputEl.value}, false);
-                    });
-                    inputEl.addEventListener("change", () => applyLiveStyleSettings({[v.name]: inputEl.value}, true));
-                } else if (v.type === "range") {
-                    inputEl = node("input", "sw-studio__style-range");
-                    inputEl.type = "range";
-                    if (v.min !== undefined) inputEl.min = String(v.min);
-                    if (v.max !== undefined) inputEl.max = String(v.max);
-                    if (v.step !== undefined) inputEl.step = String(v.step);
-                    inputEl.value = String(currentStyleValues[v.name]);
-                    updateReadout(currentStyleValues[v.name]);
-                    inputEl.addEventListener("input", () => {
-                        updateReadout(inputEl.value);
-                        applyLiveStyleSettings({[v.name]: inputEl.value}, false);
-                    });
-                    inputEl.addEventListener("change", () => applyLiveStyleSettings({[v.name]: inputEl.value}, true));
-                } else if (v.type === "number") {
-                    inputEl = node("input", "sw-studio__input sw-studio__style-number");
-                    inputEl.type = "number";
-                    if (v.min !== undefined) inputEl.min = String(v.min);
-                    if (v.max !== undefined) inputEl.max = String(v.max);
-                    if (v.step !== undefined) inputEl.step = String(v.step);
-                    inputEl.value = String(currentStyleValues[v.name]);
-                    updateReadout(currentStyleValues[v.name]);
-                    inputEl.addEventListener("input", () => {
-                        updateReadout(inputEl.value);
-                        applyLiveStyleSettings({[v.name]: inputEl.value}, false);
-                    });
-                    inputEl.addEventListener("change", () => applyLiveStyleSettings({[v.name]: inputEl.value}, true));
-                } else if (v.type === "select") {
-                    inputEl = node("select", "sw-studio__select sw-studio__style-select");
-                    for (const opt of v.options || []) {
-                        inputEl.appendChild(new win.Option(opt.label || opt.value, opt.value));
-                    }
-                    inputEl.value = String(currentStyleValues[v.name]);
-                    updateReadout(currentStyleValues[v.name]);
-                    inputEl.addEventListener("change", () => {
-                        updateReadout(inputEl.value);
-                        applyLiveStyleSettings({[v.name]: inputEl.value}, true);
-                    });
-                } else if (v.type === "checkbox") {
-                    inputEl = node("input", "sw-studio__style-checkbox");
-                    inputEl.type = "checkbox";
-                    inputEl.checked = currentStyleValues[v.name] === "1";
-                    updateReadout(inputEl.checked ? "ON" : "OFF");
-                    inputEl.addEventListener("change", () => {
-                        const val = inputEl.checked ? "1" : "0";
-                        updateReadout(inputEl.checked ? "ON" : "OFF");
-                        applyLiveStyleSettings({[v.name]: val}, true);
-                    });
-                } else {
-                    inputEl = node("input", "sw-studio__input sw-studio__style-text");
-                    inputEl.type = "text";
-                    inputEl.maxLength = 120;
-                    inputEl.value = String(currentStyleValues[v.name] || "");
-                    updateReadout(inputEl.value);
-                    inputEl.addEventListener("input", () => {
-                        updateReadout(inputEl.value);
-                        applyLiveStyleSettings({[v.name]: inputEl.value}, false);
-                    });
-                    inputEl.addEventListener("change", () => applyLiveStyleSettings({[v.name]: inputEl.value}, true));
-                }
-                inputEl.id = controlId;
-                inputEl.dataset.varName = v.name;
-                inputEl.setAttribute("aria-label", v.label || v.name);
-                inputEl.disabled = busy || gistWriting;
-                controlWrap.appendChild(inputEl);
-                row.append(labelRow, controlWrap);
-                styleSettingsList.appendChild(row);
-                styleControlRefs.set(v.name, {inputEl, readout, variable: v});
-            }
-        } else {
-            for (const v of parsed.vars) {
-                const ref = styleControlRefs.get(v.name);
-                if (!ref) continue;
-                ref.inputEl.disabled = busy || gistWriting;
-                const val = String(currentStyleValues[v.name] ?? v.defaultValue);
-                if (v.type === "checkbox") {
-                    ref.inputEl.checked = val === "1";
-                    ref.readout.textContent = ref.inputEl.checked ? "ON" : "OFF";
-                } else if (v.type === "color") {
-                    if (doc.activeElement !== ref.inputEl) ref.inputEl.value = normalizePickerHexColor(val);
-                    ref.readout.textContent = val;
-                } else {
-                    if (doc.activeElement !== ref.inputEl) ref.inputEl.value = val;
-                    ref.readout.textContent = v.unit && (v.type === "range" || v.type === "number") ? `${val}${v.unit}` : val;
-                }
-            }
-        }
-    }
-    details.appendChild(styleSettingsSection);
+    details.appendChild(styleSettingsPanel.section);
     const metadataDetails = node("details", "sw-studio__metadata");
     metadataDetails.appendChild(node("summary", "", t("snippetMetadata")));
     const metadataInputs = {};
@@ -1883,7 +1636,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         publishInput.disabled = busy || gistWriting || loading || loadFailed;
         syncMasterControls();
         syncGistFields();
-        syncStyleSettingsPanel();
+        styleSettingsPanel.syncStyleSettingsPanel();
         layout.setAttribute("aria-busy", String(loading || busy || gistBusy));
         updateAIActions();
         updateAIMode();
@@ -2082,8 +1835,9 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         if (disposed) return;
         // T-7022：草稿栏恒渲染草稿内容；「已保存」由独立左栏承载（单栏窄容器经
         // compareButton 切换视图，不再共用同一 iframe 换内容）。
-        const content = draft.type === "css" && currentStyleSchema.vars.length > 0
-            ? renderStyleSettingsPreviewCss(draft.content, currentStyleValues, currentStyleSchema)
+        const styleState = styleSettingsPanel.getState();
+        const content = draft.type === "css" && styleState.schema.vars.length > 0
+            ? renderStyleSettingsPreviewCss(draft.content, styleState.values, styleState.schema)
             : draft.content;
         // 布局判定：宽容器双栏并排；窄容器单栏（showOriginal 仅在单栏模式生效）。
         const dual = previewShell.clientWidth >= SNIPPET_DUAL_PANE_MIN;
@@ -3433,68 +3187,6 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         if (result.changed) saveSnippetGroupStore(result.store);
         return result;
     }
-    function promptSnippetGroupName(title, current = "", onConfirm) {
-        if (disposed) return;
-        groupNameDialog?.destroy?.();
-        const opener = doc.activeElement instanceof win.HTMLElement ? doc.activeElement : null;
-        const dialog = new Dialog({
-            title,
-            content: '<div class="sw-studio__leave sw-studio__group-prompt"></div>',
-            width: "min(420px, 92vw)",
-            destroyCallback: () => {
-                if (groupNameDialog === dialog) groupNameDialog = null;
-                if (opener && opener.isConnected && typeof opener.focus === "function") {
-                    try { opener.focus({preventScroll: true}); } catch (_) { opener.focus(); }
-                }
-            },
-        });
-        groupNameDialog = dialog;
-        mountPlatformDialogTitleWrap(dialog.element, title, "", "iconCode");
-        mountPlatformDialogCloseHint(dialog.element, locale.i18n.platformCloseHint || "to close");
-        const box = dialog.element.querySelector(".sw-studio__group-prompt");
-        if (!box) { dialog.destroy(); return; }
-        const message = node("p", "sw-studio__leave-message", t("snippetGroupNamePrompt"));
-        const input = node("input", "b3-text-field sw-studio__input sw-studio__group-prompt-input");
-        input.type = "text";
-        input.value = current || "";
-        input.setAttribute("aria-label", t("snippetGroupNamePrompt"));
-        const actions = node("div", "sw-studio__leave-actions");
-        const cancelBtn = node("button", "b3-button b3-button--cancel", t("cancel"));
-        cancelBtn.type = "button";
-        const confirmBtn = node("button", "b3-button b3-button--text", t("confirm") || "确定");
-        confirmBtn.type = "button";
-        const submit = () => {
-            const value = input.value;
-            dialog.destroy();
-            onConfirm?.(value);
-        };
-        cancelBtn.addEventListener("click", () => dialog.destroy());
-        confirmBtn.addEventListener("click", submit);
-        input.addEventListener("keydown", (event) => {
-            if (isImeComposing(event)) return;
-            if (event.key === "Enter") {
-                event.preventDefault();
-                event.stopPropagation();
-                submit();
-            }
-        });
-        dialog.element.addEventListener("keydown", (event) => {
-            if (event.key === "Escape") {
-                if (isImeComposing(event)) return;
-                event.preventDefault();
-                event.stopPropagation();
-                dialog.destroy();
-            }
-        });
-        actions.append(cancelBtn, confirmBtn);
-        box.append(message, input, actions);
-        try {
-            input.focus({preventScroll: true});
-            input.select?.();
-        } catch (_) {
-            input.focus?.();
-        }
-    }
     function createSnippetGroup() {
         promptSnippetGroupName(t("snippetGroupNew"), "", (name) => {
             if (disposed) return;
@@ -3517,89 +3209,6 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
             }
             saveSnippetGroupStore(result.store);
             pickerRefresh?.();
-        });
-    }
-    function confirmStudioDialog(title, messageText) {
-        if (disposed) return Promise.resolve(false);
-        return new Promise((resolve) => {
-            let settled = false;
-            const finish = (accepted) => {
-                if (settled) return;
-                settled = true;
-                overlayDisposables.delete(release);
-                resolve(accepted);
-            };
-            const release = () => {
-                finish(false);
-                dialog.destroy();
-            };
-            const opener = doc.activeElement instanceof win.HTMLElement ? doc.activeElement : null;
-            const dialog = new Dialog({
-                title: title || t("confirm") || "确认",
-                content: '<div class="sw-studio__leave sw-studio__confirm-dialog"></div>',
-                width: "min(420px, 92vw)",
-                destroyCallback: () => {
-                    finish(false);
-                    if (opener && opener.isConnected && typeof opener.focus === "function") {
-                        try { opener.focus({preventScroll: true}); } catch (_) { opener.focus(); }
-                    }
-                },
-            });
-            overlayDisposables.add(release);
-            mountPlatformDialogTitleWrap(dialog.element, title || t("confirm") || "确认", "", "iconCode");
-            mountPlatformDialogCloseHint(dialog.element, locale.i18n.platformCloseHint || "to close");
-            const box = dialog.element.querySelector(".sw-studio__confirm-dialog");
-            if (!box) { release(); return; }
-            const msgEl = node("p", "sw-studio__leave-message", messageText || "");
-            const actions = node("div", "sw-studio__leave-actions");
-            const cancelBtn = node("button", "b3-button b3-button--cancel", t("cancel"));
-            cancelBtn.type = "button";
-            const confirmBtn = node("button", "b3-button b3-button--text", t("confirm") || "确定");
-            confirmBtn.type = "button";
-            cancelBtn.addEventListener("click", () => {
-                finish(false);
-                dialog.destroy();
-            });
-            confirmBtn.addEventListener("click", () => {
-                finish(true);
-                dialog.destroy();
-            });
-            let studioConfirmScrimDown = false;
-            dialog.element.addEventListener("pointerdown", (event) => {
-                const target = event.target;
-                studioConfirmScrimDown = target === dialog.element || Boolean(target?.classList?.contains?.("b3-dialog__scrim"));
-            });
-            dialog.element.addEventListener("click", (event) => {
-                const target = event.target;
-                const upOnScrim = target === dialog.element || Boolean(target?.classList?.contains?.("b3-dialog__scrim"));
-                const started = studioConfirmScrimDown;
-                studioConfirmScrimDown = false;
-                if (started && upOnScrim) {
-                    finish(false);
-                    dialog.destroy();
-                }
-            });
-            dialog.element.addEventListener("keydown", (event) => {
-                if (isImeComposing(event)) return;
-                if (event.key === "Escape") {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    cancelBtn.click();
-                    return;
-                }
-                if (["ArrowLeft", "ArrowRight"].includes(event.key)) {
-                    const buttons = [cancelBtn, confirmBtn].filter((b) => !b.disabled);
-                    const idx = buttons.indexOf(doc.activeElement);
-                    if (idx >= 0) {
-                        event.preventDefault();
-                        const nextIdx = (idx + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
-                        buttons[nextIdx]?.focus({preventScroll: true});
-                    }
-                }
-            });
-            actions.append(cancelBtn, confirmBtn);
-            box.append(msgEl, actions);
-            try { cancelBtn.focus({preventScroll: true}); } catch (_) { cancelBtn.focus?.(); }
         });
     }
     async function deleteSnippetGroup(group) {
