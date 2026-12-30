@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.61-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.62-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.61 (2026-12-30)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.62 (2026-12-30)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,16 +21,16 @@
 
 ---
 
-## What's New In v2026.12.61 (2026-12-30)
+## What's New In v2026.12.62 (2026-12-30)
 
-> Follows the previous release. This v2026.12.61 unified release for Lv Speed Switch syncs Wave 3 Stage B lv-kit (42 lock entries, complete 6 core primitives and slimmed `lv-kit-compass.js`) with verbatim `scripts/check-redlines.mjs` / `important-baseline.json` baselines; no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
+> Follows the previous release. This v2026.12.62 unified release for Lv Speed Switch syncs the Wave 4 Stage B lv-kit base (root 440b5494, 42 lock entries; lv-kit-compass.js 300,102 B, lv-kit-compass-settings.js 121,535 B including the compass main-area display-mode setting, lv-kit-capture.js 57,473 B), standardizes the CalVer lastDay monotonic deterministic zip mtime formula, removes the temporary noImplicitAny:false and updates shared notice/storage projections; no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
 
-- **Stage B shared base & red-line baseline (T-W3-03 / Stage B)**: runs `sync-kit --emit-lock` from root b42e9a1b for 42 generated entries; syncs `.lv-kit.lock.json`, `lv-notice-kit`, `lv-kit-*.js` and the 6 core primitives; syncs `scripts/check-redlines.mjs` and `scripts/important-baseline.json` verbatim with 0 `check-redlines` violations and `!important` within baseline.
-- **Deterministic zip mtime fix**: `webpack.config.js` CalVer branch anchors to the release month 30th 12:00 UTC (third segment is release sequence), so `v2026.12.61` `package.zip` entries are fixed at 2026-12-30 instead of overflowing to 2027-01-30; consecutive builds remain byte-identical.
-- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.61`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, `bazaar-release-preflight` and `bazaar-check` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.61` tag CI Release.
+- **Wave 4 Stage B & toolchain convergence**: runs `sync-kit --emit-lock` from root 440b5494 for 42 lock entries and lv-kit projections; standardizes `webpack.config.js` to the CalVer `lastDay` monotonic mtime formula (12:00Z anchor + 2-second step; 2026.12.62 resolves to 2026-12-31T12:01:02Z); removes the temporary `noImplicitAny:false` from `tsconfig.json` with `tsc --noEmit` 0 errors; aligns the A0 projection and lock.
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.62`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, `bazaar-release-preflight --tag v2026.12.62` and devkit `bazaar-check --version 2026.12.62` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.62` tag CI Release.
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
 
+- **v2026.12.61 (2026-12-30)**: Wave 3 Stage B shared base sync and 30th-day zip mtime anchor.
 - **v2026.12.60 (2026-12-30)**: Wave 2 T-W2-10 navigation MRU/batched rendering and explicit E2E skip; Stage B 36-entry shared base (6 new core primitives) and CI/release metadata; T-W2-16 shared IME guard unification.
 - **v2026.12.57 (2026-12-29)**: T-W1-07 lazy `lv-ai-router` / `mobile-switcher-ui` chunks and single budget source; T-W1-12 tiered local storage and sync throttling; lv-kit and `check-redlines` sync.
 
@@ -225,10 +225,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.61`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.62`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.61`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.62`.

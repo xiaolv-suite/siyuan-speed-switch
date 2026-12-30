@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.61** ｜ 最近正式版：v2026.12.61（2026-12-30） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.62** ｜ 最近正式版：v2026.12.62（2026-12-30） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.61-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.62-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,16 +25,16 @@
 
 ---
 
-## 本次更新（v2026.12.61 · 2026-12-30）
+## 本次更新（v2026.12.62 · 2026-12-30）
 
-> 承接上一版。本版为 v2026.12.61 统一发版之雷切：同步 Wave 3 Stage B lv-kit 42 项 lock（含 6 个 core 原语补齐、`lv-kit-compass.js` 瘦身）与 `scripts/check-redlines.mjs` / `important-baseline.json` 基线；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
+> 承接上一版。本版为 v2026.12.62 统一发版之雷切：同步 Wave 4 Stage B lv-kit 新底座（根仓 440b5494，42 项 lock；lv-kit-compass.js 300,102 B、lv-kit-compass-settings.js 121,535 B 含罗盘主区显示方式设置、lv-kit-capture.js 57,473 B）；统一 CalVer lastDay 单调确定性 zip mtime 公式、移除临时 noImplicitAny:false 并修复共享通知/存储层投影；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
 
-- **Stage B 共享底座与红线基线（T-W3-03 / Stage B）**：根仓 b42e9a1b 执行 `sync-kit --emit-lock` 42 项生成条目；同步 `.lv-kit.lock.json`、`lv-notice-kit`、`lv-kit-*.js` 与 6 个新 core 原语；原样同步 `scripts/check-redlines.mjs` 与 `scripts/important-baseline.json`，`check-redlines` 0 违规、`!important` 基线内。
-- **确定性 zip mtime 修正**：`webpack.config.js` 的 CalVer 分支锚定发版月 30 日 12:00 UTC（第三段为发版序号），`v2026.12.61` 的 `package.zip` 条目 mtime 固定为 2026-12-30 而非溢出到 2027-01-30；连续构建逐字节一致。
-- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.61`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight`、`bazaar-check` 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.61` tag CI Release 为准。
+- **Wave 4 Stage B 与工具链收敛**：根仓 440b5494 执行 `sync-kit --emit-lock` 刷新 42 项 lock 与 lv-kit 托管文件；统一 `webpack.config.js` 标准 CalVer `lastDay` 单调 mtime 公式（12:00Z 锚定 + 2 秒步进，2026.12.62 稳定在 2026-12-31T12:01:02Z）；移除 `tsconfig.json` 临时 `noImplicitAny:false`，`tsc --noEmit` 0 errors；同步 A0 投影与 lock。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.62`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.62`、devkit `bazaar-check --version 2026.12.62` 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.62` tag CI Release 为准。
 <details>
 <summary>展开查看历史版本更新摘要 · 📜 历史版本更新日志摘要（点击展开 / 收起）</summary>
 
+- **v2026.12.61（2026-12-30）**：Wave 3 Stage B 共享底座同步与第 30 日 zip mtime 锚定。
 - **v2026.12.60（2026-12-30）**：Wave 2 T-W2-10 导航 MRU/分批渲染与 E2E 显式跳过；Stage B 共享底座 36 项（6 个新 core 原语）与 CI/发布元数据；T-W2-16 共享 IME 守卫统一。
 - **v2026.12.57（2026-12-29）**：T-W1-07 懒拆 `lv-ai-router` / `mobile-switcher-ui` 与预算单一事实源；T-W1-12 本机分级存储与同步降频；同步 lv-kit 与 `check-redlines` 门禁。
 
@@ -233,10 +233,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.61`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.62`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.61`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.62`
