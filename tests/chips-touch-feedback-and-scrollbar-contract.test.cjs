@@ -35,7 +35,7 @@ test("T-7730: 多模态 Chips 触感微反馈与双层微底白卡浮起加固",
 test("T-7731: 粗指针触控模式下 Chips 视觉 30px + 透明 44px 热区与内边距自适应", () => {
     assert.match(
         polishScss,
-        /@media\s*\(pointer:\s*coarse\)\s*\{[^{}]*?\.sw__mode-chips-bar[\s\S]*?\.sw__mode-chip\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*30px;[^}]*height:\s*30px;[\s\S]*?\.sw__mode-chip::after\s*\{[^}]*content:\s*"";[^}]*position:\s*absolute;[^}]*inset:\s*-7px 0;[^}]*border-radius:\s*inherit;/s,
+        /@media\s*\(pointer:\s*coarse\)\s*\{[^{}]*?\.sw__mode-chips-bar[\s\S]*?\.sw__mode-chip\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*30px;[^}]*height:\s*30px;[\s\S]*?\.sw__mode-chip::after\s*\{[^}]*content:\s*"";[^}]*position:\s*absolute;[^}]*inset:\s*-8px 0;[^}]*border-radius:\s*inherit;/s,
         "@media (pointer: coarse) 下 .sw__mode-chip 必须声明 30px 视觉 + 44px 透明热区"
     );
 });
@@ -51,11 +51,11 @@ test("T-7732: 切换器主滚动条滑块主题色悬浮微透高亮加固", () 
 test("T-7733 负向验证探针：若破坏粗指针 44px 触控热区或丢失 active 触感反馈必精准拦截", () => {
     // 探针 1：验证粗指针触控热区（30px 视觉 + ::after 透明 44px 热区）
     function checkTouchTarget(css) {
-        return /@media\s*\(pointer:\s*coarse\)\s*\{[^{}]*?\.sw__mode-chips-bar[\s\S]*?\.sw__mode-chip\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*30px;[^}]*height:\s*30px;[\s\S]*?\.sw__mode-chip::after\s*\{[^}]*content:\s*"";[^}]*position:\s*absolute;[^}]*inset:\s*-7px 0;/s.test(css);
+        return /@media\s*\(pointer:\s*coarse\)\s*\{[^{}]*?\.sw__mode-chips-bar[\s\S]*?\.sw__mode-chip\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*30px;[^}]*height:\s*30px;[\s\S]*?\.sw__mode-chip::after\s*\{[^}]*content:\s*"";[^}]*position:\s*absolute;[^}]*inset:\s*-8px 0;/s.test(css);
     }
     assert.equal(checkTouchTarget(polishScss), true);
 
-    const degradedCss = polishScss.replace("inset: -7px 0;", "inset: -2px 0;");
+    const degradedCss = polishScss.replace("inset: -8px 0;", "inset: -2px 0;");
     assert.notEqual(degradedCss, polishScss, "负向探针必须命中当前粗指针 chip 伪元素热区规则");
     assert.throws(() => {
         if (!checkTouchTarget(degradedCss)) {

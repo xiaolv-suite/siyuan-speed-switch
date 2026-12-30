@@ -20,7 +20,7 @@ test("topic#203 speed: 设置/片段/搜索次级胶囊视觉 30–34px + 透明
     const settings = readSourceFile("src/styles/_02-settings.scss");
     assert.match(settings, /\.sw-settings \.sw-settings__search-chips \{[\s\S]*?gap: 14px var\(--sw-space-sm, 6px\);/);
     assert.match(settings, /\.sw-settings \.sw-settings__search-chip \{[\s\S]*?min-height: 30px;[\s\S]*?height: 30px;/);
-    assert.match(settings, /\.sw-settings \.sw-settings__search-chip::after \{[\s\S]*?content: "";[\s\S]*?position: absolute;[\s\S]*?inset: -7px 0;/);
+    assert.match(settings, /\.sw-settings \.sw-settings__search-chip::after \{[\s\S]*?content: "";[\s\S]*?position: absolute;[\s\S]*?inset: -8px 0;/);
 
     const mobile = readSourceFile("src/styles/_03-switcher-mobile.scss");
     assert.match(mobile, /\.sw-mobile-snippet-sheet__master-chip \{[\s\S]*?min-height: var\(--sw-control-h, 34px\);/);
@@ -29,17 +29,17 @@ test("topic#203 speed: 设置/片段/搜索次级胶囊视觉 30–34px + 透明
     const docTree = readSourceFile("src/styles/_13-doc-tree.scss");
     assert.match(docTree, /\.sw__search-chips \{[\s\S]*?row-gap: 14px;/);
     assert.match(docTree, /\.sw__search-chip \{[\s\S]*?min-height: 30px !important;[\s\S]*?height: 30px;/);
-    assert.match(docTree, /\.sw__search-chip::after \{[\s\S]*?content: "";[\s\S]*?inset: -7px 0;/);
+    assert.match(docTree, /\.sw__search-chip::after \{[\s\S]*?content: "";[\s\S]*?inset: -8px 0;/);
 });
 
 test("topic#203 speed: 模式胶囊/空态与最近查询胶囊紧凑化且保留透明 44px 热区", () => {
     const polish = readSourceFile("src/styles/_11-ui-polish.scss");
     assert.match(polish, /@media \(pointer: coarse\) \{[\s\S]*?\.sw__mode-chip \{[\s\S]*?min-width: 44px;[\s\S]*?min-height: 30px;[\s\S]*?height: 30px;/);
-    assert.match(polish, /\.sw__mode-chip::after \{[\s\S]*?content: "";[\s\S]*?inset: -7px 0;/);
+    assert.match(polish, /\.sw__mode-chip::after \{[\s\S]*?content: "";[\s\S]*?inset: -8px 0;/);
 
     const adapter = readSourceFile("src/styles/_12-r54-surface-adapter.scss");
     assert.match(adapter, /\.sw__mode-chip \{[\s\S]*?min-width: 36px;[\s\S]*?min-height: 30px !important;[\s\S]*?height: 30px;/);
-    assert.match(adapter, /\.sw__mode-chip::after \{[\s\S]*?content: "";[\s\S]*?inset: -7px -4px;/);
+    assert.match(adapter, /\.sw__mode-chip::after \{[\s\S]*?content: "";[\s\S]*?inset: -8px -4px;/);
     assert.match(adapter, /\.sw__empty-syntax-chip,[\s\S]*?\.sw__recent-query-clear \{[\s\S]*?min-height: 30px;[\s\S]*?height: 30px;/);
-    assert.match(adapter, /\.sw__empty-syntax-chip::after,[\s\S]*?\.sw__recent-query-clear::after \{[\s\S]*?content: "";[\s\S]*?inset: -7px -6px;/);
+    assert.match(adapter, /\.sw__empty-syntax-chip::after,[\s\S]*?\.sw__recent-query-clear::after \{[\s\S]*?content: "";[\s\S]*?inset: -8px -6px;/);
 });

@@ -77,7 +77,7 @@ function checkChipCoarseHitArea(css) {
         && declarationValue(chips[0], "position") === "relative"
         && declarationValue(pseudos[0], "content") === '""'
         && declarationValue(pseudos[0], "position") === "absolute"
-        && declarationValue(pseudos[0], "inset") === "-7px 0"
+        && declarationValue(pseudos[0], "inset") === "-8px 0"
         && pxValue(declarationValue(bars[0], "min-height")) === 48;
 }
 
@@ -115,7 +115,7 @@ test("topic#140: 粗指针下 .sw__mode-chip 视觉 30px + 透明 44×44 热区�
     assert.equal(declarationValue(chip, "height"), "30px");
     const ext = nonEmptyRules(polishScss, CHIP_COARSE_AFTER, COARSE)[0];
     assert.equal(declarationValue(ext, "content"), '""');
-    assert.equal(declarationValue(ext, "inset"), "-7px 0");
+    assert.equal(declarationValue(ext, "inset"), "-8px 0");
 });
 
 test("topic#140 反向断言: 桌面基础尺寸保持 28px 且 ≥44 外扩不泄漏到非粗指针作用域", () => {
@@ -141,7 +141,7 @@ test("topic#140 负向验证探针: 伪元素缩水、chip 压回 30px 或桌面
 
     assert.throws(() => {
         const broken = polishScss.replace(
-            "inset: -7px 0;",
+            "inset: -8px 0;",
             "inset: -2px 0;",
         );
         assert.notEqual(broken, polishScss, "chip 透传热区缩水探针必须命中当前 CSS");
