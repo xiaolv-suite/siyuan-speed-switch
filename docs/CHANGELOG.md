@@ -11,6 +11,8 @@
 - **Wave 4 Stage B 与工具链收敛**：根仓 440b5494 执行 `sync-kit --emit-lock` 刷新 42 项 lock 与 lv-kit 托管文件；`webpack.config.js` 采用标准 CalVer `lastDay` 单调 mtime 公式（12:00Z 锚定 + 2 秒步进，2026.12.62 对应 2026-12-31T12:01:02Z）；移除 `tsconfig.json` 临时 `noImplicitAny:false`，`tsc --noEmit` 0 errors；同步 A0 投影与 lock。
 - **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.62`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.62`、`bazaar-check --version 2026.12.62` 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.62` tag CI Release 为准。
 
+- **发布回执**：v2026.12.62 已由 tag CI 发布 GitHub Release（release id 503386201，published 2026-12-30T03:43:16Z）；Linux CI 构建 `package.zip` 1290663 B / SHA-256 `a7c2a8a09dbbd96f7e6bb94ff5153042fab44be0104883e8c743a284a6f96dcc`（本地 Windows 构建 1290663 B / SHA-256 `c6ac10eb56a5fce27c523c1cf57d000dadbea5e3c6d28e1fe5831f959c9df639`，字节数相同、散列不同，以 Release 为准）；Release 资产含 `package.zip`、`package.zip.sha256`（78 B `<hex>  package.zip` / asset digest `b1d520bc141c848ccd6179fc022504884f4182dda6ecd6812deadb0f0d43ba6a`）与 `release-provenance.json` 7314 B / SHA-256 `fe41a7dc2d61b3d9aa7adc5751d902cd36a754e9d6d352bb9d7bd1e372beca53`；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已精确对齐本 Release。
+
 ### v2026.12.61（2026-12-30）
 
 > 承接上一版。本版为 v2026.12.61 统一发版之雷切：同步 Wave 3 Stage B lv-kit 42 项 lock（含 6 个 core 原语补齐、`lv-kit-compass.js` 瘦身）与 `scripts/check-redlines.mjs` / `important-baseline.json` 基线；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
