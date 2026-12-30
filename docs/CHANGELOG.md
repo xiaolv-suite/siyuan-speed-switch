@@ -4,6 +4,15 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.67（2026-12-31）
+
+> 承接上一版。本版为 v2026.12.67 统一发版之雷切：修复罗盘设置台与 Doctor 区无障碍问题；补全 Doctor/关于页真实版本显示；微核 runtime 注入改为 DOM/全局 Promise 单例；同步根仓 794fb398 Stage B lv-kit 与 12.67-A 微核产物；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
+
+- **12.67-B 设置台 a11y（root #48）**：设置台对话框补无障碍名称；顶栏/工作台/块助手/Doctor 表单控件补可访问名称；明暗主题 accent/success/warn/danger/primary 按钮 token 调整到 WCAG AA；真实浏览器 axe 全设置 tab 36 场景 critical/serious=0。
+- **12.67-A 真实版本与微核去重（root #50）**：Doctor/关于页读取 runtime Leader rank 与 shim Symbol 版本，显示真实 CalVer；wave4-canary-shim 使用 DOM `script#lv-kit-runtime-script` + 宿主 Promise 单例，8 插件并发仅 1 个 script；runtime 新 11,839 B。
+- **Stage B 同步底座**：基于根仓 `origin/master@794fb398` 执行 `sync-kit --emit-lock`，同步 `public/lv-kit-compass.js`、`public/lv-kit-compass-settings.js`、`tests/ecosystem-reliability.test.cjs`、`.lv-kit.lock.json` 与 12.67-A runtime/shim/canary 产物及测试基线。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.67`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.67`、devkit `bazaar-check --version 2026.12.67` 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.67` tag CI Release 为准。
+
 ### v2026.12.66（2026-12-30）
 
 > 承接上一版。本版为 v2026.12.66 统一发版之雷切：接入根仓微核 `lv-kit-runtime.js` 与 shim 金丝雀（W5-B1）；同步根仓 88387c20 Stage B lv-kit（罗盘设置 Doctor 8 仓 SLA 反馈闭环与移动端适配）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
