@@ -1,3 +1,4 @@
+// @ts-check
 "use strict";
 
 const {graphemeSlice} = require("./util.js");
@@ -1167,6 +1168,9 @@ function isSemanticEmbeddingConfigured(config) {
  * SQL mode is never emitted by this plugin. Semantic search is only selected
  * after the caller explicitly confirms endpoint availability.
  */
+/**
+ * @param {Record<string, any>} [input]
+ */
 function buildFullTextSearchRequest(input = {}) {
     const source = input && typeof input === "object" ? input : {};
     const filters = source.filters && typeof source.filters === "object" ? source.filters : {};
@@ -1372,6 +1376,9 @@ function buildOpenedDocumentPathSummary(tab, notebookName = "", fallbackTitle = 
     return [directNotebook, readablePath].filter(Boolean).join(" / ");
 }
 
+/**
+ * @param {Record<string, any>} [input]
+ */
 function buildOpenedDocumentSearchRequest(input = {}) {
     const source = input && typeof input === "object" ? input : {};
     // Callers that already resolved the scope (multi-tab fan-out) pass it in
@@ -1487,6 +1494,9 @@ function rankDocumentsByPathAcronym(documents, query, options = {}) {
     });
 }
 
+/**
+ * @param {Record<string, any>} [filters]
+ */
 function normalizeSearchDocumentFilters(filters = {}) {
     const source = filters && typeof filters === "object" ? filters : {};
     return {
@@ -1555,7 +1565,7 @@ function buildOpenedDocumentSearchRequests(tabs, query, options = {}) {
         // Without this early gate, a narrow path search would still issue
         // requests for every open tab and only hide those cards afterwards.
         if ((scopeFilters.notebook || scopeFilters.paths.length > 0)
-            && !matchesScope({
+            && !(/** @type {(doc: any, filters?: any) => boolean} */ (matchesScope))({
                 path: scope.path,
                 hPath: scope.path,
                 notebookId: scope.notebook,
@@ -1758,6 +1768,7 @@ function parseSearchQuery(raw) {
     const phrases = [];
     const excludes = [];
     const terms = [];
+    /** @type {string[]} */
     const tokens = query.match(/"([^"]*)"|(\S+)/g) || [];
     // R9: 以 - / － 开头且并非「-排除词 正向词」布尔排除语法时，属于待办穿透模式
     // （如 "-任务"、"-待办"、"- 待办"、"-"），formatCleanQuery 必须保留查询而不能吞成 ""。
