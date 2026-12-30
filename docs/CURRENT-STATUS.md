@@ -1,5 +1,11 @@
 # 当前状态与开放待办指针
 
+## v2026.12.64 发版准备记录（未发布）
+
+- 源码版本：`2026.12.64`（发版准备中，未发布）。
+- 变更范围：topic#203 移动端 44px 审计次级胶囊精调（30–34px 视觉 + 透明 44px 热区）；基于根仓 `30d1624d` 同步 lv-kit 托管文件与 42 项 lock；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.62 官方 sidecar 不回写。
+- 本地验证（2026-12-30）：`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.64` 与 devkit `bazaar-check --version 2026.12.64` 以实际执行日志为准。
+
 ## v2026.12.62 发布记录（已发布，live 待同步）
 
 - 源码版本：`2026.12.62`（已发布；live 待同步）。

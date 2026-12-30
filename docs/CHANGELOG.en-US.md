@@ -5,6 +5,14 @@
 
 ## Changelog (full history)
 
+### v2026.12.64 (2026-12-30)
+
+> Follows the previous release. This v2026.12.64 unified release for Lv Speed Switch completes the mobile 44px audit tuning for secondary capsules (30–34px visual + transparent 44px hit area) and syncs the root 30d1624d Stage B lv-kit base (including 44px polish); no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
+
+- **Mobile 44px audit tuning (topic#203 / Sun Kun msg#23143)**: statusbar/status capsules, settings search chips, mobile snippet master chips, document-tree search chips and switcher mode/syntax/recent-query pills are compacted to 30–34px visual height with transparent pseudo-element 44px touch targets (measured ≥44px for bordered pills; spacing avoids overlap); primary buttons/inputs/close/navigation/main actions remain 44px, desktop behavior, budget JSON and existing English key semantics unchanged.
+- **Wave 4 Stage B synced base**: runs `sync-kit --emit-lock` from root `origin/master@30d1624d` (lv-kit 44px PR #40), syncing `public/lv-kit-compass*.js`, `src/libs/ui/lv-ui.css/ts` and 42 lock/preflight entries.
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.64`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, `bazaar-release-preflight --tag v2026.12.64` and devkit `bazaar-check --version 2026.12.64` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.64` tag CI Release.
+
 ### v2026.12.62 (2026-12-30)
 
 > Follows the previous release. This v2026.12.62 unified release for Lv Speed Switch syncs the Wave 4 Stage B lv-kit base (root 440b5494, 42 lock entries; `lv-kit-compass.js` 300,102 B, `lv-kit-compass-settings.js` 121,535 B including the compass main-area display-mode setting, `lv-kit-capture.js` 57,473 B), standardizes the CalVer `lastDay` monotonic deterministic zip mtime formula, removes the temporary `noImplicitAny:false` and updates shared notice/storage projections; no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
