@@ -1,5 +1,11 @@
 # 当前状态与开放待办指针
 
+## v2026.12.67 发版准备记录（未发布）
+
+- 源码版本：`2026.12.67`（发版准备中，未发布）。
+- 变更范围：12.67-B 罗盘设置台与 Doctor 区无障碍修复（root #48）；12.67-A Doctor/关于页真实版本注入 + 微核 runtime 注入去重（root #50）；基于根仓 `794fb398` 同步 Stage B lv-kit 与 12.67-A 微核产物/测试基线；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.66 官方 sidecar 不回写。
+- 本地验证（2026-12-31）：`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.67` 与 devkit `bazaar-check --version 2026.12.67` 以实际执行日志为准。
+
 ## v2026.12.66 发布记录（已发布，live 待同步）
 
 - 源码版本：`2026.12.66`（已发布；live 待同步）。

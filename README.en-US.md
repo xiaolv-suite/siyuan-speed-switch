@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.66-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.67-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.66 (2026-12-30)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.67 (2026-12-31)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,16 +21,18 @@
 
 ---
 
-## What's New In v2026.12.66 (2026-12-30)
+## What's New In v2026.12.67 (2026-12-31)
 
-> Follows the previous release. This v2026.12.66 unified release for Lv Speed Switch integrates the root microkernel `lv-kit-runtime.js` and shim canary (W5-B1) and syncs the root 88387c20 Stage B lv-kit base (compass settings Doctor 8-repo SLA feedback loop and mobile adaptation); no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
+> Follows the previous release. This v2026.12.67 unified release for Lv Speed Switch fixes accessibility in the Compass settings/Doctor dialog, shows the real plugin CalVer in Doctor/About, and deduplicates microkernel runtime script injection (DOM script + shared Promise singleton). It syncs the root 794fb398 Stage B lv-kit and 12.67-A microkernel artifacts; no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
 
-- **W5-B1 microkernel shim canary**: integrates the external `lv-kit-runtime.js` asset with fenced shared writes and a read-only legacy bridge while keeping light-shell fallback.
-- **Wave 5 Stage B synced base**: runs `sync-kit --emit-lock` from root `origin/master@88387c20`, syncing `public/lv-kit-compass-settings.js` and `.lv-kit.lock.json` (T-W4-08 compass settings Doctor loop).
-- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.66`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, `bazaar-release-preflight --tag v2026.12.66` and devkit `bazaar-check --version 2026.12.66` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.66` tag CI Release.
+- **12.67-B settings a11y (root #48)**: accessible names for settings dialog and form controls; light/dark accent/success/warn/danger/primary tokens adjusted to WCAG AA; real-browser axe 36 setting-tab scenarios critical/serious=0.
+- **12.67-A real version & runtime dedupe (root #50)**: Doctor/About resolve real CalVer from runtime Leader rank / shim Symbol; wave4-canary-shim uses one DOM `script#lv-kit-runtime-script` plus a shared Promise singleton (1 script under 8 concurrent plugins); runtime 11,839 B.
+- **Stage B synced base**: runs `sync-kit --emit-lock` from root `origin/master@794fb398`, syncing `public/lv-kit-compass.js`, `public/lv-kit-compass-settings.js`, `tests/ecosystem-reliability.test.cjs`, `.lv-kit.lock.json` and 12.67-A runtime/shim/canary artifacts and test baselines.
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.67`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, `bazaar-release-preflight --tag v2026.12.67` and devkit `bazaar-check --version 2026.12.67` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.67` tag CI Release.
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
 
+- **v2026.12.66 (2026-12-30)**: Microkernel shim canary and Stage B lv-kit compass settings Doctor sync.
 - **v2026.12.65 (2026-12-30)**: Stage B lv-kit compass quick-action dock restoration and release close-out.
 - **v2026.12.64 (2026-12-30)**: Wave 4 mobile 44px audit tuning and Stage B lv-kit 44px base sync.
 - **v2026.12.62 (2026-12-30)**: Wave 4 Stage B lv-kit base, standard CalVer lastDay zip mtime and toolchain convergence.
@@ -229,10 +231,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.66`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.67`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.66`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.67`.
