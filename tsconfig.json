@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "noImplicitAny": false,
     "module": "commonjs",
     "target": "ES2022",
     "skipLibCheck": true,
