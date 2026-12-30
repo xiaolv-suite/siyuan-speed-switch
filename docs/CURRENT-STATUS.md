@@ -1,5 +1,11 @@
 # 当前状态与开放待办指针
 
+## v2026.12.62 发版准备记录（未发布）
+
+- 源码版本：`2026.12.62`（发版准备中，未发布）。
+- 变更范围：Wave 4 Stage B sync-kit 42 项 lock（根仓 440b5494，`lv-kit-compass.js` 300,102 B / `lv-kit-compass-settings.js` 121,535 B / `lv-kit-capture.js` 57,473 B）；`webpack.config.js` 标准 CalVer `lastDay` 单调 mtime 公式；移除临时 `noImplicitAny:false`；共享通知/存储层投影对齐；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.61 官方 sidecar。
+- 本地验证（2026-12-30）：`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.62` 与 devkit `bazaar-check --version 2026.12.62` 以实际执行日志为准。
+
 ## v2026.12.61 发布记录（已发布，live 待同步）
 
 - 源码版本：`2026.12.61`（已发布；live 待同步）。

@@ -5,6 +5,13 @@
 
 ## Changelog (full history)
 
+### v2026.12.62 (2026-12-30)
+
+> Follows the previous release. This v2026.12.62 unified release for Lv Speed Switch syncs the Wave 4 Stage B lv-kit base (root 440b5494, 42 lock entries; `lv-kit-compass.js` 300,102 B, `lv-kit-compass-settings.js` 121,535 B including the compass main-area display-mode setting, `lv-kit-capture.js` 57,473 B), standardizes the CalVer `lastDay` monotonic deterministic zip mtime formula, removes the temporary `noImplicitAny:false` and updates shared notice/storage projections; no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
+
+- **Wave 4 Stage B & toolchain convergence**: runs `sync-kit --emit-lock` from root 440b5494 for 42 lock entries and lv-kit projections; `webpack.config.js` adopts the standard CalVer `lastDay` monotonic mtime formula (12:00Z anchor + 2-second step; 2026.12.62 resolves to 2026-12-31T12:01:02Z); removes the temporary `noImplicitAny:false` from `tsconfig.json` with `tsc --noEmit` 0 errors; aligns the A0 projection and lock.
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.62`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, `bazaar-release-preflight --tag v2026.12.62` and `bazaar-check --version 2026.12.62` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.62` tag CI Release.
+
 ### v2026.12.61 (2026-12-30)
 
 > Follows the previous release. This v2026.12.61 unified release for Lv Speed Switch syncs Wave 3 Stage B lv-kit (42 lock entries, complete 6 core primitives and slimmed `lv-kit-compass.js`) with verbatim `scripts/check-redlines.mjs` / `important-baseline.json` baselines; no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.

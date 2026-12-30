@@ -4,6 +4,13 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.62（2026-12-30）
+
+> 承接上一版。本版为 v2026.12.62 统一发版之雷切：同步 Wave 4 Stage B lv-kit 新底座（根仓 440b5494，42 项 lock；`lv-kit-compass.js` 300,102 B、`lv-kit-compass-settings.js` 121,535 B 含罗盘主区显示方式设置、`lv-kit-capture.js` 57,473 B）；统一 CalVer `lastDay` 单调确定性 zip mtime 公式、移除临时 `noImplicitAny:false` 并修复共享通知/存储层投影；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
+
+- **Wave 4 Stage B 与工具链收敛**：根仓 440b5494 执行 `sync-kit --emit-lock` 刷新 42 项 lock 与 lv-kit 托管文件；`webpack.config.js` 采用标准 CalVer `lastDay` 单调 mtime 公式（12:00Z 锚定 + 2 秒步进，2026.12.62 对应 2026-12-31T12:01:02Z）；移除 `tsconfig.json` 临时 `noImplicitAny:false`，`tsc --noEmit` 0 errors；同步 A0 投影与 lock。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.62`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.62`、`bazaar-check --version 2026.12.62` 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.62` tag CI Release 为准。
+
 ### v2026.12.61（2026-12-30）
 
 > 承接上一版。本版为 v2026.12.61 统一发版之雷切：同步 Wave 3 Stage B lv-kit 42 项 lock（含 6 个 core 原语补齐、`lv-kit-compass.js` 瘦身）与 `scripts/check-redlines.mjs` / `important-baseline.json` 基线；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
