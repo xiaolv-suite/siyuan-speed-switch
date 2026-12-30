@@ -5,7 +5,7 @@
 // 注意：下列签名是从迁移前 index.ts 的类声明逐项同步而来，改宿主实现时此处须同步。
 import { isImeComposing } from "./libs/core/lv-ime";
 import {Dialog, Menu, getFrontend, getAllTabs} from "siyuan";
-import {showMessage, lvNotify, lvLaunchpad} from "./libs/lv-notice-kit";
+import {showMessage, lvLaunchpad} from "./libs/lv-notice-kit";
 import type {IMenu} from "siyuan";
 import {MESSAGE_DEFAULT_MS} from "./constants";
 import type {TabGroupMode} from "./constants";

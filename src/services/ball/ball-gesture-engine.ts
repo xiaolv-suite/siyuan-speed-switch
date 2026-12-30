@@ -1,8 +1,4 @@
-import {
-    normalizeFloatingBallPosition,
-    clampFloatingBallPosition,
-    snapFloatingBallPosition,
-} from "../../floating-ball-model";
+import {clampFloatingBallPosition} from "../../floating-ball-model";
 import type { FloatingBallPosition } from "./types";
 
 export function clampPosition(position: Partial<FloatingBallPosition>): FloatingBallPosition {

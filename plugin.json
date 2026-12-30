@@ -60,6 +60,7 @@
       "settings-sections.js",
       "mobile-switcher-ui.js",
       "lv-ai-router.js",
+      "lv-ai-gate.js",
       "lv-kit-compass-settings.js",
       "lv-kit-capture.js"
     ]
