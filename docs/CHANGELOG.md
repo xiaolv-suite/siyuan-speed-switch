@@ -4,6 +4,14 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.66（2026-12-30）
+
+> 承接上一版。本版为 v2026.12.66 统一发版之雷切：接入根仓微核 `lv-kit-runtime.js` 与 shim 金丝雀（W5-B1）；同步根仓 88387c20 Stage B lv-kit（罗盘设置 Doctor 8 仓 SLA 反馈闭环与移动端适配）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
+
+- **W5-B1 微核 shim 金丝雀**：接入 `lv-kit-runtime.js` 外置静态资产与共享写/只读旧全局桥，保留轻壳降级。
+- **Wave 5 Stage B 同步底座**：基于根仓 `origin/master@88387c20` 执行 `sync-kit --emit-lock`，同步 `public/lv-kit-compass-settings.js` 与 `.lv-kit.lock.json`（T-W4-08 罗盘设置 Doctor 闭环）。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.66`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.66`、devkit `bazaar-check --version 2026.12.66` 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.66` tag CI Release 为准。
+
 ### v2026.12.65（2026-12-30）
 
 > 承接上一版。本版为 v2026.12.65 统一发版之雷切：同步根仓 11d555b8 Stage B lv-kit（罗盘快捷动作坞恢复到插件磁贴上方）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。

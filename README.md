@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.65** ｜ 最近正式版：v2026.12.65（2026-12-30） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.66** ｜ 最近正式版：v2026.12.66（2026-12-30） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.65-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.66-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,15 +25,17 @@
 
 ---
 
-## 本次更新（v2026.12.65 · 2026-12-30）
+## 本次更新（v2026.12.66 · 2026-12-30）
 
-> 承接上一版。本版为 v2026.12.65 统一发版之雷切：同步根仓 11d555b8 Stage B lv-kit（罗盘快捷动作坞恢复到插件磁贴上方）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
+> 承接上一版。本版为 v2026.12.66 统一发版之雷切：接入根仓微核 `lv-kit-runtime.js` 与 shim 金丝雀（W5-B1）；同步根仓 88387c20 Stage B lv-kit（罗盘设置 Doctor 8 仓 SLA 反馈闭环与移动端适配）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
 
-- **Wave 4 Stage B 同步底座**：基于根仓 `origin/master@11d555b8` 执行 `sync-kit --emit-lock`，同步 `public/lv-kit-compass.js` 与 `.lv-kit.lock.json`（罗盘快捷动作坞恢复到插件磁贴上方）。
-- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.65`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.65`、devkit `bazaar-check --version 2026.12.65` 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.65` tag CI Release 为准。
+- **W5-B1 微核 shim 金丝雀**：接入 `lv-kit-runtime.js` 外置静态资产与共享写/只读旧全局桥，保留轻壳降级。
+- **Wave 5 Stage B 同步底座**：基于根仓 `origin/master@88387c20` 执行 `sync-kit --emit-lock`，同步 `public/lv-kit-compass-settings.js` 与 `.lv-kit.lock.json`（T-W4-08 罗盘设置 Doctor 闭环）。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.66`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.66`、devkit `bazaar-check --version 2026.12.66` 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.66` tag CI Release 为准。
 <details>
 <summary>展开查看历史版本更新摘要 · 📜 历史版本更新日志摘要（点击展开 / 收起）</summary>
 
+- **v2026.12.65（2026-12-30）**：Stage B lv-kit 罗盘快捷动作坞恢复与发布收口。
 - **v2026.12.64（2026-12-30）**：Wave 4 移动端 44px 精调与 Stage B lv-kit 44px 底座同步。
 - **v2026.12.62（2026-12-30）**：Wave 4 Stage B lv-kit 新底座、标准 CalVer lastDay zip mtime 与工具链收敛。
 - **v2026.12.61（2026-12-30）**：Wave 3 Stage B 共享底座同步与第 30 日 zip mtime 锚定。
@@ -235,10 +237,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.65`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.66`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.65`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.66`
