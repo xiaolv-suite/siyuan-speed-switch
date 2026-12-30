@@ -17,6 +17,7 @@ const COPY_COARSE = ".speed-switch .speed-switch .sw__card .sw__copy-btn";
 const COPY_COARSE_AFTER = `${COPY_COARSE}::after`;
 const CHIP_BASE = ".speed-switch .sw__mode-chip";
 const CHIP_COARSE = ".speed-switch .sw__mode-chip";
+const CHIP_COARSE_AFTER = ".speed-switch .sw__mode-chip::after";
 const BAR_COARSE = ".speed-switch .sw__mode-chips-bar";
 
 function nonEmptyRules(css, selector, options) {
@@ -64,14 +65,19 @@ function checkCopyCoarseHitArea(css) {
 
 function checkChipCoarseHitArea(css) {
     const chips = nonEmptyRules(css, CHIP_COARSE, COARSE);
+    const pseudos = nonEmptyRules(css, CHIP_COARSE_AFTER, COARSE);
     const bars = nonEmptyRules(css, BAR_COARSE, COARSE);
-    if (chips.length !== 1 || bars.length !== 1) return false;
+    if (chips.length !== 1 || pseudos.length !== 1 || bars.length !== 1) return false;
     const minWidth = pxValue(declarationValue(chips[0], "min-width"));
     const minHeight = pxValue(declarationValue(chips[0], "min-height"));
     const height = pxValue(declarationValue(chips[0], "height"));
     return minWidth === 44
-        && minHeight === 44
-        && height === 44
+        && minHeight === 30
+        && height === 30
+        && declarationValue(chips[0], "position") === "relative"
+        && declarationValue(pseudos[0], "content") === '""'
+        && declarationValue(pseudos[0], "position") === "absolute"
+        && declarationValue(pseudos[0], "inset") === "-8px 0"
         && pxValue(declarationValue(bars[0], "min-height")) === 48;
 }
 
@@ -100,12 +106,16 @@ test("topic#140: 粗指针下 .sw__copy-btn 视觉 32px + 显式 48×48 ::after 
     assert.equal(declarationValue(ext, "position"), "absolute");
 });
 
-test("topic#140: 粗指针下 .sw__mode-chip 实际触控热区 44×44（bar min-height 48px）", () => {
-    assert.equal(checkChipCoarseHitArea(polishScss), true, "mode chip 必须在粗指针块内声明 44×44 实际触控热区");
+// 孙堃 msg#23143 44px 审计（topic#203）：视觉 30px + ::after 透明 44px 热区（bar min-height 48px）。
+test("topic#140: 粗指针下 .sw__mode-chip 视觉 30px + 透明 44×44 热区（bar min-height 48px）", () => {
+    assert.equal(checkChipCoarseHitArea(polishScss), true, "mode chip 必须在粗指针块内声明 30px 视觉 + ::after 透明 44×44 热区");
     const chip = nonEmptyRules(polishScss, CHIP_COARSE, COARSE)[0];
     assert.equal(declarationValue(chip, "min-width"), "44px");
-    assert.equal(declarationValue(chip, "min-height"), "44px");
-    assert.equal(declarationValue(chip, "height"), "44px");
+    assert.equal(declarationValue(chip, "min-height"), "30px");
+    assert.equal(declarationValue(chip, "height"), "30px");
+    const ext = nonEmptyRules(polishScss, CHIP_COARSE_AFTER, COARSE)[0];
+    assert.equal(declarationValue(ext, "content"), '""');
+    assert.equal(declarationValue(ext, "inset"), "-8px 0");
 });
 
 test("topic#140 反向断言: 桌面基础尺寸保持 28px 且 ≥44 外扩不泄漏到非粗指针作用域", () => {
@@ -131,10 +141,10 @@ test("topic#140 负向验证探针: 伪元素缩水、chip 压回 30px 或桌面
 
     assert.throws(() => {
         const broken = polishScss.replace(
-            "min-width: 44px;\n            min-height: 44px;\n            height: 44px;",
-            "min-width: 30px;\n            min-height: 30px;\n            height: 30px;",
+            "inset: -8px 0;",
+            "inset: -2px 0;",
         );
-        assert.notEqual(broken, polishScss, "chip 压回探针必须命中当前 CSS");
+        assert.notEqual(broken, polishScss, "chip 透传热区缩水探针必须命中当前 CSS");
         if (!checkChipCoarseHitArea(broken)) {
             throw new Error("PROBE_DETECTED_SHRUNK_CHIP_HIT_AREA: 粗指针 mode chip 热区回退至 <44px");
         }

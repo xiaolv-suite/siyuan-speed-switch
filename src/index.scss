@@ -61,11 +61,11 @@
         border-radius: inherit;
     }
 
-    /* 状态行：单行 44px（撤销本体保持 44 真实热区，避免与上下相邻交互行重叠；保留 [hidden] display:none 原规则与 aria 语义） */
+    /* 状态行：视觉行高紧凑（撤销按钮本体继续保留 44 真实热区；保留 [hidden] display:none 原规则与 aria 语义） */
     .sw-settings .sw-settings__statusbar {
         padding: 0;
-        min-height: 44px;
-        height: 44px;
+        min-height: 32px;
+        height: auto;
         gap: 8px;
     }
     .b3-dialog__container.sw-settings-dialog .sw-settings .sw-settings__undo {

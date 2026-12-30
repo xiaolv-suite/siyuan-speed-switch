@@ -667,8 +667,20 @@ async function main() {
                     const r = b.getBoundingClientRect();
                     return r.width > 0 && r.height > 0 && getComputedStyle(b).visibility !== 'hidden';
                 });
-                const small = buttons.map((b) => ({cls: b.className, label: (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 30), ...rect(b)}))
-                    .filter((b) => b.width < 44 || b.height < 44);
+                const hitHeight = (b) => {
+                    // 孙堃 msg#23143 44px 审计（topic#203）：次级胶囊视觉 30px + 透明伪元素 44px 热区。
+                    let best = b.getBoundingClientRect().height;
+                    for (const pseudo of ['::before', '::after']) {
+                        const ps = getComputedStyle(b, pseudo);
+                        if (ps.content && ps.content !== 'none') {
+                            const h = parseFloat(ps.height);
+                            if (Number.isFinite(h)) best = Math.max(best, h);
+                        }
+                    }
+                    return best;
+                };
+                const small = buttons.map((b) => ({cls: b.className, label: (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 30), ...rect(b), hitHeight: hitHeight(b)}))
+                    .filter((b) => b.width < 44 || b.hitHeight < 44);
                 const empty = dialog.querySelector('.sw__empty');
                 const bottom = dialog.querySelector('.sw__mobile-bottom-bar');
                 const scroll = dialog.querySelector('.sw__scroll');

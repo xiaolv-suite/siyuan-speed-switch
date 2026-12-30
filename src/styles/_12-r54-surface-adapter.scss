@@ -1739,13 +1739,24 @@
 
     .sw__mode-chips-bar {
         min-height: 52px;
+        gap: 10px;
     }
 
+    // 孙堃 msg#23143 44px 审计（topic#203）：次级模式胶囊视觉 30px + 透明伪元素 44×44 热区，不邻接重叠。
     .sw__mode-chip {
-        min-width: 44px;
-        min-height: 44px !important;
-        height: 44px;
+        position: relative;
+        min-width: 36px;
+        min-height: 30px !important;
+        height: 30px;
+        padding: 0 var(--sw-space-md, 8px);
         padding-block: 0;
+    }
+
+    .sw__mode-chip::after {
+        content: "";
+        position: absolute;
+        inset: -8px -4px;
+        border-radius: inherit;
     }
 
     .sw__mobile-toolbar {
@@ -1767,14 +1778,31 @@
         }
     }
 
+    // 孙堃 msg#23143 44px 审计（topic#203）：空态/最近查询次级胶囊视觉 30px + 44×44 透明热区。
+    .sw__empty-syntax-bar,
+    .sw__recent-queries {
+        gap: 14px var(--sw-space-lg, 12px);
+    }
+
     .sw__empty-syntax-chip,
     .sw__recent-query-chip,
     .sw__recent-query-clear {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-width: 44px;
-        min-height: 44px;
+        min-width: 32px;
+        min-height: 30px;
+        height: 30px;
+    }
+
+    .sw__empty-syntax-chip::after,
+    .sw__recent-query-chip::after,
+    .sw__recent-query-clear::after {
+        content: "";
+        position: absolute;
+        inset: -8px -6px;
+        border-radius: inherit;
     }
 
     .sw__empty-action {
