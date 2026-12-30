@@ -7,7 +7,9 @@
     "strict": false
   },
   "include": [
-    "src/**/*.ts"
+    "src/**/*.ts",
+    "src/util.js",
+    "src/search-model.js"
   ],
   "exclude": [
     "src/libs/core",

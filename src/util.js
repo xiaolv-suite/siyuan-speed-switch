@@ -1,3 +1,4 @@
+// @ts-check
 // 纯函数工具：与类实例状态解耦，便于单元测试与多模块复用
 //（plain JS 而非 TS：测试用 node 直接 require，无需编译步骤；类型由 jsdoc 注解保留）
 
@@ -430,11 +431,9 @@ function sanitizeDocIds(values) {
 }
 
 /**
- * MRU 列表收敛：过滤非字符串/空值并去重（保序），超出上限时从尾部丢弃最旧条目。
- * 用于 activateTab 写入侧与 getMru 读取侧（兼容历史已膨胀的存量数据），防止插件数据无限增长
- * @param {unknown[]} values
- * @param {number} max
- * @returns {string[]}
+ * 归一化列表容量上限：非法/非正数回退 0（表示不设上限）。
+ * @param {unknown} max
+ * @returns {number}
  */
 function normalizeCapacityLimit(max) {
     const numeric = Number(max);
@@ -1011,6 +1010,13 @@ function createStorageCapacityReportEventCoordinator(queue) {
     };
 }
 
+/**
+ * MRU 列表收敛：过滤非字符串/空值并去重（保序），超出上限时从尾部丢弃最旧条目。
+ * 用于 activateTab 写入侧与 getMru 读取侧（兼容历史已膨胀的存量数据），防止插件数据无限增长
+ * @param {unknown} values
+ * @param {unknown} max
+ * @returns {string[]}
+ */
 function capMru(values, max) {
     const limit = normalizeCapacityLimit(max);
     if (!Array.isArray(values)) {
@@ -1422,7 +1428,7 @@ function detectSpecialTabKind(tab, ctx) {
     const isKnownPluginTitle = !hasDocMarker && /^(小驴[闪管打考人拾常用雷]|拾遗工作台|任务管理器|鲸鱼|叶归|思维导图|看板|日历|图片工具箱)/.test(tabTitle);
 
     if (isExplicitPlugin || isNonEditorModel || isPluginHeaderWithoutDoc || isKnownPluginTitle) {
-        const pluginsList = ctx?.plugins || (typeof window !== "undefined" ? window?.siyuan?.ws?.app?.plugins : undefined);
+        const pluginsList = ctx?.plugins || (typeof window !== "undefined" ? /** @type {any} */ (window)?.siyuan?.ws?.app?.plugins : undefined);
         const name = resolveFriendlyPluginName(rawId, explicitDisplay, iconHref, tabTitle, pluginsList);
         const groupLabel = (ctx && ctx.labels && ctx.labels.pluginGroup) || "";
         return {
