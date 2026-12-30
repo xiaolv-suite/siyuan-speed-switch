@@ -30,6 +30,20 @@ const STYLE_MANIFEST_ABS = path.resolve(__dirname, "..", STYLE_MANIFEST);
 const INDEX_MANIFEST = "src/index.ts";
 const INDEX_MANIFEST_ABS = path.resolve(__dirname, "..", INDEX_MANIFEST);
 const RUNTIME_DIR_ABS = path.resolve(__dirname, "..", "src/runtime");
+const DOC_SEARCH_UI_ABS = path.resolve(__dirname, "..", "src/doc-search-ui.ts");
+const DOC_SEARCH_UI_SPLITS = ["src/doc-search-preview-pane.ts"];
+const SNIPPET_STUDIO_UI_ABS = path.resolve(__dirname, "..", "src/snippet-studio-ui.js");
+const SNIPPET_STUDIO_UI_SPLITS = ["src/snippet-studio-style-settings.ts", "src/snippet-studio-overlay.ts", "src/snippet-studio-dialogs.ts"];
+
+function readCompositeSource(mainAbs, splitRels) {
+    let out = fs.readFileSync(mainAbs, "utf8");
+    const root = path.resolve(__dirname, "..");
+    for (const rel of splitRels) {
+        const file = path.join(root, rel);
+        if (fs.existsSync(file)) out += "\n" + fs.readFileSync(file, "utf8");
+    }
+    return out;
+}
 
 function readIndexCompositeSource() {
     let out = fs.readFileSync(INDEX_MANIFEST_ABS, "utf8");
@@ -80,11 +94,25 @@ function readSourceText(filePath) {
     if (resolved === INDEX_MANIFEST_ABS) {
         return stripComments(readIndexCompositeSource().replace(/\r\n/g, "\n"));
     }
+    if (resolved === DOC_SEARCH_UI_ABS) {
+        return stripComments(readCompositeSource(DOC_SEARCH_UI_ABS, DOC_SEARCH_UI_SPLITS).replace(/\r\n/g, "\n"));
+    }
+    if (resolved === SNIPPET_STUDIO_UI_ABS) {
+        return stripComments(readCompositeSource(SNIPPET_STUDIO_UI_ABS, SNIPPET_STUDIO_UI_SPLITS).replace(/\r\n/g, "\n"));
+    }
     if (!fs.existsSync(resolved) && resolved.endsWith(".js")) {
         const tsSibling = resolved.slice(0, -3) + ".ts";
         if (fs.existsSync(tsSibling)) {
             if (tsSibling === INDEX_MANIFEST_ABS) {
                 const composite = readIndexCompositeSource();
+                const ts = require("typescript");
+                const {outputText} = ts.transpileModule(composite, {
+                    compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: false},
+                });
+                return stripComments(outputText.replace(/\r\n/g, "\n"));
+            }
+            if (tsSibling === DOC_SEARCH_UI_ABS) {
+                const composite = readCompositeSource(DOC_SEARCH_UI_ABS, DOC_SEARCH_UI_SPLITS);
                 const ts = require("typescript");
                 const {outputText} = ts.transpileModule(composite, {
                     compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: false},
