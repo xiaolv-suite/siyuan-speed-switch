@@ -5,6 +5,14 @@
 
 ## Changelog (full history)
 
+### v2026.12.66 (2026-12-30)
+
+> Follows the previous release. This v2026.12.66 unified release for Lv Speed Switch integrates the root microkernel `lv-kit-runtime.js` and shim canary (W5-B1) and syncs the root 88387c20 Stage B lv-kit base (compass settings Doctor 8-repo SLA feedback loop and mobile adaptation); no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
+
+- **W5-B1 microkernel shim canary**: integrates the external `lv-kit-runtime.js` asset with fenced shared writes and a read-only legacy bridge while keeping light-shell fallback.
+- **Wave 5 Stage B synced base**: runs `sync-kit --emit-lock` from root `origin/master@88387c20`, syncing `public/lv-kit-compass-settings.js` and `.lv-kit.lock.json` (T-W4-08 compass settings Doctor loop).
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.66`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, `bazaar-release-preflight --tag v2026.12.66` and devkit `bazaar-check --version 2026.12.66` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.66` tag CI Release.
+
 ### v2026.12.65 (2026-12-30)
 
 > Follows the previous release. This v2026.12.65 unified release for Lv Speed Switch syncs the root 11d555b8 Stage B lv-kit base (compass quick-action dock restored above plugin tiles); no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
