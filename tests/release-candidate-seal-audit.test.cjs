@@ -59,6 +59,7 @@ const EXPECTED_ARCHIVE_WHITELIST = new Set([
     "lv-kit-compass-settings.js",
     "lv-kit-capture.js",
     "lv-kit-reconcile.js",
+    "lv-kit-runtime.js",
     "lv-kit-vault.js",
     "lv-sponsor-card.png",
     "icon.png",

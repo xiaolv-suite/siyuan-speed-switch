@@ -18,7 +18,8 @@ import {getBridgeSafely, createBridgeCallerProofSession, type BridgeCallerProofS
 import {FloatingBallPosition} from "../floating-ball-ui";
 import {AGENT_CAPABILITY_SPECS, flipTaskMarkdown, sanitizeJournalAppend, normalizeAgentDocumentId, normalizeAgentDocumentIds, normalizeAgentNotebookId, registerAgentActionCapability} from "../agent-capabilities";
 import {buildAgentReadOnlyAuditSnapshot, createAgentReadOnlyAuditHistory} from "../agent-readonly-audit";
-import {SYNC_WATCHDOG_MS, SIDEBAR_DEFAULT_WIDTH_PX, SIDEBAR_DOCK_TYPE, DEFAULT_HOTKEY, SECOND_PANEL_HOTKEY, DOCUMENT_SETS_KEY} from "../constants";
+import {SYNC_WATCHDOG_MS, SIDEBAR_DEFAULT_WIDTH_PX, SIDEBAR_DOCK_TYPE, DEFAULT_HOTKEY, SECOND_PANEL_HOTKEY, DOCUMENT_SETS_KEY, PLUGIN_VERSION} from "../constants";
+import {disposeWave4CanaryShim, initWave4CanaryShim} from "../libs/wave4-canary-shim";
 import {normalizeDocumentSets} from "../document-sets";
 import {CARD_ICON_SPRITE, type IDockHandlerSelf, type ISpeedSwitchHost, type PlatformSurfaceContext} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
@@ -98,6 +99,13 @@ export class LifecycleCommandsRuntime {
         this.disposer.registerFn(installLvAiGateRuntime("siyuan-speed-switch"));
         this.disposer.registerFn(installLvUiPrefsRuntime("siyuan-speed-switch"));
         this.disposer.registerFn(installLvNoticeRuntime("siyuan-speed-switch"));
+        // 启动接入不阻塞 onload：有 runtime 共享、缺失/异常静默降级。
+        void initWave4CanaryShim({
+            pluginId: this.name || "siyuan-speed-switch",
+            pluginVersion: PLUGIN_VERSION,
+            kitVersion: PLUGIN_VERSION,
+        }).catch(() => undefined);
+        this.disposer.registerFn(() => disposeWave4CanaryShim());
         this.bridgeCallerProofSession?.dispose();
         this.bridgeCallerProofSession = createBridgeCallerProofSession(this, { source: "raikiri" });
         this.bridgeCallerProofSession.ensureBound();

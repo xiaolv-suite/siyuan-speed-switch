@@ -5,6 +5,7 @@
  *    2026-12-20 经批准 145→146：KIT-07/08 阶段1 新增共享 src/libs/lv-secret-host.ts 静态入图。
  *    2026-12-20 经孙堃批准 146→148：KIT-10 显式 install 在 src/runtime/lifecycle-commands.ts 新增静态引入 src/libs/lv-ai-gate.ts、src/libs/lv-ai-router.ts 两个共享模块，无自建新模块。
  *    2026-12-30 T-W4-03 经 lead 派单 149→153：doc-search-ui.ts 拆出 doc-search-preview-pane.ts；snippet-studio-ui.js 拆出 snippet-studio-style-settings.ts / snippet-studio-overlay.ts / snippet-studio-dialogs.ts 四个功能模块（非桶垫片，全部静态入图）。
+ *    2026-12-30 W5-B1 经 lead 派单 153→155：接入根仓微核金丝雀 vendored 封装 src/libs/lv-kit-shim.ts + src/libs/wave4-canary-shim.ts 两个共享模块（T-W4-01 全生态 6 仓扩面统一口径；非桶垫片，全部静态入图）。
  * B. 旧版持久化的 secondPanel:"⌥⇧P" 在 fixLegacyHotkey() 加载时被清空，热键位归还
  *    思源原生命令面板；用户自绑的其他组合键不受影响。
  * C. 移动端预览内查找输入框在小屏补 16px（防 iOS 聚焦自动放大）。
@@ -90,9 +91,9 @@ function collectProductionGraph() {
     return seen;
 }
 
-test("OPT-09 A: 生产模块图 ≤153，领域重导出垫片不再占名额", () => {
+test("OPT-09 A: 生产模块图 ≤155，领域重导出垫片不再占名额", () => {
     const graph = collectProductionGraph();
-    assert.ok(graph.size <= 153, `production graph grew to ${graph.size} modules; OPT-09 ceiling is 153 (149 + T-W4-03 four feature split modules)`);
+    assert.ok(graph.size <= 155, `production graph grew to ${graph.size} modules; OPT-09 ceiling is 155 (149 + T-W4-03 four feature split modules + W5-B1 two shim modules)`);
     const retired = [
         "core/bridge/index.ts",
         "core/disposer/index.ts",
