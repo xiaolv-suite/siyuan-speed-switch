@@ -37,6 +37,7 @@ import {SwitcherDialogRuntime} from "./runtime/switcher-dialog";
 import {MobileSwitcherRuntime} from "./runtime/mobile-switcher-host";
 import {createWorkspacePlanWriteHandlers} from "./runtime/capture-journal-host";
 import {hasDeviceLocalStorage, hasIndexedDbCache, isDeviceLocalKey, isIndexedDbCacheKey, loadWithDeviceLocal, saveWithDeviceLocal} from "./util";
+import {disposeWave4CanaryShim} from "./libs/wave4-canary-shim";
 
 const scopedLvShowMessage = createScopedShowMessage("小驴雷切");
 export {mountPlatformChrome, resolvePlatformSurfaceLabels, PLATFORM_SURFACES} from "./runtime/platform-chrome";
@@ -222,6 +223,7 @@ export class SpeedSwitchPlugin extends Plugin {
 
     public async onunload() {
         this.isUnloading = true;
+        try { disposeWave4CanaryShim(); } catch { /* ignore */ }
         unbindTrustedBridgeCaller(this);
         if (getActivePluginInstance() === this) setActivePluginInstance(null);
         this.lifecycleGeneration += 1;
