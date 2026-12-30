@@ -4,7 +4,6 @@ import {type DisposerRegistry} from "../core/disposer/disposer-registry";
 import {runPluginCommand} from "../api/plugin-command";
 import {createExternalCommandReceiver, mountExternalCommandTransport, publishExternalReceipt, isExternalNavigationCommand, type ExternalCommandPolicy} from "../api/external-command-receiver";
 import {installLvNoticeRuntime, lvNotify, lvBackup, lvSnapshotVault, lvLaunchpad, lvOmnisearch, lvTicker, ensureXiaolvDiaryZone, buildXiaolvLifeLogAttrs, sanitizeFileNameSegment} from "../libs/lv-notice-kit";
-import {installLvAiGateRuntime} from "../libs/lv-ai-gate";
 import {loadChunkWithRetry} from "../core/chunk-loader";
 import {installLvUiPrefsRuntime} from "../libs/lv-ui-prefs";
 import {attachXiaolvLifeLogIal} from "../journal-actions";
@@ -23,7 +22,7 @@ import {disposeWave4CanaryShim, initWave4CanaryShim} from "../libs/wave4-canary-
 import {normalizeDocumentSets} from "../document-sets";
 import {CARD_ICON_SPRITE, type IDockHandlerSelf, type ISpeedSwitchHost, type PlatformSurfaceContext} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
-import {setActivePluginInstance, getActivePluginInstance} from "./runtime-notice";
+import {setActivePluginInstance} from "./runtime-notice";
 import {assertBlocksWritableForHost, assertNotebookWritableForHost} from "./capture-journal-host";
 import {rejectRetiredHomeModule} from "../home-module-surface";
 import {resetPlatformSurfaceDialogHold} from "./platform-chrome";
@@ -95,8 +94,15 @@ export class LifecycleCommandsRuntime {
         }).catch((err) => {
             logger.warn("load lv-ai-router chunk fail", err);
         });
-        // KIT-10：共享 kit 显式 owner 安装（随 disposer 统一释放）
-        this.disposer.registerFn(installLvAiGateRuntime("siyuan-speed-switch"));
+        // KIT-10：共享 kit 显式 owner 安装（随 disposer 统一释放）；W5-B2 路径 C：lv-ai-gate 下沉异步分包，
+        // 与 lv-ai-router 同范式：失败仅降级日志，不阻塞 onload 关键路径。
+        void import(/* webpackChunkName: "lv-ai-gate" */ "../libs/lv-ai-gate").then((mod: {installLvAiGateRuntime?: (owner: string) => () => void}) => {
+            if (this.isUnloading || this.disposer.isDisposed || this.lifecycleGeneration !== generation) return;
+            if (typeof mod?.installLvAiGateRuntime !== "function") return;
+            this.disposer.registerFn(mod.installLvAiGateRuntime("siyuan-speed-switch"));
+        }).catch((err) => {
+            logger.warn("load lv-ai-gate chunk fail", err);
+        });
         this.disposer.registerFn(installLvUiPrefsRuntime("siyuan-speed-switch"));
         this.disposer.registerFn(installLvNoticeRuntime("siyuan-speed-switch"));
         // 启动接入不阻塞 onload：有 runtime 共享、缺失/异常静默降级。

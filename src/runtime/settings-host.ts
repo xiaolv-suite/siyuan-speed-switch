@@ -14,7 +14,6 @@ import {DIALOG_WIDTH_MIN_PX, DIALOG_WIDTH_MAX_PX, DIALOG_HEIGHT_MIN_PX, DIALOG_H
 import {getSiyuan} from "../types";
 import {type PlatformSurface, type PlatformSurfaceContext, SORT_BY_LIST, DEFAULT_SETTINGS, DOCK_DISPLAY_LIST, SIDEBAR_LAYOUT_LIST, type ISwSettings, type ISpeedSwitchHost} from "./plugin-types";
 import {lvSurfaceStack} from "../libs/lv-notice-kit";
-import {annotateNotebookOptions} from "../libs/lv-encrypted-notebook";
 import {showMessage} from "./runtime-notice";
 import type {SettingsSectionsHost} from "../settings-sections";
 

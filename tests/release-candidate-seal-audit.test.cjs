@@ -52,6 +52,7 @@ const EXPECTED_ARCHIVE_WHITELIST = new Set([
     "settings-sections.js",
     "mobile-switcher-ui.js",
     "lv-ai-router.js",
+    "lv-ai-gate.js",
     "lv-kit-ai-hub.js",
     "lv-kit-ba-store.js",
     "lv-kit-compass.js",

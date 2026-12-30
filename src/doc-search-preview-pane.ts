@@ -3,21 +3,19 @@
 // 以 this 参数模式被 doc-search-ui.ts / runtime hosts 调用，host 契约见 DocSearchUiHost。
 import {isImeComposing} from "./libs/core/lv-ime";
 import {Dialog, Menu, getAllTabs, openTab} from "siyuan";
-import {showMessage, lvNotify, safeDocTitleFromHPath, showDocTreeNativeMenu} from "./libs/lv-notice-kit";
-import {createEncryptedNotebookGate, createBlockNotebookLookup, type EncryptedNotebookGate, type NotebookAccessLike} from "./libs/lv-encrypted-notebook";
+import {showMessage, lvNotify} from "./libs/lv-notice-kit";
+import type {EncryptedNotebookGate, NotebookAccessLike} from "./libs/lv-encrypted-notebook";
 import {classifyClipboardError, copyTextViaExecCommand, resolveClipboardFailureMessage} from "./libs/clipboard";
-import {confirmWithDialog} from "./runtime/confirm-dialog";
 import type {IMenu} from "siyuan";
-import {BLOCK_ID_RE, DOC_RESULT_LIMIT, DOC_SEARCH_CACHE_LIMIT, DOC_SEARCH_FETCH_LIMIT} from "./constants";
-import {createSearchSession, cacheSearchResult, disposeSearchSession} from "./search-session";
-import {aggregateSearchResults, buildDocPreviewSnapshot, buildFullTextSearchRequest, buildKeywordHighlightSegments, buildNativeSearchTabConfig, buildOpenedDocumentSearchRequests, buildSearchCacheKey, buildSearchHealthSnapshot, canUseTitleSearch, extractSearchRecords, filterSearchDocuments as filterNativeSearchDocuments, matchesParsedQuery, normalizeSearchResult, normalizeTitleSearchDocuments, pickDocViewportAnchor, planDocResultsPage, planDocViewportRestore, rankDocumentsByPathAcronym, resolveDocSearchResultId, resolveSearchNotebookId, SAVED_SEARCH_NAME_MAX, SAVED_SEARCH_QUERY_MAX, buildSavedSearchReplayFilters, planPenetrationSearchRequest, aggregatePenetrationResults, SEARCH_MODES, stripSiYuanInlineMarkup} from "./search-model";
-import {MAX_PATH_ITEMS, buildPathFilterListRequest, normalizePathFilterProbeOutcome} from "./path-filter-model";
+import {BLOCK_ID_RE} from "./constants";
+import {buildDocPreviewSnapshot, stripSiYuanInlineMarkup} from "./search-model";
+import {normalizePathFilterProbeOutcome} from "./path-filter-model";
 import {openDocumentOnDesktop} from "./document-actions";
 import {DEFAULT_CHILDREN_PREVIEW_LIMIT, DEFAULT_CHILDREN_RENDER_BATCH, planHierarchyChildrenRender} from "./hierarchy-nav-model";
 import {applyPreviewFind, clampScrollTop, clearPreviewFind, HIT_CLASS, nextHitIndex} from "./doc-preview-find";
 import {logger} from "./logger";
-import {escapeBlockRefAnchor, getVisibleSwitcherCards} from "./util";
-import {createPlatformStatus, mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap} from "./platform-dom";
+import {escapeBlockRefAnchor} from "./util";
+import {createPlatformStatus} from "./platform-dom";
 import type {DocSearchUiHost} from "./doc-search-ui";
 import type {HierarchySnapshot} from "./runtime/hierarchy-nav-host";
 import type {IDocSearchFilters, IDocSearchResult, IPenetrationSearchPlan, ISearchSession, DocSearchRenderState, IOverlayClose} from "./runtime/plugin-types";

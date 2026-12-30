@@ -9,7 +9,7 @@ import {createNavigationService, type NavigationService} from "./services/naviga
 import {createSearchService, type SearchService} from "./services/search/search-service";
 import {createQuickActionService, type QuickActionService} from "./services/actions/quick-action-service";
 import {createFloatingBallService, type FloatingBallService} from "./services/ball/floating-ball-service";
-import {showMessage as lvShowMessage, createScopedShowMessage, withDocLock, lvSnapshotVault, ensureXiaolvDiaryZone, buildXiaolvLifeLogAttrs, sanitizeFileNameSegment} from "./libs/lv-notice-kit";
+import {createScopedShowMessage, withDocLock, lvSnapshotVault, ensureXiaolvDiaryZone, buildXiaolvLifeLogAttrs, sanitizeFileNameSegment} from "./libs/lv-notice-kit";
 import {attachXiaolvLifeLogIal} from "./journal-actions";
 import {logger} from "./logger";
 import {createRequestService} from "./request-service";
