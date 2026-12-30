@@ -5,6 +5,15 @@
 
 ## Changelog (full history)
 
+### v2026.12.68 (2026-12-31)
+
+> Follows the previous release. This v2026.12.68 unified release for Lv Speed Switch wraps the 8 lv-kit chunks in an outer IIFE to remove the `__LV_KIT_CHUNK_EXPORT__` global leak, fixes Doctor result-card contrast in the light theme, renames `lv-notice-kit` top-bar sentinels, and syncs the root 526bf5dc Stage B lv-kit base; no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
+
+- **W5-B3 P0 chunk export isolation (root #54)**: the 8 `public/lv-kit-*.js` chunks now wrap local exports in an outer IIFE, removing the `__LV_KIT_CHUNK_EXPORT__` global leak while keeping `window.__LV_KIT_CHUNKS__` and Node `module.exports` contracts; compass 301,535 B / compass-settings 130,956 B.
+- **Doctor result card contrast (root #53)**: light-theme result-card status pills now use semantic tokens (`--lv-lp-text-sub`/`--lv-lp-warn`/`--lv-b-danger`/`--lv-lp-success`), meeting light-theme contrast requirements.
+- **Stage B synced base**: runs `sync-kit --emit-lock` from root `origin/master@526bf5dc`, syncing the 8 `public/lv-kit-*.js` chunks, `src/libs/lv-notice-kit.ts` (top-bar sentinels `__LV_NONE__`→`lv-topbar-display-none`, `__LV_ABSENT__`→`lv-topbar-pinned-absent`) and `.lv-kit.lock.json`.
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.68`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, `bazaar-release-preflight --tag v2026.12.68` and devkit `bazaar-check --version 2026.12.68` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.68` tag CI Release.
+
 ### v2026.12.67 (2026-12-31)
 
 > Follows the previous release. This v2026.12.67 unified release for Lv Speed Switch fixes accessibility in the Compass settings/Doctor dialog, shows the real plugin CalVer in Doctor/About, and deduplicates microkernel runtime script injection (DOM script + shared Promise singleton). It syncs the root 794fb398 Stage B lv-kit and 12.67-A microkernel artifacts; no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
