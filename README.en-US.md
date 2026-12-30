@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.64-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.65-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.64 (2026-12-30)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.65 (2026-12-30)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,16 +21,16 @@
 
 ---
 
-## What's New In v2026.12.64 (2026-12-30)
+## What's New In v2026.12.65 (2026-12-30)
 
-> Follows the previous release. This v2026.12.64 unified release for Lv Speed Switch completes the mobile 44px audit tuning for secondary capsules (30–34px visual + transparent 44px hit area) and syncs the root 30d1624d Stage B lv-kit base (including 44px polish); no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
+> Follows the previous release. This v2026.12.65 unified release for Lv Speed Switch syncs the root 11d555b8 Stage B lv-kit base (compass quick-action dock restored above plugin tiles); no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
 
-- **Mobile 44px audit tuning (topic#203 / Sun Kun msg#23143)**: statusbar/status capsules, settings search chips, mobile snippet master chips, document-tree search chips and switcher mode/syntax/recent-query pills are compacted to 30–34px visual height with transparent pseudo-element 44px touch targets (measured ≥44px for bordered pills; spacing avoids overlap); primary buttons/inputs/close/navigation/main actions remain 44px, desktop behavior, budget JSON and existing English key semantics unchanged.
-- **Wave 4 Stage B synced base**: runs `sync-kit --emit-lock` from root `origin/master@30d1624d` (lv-kit 44px PR #40), syncing `public/lv-kit-compass*.js`, `src/libs/ui/lv-ui.css/ts` and 42 lock/preflight entries.
-- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.64`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, `bazaar-release-preflight --tag v2026.12.64` and devkit `bazaar-check --version 2026.12.64` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.64` tag CI Release.
+- **Wave 4 Stage B synced base**: runs `sync-kit --emit-lock` from root `origin/master@11d555b8`, syncing `public/lv-kit-compass.js` and `.lv-kit.lock.json` (compass quick-action dock restored above plugin tiles).
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.65`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, `bazaar-release-preflight --tag v2026.12.65` and devkit `bazaar-check --version 2026.12.65` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.65` tag CI Release.
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
 
+- **v2026.12.64 (2026-12-30)**: Wave 4 mobile 44px audit tuning and Stage B lv-kit 44px base sync.
 - **v2026.12.62 (2026-12-30)**: Wave 4 Stage B lv-kit base, standard CalVer lastDay zip mtime and toolchain convergence.
 - **v2026.12.61 (2026-12-30)**: Wave 3 Stage B shared base sync and 30th-day zip mtime anchor.
 - **v2026.12.60 (2026-12-30)**: Wave 2 T-W2-10 navigation MRU/batched rendering and explicit E2E skip; Stage B 36-entry shared base (6 new core primitives) and CI/release metadata; T-W2-16 shared IME guard unification.
@@ -227,10 +227,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.64`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.65`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.64`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.65`.

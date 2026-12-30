@@ -4,6 +4,13 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.65（2026-12-30）
+
+> 承接上一版。本版为 v2026.12.65 统一发版之雷切：同步根仓 11d555b8 Stage B lv-kit（罗盘快捷动作坞恢复到插件磁贴上方）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
+
+- **Wave 4 Stage B 同步底座**：基于根仓 `origin/master@11d555b8` 执行 `sync-kit --emit-lock`，同步 `public/lv-kit-compass.js` 与 `.lv-kit.lock.json`（罗盘快捷动作坞恢复到插件磁贴上方）。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.65`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.65`、devkit `bazaar-check --version 2026.12.65` 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.65` tag CI Release 为准。
+
 ### v2026.12.64（2026-12-30）
 
 > 承接上一版。本版为 v2026.12.64 统一发版之雷切：完成移动端 44px 审计次级胶囊精调（30–34px 视觉 + 透明 44px 热区）；同步根仓 30d1624d Stage B lv-kit（含 44px 精调）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。

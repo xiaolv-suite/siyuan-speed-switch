@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.64** ｜ 最近正式版：v2026.12.64（2026-12-30） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.65** ｜ 最近正式版：v2026.12.65（2026-12-30） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.64-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.65-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,16 +25,16 @@
 
 ---
 
-## 本次更新（v2026.12.64 · 2026-12-30）
+## 本次更新（v2026.12.65 · 2026-12-30）
 
-> 承接上一版。本版为 v2026.12.64 统一发版之雷切：完成移动端 44px 审计次级胶囊精调（30–34px 视觉 + 透明 44px 热区）；同步根仓 30d1624d Stage B lv-kit（含 44px 精调）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
+> 承接上一版。本版为 v2026.12.65 统一发版之雷切：同步根仓 11d555b8 Stage B lv-kit（罗盘快捷动作坞恢复到插件磁贴上方）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
 
-- **移动端 44px 审计调优（topic#203 / 孙堃 msg#23143）**：状态栏/状态胶囊、设置搜索筛选 chip、片段底栏主开关 chip、文档树搜索筛选 chip、切换器模式/语法/最近查询胶囊按审计收紧为 30–34px 视觉 + 透明伪元素 44px 触控热区（带边框胶囊实测热区 ≥44px；行距/间距防重叠）；主按钮/输入/关闭/导航/主要动作保持 44px，桌面行为、预算 JSON 与既有英文键语义不变。
-- **Wave 4 Stage B 同步底座**：基于根仓 `origin/master@30d1624d`（lv-kit 44px PR #40）执行 `sync-kit --emit-lock`，同步 `public/lv-kit-compass*.js`、`src/libs/ui/lv-ui.css/ts` 与 42 项 lock/preflight 一致。
-- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.64`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.64`、devkit `bazaar-check --version 2026.12.64` 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.64` tag CI Release 为准。
+- **Wave 4 Stage B 同步底座**：基于根仓 `origin/master@11d555b8` 执行 `sync-kit --emit-lock`，同步 `public/lv-kit-compass.js` 与 `.lv-kit.lock.json`（罗盘快捷动作坞恢复到插件磁贴上方）。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.65`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.65`、devkit `bazaar-check --version 2026.12.65` 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.65` tag CI Release 为准。
 <details>
 <summary>展开查看历史版本更新摘要 · 📜 历史版本更新日志摘要（点击展开 / 收起）</summary>
 
+- **v2026.12.64（2026-12-30）**：Wave 4 移动端 44px 精调与 Stage B lv-kit 44px 底座同步。
 - **v2026.12.62（2026-12-30）**：Wave 4 Stage B lv-kit 新底座、标准 CalVer lastDay zip mtime 与工具链收敛。
 - **v2026.12.61（2026-12-30）**：Wave 3 Stage B 共享底座同步与第 30 日 zip mtime 锚定。
 - **v2026.12.60（2026-12-30）**：Wave 2 T-W2-10 导航 MRU/分批渲染与 E2E 显式跳过；Stage B 共享底座 36 项（6 个新 core 原语）与 CI/发布元数据；T-W2-16 共享 IME 守卫统一。
@@ -235,10 +235,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.64`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.65`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.64`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.65`
