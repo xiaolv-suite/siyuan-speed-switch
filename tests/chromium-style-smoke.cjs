@@ -13,6 +13,8 @@ const screenshotPath = process.env.SMOKE_SCREENSHOT ? path.resolve(process.env.S
 const {resolveBrowserExecutable} = require('./support/browser.cjs');
 const browserPaths = [resolveBrowserExecutable()];
 const cssPaths = [baseCssPath, pluginCssPath, ...themeCssPaths];
+const AXE_PATH = require.resolve("axe-core/axe.min.js");
+const AXE_BLOCKING_IMPACTS = new Set(["critical", "serious"]);
 
 for (const cssPath of cssPaths) {
     if (!fs.existsSync(cssPath)) {
@@ -67,14 +69,14 @@ ${links}
 </div>
 <div class="b3-dialog"><div class="b3-dialog__container"><div class="b3-dialog__body"><div class="sw-settings__item">
   <div class="sw-settings__item-main"><div class="sw-settings__item-title">Setting</div></div>
-  <div class="sw-settings__item-action"><label class="b3-switch sw-switch"><input type="checkbox"><span></span></label></div>
+  <div class="sw-settings__item-action"><label class="b3-switch sw-switch"><input type="checkbox" aria-label="Setting"><span></span></label></div>
 </div></div>
 <div class="speed-switch sw-platform-shell" id="platform-primitives">
   <span class="sw-platform-status" data-state="ready">Kernel ready</span>
   <span class="sw-platform-status" data-state="stale">Cached · 3 min</span>
   <span class="sw-platform-status" data-state="error">Sync failed</span>
   <span class="sw-platform-kbd">Tab</span>
-  <div class="sw-platform-seg" role="radiogroup" aria-label="View"><button type="button" class="sw-platform-seg__item is-active" aria-checked="true">Grid</button><button type="button" class="sw-platform-seg__item" aria-checked="false">List</button></div>
+  <div class="sw-platform-seg" role="radiogroup" aria-label="View"><button type="button" role="radio" tabindex="0" class="sw-platform-seg__item is-active" aria-checked="true">Grid</button><button type="button" role="radio" tabindex="-1" class="sw-platform-seg__item" aria-checked="false">List</button></div>
 </div>
 <div class="speed-switch sw-mobile-snippet-sheet">
   <div class="sw-mobile-snippet-sheet__head"><span class="sw-mobile-snippet-sheet__title">代码片段</span></div>
@@ -175,6 +177,9 @@ const passes = [
 ];
 let contrastAllOk = true;
 let structuralAllOk = true;
+let axeAllOk = true;
+let axeBlockedSurfaces = 0;
+let axeScanned = 0;
 
 (async () => {
 try {
@@ -189,9 +194,34 @@ try {
             fs.writeFileSync(htmlPath, pass.html, 'utf8');
             const page = await browser.newPage({viewport: {width: 390, height: 844}});
             let rawResult;
+            let axeResult;
             try {
                 await page.goto(pathToFileURL(htmlPath).href, {waitUntil: "domcontentloaded"});
                 await page.waitForFunction(() => Boolean(document.body.dataset.result), undefined, {timeout: 20000});
+                await page.addScriptTag({path: AXE_PATH});
+                axeResult = await page.evaluate(async () => {
+                    const stage = document.querySelector(".smoke-layout");
+                    if (!stage) return {fatal: "no .smoke-layout root", violations: []};
+                    if (!window.axe || typeof window.axe.run !== "function") {
+                        return {fatal: "axe-core was not loaded", violations: []};
+                    }
+                    const result = await window.axe.run(stage, {resultTypes: ["violations"]});
+                    return {
+                        violations: result.violations.map((violation) => ({
+                            id: violation.id,
+                            impact: violation.impact || "unknown",
+                            help: violation.help,
+                            helpUrl: violation.helpUrl,
+                            nodes: violation.nodes.map((node) => ({
+                                target: Array.isArray(node.target) ? node.target.join(" ") : String(node.target || ""),
+                                html: String(node.html || "").slice(0, 240),
+                                failureSummary: String(node.failureSummary || "").slice(0, 400),
+                            })),
+                        })),
+                    };
+                });
+                if (axeResult.fatal) throw new Error(`axe audit failed on ${pass.name}: ${axeResult.fatal}`);
+                axeScanned++;
                 rawResult = await page.evaluate(() => document.body.dataset.result);
                 if (screenshotPath) {
                     await page.screenshot({path: screenshotPath});
@@ -232,9 +262,25 @@ try {
         console.log("[" + pass.name + "] " + (switchOk ? 'PASS' : 'FAIL') + " Chromium settings switch");
         console.log("[" + pass.name + "] " + (docCardsOk ? 'PASS' : 'FAIL') + " Chromium document search cards");
         console.log("[" + pass.name + "] " + (snippetSheetOk ? 'PASS' : 'FAIL') + " Chromium mobile snippet toggle sheet");
+        const axeBlocking = axeResult.violations.filter((violation) => AXE_BLOCKING_IMPACTS.has(violation.impact));
+        const axeNonBlocking = axeResult.violations.filter((violation) => !AXE_BLOCKING_IMPACTS.has(violation.impact));
+        const axeOk = axeBlocking.length === 0;
+        console.log("[" + pass.name + "] " + (axeOk ? 'PASS' : 'FAIL') + ` axe-core critical/serious=0 (non-blocking ${axeNonBlocking.length})`);
+        for (const violation of axeBlocking) {
+            console.log(`  [axe:${violation.impact}] ${violation.id}: ${violation.help} (${violation.nodes.length} node(s))`);
+            for (const node of violation.nodes.slice(0, 4)) {
+                console.log(`      target: ${node.target}`);
+                console.log(`      html: ${node.html.slice(0, 160)}`);
+            }
+        }
+        if (!axeOk) {
+            axeAllOk = false;
+            axeBlockedSurfaces++;
+        }
         structuralAllOk = structuralAllOk && actionOk && switchOk && docCardsOk && snippetSheetOk;
     }
-    process.exitCode = contrastAllOk && structuralAllOk ? 0 : 1;
+    console.log(`axe-core audit: ${axeBlockedSurfaces} blocked surface(s), ${axeScanned}/${passes.length} surfaces scanned (critical/serious must be 0)`);
+    process.exitCode = contrastAllOk && structuralAllOk && axeAllOk && axeScanned === passes.length ? 0 : 1;
     } finally {
         await browser.close();
     }

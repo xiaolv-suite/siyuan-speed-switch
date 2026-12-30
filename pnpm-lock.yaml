@@ -179,6 +179,9 @@ importers:
       ajv:
         specifier: 8.20.0
         version: 8.20.0
+      axe-core:
+        specifier: ^4.14.1
+        version: 4.14.1
       copy-webpack-plugin:
         specifier: ^14.0.0
         version: 14.0.0(webpack@5.114.4)
@@ -650,6 +653,10 @@ packages:
 
   ajv@8.20.0:
     resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
+
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
+    engines: {node: '>=4'}
 
   baseline-browser-mapping@2.11.20:
     resolution: {integrity: sha512-H0ulySigv6icDJ1F7SjtdCD6PrhTpdYCmP0CactWy1+ekh0AFd0o1Wn5T8b+hnTmdBx19u9yhL6wvCylXMY7zw==}
@@ -1629,6 +1636,8 @@ snapshots:
       fast-uri: 4.2.1
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
+
+  axe-core@4.14.1: {}
 
   baseline-browser-mapping@2.11.20: {}
 
