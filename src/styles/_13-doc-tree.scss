@@ -558,12 +558,23 @@
 
         .sw__search-chips {
             align-items: center;
+            row-gap: 14px;
         }
 
+        // 孙堃 msg#23143 44px 审计（topic#203）：搜索过滤胶囊视觉 30px + 透明 ::after 44px 热区。
         .sw__search-chip {
-            min-height: 44px !important;
-            padding-inline: 14px;
+            position: relative;
+            min-height: 30px !important;
+            height: 30px;
+            padding-inline: var(--sw-space-lg, 12px);
             font-size: 13px;
+        }
+
+        .sw__search-chip::after {
+            content: "";
+            position: absolute;
+            inset: -7px 0;
+            border-radius: inherit;
         }
 
         // 卡片操作：视觉图标不变，实际点击盒 44×44（原 28/30 + 伪元素热区）

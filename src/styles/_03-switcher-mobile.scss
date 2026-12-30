@@ -4313,18 +4313,26 @@
     padding: 0 var(--sw-space-xl, 16px) var(--sw-space-md, 8px);
 }
 .sw-mobile-snippet-sheet__master-chip {
+    position: relative;
     flex: 1 1 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--sw-space-sm, 6px);
-    min-height: 44px;
+    // 孙堃 msg#23143 44px 审计（topic#203）：视觉 34px，::after 透明热区保持 44px。
+    min-height: var(--sw-control-h, 34px);
     padding: var(--sw-space-sm, 6px) var(--sw-space-lg, 12px);
     border-radius: var(--sw-radius-lg, 12px);
     border: 1px solid var(--sw-color-line);
     background: var(--sw-color-surface);
     font-size: var(--sw-font-sm, 12px);
     font-weight: var(--sw-weight-semibold, 600);
+}
+.sw-mobile-snippet-sheet__master-chip::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+    border-radius: inherit;
 }
 .sw-mobile-snippet-sheet__row {
     display: flex;

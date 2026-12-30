@@ -1861,13 +1861,27 @@
         touch-action: manipulation;
     }
 
+    .sw-settings .sw-settings__search-chips {
+        gap: 14px var(--sw-space-sm, 6px);
+    }
+
     .sw-settings .sw-settings__search-chip {
+        position: relative;
         display: inline-flex;
         align-items: center;
-        min-height: 44px;
-        padding: var(--sw-space-md, 8px) var(--sw-space-lg, 12px);
+        min-height: 30px;
+        height: 30px;
+        padding: 0 var(--sw-space-md, 10px);
         font-size: 13px;
         touch-action: manipulation;
+    }
+
+    // 孙堃 msg#23143 44px 审计（topic#203）：可视胶囊收紧到 30px，透明伪元素保留 44px 触控热区。
+    .sw-settings .sw-settings__search-chip::after {
+        content: "";
+        position: absolute;
+        inset: -7px 0;
+        border-radius: inherit;
     }
 
     .sw-settings .sw-settings__journal-sel {
