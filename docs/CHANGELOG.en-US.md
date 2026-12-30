@@ -5,6 +5,13 @@
 
 ## Changelog (full history)
 
+### v2026.12.65 (2026-12-30)
+
+> Follows the previous release. This v2026.12.65 unified release for Lv Speed Switch syncs the root 11d555b8 Stage B lv-kit base (compass quick-action dock restored above plugin tiles); no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
+
+- **Wave 4 Stage B synced base**: runs `sync-kit --emit-lock` from root `origin/master@11d555b8`, syncing `public/lv-kit-compass.js` and `.lv-kit.lock.json` (compass quick-action dock restored above plugin tiles).
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.65`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, `bazaar-release-preflight --tag v2026.12.65` and devkit `bazaar-check --version 2026.12.65` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.65` tag CI Release.
+
 ### v2026.12.64 (2026-12-30)
 
 > Follows the previous release. This v2026.12.64 unified release for Lv Speed Switch completes the mobile 44px audit tuning for secondary capsules (30–34px visual + transparent 44px hit area) and syncs the root 30d1624d Stage B lv-kit base (including 44px polish); no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
