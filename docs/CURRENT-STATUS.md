@@ -1,5 +1,10 @@
 # 当前状态与开放待办指针
 
+## v2026.12.69 发版准备记录（未发布）
+
+- 源码版本：`2026.12.69`（发版准备中，未发布）。
+- 变更范围：W5-B2 路径 C 主包精简（`lv-ai-gate` 懒分包 `lv-ai-gate.js` 并登记 `publish.resources`，清理 9 个文件未使用导入，PR #106）；基于根仓 `d993d1eb` 同步 Stage B lv-kit 与 lock（generated=44，新增 `core/lv-shared-slots.ts` / `core/lv-runtime-v2.ts`）；另将 OPT-09 / production-graph 模块图观测上限 155→157 记录新增 2 个 kit 投影模块；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.68 官方 sidecar 不回写。
+- 本地验证（2026-12-31）：`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.69` 与 devkit `bazaar-check --version 2026.12.69` 以实际执行日志为准。
 ## v2026.12.68 发布记录（已发布，live 待同步）
 
 - 源码版本：`2026.12.68`（已发布；live 待同步）。
