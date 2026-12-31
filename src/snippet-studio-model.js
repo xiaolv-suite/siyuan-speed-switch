@@ -904,7 +904,7 @@ const COMMUNITY_SNIPPETS = Object.freeze([
         description: "平常隐藏大纲中杂乱的 H1~H6 块标记图标，鼠标悬浮对应行时平滑淡入，界面宁静清爽",
         category: "layout", type: "css", source: "builtin",
         author: "链滴 @roy（AI 适配新版思源）", sourceUrl: "https://ld246.com/article/1670253216830",
-        content: ".sy__outline .b3-list-item__graphic{opacity:0;transition:opacity .18s ease;font-size:11px}.sy__outline .b3-list-item:hover .b3-list-item__graphic{opacity:.85}",
+        content: ".sy__outline .b3-list-item__graphic{opacity:0;transition:opacity .18s ease;font-size:12px}.sy__outline .b3-list-item:hover .b3-list-item__graphic{opacity:.85}",
     },
     {
         id: "swss-liandi-outline-wrap",
@@ -1072,7 +1072,7 @@ const COMMUNITY_SNIPPETS = Object.freeze([
         description: "将原生横线 --- 升级为两端羽化渐隐、中心带星芒符号的高级排版装饰线",
         category: "divider", type: "css", source: "builtin",
         author: "链滴 @shenweiyan（AI 适配新版思源）", sourceUrl: "https://ld246.com/article/1621345981245",
-        content: ":is(.protyle-wysiwyg, .b3-typography) hr{border:none;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--b3-theme-primary,#3575f0) 60%,transparent),transparent);position:relative;overflow:visible;margin:28px 0}:is(.protyle-wysiwyg, .b3-typography) hr::after{content:\"✦\";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--b3-theme-background);padding:0 8px;font-size:11px;color:var(--b3-theme-primary,#3575f0)}",
+        content: ":is(.protyle-wysiwyg, .b3-typography) hr{border:none;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--b3-theme-primary,#3575f0) 60%,transparent),transparent);position:relative;overflow:visible;margin:28px 0}:is(.protyle-wysiwyg, .b3-typography) hr::after{content:\"✦\";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--b3-theme-background);padding:0 8px;font-size:12px;color:var(--b3-theme-primary,#3575f0)}",
     },
     {
         id: "swss-liandi-mark-gradient",
