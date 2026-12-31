@@ -17,8 +17,8 @@ const indexTs = readSourceText(path.join(root, "src", "index.ts"));
 test("T-7841: 悬浮球更多动作抽屉接入拼音首字母与字母键单键跳转聚焦", () => {
     assert.match(
         panelJs,
-        /function getPinyinFirstLetter\(str\)[\s\S]*?tiny-pinyin[\s\S]*?convertToPinyin/,
-        "必须包含拼音引擎首字母提取逻辑",
+        /function getPinyinFirstLetter\(str\)[\s\S]*?pinyin-engine[\s\S]*?getFirstLetter/,
+        "必须包含共享拼音适配层首字母提取逻辑",
     );
     assert.match(
         panelJs,

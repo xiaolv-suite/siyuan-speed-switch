@@ -890,48 +890,33 @@ function parseSearchTerms(query, maxTerms = 16) {
 }
 
 // ==================== T-6805 拼音首字母/全拼匹配 ====================
-// 引擎：vendor tiny-pinyin（MIT，见 src/vendor/tiny-pinyin/LICENSE），仅取
-// 全拼/首字母形态；多音字由 L0 汉字子串兜底，不消歧。表单缓存有界（4000 条，
-// 超限整体清空——标题重复转换成本仅几十 ms/万篇，正确性优先于缓存粘性）。
+// 引擎：共享 lv-kit lv-pinyin（src/libs/core/lv-pinyin.ts + 公共资产
+// asset/pinyin-dict.json，T-W2-17 迁移自 vendor tiny-pinyin），仅取全拼/首字母
+// 形态；多音短语由 kit 词组表优先。表单缓存有界（4000 条，超限整体清空——
+// 标题重复转换成本仅几十 ms/万篇，正确性优先于缓存粘性）。
 
-let pinyinEngineCache;
-function getPinyinEngine() {
-    if (pinyinEngineCache === undefined) {
-        try {
-            const engine = require("./vendor/tiny-pinyin/index.js");
-            pinyinEngineCache = engine && typeof engine.isSupported === "function" && engine.isSupported() ? engine : false;
-        } catch (_) {
-            pinyinEngineCache = false;
-        }
-    }
-    return pinyinEngineCache || null;
-}
+const {pinyinReady: pinyinDictReady, ensurePinyinDict, toPinyinForms} = require("./pinyin-engine.js");
 
 const PINYIN_FORMS_CACHE = new Map();
 const PINYIN_FORMS_CACHE_MAX = 4000;
-const PINYIN_TOKEN_TYPE = 2;
 const ASCII_NEEDLE_RE = /^[a-z0-9]+$/;
 
 function getPinyinForms(title) {
-    const engine = getPinyinEngine();
-    if (!engine) return null;
+    // 字典未就绪（首次加载/失败降级）：触发一次拉取并回退为不命中，基础子串搜索不受影响。
+    if (!pinyinDictReady()) {
+        void ensurePinyinDict();
+        return null;
+    }
     const key = String(title || "");
     if (!key) return null;
     let forms = PINYIN_FORMS_CACHE.get(key);
     if (forms !== undefined) return forms;
     if (PINYIN_FORMS_CACHE.size > PINYIN_FORMS_CACHE_MAX) PINYIN_FORMS_CACHE.clear();
-    const chars = [];
-    engine.parse(key).forEach((token) => {
-        const target = String(token.target || "").toLowerCase();
-        if (token.type === PINYIN_TOKEN_TYPE) {
-            chars.push({full: target, initial: target.charAt(0)});
-        } else {
-            // 非汉字字符（字母/数字/空格）：全拼与首字母同形，逐字符入列
-            for (const ch of target) {
-                chars.push({full: ch, initial: ch});
-            }
-        }
-    });
+    const parsed = toPinyinForms(key);
+    const chars = parsed.chars.map((item) => ({
+        full: String(item.py || "").toLowerCase(),
+        initial: String(item.initial || "").toLowerCase(),
+    }));
     forms = {chars};
     PINYIN_FORMS_CACHE.set(key, forms);
     return forms;

@@ -634,10 +634,9 @@ function createFloatingBallPanelController(options = {}) {
         const firstChar = str.trim().charAt(0).toLowerCase();
         if (/^[a-z0-9]$/.test(firstChar)) return firstChar;
         try {
-            if (!pinyinEngine) pinyinEngine = require("./vendor/tiny-pinyin/index.js");
-            if (pinyinEngine?.isSupported?.() && pinyinEngine?.convertToPinyin) {
-                const py = pinyinEngine.convertToPinyin(firstChar, "", true).toLowerCase();
-                return py.charAt(0);
+            if (!pinyinEngine) pinyinEngine = require("./pinyin-engine.js");
+            if (pinyinEngine && typeof pinyinEngine.getFirstLetter === "function") {
+                return pinyinEngine.getFirstLetter(firstChar);
             }
         } catch (_) { /* ignore fallback */ }
         return "";
