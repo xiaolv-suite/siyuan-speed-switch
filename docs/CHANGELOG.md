@@ -6,12 +6,12 @@
 
 ### v2026.12.71（2026-12-31）
 
-> 承接上一版。本版为 v2026.12.71 统一发版之雷切：基于根仓 `4dd62d07` 执行 Stage B lv-kit 同步（lock generated=45，更新 `lv-notice-kit.ts`、`core/lv-doctor.ts`、`core/lv-shared-slots.ts` 与 6 个重建 chunk；无新增 public 文件名，`publish.resources` 不变）；同步 W5-B3 P3-2a–2g 公共底座（累计 55 键迁 canonical sharedSlots）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.70 官方 sidecar 不回写。
+> 承接上一版。本版为 v2026.12.71 统一发版之雷切：基于根仓 `4dd62d07` 执行 Stage B lv-kit 同步（lock generated=45，更新 `lv-notice-kit.ts`、`core/lv-doctor.ts`、`core/lv-shared-slots.ts` 与 6 个重建 chunk；无新增 public 文件名，`publish.resources` 不变）；同步 W5-B3 P3-2a–2g 公共底座（累计 55 键迁 canonical sharedSlots）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已精确对齐 v2026.12.71 Release 实际资产。
 
 - **Stage B 同步底座**：基于根仓 `origin/master@4dd62d07` 执行 `sync-kit --emit-lock`，`generated=45`（更新 `src/libs/lv-notice-kit.ts`、`src/libs/core/lv-doctor.ts`、`src/libs/core/lv-shared-slots.ts`、6 个重建 chunk 与 `.lv-kit.lock.json`；无新增 public 文件名，`publish.resources` 不变）；受控基线同步（`tests/host/package-resource-baseline.json` 30 项与 `docs/release-readiness.md` 按实测刷新）。
 - **实测体积（全量 build）**：`dist/index.js` 1,200,369 raw / 350,768 gzip（预算内）；`package.zip` 约 1.33 MB（归档预算 1,392,640 B 内，精确快照见 `docs/release-readiness.md`）；未改预算阈值/pins/release-manifest/sidecar。
 - **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.71`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、bazaar preflight/bazaar-check 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.71` tag CI Release 为准。
-### v2026.12.70（2026-12-31）
+- **发布回执**：v2026.12.71 已由 tag CI 发布 GitHub Release（release id 505427412，published 2026-12-31T13:58:50Z）；Linux CI 构建 `package.zip` 1327590 B / SHA-256 `e6369cc4fc99eb17d1e5b5b5e4119ba45967af68920e53cede91ca6c8b94960c`；Release 资产含 `package.zip`、`package.zip.sha256`（78 B `<hex>  package.zip` / asset digest `99686bb278c850d7a2b45927ed566618d13cc599837b5c6c08e50869bb2f12b3`）与 `release-provenance.json` 8095 B / SHA-256 `f080173b6b19dfd8f58e5f5453a6471114e5e00752a8e0676621bed764ff3192`；另附 `index.css` 545524 B / digest `909a423b9e970c5265dbf09536bcf04bb025f280a62d1052103306e7288316c9`、`index.js` 1200369 B / digest `0b93b67041e0d2f7c30b150a02d82f6cd47e74addda47bb68828b2b1a02f7f83`、`plugin.json` 2535 B / digest `0715d87a0706f9019e7d77744870f66337b62370f2f2bfa698309f7b808f736f`；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已精确对齐本 Release。### v2026.12.70（2026-12-31）
 
 > 承接上一版。本版为 v2026.12.70 统一发版之雷切：新增 `public/lv-kit-compass-daily.js` 共享分包（lock generated=45）；基于根仓 `7bee932a` 执行 Stage B lv-kit 同步（generated=45，含 notice-kit host bridge `extractAppendIds` 修复）；记录 12.70 公共项（daily 分包、P2 四波/P3-0 契约、A5 夜间体检基线）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
 
