@@ -4,6 +4,8 @@
 
 Current working-tree snapshot for `2026.12.71`（v2026.12.71 GitHub Release 实际构建快照 2026-12-31，release id 505427412，published 2026-12-31T13:58:50Z；Linux/UTC 权威构建，本地 Windows 构建 ZIP 字节数不同、散列不同；当前工作树含 package.zip、package.zip.sha256）: `dist/index.js` 1203370 bytes; `dist/index.css` 545524 bytes; `package.zip` 1375978 bytes (SHA-256 `8f6d4d7fe65c1247d69c025e056ce754c1776f3192fae12e59edf5f2aae39dbc`); plugin metadata `2026.12.71`.
 
+Tracked `package.zip.sha256` 保留 v2026.12.71 官方 Release sidecar（SHA-256 `e6369cc4fc99eb17d1e5b5b5e4119ba45967af68920e53cede91ca6c8b94960c`）；上方 Current working-tree snapshot 为当前 main 工作树构建实测快照，二者含义不同、分别记录。
+
 Previous working-tree snapshot (2026-11-22): `dist/index.js` 1270389 bytes; `dist/index.css` 527439 bytes; `package.zip` 1247548 bytes (SHA-256 `cefda8f43000884eac109516cb900a40a9a99ae587b6f3f11f8d6fe80d23413d`); plugin metadata `2026.12.13`. The formal GitHub Release `v0.48.16` is `package.zip` 671155 bytes with SHA-256 `4fe7e3e30e65365ddd3110b2fffa198c7c0de301069c1f4029229c610a0e7007`; `icon.png` remains 256x256, 61473 bytes.
 
 评估日期：2026-11-13（`v0.48.90` 本地封验就绪；可复现构建 3/3 绝对一致；前序发版基线为 v0.48.89）。
