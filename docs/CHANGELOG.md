@@ -4,6 +4,17 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.72（2027-01-01）
+
+> 承接上一版。本版为 v2026.12.72 统一发版之雷切：T-W2-16 fetch 超时 abort 与 Phase 2 共享 `lv-ial` / `lv-http` 原语接入（PR #117 / #121）；T-W2-17 wave2 kernel-readonly 与 GH6 / 3.8 host 适配器收敛为共享 lv-kit 投影薄壳（PR #119 / #120）；T-W4-02 `ecosystem-reliability` 5 分片 + 薄 shim（PR #116）；清理 2 条 WP2 白名单（PR #118）；`docs/release-readiness.md` 分开记录 Current 工作树快照与 tracked sidecar（PR #122）；无用户功能行为变更，不改 lv-kit 托管文件、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.71 官方 sidecar 不回写。
+
+- **T-W2-16 fetch 超时 + Phase 2 lv-ial / lv-http**：`external-command-receiver` 3 处 fetch、`host-bridge` 默认 fallback fetch 与 `mobile-snippet-toggles` postSnippet 接入 `AbortController` 超时，超时 abort 底层请求并在 `finally` 清理定时器（新增 `tests/w5-t216-fetch-timeout.test.cjs`）；共享投影 `src/libs/core/lv-http.ts`、`src/libs/core/lv-ial.ts` 与 `public/asset/pinyin-dict.json` 接入，IAL 写入与请求超时统一复用共享原语。
+- **T-W2-17 wave2 薄适配**：本地 `kernel-readonly` transport 与 GH6 / 3.8 host 适配器收敛为已投影 `src/libs/core/lv-kernel-readonly.ts` / `lv-pinyin.ts` 的薄壳，保留既有导出名、传输形态与错误文案。
+- **T-W4-02 共享测试分片与 WP2**：`tests/ecosystem-reliability.test.cjs` 拆为 5 个分片 + `_helpers` + 薄 shim，`.lv-kit.lock.json` 同步 generated=55（sourceCommit `2397956b`）；片段演示模板字号统一 12px，清 2 条 WP2 白名单。
+- **readiness 快照与 sidecar 分离**：`docs/release-readiness.md` 的 Current 工作树构建快照与 tracked `package.zip.sha256`（v2026.12.71 官方 sidecar）分别记录，root preflight 校验二者含义不同仍以 readiness 中记录的 sidecar SHA 通过。
+- **实测体积（全量 build，UTC）**：`dist/index.js` 约 1,203,370 raw / 351,359 gzip（预算内）；`package.zip` 约 1.37 MB（归档预算 1,392,640 B 内，精确快照见 `docs/release-readiness.md`）；未改预算阈值/pins/release-manifest/lv-kit 托管文件/sidecar。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.72`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines` 以实际执行日志为准；最终发行资产以 `v2026.12.72` tag CI Release 为准。
+
 ### v2026.12.71（2026-12-31）
 
 > 承接上一版。本版为 v2026.12.71 统一发版之雷切：基于根仓 `4dd62d07` 执行 Stage B lv-kit 同步（lock generated=45，更新 `lv-notice-kit.ts`、`core/lv-doctor.ts`、`core/lv-shared-slots.ts` 与 6 个重建 chunk；无新增 public 文件名，`publish.resources` 不变）；同步 W5-B3 P3-2a–2g 公共底座（累计 55 键迁 canonical sharedSlots）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已精确对齐 v2026.12.71 Release 实际资产。
