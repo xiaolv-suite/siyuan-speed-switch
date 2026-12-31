@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.69-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.70-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.69 (2026-12-31)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.70 (2026-12-31)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,16 +21,17 @@
 
 ---
 
-## What's New In v2026.12.69 (2026-12-31)
+## What's New In v2026.12.70 (2026-12-31)
 
-> Follows the previous release. This v2026.12.69 unified release for Lv Speed Switch lazily splits `lv-ai-gate` into `lv-ai-gate.js` and registers it in `publish.resources`, and removes unused imports in 9 files (index.js 1,201,197→1,192,650 B raw / 351,039→348,294 B gzip), and syncs the root d993d1eb Stage B lv-kit (generated=44, adding `core/lv-shared-slots.ts` and `core/lv-runtime-v2.ts`); no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
+> Follows the previous release. This v2026.12.70 unified release for Lv Speed Switch adds the shared `public/lv-kit-compass-daily.js` chunk (lock generated=45), and syncs the root `7bee932a` Stage B lv-kit (generated=45, including the notice-kit host bridge `extractAppendIds` fix); it also records the shared 12.70 baseline (daily chunk, P2 four waves/P3-0 contracts, A5 nightly audit). No user-facing behavior changes; existing behavior semantics, budget JSON and English key semantics are unchanged.
 
-- **W5-B2 Path C main-bundle slimming (PR #106)**: `src/runtime/lifecycle-commands.ts` moves `lv-ai-gate` to the webpack chunk `lv-ai-gate` loaded on demand fire-and-forget (failure warns without blocking onload); `plugin.json.publish.resources` registers `lv-ai-gate.js`; removes unused imports in 9 files and syncs the controlled archive whitelist/baseline/readiness snapshot; main bundle raw 1,201,197→1,192,650 B, gzip 351,039→348,294 B.
-- **Stage B synced base**: runs `sync-kit --emit-lock` from root `origin/master@d993d1eb`, `generated=44` (13 files: new `core/lv-shared-slots.ts` and `core/lv-runtime-v2.ts` projections; cross-directory relative imports rewritten per destination and emitted extensionless; syncs `public/lv-kit-ai-hub.js`, bridge/kit/gate/router/secret-host/theme/ui-prefs, test base, lock and `.gitattributes`).
-- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.69`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, bazaar preflight/check results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.69` tag CI Release.
+- **Stage B synced base**: runs `sync-kit --emit-lock` from root `origin/master@7bee932a`, `generated=45` (adds `public/lv-kit-compass-daily.js`; updates `public/lv-kit-ai-hub.js`, `public/lv-kit-compass.js`, `public/lv-kit-compass-settings.js`, `core/lv-shared-slots.ts`, `lv-safe-mode.ts`, `lv-focus-trap.ts`, `lv-notice-kit.ts`, test base and lock; `plugin.json publish.resources` 18→19); controlled whitelist/baseline synced (`tests/host/package-integrity.test.cjs`, `tests/release-candidate-hash-audit.test.cjs` 29→30, `tests/release-candidate-seal-audit.test.cjs`, `tests/host/package-resource-baseline.json` 30 entries); new `tests/preload-kit-chunks.cjs` preloads daily via `tests/run-tests.cjs --require`, and three diary/security/concurrency fixtures share a `__LV_KIT_CHUNKS__` registry.
+- **Measured sizes (full build)**: dist gzip 904,676→912,194 (+7,518); `dist/index.js` 1,197,416 B raw / 349,759 B gzip; `package.zip` grows from 1,309,125 B to about 1.32 MB (within archive budget 1,392,640 B; exact snapshot in `docs/release-readiness.md`); new `public/lv-kit-compass-daily.js` 47,518 B raw / 17,056 B gzip; budget thresholds, pins, release manifest and sidecar unchanged.
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.70`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, bazaar preflight/check results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.70` tag CI Release.
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
 
+- **v2026.12.69 (2026-12-31)**: Path C main-bundle slimming (lazy lv-ai-gate chunk) and 12.69 Stage B base sync.
 - **v2026.12.68 (2026-12-31)**: Chunk export isolation, Doctor result card contrast and Stage B base sync.
 - **v2026.12.67 (2026-12-31)**: Settings accessibility, real version injection and runtime injection dedupe.
 - **v2026.12.66 (2026-12-30)**: Microkernel shim canary and Stage B lv-kit compass settings Doctor sync.
@@ -232,10 +233,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.69`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.70`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.69`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.70`.
