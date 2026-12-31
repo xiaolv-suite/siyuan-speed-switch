@@ -1,5 +1,10 @@
 # 当前状态与开放待办指针
 
+## v2026.12.71 发版准备记录（未发布）
+
+- 源码版本：`2026.12.71`（发版准备中，未发布）。
+- 变更范围：基于根仓 `4dd62d07` 同步 Stage B lv-kit 与 lock（generated=45，PR #113，更新 `lv-notice-kit.ts` / `core/lv-doctor.ts` / `core/lv-shared-slots.ts` 与 6 个重建 chunk；无新增 public 文件名，`publish.resources` 不变）；同步 W5-B3 P3-2a–2g sharedSlots 公共底座；受控白名单/基线/readiness 同步；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.70 官方 sidecar 不回写。
+- 本地验证（2026-12-31）：`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.71` 与 devkit `bazaar-check --version 2026.12.71` 以实际执行日志为准。
 ## v2026.12.70 发布记录（已发布，live 待同步）
 
 - 源码版本：`2026.12.70`（已发布；live 待同步）。

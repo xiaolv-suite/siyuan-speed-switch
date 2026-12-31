@@ -5,6 +5,13 @@
 
 ## Changelog (full history)
 
+### v2026.12.71 (2026-12-31)
+
+> Follows the previous release. This v2026.12.71 unified release for Lv Speed Switch runs `sync-kit --emit-lock` from root `4dd62d07` (lock generated=45; updates `lv-notice-kit.ts`, `core/lv-doctor.ts`, `core/lv-shared-slots.ts` and 6 rebuilt chunks; no new public file names, `publish.resources` unchanged), and syncs the W5-B3 P3-2a–2g shared base (55 keys moved to canonical sharedSlots). No user-facing behavior changes; existing behavior semantics, budget JSON and English key semantics are unchanged; tracked `package.zip.sha256` keeps the v2026.12.70 official sidecar.
+
+- **Stage B synced base**: runs `sync-kit --emit-lock` from root `origin/master@4dd62d07`, `generated=45` (updates `src/libs/lv-notice-kit.ts`, `src/libs/core/lv-doctor.ts`, `src/libs/core/lv-shared-slots.ts`, 6 rebuilt chunks and `.lv-kit.lock.json`; no new public file names; `publish.resources` unchanged); controlled baseline sync (`tests/host/package-resource-baseline.json` 30 entries and measured snapshot in `docs/release-readiness.md`).
+- **Measured sizes (full build)**: `dist/index.js` 1,200,369 B raw / 350,768 B gzip (within budget); `package.zip` about 1.33 MB (within archive budget 1,392,640 B; exact snapshot in `docs/release-readiness.md`); budget thresholds, pins, release manifest and sidecar unchanged.
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.71`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, bazaar preflight/check results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.71` tag CI Release.
 ### v2026.12.70 (2026-12-31)
 
 > Follows the previous release. This v2026.12.70 unified release for Lv Speed Switch adds the shared `public/lv-kit-compass-daily.js` chunk (lock generated=45), and syncs the root `7bee932a` Stage B lv-kit (generated=45, including the notice-kit host bridge `extractAppendIds` fix); it also records the shared 12.70 baseline (daily chunk, P2 four waves/P3-0 contracts, A5 nightly audit). No user-facing behavior changes; existing behavior semantics, budget JSON and English key semantics are unchanged.
