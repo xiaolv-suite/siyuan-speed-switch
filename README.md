@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.70** ｜ 最近正式版：v2026.12.70（2026-12-31） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.71** ｜ 最近正式版：v2026.12.71（2026-12-31） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.70-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.71-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,16 +25,17 @@
 
 ---
 
-## 本次更新（v2026.12.70 · 2026-12-31）
+## 本次更新（v2026.12.71 · 2026-12-31）
 
-> 承接上一版。本版为 v2026.12.70 统一发版之雷切：新增 `public/lv-kit-compass-daily.js` 共享分包（lock generated=45）；基于根仓 `7bee932a` 执行 Stage B lv-kit 同步（generated=45，含 notice-kit host bridge `extractAppendIds` 修复）；记录 12.70 公共项（daily 分包、P2 四波/P3-0 契约、A5 夜间体检基线）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
+> 承接上一版。本版为 v2026.12.71 统一发版之雷切：基于根仓 `4dd62d07` 执行 Stage B lv-kit 同步（lock generated=45，更新 `lv-notice-kit.ts`、`core/lv-doctor.ts`、`core/lv-shared-slots.ts` 与 6 个重建 chunk；无新增 public 文件名，`publish.resources` 不变）；同步 W5-B3 P3-2a–2g 公共底座（累计 55 键迁 canonical sharedSlots）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.70 官方 sidecar 不回写。
 
-- **Stage B 同步底座**：基于根仓 `origin/master@7bee932a` 执行 `sync-kit --emit-lock`，`generated=45`（新增 `public/lv-kit-compass-daily.js`；同步 `public/lv-kit-ai-hub.js`、`public/lv-kit-compass.js`、`public/lv-kit-compass-settings.js`、`core/lv-shared-slots.ts`、`lv-safe-mode.ts`、`lv-focus-trap.ts`、`lv-notice-kit.ts`、测试底座与 lock；`plugin.json publish.resources` 18→19）；受控白名单/基线同步（`tests/host/package-integrity.test.cjs`、`tests/release-candidate-hash-audit.test.cjs` 29→30、`tests/release-candidate-seal-audit.test.cjs`、`tests/host/package-resource-baseline.json` 30 项）；新增 `tests/preload-kit-chunks.cjs` 并在 `tests/run-tests.cjs` 以 `--require` 预加载 daily，3 个日记/安全/并发夹具共享 `__LV_KIT_CHUNKS__` 注册表。
-- **实测体积（全量 build）**：dist gzip 904,676→912,194（+7,518）；`dist/index.js` 1,197,416 raw / 349,759 gzip；`package.zip` 由 1,309,125 B 增至约 1.32 MB（归档预算 1,392,640 B 内，精确快照见 `docs/release-readiness.md`）；新增 `public/lv-kit-compass-daily.js` 47,518 raw / 17,056 gzip；未改预算阈值/pins/release-manifest/sidecar。
-- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.70`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、bazaar preflight/bazaar-check 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.70` tag CI Release 为准。
+- **Stage B 同步底座**：基于根仓 `origin/master@4dd62d07` 执行 `sync-kit --emit-lock`，`generated=45`（更新 `src/libs/lv-notice-kit.ts`、`src/libs/core/lv-doctor.ts`、`src/libs/core/lv-shared-slots.ts`、6 个重建 chunk `public/lv-kit-ai-hub.js` / `ba-store` / `compass` / `compass-daily` / `compass-dock` / `compass-settings` 与 `.lv-kit.lock.json`；无新增 public 文件名，`publish.resources` 不变）；受控基线同步（`tests/host/package-resource-baseline.json` 30 项与 `docs/release-readiness.md` 按实测刷新）。
+- **实测体积（全量 build）**：`dist/index.js` 1,200,369 raw / 350,768 gzip（预算内）；`package.zip` 约 1.33 MB（归档预算 1,392,640 B 内，精确快照见 `docs/release-readiness.md`）；未改预算阈值/pins/release-manifest/sidecar。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.71`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、bazaar preflight/bazaar-check 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.71` tag CI Release 为准。
 <details>
 <summary>展开查看历史版本更新摘要 · 📜 历史版本更新日志摘要（点击展开 / 收起）</summary>
 
+- **v2026.12.70（2026-12-31）**：daily 分包、Stage B 7bee932a 与 12.70 公共项。
 - **v2026.12.69（2026-12-31）**：主包路径 C 主包精简（lv-ai-gate 懒分包）与 12.69 Stage B 同步。
 - **v2026.12.68（2026-12-31）**：分包导出去全局泄漏、Doctor 结果卡片对比度与 Stage B 底座同步。
 - **v2026.12.67（2026-12-31）**：设置台无障碍、真实版本注入与微核注入去重。
@@ -241,10 +242,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.70`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.71`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.70`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.71`

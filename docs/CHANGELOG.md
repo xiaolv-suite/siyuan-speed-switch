@@ -4,6 +4,13 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.71（2026-12-31）
+
+> 承接上一版。本版为 v2026.12.71 统一发版之雷切：基于根仓 `4dd62d07` 执行 Stage B lv-kit 同步（lock generated=45，更新 `lv-notice-kit.ts`、`core/lv-doctor.ts`、`core/lv-shared-slots.ts` 与 6 个重建 chunk；无新增 public 文件名，`publish.resources` 不变）；同步 W5-B3 P3-2a–2g 公共底座（累计 55 键迁 canonical sharedSlots）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.70 官方 sidecar 不回写。
+
+- **Stage B 同步底座**：基于根仓 `origin/master@4dd62d07` 执行 `sync-kit --emit-lock`，`generated=45`（更新 `src/libs/lv-notice-kit.ts`、`src/libs/core/lv-doctor.ts`、`src/libs/core/lv-shared-slots.ts`、6 个重建 chunk 与 `.lv-kit.lock.json`；无新增 public 文件名，`publish.resources` 不变）；受控基线同步（`tests/host/package-resource-baseline.json` 30 项与 `docs/release-readiness.md` 按实测刷新）。
+- **实测体积（全量 build）**：`dist/index.js` 1,200,369 raw / 350,768 gzip（预算内）；`package.zip` 约 1.33 MB（归档预算 1,392,640 B 内，精确快照见 `docs/release-readiness.md`）；未改预算阈值/pins/release-manifest/sidecar。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.71`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、bazaar preflight/bazaar-check 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.71` tag CI Release 为准。
 ### v2026.12.70（2026-12-31）
 
 > 承接上一版。本版为 v2026.12.70 统一发版之雷切：新增 `public/lv-kit-compass-daily.js` 共享分包（lock generated=45）；基于根仓 `7bee932a` 执行 Stage B lv-kit 同步（generated=45，含 notice-kit host bridge `extractAppendIds` 修复）；记录 12.70 公共项（daily 分包、P2 四波/P3-0 契约、A5 夜间体检基线）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
