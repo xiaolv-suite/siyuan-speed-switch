@@ -36,6 +36,8 @@ function withCompassChunkEnv(fn) {
     const origDocument = global.document;
     global.window = dom.window;
     global.document = dom.window.document;
+    // W5-B3 Stage B：compass 内部经 host.window.__LV_KIT_CHUNKS__ 查找 daily 子分包，共享同一注册表。
+    dom.window.__LV_KIT_CHUNKS__ = globalThis.__LV_KIT_CHUNKS__ || {};
     delete dom.window.__LV_DAILY_NOTE_PROMISE_LOCK__;
     delete dom.window.__LV_KIT_CHUNK_INSTANCES__;
     delete dom.window.__LV_KIT_CHUNK_PROMISES__;

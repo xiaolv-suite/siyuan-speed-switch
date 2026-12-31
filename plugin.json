@@ -62,7 +62,8 @@
       "lv-ai-router.js",
       "lv-ai-gate.js",
       "lv-kit-compass-settings.js",
-      "lv-kit-capture.js"
+      "lv-kit-capture.js",
+      "lv-kit-compass-daily.js"
     ]
   },
   "keywords": [
