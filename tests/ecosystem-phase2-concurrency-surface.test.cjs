@@ -8,6 +8,7 @@ const {readSourceText} = require("./source-scan.cjs");
 test("withDocLock 并发写锁：同一 docId 互斥串行执行，释放后队列自动继续", async () => {
     const dom = new JSDOM("<!doctype html><html><body></body></html>");
     global.window = dom.window;
+    dom.window.__LV_KIT_CHUNKS__ = { "lv-kit-compass-daily": require("../public/lv-kit-compass-daily.js") };
 
     // 清理全局锁
     delete dom.window.__LV_DOC_LOCKS__;
@@ -40,6 +41,7 @@ test("withDocLock 并发写锁：同一 docId 互斥串行执行，释放后队�
 test("withDocLock 并发写锁：异常发生时锁自动安全释放，不阻塞后续写操作", async () => {
     const dom = new JSDOM("<!doctype html><html><body></body></html>");
     global.window = dom.window;
+    dom.window.__LV_KIT_CHUNKS__ = { "lv-kit-compass-daily": require("../public/lv-kit-compass-daily.js") };
     delete dom.window.__LV_DOC_LOCKS__;
 
     const {withDocLock} = require("../src/libs/lv-notice-kit.ts");
@@ -66,6 +68,7 @@ test("withDocLock 并发写锁：异常发生时锁自动安全释放，不阻�
 test("lvSurfaceStack 统一 Esc 浮层栈：捕获阶段仲裁且仅关闭栈顶，绝不穿透至底座", () => {
     const dom = new JSDOM("<!doctype html><html><body><div id='editor'></div></body></html>");
     global.window = dom.window;
+    dom.window.__LV_KIT_CHUNKS__ = { "lv-kit-compass-daily": require("../public/lv-kit-compass-daily.js") };
     delete dom.window.__LV_SURFACE_STACK__;
 
     const {lvSurfaceStack} = require("../src/libs/lv-notice-kit.ts");

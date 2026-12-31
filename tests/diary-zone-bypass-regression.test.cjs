@@ -12,7 +12,9 @@ const sass = require("sass");
 const {JSDOM} = require("jsdom");
 const {readSourceFile} = require("./source-scan.cjs");
 const {attachXiaolvLifeLogIal} = require("../src/journal-actions.js");
+if (typeof globalThis.window === "undefined") globalThis.window = globalThis;
 require("../public/lv-kit-compass.js");
+require("../public/lv-kit-compass-daily.js");
 const {ensureXiaolvDiaryZone, buildXiaolvLifeLogAttrs} = require("../src/libs/lv-notice-kit.ts");
 
 const ROOT = path.resolve(__dirname, "..");
