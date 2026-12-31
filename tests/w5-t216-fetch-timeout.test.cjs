@@ -10,6 +10,7 @@ const {
     EXTERNAL_COMMAND_FETCH_TIMEOUT_MS,
 } = require("../src/api/external-command-receiver.ts");
 const { createHostBridge, DEFAULT_HOST_BRIDGE_TIMEOUT_MS } = require("../src/core/bridge/host-bridge.ts");
+const { isLvFetchTimeoutError } = require("../src/libs/core/lv-http.ts");
 const {
     openMobileSnippetToggleSheet,
     MOBILE_SNIPPET_FETCH_TIMEOUT_MS,
@@ -52,7 +53,7 @@ test("T-W2-16 raikiri: publishExternalReceipt 超时 abort 底层 fetch", async 
             () => publishExternalReceipt({
                 v: 1, id: "r1", op: "doc.open", status: "ok", finishedAt: new Date().toISOString(), elapsedMs: 1,
             }, { timeoutMs: 20 }),
-            (err) => err && err.name === "AbortError",
+            (err) => isLvFetchTimeoutError(err) && err.timeoutMs === 20,
         );
         assert.equal(wasAborted(), true, "超时必须 abort 底层 fetch");
         assert.ok(signal() instanceof AbortSignal);
@@ -83,7 +84,7 @@ test("T-W2-16 raikiri: HostBridge 默认 fallback fetch 超时 abort", async () 
         const started = Date.now();
         await assert.rejects(
             () => bridge.fetchKernelJson("/api/system/version", {}, { timeoutMs: 20 }),
-            (err) => err && err.name === "AbortError",
+            (err) => isLvFetchTimeoutError(err) && err.timeoutMs === 20,
         );
         assert.equal(wasAborted(), true, "HostBridge fallback 超时必须 abort 底层 fetch");
         assert.ok(signal() instanceof AbortSignal);

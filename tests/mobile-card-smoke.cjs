@@ -187,7 +187,9 @@ const documentSetContractOk = source.includes('"documentSets"')
     && source.includes('const workers = Math.min(DOCUMENT_SET_PROBE_CONCURRENCY, queue.length)')
     && source.includes('await Promise.all(Array.from({length: workers}, () => worker()))')
     && source.includes('DOCUMENT_SET_PROBE_TIMEOUT_MS')
-    && source.includes('Promise.race([request, timeout])')
+    && source.includes('fetchWithTimeout("/api/filetree/getDoc"')
+    && source.includes('timeoutMs: DOCUMENT_SET_PROBE_TIMEOUT_MS')
+    && source.includes('isLvFetchTimeoutError(error)')
     && sectionsSource.includes('DOCUMENT_SET_IMPORT_MAX_BYTES')
     && sectionsSource.includes('file.size > DOCUMENT_SET_IMPORT_MAX_BYTES')
     && sectionsSource.includes('documentSetImportFailed')
@@ -389,10 +391,10 @@ const searchFilterMenuLifecycleOk = docSearchUiSource.includes('let activeMenu: 
     && docSearchUiSource.includes('activeMenu = null;');
 console.log(`${searchFilterMenuLifecycleOk ? 'PASS' : 'FAIL'} search filter menu lifecycle cleanup`);
 if (!searchFilterMenuLifecycleOk) allPassed = false;
-const notebookAbortFallbackOk = source.includes('const controller = typeof AbortController === "function" ? new AbortController() : null;')
-    && source.includes('...(controller ? {signal: controller.signal} : {})')
-    && source.includes('Promise.race([request, timeoutPromise])')
-    && source.includes('if (timer !== null) window.clearTimeout(timer);');
+const notebookAbortFallbackOk = source.includes('fetchWithTimeout("/api/notebook/lsNotebooks"')
+    && source.includes('timeoutMs: NOTEBOOK_FETCH_TIMEOUT_MS')
+    && source.includes('if (!response.ok) {')
+    && source.includes('throw new Error(`lsNotebooks HTTP ${response.status}`);');
 console.log(`${notebookAbortFallbackOk ? 'PASS' : 'FAIL'} notebook request abort fallback`);
 if (!notebookAbortFallbackOk) allPassed = false;
 const searchAbortFallbackOk = source.includes('controller = typeof AbortController === "function" ? new AbortController() : null;')
@@ -400,6 +402,7 @@ const searchAbortFallbackOk = source.includes('controller = typeof AbortControll
     && docSearchUiSource.includes('export async function runFullTextSearchFallback(this: DocSearchUiHost,\n        keyword: string,\n        signal?: AbortSignal,')
     && source.includes('...(signal ? {signal} : {})')
     && source.includes('const signal = controller?.signal;')
+    && source.includes('createLinkedTimeoutSignal(signal, NOTEBOOK_FETCH_TIMEOUT_MS')
     && source.includes('if (controller) this.activeAgentSearchControllers.add(controller);')
     && source.includes('if (controller) this.activeAgentSearchControllers.delete(controller);');
 console.log(`${searchAbortFallbackOk ? 'PASS' : 'FAIL'} search and Agent AbortController fallback`);

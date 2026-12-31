@@ -7,6 +7,7 @@ import {MESSAGE_DEFAULT_MS, DOCUMENT_SET_PROBE_CONCURRENCY, DOCUMENT_SET_PROBE_T
 import {type ISpeedSwitchHost} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
 import {openAsyncConfirmDialog} from "./confirm-dialog";
+import {fetchWithTimeout, isLvFetchTimeoutError} from "../libs/core/lv-http";
 
 export interface DocumentSetsRuntime extends Omit<ISpeedSwitchHost, "restoreDocumentSetFromHome" | "snapshotCurrentDocumentSetBeforeSwitch" | "cycleDocumentSet" | "throwActiveDocToWindow" | "getDocumentSets" | "currentDocumentSetEntries" | "saveDocumentSet" | "probeDocumentSetEntries"> {}
 export class DocumentSetsRuntime {
@@ -157,45 +158,33 @@ export class DocumentSetsRuntime {
                 const index = cursor++;
                 const entry = queue[index];
                 if (signal?.aborted) break;
-                let timeoutHandle: number | null = null;
-                const controller = typeof AbortController === "function" ? new AbortController() : null;
-                const onOuterAbort = () => controller?.abort();
-                if (signal?.aborted) controller?.abort();
-                signal?.addEventListener?.("abort", onOuterAbort, {once: true});
                 try {
-                    const request = fetch("/api/filetree/getDoc", {
+                    const probe = await fetchWithTimeout("/api/filetree/getDoc", {
                         method: "POST",
                         headers: {"Content-Type": "application/json"},
                         body: JSON.stringify({id: entry.rootId, mode: 0, size: 1}),
-                        ...(controller ? {signal: controller.signal} : {}),
+                        ...(signal ? {signal} : {}),
+                    }, {
+                        timeoutMs: DOCUMENT_SET_PROBE_TIMEOUT_MS,
+                        signal,
+                        read: async (response) => {
+                            if (!response.ok) return {ok: false, status: response.status, payload: null};
+                            let payload: {code?: unknown; data?: unknown} | null = null;
+                            try { payload = await response.json(); } catch { payload = null; }
+                            return {ok: true, status: response.status, payload};
+                        },
                     });
-                    const timeout = new Promise<null>((resolve) => {
-                        timeoutHandle = window.setTimeout(() => {
-                            controller?.abort();
-                            resolve(null);
-                        }, DOCUMENT_SET_PROBE_TIMEOUT_MS);
-                    });
-                    const response = await Promise.race([request, timeout]);
-                    if (!response) {
-                        results[index] = "unknown";
-                        continue;
-                    }
-                    if (!response.ok) {
-                        results[index] = response.status === 404 ? "missing" : "unknown";
+                    if (!probe.ok) {
+                        results[index] = probe.status === 404 ? "missing" : "unknown";
                         continue;
                     }
                     // M-14/SPEED-01：getDoc 同样可能 HTTP 200 + 业务 code!==0（token/权限/内核忙）；
                     // 只有 code===0 才可信：data 存在 → available，明确为空 → missing，其余 → unknown。
-                    let payload: {code?: unknown; data?: unknown} | null = null;
-                    try { payload = await response.json(); } catch { payload = null; }
-                    if (!payload || payload.code !== 0) results[index] = "unknown";
-                    else results[index] = payload.data ? "available" : "missing";
+                    if (!probe.payload || probe.payload.code !== 0) results[index] = "unknown";
+                    else results[index] = probe.payload.data ? "available" : "missing";
                 } catch (error) {
-                    logger.warn("probe document set entry fail", error);
+                    if (!isLvFetchTimeoutError(error)) logger.warn("probe document set entry fail", error);
                     results[index] = "unknown";
-                } finally {
-                    if (timeoutHandle !== null) window.clearTimeout(timeoutHandle);
-                    signal?.removeEventListener?.("abort", onOuterAbort);
                 }
             }
         };

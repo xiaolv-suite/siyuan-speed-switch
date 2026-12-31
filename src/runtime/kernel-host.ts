@@ -6,6 +6,7 @@ import {annotateNotebookOptions} from "../libs/lv-encrypted-notebook";
 import {isSemanticEmbeddingConfigured} from "../search-model";
 import {UPDATED_CACHE_MS, NOTEBOOK_FETCH_TIMEOUT_MS, BLOCK_ID_RE} from "../constants";
 import {getSiyuan} from "../types";
+import {fetchWithTimeout} from "../libs/core/lv-http";
 import {type Tab, type KernelRequestOutcome, type ISpeedSwitchHost} from "./plugin-types";
 
 export interface KernelHostRuntime extends Omit<ISpeedSwitchHost, "isSemanticSearchAvailable" | "fetchKernelJson" | "fetchKernelJsonOutcome" | "loadNotebooks" | "loadUpdatedMap" | "loadRootNotebookMap"> {}
@@ -281,26 +282,20 @@ export class KernelHostRuntime {
         if (this.notebooksInFlight) return this.notebooksInFlight;
         const run = (async () => {
     // 内核无响应时超时中断请求，避免设置页下拉一直停在加载中
-        const controller = typeof AbortController === "function" ? new AbortController() : null;
-        let timer: number | null = null;
-        const timeoutPromise = new Promise<Response>((_, reject) => {
-            timer = window.setTimeout(() => {
-                controller?.abort();
-                reject(new Error("timeout"));
-            }, NOTEBOOK_FETCH_TIMEOUT_MS);
-        });
         try {
-            const request = fetch("/api/notebook/lsNotebooks", {
+            const json: any = await fetchWithTimeout("/api/notebook/lsNotebooks", {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: "{}",
-                ...(controller ? {signal: controller.signal} : {}),
+            }, {
+                timeoutMs: NOTEBOOK_FETCH_TIMEOUT_MS,
+                read: async (response) => {
+                    if (!response.ok) {
+                        throw new Error(`lsNotebooks HTTP ${response.status}`);
+                    }
+                    return await response.json();
+                },
             });
-            const response = await Promise.race([request, timeoutPromise]);
-            if (!response.ok) {
-                throw new Error(`lsNotebooks HTTP ${response.status}`);
-            }
-            const json = await response.json();
             // M-14/SPEED-01：HTTP 200 但业务 code!==0（token 失效/只读/权限/内核忙）或数据结构
             // 畸形都不得当成「空笔记本列表成功」；保留上次成功结果与加密态留档供后续调用/重试。
             const rawNotebooks = json && typeof json === "object" && json.code === 0 && Array.isArray(json.data?.notebooks)
@@ -327,8 +322,6 @@ export class KernelHostRuntime {
         } catch (e) {
             logger.warn("load notebooks fail", e);
             return {notebooks: this.lastGoodNotebooks || [], failed: true};
-        } finally {
-            window.clearTimeout(timer);
         }
         })();
         this.notebooksInFlight = run;

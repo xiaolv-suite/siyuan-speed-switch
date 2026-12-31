@@ -2,6 +2,7 @@
 
 const {normalizeSnippetGistSettings, normalizeSnippetGistUrl} = require("./settings-model.js");
 const {parseSnippetImport} = require("./snippet-studio-model.js");
+const {createLinkedTimeoutSignal} = require("./libs/core/lv-http.ts");
 
 const GIST_API_ORIGIN = "https://api.github.com";
 const GIST_WEB_ORIGIN = "https://gist.github.com";
@@ -176,24 +177,23 @@ function buildGistPublishBody(snippet, description) {
 }
 
 async function requestGist(url, {token, method = "GET", body, fetchImpl = fetch, timeoutMs = 10000, signal, onWriteStart} = {}) {
-    const controller = new AbortController();
-    const init = buildGistRequest({token, method, body, signal: controller.signal});
-    let timeoutId;
+    const boundedTimeoutMs = Number.isFinite(timeoutMs) && timeoutMs > 0 ? Math.min(timeoutMs, 30000) : 10000;
+    const linked = createLinkedTimeoutSignal(signal, boundedTimeoutMs, {message: "gist-timeout"});
+    const init = buildGistRequest({token, method, body, signal: linked.signal});
+    const interruptedError = () => new Error(linked.timedOut() ? "gist-timeout" : "gist-cancelled");
     let abortListener;
     const interrupted = new Promise((_resolve, reject) => {
-        abortListener = () => { controller.abort(); reject(new Error("gist-cancelled")); };
-        timeoutId = setTimeout(() => { reject(new Error("gist-timeout")); controller.abort(); },
-            Number.isFinite(timeoutMs) && timeoutMs > 0 ? Math.min(timeoutMs, 30000) : 10000);
+        abortListener = () => reject(interruptedError());
+        if (linked.signal.aborted) abortListener();
+        else linked.signal.addEventListener("abort", abortListener, {once: true});
     });
-    signal?.addEventListener("abort", abortListener, {once: true});
-    if (signal?.aborted) abortListener();
     try {
         const operation = (async () => {
-            if (controller.signal.aborted) throw new Error("gist-cancelled");
+            if (linked.signal.aborted) throw interruptedError();
             if ((method === "POST" || method === "PATCH") && typeof onWriteStart === "function") onWriteStart();
             const response = await fetchImpl(url, init);
-            const payload = await readJsonResponse(response, controller.signal);
-            if (controller.signal.aborted) throw new Error("gist-cancelled");
+            const payload = await readJsonResponse(response, linked.signal);
+            if (linked.signal.aborted) throw interruptedError();
             return payload;
         })();
         return await Promise.race([operation, interrupted]);
@@ -203,8 +203,8 @@ async function requestGist(url, {token, method = "GET", body, fetchImpl = fetch,
             "gist-token-required", "gist-request-invalid"].includes(error?.message)) throw new Error(error.message);
         throw new Error("gist-request-failed");
     } finally {
-        clearTimeout(timeoutId);
-        signal?.removeEventListener("abort", abortListener);
+        linked.signal.removeEventListener("abort", abortListener);
+        linked.cleanup();
     }
 }
 

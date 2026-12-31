@@ -3,6 +3,7 @@
 import {isLvSyncLockError, lvSurfaceStack, lvWithSyncRetry} from "./libs/lv-notice-kit";
 import {applyDynamicOverlayLayer} from "./platform-dom";
 import {createSnippetFlagsShadow, projectSnippetListForWire, readNativeSnippetResponse} from "./snippet-kernel-core.js";
+import {fetchWithTimeout} from "./libs/core/lv-http";
 
 export interface MobileSnippetRow {
     id: string;
@@ -171,17 +172,22 @@ export function openMobileSnippetToggleSheet(options: MobileSnippetTogglesOption
             const controller = typeof AbortController === "function" ? new AbortController() : null;
             if (controller) controllers.add(controller);
             const timeoutMs = options.fetchTimeoutMs ?? MOBILE_SNIPPET_FETCH_TIMEOUT_MS;
-            const timer = controller ? setTimeout(() => controller.abort(), timeoutMs > 0 ? timeoutMs : MOBILE_SNIPPET_FETCH_TIMEOUT_MS) : null;
+            const boundedTimeoutMs = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : MOBILE_SNIPPET_FETCH_TIMEOUT_MS;
             try {
-                const response = await fetchImpl(endpoint, {
+                const json = await fetchWithTimeout(endpoint, {
                     method: "POST",
                     credentials: "same-origin",
                     headers: {"Content-Type": "application/json"},
                     body: JSON.stringify(payload),
-                    ...(controller ? {signal: controller.signal} : {}),
+                }, {
+                    timeoutMs: boundedTimeoutMs,
+                    signal: controller?.signal ?? null,
+                    fetchFn: fetchImpl,
+                    read: async (response) => {
+                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                        return await response.json();
+                    },
                 });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const json = await response.json();
                 if (json?.code !== 0) {
                     const err = Object.assign(new Error(json?.msg || "request_failed"), {code: json?.code, msg: json?.msg});
                     if (isLvSyncLockError(err)) throw err;
@@ -189,7 +195,6 @@ export function openMobileSnippetToggleSheet(options: MobileSnippetTogglesOption
                 }
                 return json;
             } finally {
-                if (timer) clearTimeout(timer);
                 if (controller) controllers.delete(controller);
             }
         }, {maxRetries: 2, baseDelayMs: 150});

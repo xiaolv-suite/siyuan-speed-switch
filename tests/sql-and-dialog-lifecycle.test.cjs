@@ -27,11 +27,10 @@ function readSources() {
 const sources = readSources();
 
 // 分发器之外的裸 fetch 债务登记：按端点路径记账（不受行号漂移影响）。
-// 这三处自带 AbortController/超时语义，迁移到 fetchKernelJson 会改变时序，需真实宿主取证后再动（T-6483）。
+// T-W2-16 Phase 2：getDoc / lsNotebooks 已迁至共享 fetchWithTimeout，移出登记；
+// searchDocs 仍用 Promise.race 在超时后切换全量检索回退，需真实宿主取证后再动（T-6483）。
 const DIRECT_KERNEL_FETCH_DEBT = [
-    {path: "/api/filetree/getDoc", why: "逐文档读取带独立超时"},
-    {path: "/api/filetree/searchDocs", why: "标题搜索用 Promise.race 自控超时"},
-    {path: "/api/notebook/lsNotebooks", why: "启动期笔记本清单，自带早退与重试"},
+    {path: "/api/filetree/searchDocs", why: "标题搜索超时需回退全量检索，由共享 linked signal + Promise.race 自控"},
 ];
 
 test("kernel fetches outside the dispatcher match the recorded debt list", () => {

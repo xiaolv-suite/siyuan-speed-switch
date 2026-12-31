@@ -17,7 +17,9 @@ test('fillThumbByApi aborts on timeout and carries the signal (T-7172)', () => {
     assert.match(body, /new AbortController\(\)/, '必须创建取消控制器（能力检测包裹）');
     assert.match(body, /THUMB_API_TIMEOUT_MS/, '必须设置超时（慢内核下旧请求不占闸门）');
     assert.match(body, /signal: controller\.signal/, 'fetch 必须携带 signal');
-    assert.match(body, /window\.clearTimeout\(timer\)/, '成功后必须清超时定时器');
+    assert.match(body, /fetchWithTimeout\(/, '必须复用 lv-http 统一超时原语（含定时器清理）');
+    assert.match(body, /timeoutMs: THUMB_API_TIMEOUT_MS/, '超时必须交给统一超时原语');
+    assert.doesNotMatch(body, /window\.setTimeout\(/, '不得再手写本地超时定时器');
 });
 
 test('the gate dequeues disconnected waiters after acquiring a slot (T-7172)', () => {

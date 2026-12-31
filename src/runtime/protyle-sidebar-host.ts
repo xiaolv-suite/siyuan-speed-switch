@@ -7,6 +7,7 @@ import {bindDocSearchFilter, disposeDocSearchSession, hasDocSearchFilter} from "
 import {BACK_TOP_THRESHOLD_PX, CONTENT_WIDTH_PX, THUMB_CACHE_MAX, THUMB_HTML_MAX, THUMB_CACHE_MAX_MOBILE, THUMB_HTML_MAX_MOBILE, THUMB_CLONE_MAX, THUMB_API_MAX, THUMB_API_MAX_MOBILE, THUMB_API_TIMEOUT_MS, THUMB_CACHE_KEY, SIDEBAR_DOCK_TYPE} from "../constants";
 import {getSiyuan, ISiyuanLayoutDock, IProtyleTabModel} from "../types";
 import {type Tab, type IOverlayClose, type DockDisplay, type IGroupedTab, type IDockPanel, type IThumbCache, thumbObserverCache, type PlatformSurface, type ISpeedSwitchHost} from "./plugin-types";
+import {fetchWithTimeout} from "../libs/core/lv-http";
 
 const pendingThumbCacheWrites = new WeakMap<object, Map<string, {title: string; html: string}>>();
 const pendingThumbCacheTimers = new WeakMap<object, number>();
@@ -615,24 +616,21 @@ export class ProtyleSidebarRuntime {
         }
         const controller = typeof AbortController === "function" ? new AbortController() : null;
         if (controller) this.thumbApiControllers.set(thumb, controller);
-        let timer = 0;
         try {
             // size=32：缩略图只需首屏内容，减小响应体与解析开销
-            timer = controller
-                ? window.setTimeout(() => controller.abort(), THUMB_API_TIMEOUT_MS)
-                : 0;
-            const response = await fetch("/api/filetree/getDoc", {
+            const html: string | undefined = await fetchWithTimeout("/api/filetree/getDoc", {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({id: rootId, mode: 0, size: 32}),
                 ...(controller ? {signal: controller.signal} : {}),
+            }, {
+                timeoutMs: THUMB_API_TIMEOUT_MS,
+                signal: controller?.signal ?? null,
+                read: async (response) => {
+                    if (!response.ok) throw new Error(String(response.status));
+                    return (await response.json())?.data?.content;
+                },
             });
-            if (timer) {
-                window.clearTimeout(timer);
-                timer = 0;
-            }
-            if (!response.ok) throw new Error(String(response.status));
-            const html: string | undefined = (await response.json())?.data?.content;
             if (!thumb.isConnected || !html) return;
             const wrap = document.createElement("div");
             wrap.className = "protyle-wysiwyg";
@@ -649,7 +647,6 @@ export class ProtyleSidebarRuntime {
             // 读取失败保持占位即可
             logger.warn("fetch doc content fail", e);
         } finally {
-            if (timer) window.clearTimeout(timer);
             if (this.thumbApiControllers.get(thumb) === controller) this.thumbApiControllers.delete(thumb);
             this.releaseThumbApi();
         }

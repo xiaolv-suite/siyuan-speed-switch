@@ -11,6 +11,7 @@ import {createWorkspaceRuntimeDiagnostics} from "../agent-workspace-diagnostics"
 import {auditAgentCapabilityDefinitions, summarizeAgentCapabilityAudit, buildAgentReadOnlyAuditSnapshot} from "../agent-readonly-audit";
 import {DOCUMENT_CONTEXT_SPEC, buildDocumentContext, normalizeDocumentContextRequest} from "../agent-document-context";
 import {DOC_RESULT_LIMIT, DOC_SEARCH_FETCH_LIMIT, NOTEBOOK_FETCH_TIMEOUT_MS, BLOCK_ID_RE} from "../constants";
+import {createLinkedTimeoutSignal} from "../libs/core/lv-http";
 import {type IDocSearchResult, type IDocSearchFilters, type ISpeedSwitchHost, type JournalActionOutcome} from "./plugin-types";
 
 export interface AgentHostRuntime extends Omit<ISpeedSwitchHost, "agentContentResult" | "registerAgentCapabilities" | "searchAgentDocuments"> {}
@@ -375,15 +376,28 @@ export class AgentHostRuntime {
         const controller = typeof AbortController === "function" ? new AbortController() : null;
         if (controller) this.activeAgentSearchControllers.add(controller);
         const signal = controller?.signal;
+        const linkedTimeout = signal ? createLinkedTimeoutSignal(signal, NOTEBOOK_FETCH_TIMEOUT_MS, {message: "timeout"}) : null;
+        const requestSignal = linkedTimeout?.signal;
         let deadlineExpired = false;
-        let timer: number | null = null;
+        let fallbackTimer: number | null = null;
+        let rejectDeadline: (error: Error) => void = () => {};
         const timeoutPromise = new Promise<never>((_, reject) => {
-            timer = window.setTimeout(() => {
-                deadlineExpired = true;
-                controller?.abort();
-                reject(new Error("timeout"));
-            }, NOTEBOOK_FETCH_TIMEOUT_MS);
+            rejectDeadline = reject;
         });
+        const onDeadlineAbort = () => {
+            if (!linkedTimeout || linkedTimeout.timedOut()) {
+                deadlineExpired = true;
+                rejectDeadline(new Error("timeout"));
+            } else {
+                rejectDeadline(Object.assign(new Error("aborted"), {name: "AbortError"}));
+            }
+        };
+        if (linkedTimeout) {
+            if (linkedTimeout.signal.aborted) onDeadlineAbort();
+            else linkedTimeout.signal.addEventListener("abort", onDeadlineAbort, {once: true});
+        } else {
+            fallbackTimer = window.setTimeout(onDeadlineAbort, NOTEBOOK_FETCH_TIMEOUT_MS);
+        }
         try {
             const localTabs = this.currentTabs();
             const queryLower = query.toLocaleLowerCase();
@@ -423,7 +437,7 @@ export class AgentHostRuntime {
                     method: "POST",
                     headers: {"Content-Type": "application/json"},
                     body: JSON.stringify({k: query}),
-                    ...(signal ? {signal} : {}),
+                    ...(requestSignal ? {signal: requestSignal} : {}),
                 }), timeoutPromise]);
                 if (!response.ok) throw new Error(`searchDocs HTTP ${response.status}`);
                 const json = await Promise.race([response.json(), timeoutPromise]);
@@ -446,7 +460,7 @@ export class AgentHostRuntime {
             let source = localItems.length > 0 ? "tabs" : "title";
             if (docs.length === 0) {
                 const fallback = await Promise.race([
-                    runFullTextSearchFallback.call(this, query, signal, filters, Math.min(DOC_SEARCH_FETCH_LIMIT, offset + limit + 1)),
+                    runFullTextSearchFallback.call(this, query, requestSignal, filters, Math.min(DOC_SEARCH_FETCH_LIMIT, offset + limit + 1)),
                     timeoutPromise,
                 ]);
                 if (fallback !== null) {
@@ -483,7 +497,11 @@ export class AgentHostRuntime {
             logger.warn("Agent search fail", error);
             return {error: "search unavailable"};
         } finally {
-            if (timer !== null) window.clearTimeout(timer);
+            if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+            if (linkedTimeout) {
+                linkedTimeout.signal.removeEventListener("abort", onDeadlineAbort);
+                linkedTimeout.cleanup();
+            }
             if (controller) this.activeAgentSearchControllers.delete(controller);
         }
     }

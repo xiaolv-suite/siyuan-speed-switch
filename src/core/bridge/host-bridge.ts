@@ -1,5 +1,6 @@
 import type { IHostBridge, IKernelRequestOptions } from "../types";
 import { executeWithDocLock, displayNotice, dispatchEcosystemEvent, listenEcosystemEvent } from "./ecosystem-adapter";
+import { fetchWithTimeout } from "../../libs/core/lv-http";
 
 export const DEFAULT_HOST_BRIDGE_TIMEOUT_MS = 10_000;
 
@@ -54,36 +55,26 @@ export class HostBridge implements IHostBridge {
         const timeoutMs = typeof requestOptions?.timeoutMs === "number" && requestOptions.timeoutMs > 0
             ? requestOptions.timeoutMs
             : DEFAULT_HOST_BRIDGE_TIMEOUT_MS;
-        const controller = typeof AbortController === "function" ? new AbortController() : null;
         const externalSignal: AbortSignal | undefined = requestOptions?.signal;
-        const onExternalAbort = () => controller?.abort();
-        if (controller && externalSignal) {
-            if (externalSignal.aborted) controller.abort();
-            else externalSignal.addEventListener("abort", onExternalAbort, {once: true});
-        }
-        let timer: ReturnType<typeof setTimeout> | undefined;
-        if (controller) {
-            timer = setTimeout(() => controller.abort(), timeoutMs);
-        }
         const init: RequestInit = {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: payload !== undefined ? JSON.stringify(payload) : "{}",
-            ...(controller ? { signal: controller.signal } : (externalSignal ? { signal: externalSignal } : {})),
         };
 
-        try {
-            const response = await fetch(endpoint, init);
-            if (!response.ok) {
-                throw Object.assign(new Error(`Kernel HTTP error: ${response.status}`), {
-                    status: response.status,
-                });
-            }
-            return (await response.json()) as T;
-        } finally {
-            if (timer) clearTimeout(timer);
-            if (externalSignal) externalSignal.removeEventListener?.("abort", onExternalAbort);
-        }
+        return await fetchWithTimeout(endpoint, init, {
+            timeoutMs,
+            signal: externalSignal,
+            timeoutMessage: "Kernel request timeout",
+            read: async (response) => {
+                if (!response.ok) {
+                    throw Object.assign(new Error(`Kernel HTTP error: ${response.status}`), {
+                        status: response.status,
+                    });
+                }
+                return await response.json() as T;
+            },
+        }) as T;
     }
 
     public async withDocLock<T>(docId: string, action: () => Promise<T>): Promise<T> {

@@ -92,9 +92,9 @@ function collectProductionGraph() {
     return seen;
 }
 
-test("OPT-09 A: 生产模块图 ≤157，领域重导出垫片不再占名额", () => {
+test("OPT-09 A: 生产模块图 ≤159，领域重导出垫片不再占名额", () => {
     const graph = collectProductionGraph();
-    assert.ok(graph.size <= 157, `production graph grew to ${graph.size} modules; OPT-09 ceiling is 157 (149 + T-W4-03 four feature split modules + W5-B1 two shim modules + W5-B3 Stage B two core kit modules)`);
+    assert.ok(graph.size <= 159, `production graph grew to ${graph.size} modules; OPT-09 ceiling is 159 (149 + T-W4-03 four feature split modules + W5-B1 two shim modules + W5-B3 Stage B two core kit modules + T-W2-16 Phase 2 two core kit modules)`);
     const retired = [
         "core/bridge/index.ts",
         "core/disposer/index.ts",
