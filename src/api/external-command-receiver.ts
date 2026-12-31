@@ -151,8 +151,30 @@ export function createExternalCommandReceiver(deps: ExternalCommandDeps) {
 
 const COMMAND_PATH = "/storage/petal/siyuan-speed-switch/bridge/commands.ndjson";
 const RESULT_PATH = "/storage/petal/siyuan-speed-switch/bridge/results.ndjson";
+export const EXTERNAL_COMMAND_FETCH_TIMEOUT_MS = 10_000;
+
+/** 有界超时的宿主文件请求：超时即 abort 底层 fetch，并在 finally 清理定时器。 */
+async function fetchWithTimeout(
+    input: string,
+    init: RequestInit,
+    timeoutMs: number = EXTERNAL_COMMAND_FETCH_TIMEOUT_MS,
+): Promise<Response> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs > 0 ? timeoutMs : EXTERNAL_COMMAND_FETCH_TIMEOUT_MS);
+    try {
+        return await fetch(input, {...init, signal: controller.signal});
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 /** Auth uses current authenticated SiYuan session; external sender still needs kernel token. */
-export function mountExternalCommandTransport(receiver: ReturnType<typeof createExternalCommandReceiver>, enabled: () => boolean) {
+export function mountExternalCommandTransport(
+    receiver: ReturnType<typeof createExternalCommandReceiver>,
+    enabled: () => boolean,
+    options: {timeoutMs?: number} = {},
+) {
+    const timeoutMs = options.timeoutMs ?? EXTERNAL_COMMAND_FETCH_TIMEOUT_MS;
     let stopped = false, polling = false, lastText = "";
     const source = enabled() && typeof EventSource !== "undefined" ? new EventSource("/es/broadcast/subscribe?channel=qg-cmd") : undefined;
     const consume = (raw: unknown) => receiver.submit(raw);
@@ -166,7 +188,7 @@ export function mountExternalCommandTransport(receiver: ReturnType<typeof create
         if (stopped || polling || !enabled()) return;
         polling = true;
         try {
-            const response = await fetch("/api/file/getFile", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({path: COMMAND_PATH})});
+            const response = await fetchWithTimeout("/api/file/getFile", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({path: COMMAND_PATH})}, timeoutMs);
             if (!response.ok) return;
             const text = await response.text();
             if (text.length > 262144) return;
@@ -193,9 +215,13 @@ export function mountExternalCommandTransport(receiver: ReturnType<typeof create
     }
     return () => { stopped = true; source?.close(); if (timer) clearTimeout(timer); receiver.dispose(); };
 }
-export async function publishExternalReceipt(receipt: ExternalReceipt): Promise<void> {
+export async function publishExternalReceipt(
+    receipt: ExternalReceipt,
+    options: {timeoutMs?: number} = {},
+): Promise<void> {
+    const timeoutMs = options.timeoutMs ?? EXTERNAL_COMMAND_FETCH_TIMEOUT_MS;
     let existing = "";
-    let response = await fetch("/api/file/getFile", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({path: RESULT_PATH})});
+    let response = await fetchWithTimeout("/api/file/getFile", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({path: RESULT_PATH})}, timeoutMs);
     if (!response.ok && response.status !== 404) throw Error("receipt-read-failed");
     if (response.ok) existing = (await response.text()).slice(-262144);
     const lines = existing.split(/\r?\n/).filter((line) => { try { return Boolean(JSON.parse(line)?.id); } catch { return false; } }).slice(-199);
@@ -203,6 +229,6 @@ export async function publishExternalReceipt(receipt: ExternalReceipt): Promise<
     const form = new FormData();
     form.append("path", RESULT_PATH); form.append("isDir", "false");
     form.append("file", new Blob([lines.join("\n") + "\n"], {type: "application/x-ndjson"}), "results.ndjson");
-    response = await fetch("/api/file/putFile", {method: "POST", body: form});
+    response = await fetchWithTimeout("/api/file/putFile", {method: "POST", body: form}, timeoutMs);
     if (!response.ok || (await response.json())?.code !== 0) throw Error("receipt-persist-failed");
 }

@@ -17,10 +17,13 @@ export interface MobileSnippetTogglesOptions {
     doc?: Document;
     i18n?: Record<string, string>;
     fetchImpl?: typeof fetch;
+    fetchTimeoutMs?: number;
     getSnippetSettings?: () => {enabledCSS?: boolean; enabledJS?: boolean} | undefined;
     onNotify?: (message: string, type?: "info" | "error") => void;
     onClose?: () => void;
 }
+
+export const MOBILE_SNIPPET_FETCH_TIMEOUT_MS = 10_000;
 
 function normalizeSnippetRows(raw: unknown): MobileSnippetRow[] {
     return readNativeSnippetResponse(raw) as MobileSnippetRow[];
@@ -167,6 +170,8 @@ export function openMobileSnippetToggleSheet(options: MobileSnippetTogglesOption
             if (disposed) throw new Error("disposed");
             const controller = typeof AbortController === "function" ? new AbortController() : null;
             if (controller) controllers.add(controller);
+            const timeoutMs = options.fetchTimeoutMs ?? MOBILE_SNIPPET_FETCH_TIMEOUT_MS;
+            const timer = controller ? setTimeout(() => controller.abort(), timeoutMs > 0 ? timeoutMs : MOBILE_SNIPPET_FETCH_TIMEOUT_MS) : null;
             try {
                 const response = await fetchImpl(endpoint, {
                     method: "POST",
@@ -184,6 +189,7 @@ export function openMobileSnippetToggleSheet(options: MobileSnippetTogglesOption
                 }
                 return json;
             } finally {
+                if (timer) clearTimeout(timer);
                 if (controller) controllers.delete(controller);
             }
         }, {maxRetries: 2, baseDelayMs: 150});
