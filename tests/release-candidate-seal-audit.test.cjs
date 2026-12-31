@@ -77,6 +77,7 @@ const EXPECTED_ARCHIVE_WHITELIST = new Set([
     // OPT-11b：构建从同一源产出的移动/集市端 locale 别名（逐字节等同本体）。
     "i18n/en_US.json",
     "i18n/zh_CN.json",
+    "asset/pinyin-dict.json",
 ]);
 
 test("T-7348: package.zip 打包产物严格符合受控白名单，无未授权文件或开发配置泄露", () => {

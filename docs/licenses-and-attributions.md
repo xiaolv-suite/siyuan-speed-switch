@@ -23,7 +23,7 @@
 
 | 组件 / 路径 | 用途 | 原始作者 / 项目 | 许可证 | 授权凭证与说明 |
 | --- | --- | --- | --- | --- |
-| `src/vendor/tiny-pinyin/` | 中文拼音分词、首字母快速检索与音调过滤 | `soulteary/tiny-pinyin` | MIT License | 独立许可证位于 [`src/vendor/tiny-pinyin/LICENSE`](../src/vendor/tiny-pinyin/LICENSE)，版权所有 (c) 2016-2021 soulteary |
+| 共享 `src/libs/core/lv-pinyin.ts` + `public/asset/pinyin-dict.json` | 中文拼音首字母/全拼匹配、多音短语与姓氏读音 | 小驴生态共享底座 `packages/lv-kit`（T-W2-17） | MIT License | 由 `lv-kit` 投影并随锁登记；原 `src/vendor/tiny-pinyin/` 已移除，本仓不再内置独立第三方拼音源码 |
 
 ---
 

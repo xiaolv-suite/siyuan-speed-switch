@@ -45,6 +45,7 @@
   },
   "publish": {
     "resources": [
+      "asset/pinyin-dict.json",
       "docs/agent-document-context-m2.md",
       "docs/architecture.svg",
       "docs/interface-map.svg",

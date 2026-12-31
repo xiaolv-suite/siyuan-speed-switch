@@ -38,6 +38,7 @@ import {MobileSwitcherRuntime} from "./runtime/mobile-switcher-host";
 import {createWorkspacePlanWriteHandlers} from "./runtime/capture-journal-host";
 import {hasDeviceLocalStorage, hasIndexedDbCache, isDeviceLocalKey, isIndexedDbCacheKey, loadWithDeviceLocal, saveWithDeviceLocal} from "./util";
 import {disposeWave4CanaryShim} from "./libs/wave4-canary-shim";
+import {ensurePinyinDict} from "./pinyin-engine";
 
 const scopedLvShowMessage = createScopedShowMessage("小驴雷切");
 export {mountPlatformChrome, resolvePlatformSurfaceLabels, PLATFORM_SURFACES} from "./runtime/platform-chrome";
@@ -189,6 +190,8 @@ export class SpeedSwitchPlugin extends Plugin {
 
     public async onload() {
         if (this.disposer.isDisposed) this.disposer = createDisposerRegistry();
+        // T-W2-17：启动即后台拉取共享紧凑字典（asset/pinyin-dict.json）；失败/超时静默降级。
+        void ensurePinyinDict().catch(() => undefined);
         await this.runPluginOnload();
     }
 

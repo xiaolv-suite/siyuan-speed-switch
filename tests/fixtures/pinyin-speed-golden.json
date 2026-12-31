@@ -1,0 +1,377 @@
+{
+  "notes": "T-W2-17 speed-switch lv-pinyin golden：由 kit 紧凑字典（asset/pinyin-dict.json）经适配层生成；tiny-pinyin 迁移的有意差异见 intentionalDiffsVsTinyPinyin。",
+  "intentionalDiffsVsTinyPinyin": {
+    "ü→u 归一": [
+      "小驴雷切 全拼 xiaoluleiqie（旧 tiny-pinyin: xiaolvleiqie）"
+    ],
+    "多音短语与字典修正": [
+      "银行 yinhang/银行行长 yinhanghangzhang（旧: yinxing/yinxingxingchang）",
+      "重新 chongxin、重要 zhongyao、音乐 yinle（旧: yinlao）、快乐 kuaile（旧: kuailaox）"
+    ],
+    "悬浮球首字母": [
+      "旧 vendor tiny-pinyin 无 convertToPinyin 导致汉字返回空串；新适配层经 kit getCharInitial 返回真实首字母，ASCII 与空值降级语义不变。"
+    ]
+  },
+  "initials": {
+    "研发": "yf",
+    "小驴雷切": "xllq",
+    "思源库": "syk",
+    "raika": "raika",
+    "v2": "v2",
+    "测试-文档_2026": "cswd2026",
+    "银行行长": "yhhz",
+    "绿色": "ls",
+    "平安": "pa",
+    "A1测试": "a1cs"
+  },
+  "forms": {
+    "产品路线图": {
+      "full": "chanpinluxiantu",
+      "initials": "cplxt",
+      "chars": [
+        [
+          "chan",
+          "c"
+        ],
+        [
+          "pin",
+          "p"
+        ],
+        [
+          "lu",
+          "l"
+        ],
+        [
+          "xian",
+          "x"
+        ],
+        [
+          "tu",
+          "t"
+        ]
+      ]
+    },
+    "小驴雷切": {
+      "full": "xiaoluleiqie",
+      "initials": "xllq",
+      "chars": [
+        [
+          "xiao",
+          "x"
+        ],
+        [
+          "lu",
+          "l"
+        ],
+        [
+          "lei",
+          "l"
+        ],
+        [
+          "qie",
+          "q"
+        ]
+      ]
+    },
+    "思源库/研发/小驴雷切": {
+      "full": "siyuanku/yanfa/xiaoluleiqie",
+      "initials": "syk/yf/xllq",
+      "chars": [
+        [
+          "si",
+          "s"
+        ],
+        [
+          "yuan",
+          "y"
+        ],
+        [
+          "ku",
+          "k"
+        ],
+        [
+          "/",
+          "/"
+        ],
+        [
+          "yan",
+          "y"
+        ],
+        [
+          "fa",
+          "f"
+        ],
+        [
+          "/",
+          "/"
+        ],
+        [
+          "xiao",
+          "x"
+        ],
+        [
+          "lu",
+          "l"
+        ],
+        [
+          "lei",
+          "l"
+        ],
+        [
+          "qie",
+          "q"
+        ]
+      ]
+    },
+    "银行重新重要": {
+      "full": "yinhangchongxinzhongyao",
+      "initials": "yhcxzy",
+      "chars": [
+        [
+          "yin",
+          "y"
+        ],
+        [
+          "hang",
+          "h"
+        ],
+        [
+          "chong",
+          "c"
+        ],
+        [
+          "xin",
+          "x"
+        ],
+        [
+          "zhong",
+          "z"
+        ],
+        [
+          "yao",
+          "y"
+        ]
+      ]
+    },
+    "银行行长": {
+      "full": "yinhanghangzhang",
+      "initials": "yhhz",
+      "chars": [
+        [
+          "yin",
+          "y"
+        ],
+        [
+          "hang",
+          "h"
+        ],
+        [
+          "hang",
+          "h"
+        ],
+        [
+          "zhang",
+          "z"
+        ]
+      ]
+    },
+    "身份证": {
+      "full": "shenfenzheng",
+      "initials": "sfz",
+      "chars": [
+        [
+          "shen",
+          "s"
+        ],
+        [
+          "fen",
+          "f"
+        ],
+        [
+          "zheng",
+          "z"
+        ]
+      ]
+    },
+    "A1测试": {
+      "full": "a1ceshi",
+      "initials": "a1cs",
+      "chars": [
+        [
+          "a",
+          "a"
+        ],
+        [
+          "1",
+          "1"
+        ],
+        [
+          "ce",
+          "c"
+        ],
+        [
+          "shi",
+          "s"
+        ]
+      ]
+    },
+    "绿色": {
+      "full": "luse",
+      "initials": "ls",
+      "chars": [
+        [
+          "lu",
+          "l"
+        ],
+        [
+          "se",
+          "s"
+        ]
+      ]
+    },
+    "测试-文档_2026": {
+      "full": "ceshi-wendang_2026",
+      "initials": "cs-wd_2026",
+      "chars": [
+        [
+          "ce",
+          "c"
+        ],
+        [
+          "shi",
+          "s"
+        ],
+        [
+          "-",
+          "-"
+        ],
+        [
+          "wen",
+          "w"
+        ],
+        [
+          "dang",
+          "d"
+        ],
+        [
+          "_",
+          "_"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "6",
+          "6"
+        ]
+      ]
+    }
+  },
+  "firstLetters": {
+    "产品": "c",
+    "小驴": "x",
+    "思源": "s",
+    "银行": "y",
+    "A1测试": "a",
+    "9月": "9",
+    "·符号": "",
+    "": "",
+    " 空格": "k"
+  },
+  "titleHits": [
+    {
+      "title": "产品路线图",
+      "query": "cp",
+      "hit": true
+    },
+    {
+      "title": "产品路线图",
+      "query": "chanpin",
+      "hit": true
+    },
+    {
+      "title": "产品路线图",
+      "query": "cpin",
+      "hit": true
+    },
+    {
+      "title": "产品路线图",
+      "query": "cplxt",
+      "hit": true
+    },
+    {
+      "title": "产品路线图",
+      "query": "chanpinluxiantu",
+      "hit": true
+    },
+    {
+      "title": "产品路线图",
+      "query": "xz",
+      "hit": false
+    },
+    {
+      "title": "产品路线图",
+      "query": "xllq",
+      "hit": false
+    },
+    {
+      "title": "小驴雷切",
+      "query": "xllq",
+      "hit": true
+    },
+    {
+      "title": "小驴雷切",
+      "query": "xiaoluleiqie",
+      "hit": true
+    },
+    {
+      "title": "银行行长",
+      "query": "yh",
+      "hit": true
+    },
+    {
+      "title": "银行行长",
+      "query": "yinhanghangzhang",
+      "hit": true
+    },
+    {
+      "title": "银行重新重要",
+      "query": "yh",
+      "hit": true
+    },
+    {
+      "title": "身份证",
+      "query": "sfz",
+      "hit": true
+    },
+    {
+      "title": "A1测试",
+      "query": "a1cs",
+      "hit": true
+    },
+    {
+      "title": "",
+      "query": "cp",
+      "hit": false
+    },
+    {
+      "title": "产品路线图",
+      "query": "",
+      "hit": false
+    },
+    {
+      "title": "产品路线图",
+      "query": "产品",
+      "hit": false
+    }
+  ]
+}

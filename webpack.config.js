@@ -122,6 +122,7 @@ module.exports = (env, argv) => {
                     ...packageImagePatterns.map((p) => ({...p, to: "./"})),
                     {from: "public/lv-kit-*.js", to: "./[name][ext]"},
                     {from: "public/lv-sponsor-card.png", to: "./[name][ext]"},
+                    {from: "public/asset/pinyin-dict.json", to: "./asset/[name][ext]"},
                     // Normalize documentation line endings at the copy boundary so
                     // Windows and Ubuntu release runners produce identical archives.
                     // ROADMAP.md stays a repo-only dev doc (D-219); the interface

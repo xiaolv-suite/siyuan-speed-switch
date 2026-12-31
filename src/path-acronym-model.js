@@ -7,7 +7,7 @@
 //   - 只对"几乎不可能误命中"的极短 ASCII 查询生效（默认 2~6 字节）；
 //   - 只有路径段的拼音首字母序列"逐段"消费查询时才计分，段边界与顺序均不得跨越。
 // 纯模型：无 DOM、无网络、无持久化；可独立 require 并做契约测试。
-// 汉字拼音复用 vendor tiny-pinyin（MIT），与 T-6805 一致，不新增依赖。
+// 汉字拼音复用共享 lv-kit lv-pinyin（src/pinyin-engine.js），与 T-6805 一致，不新增依赖。
 
 const ACRONYM_MIN_BYTES = 2;
 const ACRONYM_MAX_BYTES = 6;
@@ -17,19 +17,13 @@ const MAX_CANDIDATES = 400;
 const ASCII_ACRONYM_RE = /^[a-z0-9]+$/;
 const SEGMENT_CACHE_MAX = 2000;
 
-let pinyinEngineCache;
+const {pinyinReady: pinyinDictReady, ensurePinyinDict, getPinyinInitials} = require("./pinyin-engine.js");
+
 const SEGMENT_CACHE = new Map();
 
 function getPinyinEngine() {
-    if (pinyinEngineCache === undefined) {
-        try {
-            const engine = require("./vendor/tiny-pinyin/index.js");
-            pinyinEngineCache = engine && typeof engine.isSupported === "function" && engine.isSupported() ? engine : false;
-        } catch (_) {
-            pinyinEngineCache = false;
-        }
-    }
-    return pinyinEngineCache || null;
+    // 字典就绪时返回 null 占位之外的语义由 segmentInitials 直接处理；保留函数名避免破坏内部结构。
+    return pinyinDictReady() ? true : null;
 }
 
 /**
@@ -57,24 +51,16 @@ function segmentInitials(segment) {
     const cached = SEGMENT_CACHE.get(key);
     if (cached !== undefined) return cached;
     if (SEGMENT_CACHE.size > SEGMENT_CACHE_MAX) SEGMENT_CACHE.clear();
-    const engine = getPinyinEngine();
+    const ready = Boolean(getPinyinEngine());
+    if (!ready) void ensurePinyinDict();
     let initials = "";
-    if (!engine) {
+    try {
+        initials = getPinyinInitials(key);
+    } catch (_) {
         initials = "";
-    } else {
-        engine.parse(key).forEach((token) => {
-            const target = String(token.target || "").toLowerCase();
-            if (!target) return;
-            if (token.type === 2) {
-                initials += target.charAt(0);
-            } else {
-                for (const ch of target) {
-                    if (/[a-z0-9]/.test(ch)) initials += ch;
-                }
-            }
-        });
     }
-    SEGMENT_CACHE.set(key, initials);
+    // 字典就绪后的首字母（含多音短语）才进缓存；未就绪时仅返回降级结果，等字典到达后可重算。
+    if (ready) SEGMENT_CACHE.set(key, initials);
     return initials;
 }
 

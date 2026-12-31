@@ -151,7 +151,8 @@ test("T-7350: package.zip 内部包含完整受控文件且版本号严格等于
     const buf = fs.readFileSync(zipPath);
     const entries = parseZipEntryNames(buf);
 
-    assert.equal(entries.length, 30, "package.zip 必须严格包含 30 个受控条目（含 snippet-studio / settings-sections / mobile-switcher-ui / lv-ai-router / lv-ai-gate 动态 chunk、9 个 lv-kit 分包 + lv-kit-runtime 外置微核运行时、lv-sponsor-card.png，以及 OPT-11b 的 zh_CN/en_US 两个 locale 别名）");
+    assert.equal(entries.length, 31, "package.zip 必须严格包含 31 个受控条目（含共享 pinyin-dict.json 资产、snippet-studio / settings-sections / mobile-switcher-ui / lv-ai-router / lv-ai-gate 动态 chunk、9 个 lv-kit 分包 + lv-kit-runtime 外置微核运行时、lv-sponsor-card.png，以及 OPT-11b 的 zh_CN/en_US 两个 locale 别名）");
+    assert.ok(entries.includes("asset/pinyin-dict.json"));
     assert.ok(entries.includes("plugin.json"));
     assert.ok(entries.includes("index.js"));
     assert.ok(entries.includes("index.css"));
