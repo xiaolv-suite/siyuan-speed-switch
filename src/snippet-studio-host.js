@@ -5,6 +5,7 @@ const {
     createSnippetFlagsShadow,
 } = require("./snippet-kernel-core.js");
 const {buildSnippetMutation, normalizeSnippetSnapshot, snippetSnapshotSignature} = require("./snippet-studio-model.js");
+const {createLinkedTimeoutSignal} = require("./libs/core/lv-http.ts");
 
 const SNIPPET_ENDPOINTS = new Set([
     "/api/snippet/getSnippet",
@@ -29,16 +30,23 @@ function createSnippetStore({fetchImpl = fetch, timeoutMs = 10000, retryDelayMs 
         if (!SNIPPET_ENDPOINTS.has(path)) throw new Error("unsupported");
         const controller = new AbortController();
         controllers.add(controller);
-        let timedOut = false;
-        let timer;
+        const boundedTimeoutMs = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 1;
+        const linked = createLinkedTimeoutSignal(controller.signal, boundedTimeoutMs, {message: "timeout"});
+        const rejectAbort = (reject) => reject(linked.timedOut()
+            ? new Error("timeout")
+            : Object.assign(new Error("aborted"), {name: "AbortError"}));
         const timeout = new Promise((_resolve, reject) => {
-            timer = setTimeout(() => { timedOut = true; controller.abort(); reject(new Error("timeout")); }, timeoutMs);
+            if (linked.signal.aborted) {
+                rejectAbort(reject);
+                return;
+            }
+            linked.signal.addEventListener("abort", () => rejectAbort(reject), {once: true});
         });
         try {
             const wireBody = path === "/api/snippet/setSnippet" && Array.isArray(body?.snippets)
                 ? {...body, snippets: projectSnippetListForWire(body.snippets)}
                 : body;
-            const init = {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: JSON.stringify(wireBody), signal: controller.signal};
+            const init = {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: JSON.stringify(wireBody), signal: linked.signal};
             const operation = (async () => {
                 const response = await fetchImpl(path, init);
                 if (!response.ok) throw new Error(response.status === 404 ? "unsupported" : "request_failed");
@@ -54,10 +62,10 @@ function createSnippetStore({fetchImpl = fetch, timeoutMs = 10000, retryDelayMs 
             })();
             return await Promise.race([operation, timeout]);
         } catch (error) {
-            if (timedOut) throw new Error("timeout");
+            if (linked.timedOut()) throw new Error("timeout");
             throw error;
         } finally {
-            clearTimeout(timer);
+            linked.cleanup();
             controllers.delete(controller);
         }
     }

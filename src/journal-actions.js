@@ -2,6 +2,7 @@
 // T-7263：创建是写入，必须把“明确失败”和“结果待核实”分开；查询则复用
 // 共享 deadline/去重/有限重试，避免每个入口各自维护一套 fetch 计时器。
 const {buildRequestKey, createRequestService} = require("./request-service.js");
+const {appendIalLine} = require("./libs/core/lv-ial.ts");
 
 const journalRequests = createRequestService();
 const DEFAULT_TIMEOUT_MS = 5000;
@@ -295,25 +296,16 @@ async function findTodayJournal({notebook, fetchImpl = globalThis.fetch, logger,
     return result.ok ? result.id : null;
 }
 
-function escapeLifeLogIalValue(value) {
-    return String(value ?? "").replace(/[\r\n]+/g, " ").replace(/"/g, "&quot;");
-}
-
 function attachXiaolvLifeLogIal(markdown, attrs) {
     const clean = String(markdown || "").trimEnd();
     if (!clean) return "";
-    const entries = Object.entries(attrs || {}).filter(([, v]) => v !== undefined && v !== null && String(v) !== "");
-    if (entries.length === 0) return clean;
-    const ialPairs = entries
-        .map(([k, v]) => `${k}="${escapeLifeLogIalValue(v)}"`)
-        .join(" ");
-    if (/\{:[^}]*\}\s*$/.test(clean)) {
-        return clean.replace(/\{:([^}]*)\}\s*$/, (_match, existing) => {
-            const body = String(existing || "").trim();
-            return body ? `{: ${body} ${ialPairs} }` : `{: ${ialPairs} }`;
-        });
+    const filtered = {};
+    for (const [key, value] of Object.entries(attrs || {})) {
+        if (value === undefined || value === null || String(value) === "") continue;
+        filtered[key] = String(value);
     }
-    return `${clean}\n{: ${ialPairs} }`;
+    if (Object.keys(filtered).length === 0) return clean;
+    return appendIalLine(clean, filtered);
 }
 
 module.exports = {normalizeJournalDocumentId, ensureTodayJournal, ensureTodayJournalOutcome, findTodayJournal, findTodayJournalOutcome, attachXiaolvLifeLogIal};

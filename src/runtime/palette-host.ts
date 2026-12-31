@@ -10,6 +10,7 @@ import {showMessage} from "./runtime-notice";
 import {confirmWithDialog} from "./confirm-dialog";
 import {applyDynamicOverlayLayer} from "../platform-dom";
 import {classifyClipboardError, copyTextViaExecCommand, resolveClipboardFailureMessage} from "../libs/clipboard";
+import {formatIalLine} from "../libs/core/lv-ial";
 
 export interface PaletteHostRuntime extends Omit<ISpeedSwitchHost, "openCardActionPalette" | "openCardMenu"> {}
 export class PaletteHostRuntime {
@@ -493,7 +494,7 @@ export class PaletteHostRuntime {
                         `> - ❤️ **喜好习惯**: \n` +
                         `> - ⚠️ **敏感雷区**: \n` +
                         `> - 📌 **后续跟进**: \n` +
-                        `{: custom-type="meeting-brief" custom-person="联系人" }\n`;
+                        `${formatIalLine({"custom-type": "meeting-brief", "custom-person": "联系人"})}\n`;
                     copyToClipboardWithNotice(template, (this.i18n && this.i18n.paletteContactsMissingTemplate) || "");
                 }
                 break;
@@ -561,7 +562,7 @@ export class PaletteHostRuntime {
                         `> 待订正题目数: **0** 项 · 记忆周期: **加权复练**\n` +
                         `>\n` +
                         `> - [ ] 错题 1 —— 考点: \`核心概念\` | 易错陷阱: \`混淆概念\`\n` +
-                        `{: custom-type="exam-wrongbook" }\n`;
+                        `${formatIalLine({"custom-type": "exam-wrongbook"})}\n`;
                     copyToClipboardWithNotice(template, (this.i18n && this.i18n.paletteExamMissingTemplate) || "");
                 }
                 break;

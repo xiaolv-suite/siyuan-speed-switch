@@ -1,4 +1,5 @@
 /** Minimal external command transport. No arbitrary API/JS/command execution. */
+import {fetchWithTimeout} from "../libs/core/lv-http";
 export interface ExternalCommandPolicy {enabled: boolean; allowNavigation: boolean; allowWrites: boolean}
 export interface ExternalReceipt {v: 1; id: string; op: string; status: string; message?: string; data?: unknown; finishedAt: string; elapsedMs: number}
 interface JournalEntry {id: string; fingerprint: string; at: number; receipt: ExternalReceipt}
@@ -153,19 +154,8 @@ const COMMAND_PATH = "/storage/petal/siyuan-speed-switch/bridge/commands.ndjson"
 const RESULT_PATH = "/storage/petal/siyuan-speed-switch/bridge/results.ndjson";
 export const EXTERNAL_COMMAND_FETCH_TIMEOUT_MS = 10_000;
 
-/** 有界超时的宿主文件请求：超时即 abort 底层 fetch，并在 finally 清理定时器。 */
-async function fetchWithTimeout(
-    input: string,
-    init: RequestInit,
-    timeoutMs: number = EXTERNAL_COMMAND_FETCH_TIMEOUT_MS,
-): Promise<Response> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs > 0 ? timeoutMs : EXTERNAL_COMMAND_FETCH_TIMEOUT_MS);
-    try {
-        return await fetch(input, {...init, signal: controller.signal});
-    } finally {
-        clearTimeout(timer);
-    }
+function normalizeExternalCommandTimeout(timeoutMs: number = EXTERNAL_COMMAND_FETCH_TIMEOUT_MS): number {
+    return Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : EXTERNAL_COMMAND_FETCH_TIMEOUT_MS;
 }
 
 /** Auth uses current authenticated SiYuan session; external sender still needs kernel token. */
@@ -175,6 +165,7 @@ export function mountExternalCommandTransport(
     options: {timeoutMs?: number} = {},
 ) {
     const timeoutMs = options.timeoutMs ?? EXTERNAL_COMMAND_FETCH_TIMEOUT_MS;
+    const boundedTimeoutMs = normalizeExternalCommandTimeout(timeoutMs);
     let stopped = false, polling = false, lastText = "";
     const source = enabled() && typeof EventSource !== "undefined" ? new EventSource("/es/broadcast/subscribe?channel=qg-cmd") : undefined;
     const consume = (raw: unknown) => receiver.submit(raw);
@@ -188,7 +179,7 @@ export function mountExternalCommandTransport(
         if (stopped || polling || !enabled()) return;
         polling = true;
         try {
-            const response = await fetchWithTimeout("/api/file/getFile", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({path: COMMAND_PATH})}, timeoutMs);
+            const response = await fetchWithTimeout("/api/file/getFile", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({path: COMMAND_PATH})}, {timeoutMs: boundedTimeoutMs});
             if (!response.ok) return;
             const text = await response.text();
             if (text.length > 262144) return;
@@ -220,8 +211,9 @@ export async function publishExternalReceipt(
     options: {timeoutMs?: number} = {},
 ): Promise<void> {
     const timeoutMs = options.timeoutMs ?? EXTERNAL_COMMAND_FETCH_TIMEOUT_MS;
+    const boundedTimeoutMs = normalizeExternalCommandTimeout(timeoutMs);
     let existing = "";
-    let response = await fetchWithTimeout("/api/file/getFile", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({path: RESULT_PATH})}, timeoutMs);
+    let response = await fetchWithTimeout("/api/file/getFile", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({path: RESULT_PATH})}, {timeoutMs: boundedTimeoutMs});
     if (!response.ok && response.status !== 404) throw Error("receipt-read-failed");
     if (response.ok) existing = (await response.text()).slice(-262144);
     const lines = existing.split(/\r?\n/).filter((line) => { try { return Boolean(JSON.parse(line)?.id); } catch { return false; } }).slice(-199);
@@ -229,6 +221,6 @@ export async function publishExternalReceipt(
     const form = new FormData();
     form.append("path", RESULT_PATH); form.append("isDir", "false");
     form.append("file", new Blob([lines.join("\n") + "\n"], {type: "application/x-ndjson"}), "results.ndjson");
-    response = await fetchWithTimeout("/api/file/putFile", {method: "POST", body: form}, timeoutMs);
+    response = await fetchWithTimeout("/api/file/putFile", {method: "POST", body: form}, {timeoutMs: boundedTimeoutMs});
     if (!response.ok || (await response.json())?.code !== 0) throw Error("receipt-persist-failed");
 }
