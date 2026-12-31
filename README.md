@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.68** ｜ 最近正式版：v2026.12.68（2026-12-31） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.69** ｜ 最近正式版：v2026.12.69（2026-12-31） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.68-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.69-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,17 +25,17 @@
 
 ---
 
-## 本次更新（v2026.12.68 · 2026-12-31）
+## 本次更新（v2026.12.69 · 2026-12-31）
 
-> 承接上一版。本版为 v2026.12.68 统一发版之雷切：8 个 lv-kit 分包外层 IIFE 去全局泄漏（消除 `__LV_KIT_CHUNK_EXPORT__` 全局污染）；修复 Doctor 结果卡片浅色主题对比度；同步 `lv-notice-kit` 顶栏哨兵改名；基于根仓 526bf5dc 执行 Stage B lv-kit 同步；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
+> 承接上一版。本版为 v2026.12.69 统一发版之雷切：W5-B2 路径 C 将 `lv-ai-gate` 懒分拆为 `lv-ai-gate.js` 并登记 `publish.resources`、清理 9 个文件未使用导入（index.js 1,201,197→1,192,650 B raw / 351,039→348,294 B gzip）；基于根仓 `d993d1eb` 执行 Stage B lv-kit 同步（generated=44，新增 `core/lv-shared-slots.ts` / `core/lv-runtime-v2.ts`）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
 
-- **W5-B3 P0 分包导出去全局泄漏（root #54）**：8 个 `public/lv-kit-*.js` 分包外层 IIFE 包裹 local 导出，消除 `__LV_KIT_CHUNK_EXPORT__` 全局泄漏，保留 `window.__LV_KIT_CHUNKS__` 与 Node `module.exports` 契约；compass 301,535 B / compass-settings 130,956 B。
-- **Doctor 结果卡片对比度（root #53）**：浅色主题结果卡片状态 pill 改用语义 token（`--lv-lp-text-sub`/`--lv-lp-warn`/`--lv-b-danger`/`--lv-lp-success`），浅色对比度达标。
-- **Stage B 同步底座**：基于根仓 `origin/master@526bf5dc` 执行 `sync-kit --emit-lock`，同步 8 个 `public/lv-kit-*.js`、`src/libs/lv-notice-kit.ts`（顶栏哨兵 `__LV_NONE__`→`lv-topbar-display-none`、`__LV_ABSENT__`→`lv-topbar-pinned-absent`）与 `.lv-kit.lock.json`。
-- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.68`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、`bazaar-release-preflight --tag v2026.12.68`、devkit `bazaar-check --version 2026.12.68` 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.68` tag CI Release 为准。
+- **W5-B2 路径 C 主包精简（PR #106）**：`src/runtime/lifecycle-commands.ts` 将 `lv-ai-gate` 改为 webpack 分包 `lv-ai-gate` 按需 fire-and-forget 加载（失败降级 warn，不阻塞 onload），`plugin.json.publish.resources` 登记 `lv-ai-gate.js`；清理 9 个文件未使用导入，受控白名单/基线/readiness 快照同步；主包 raw 1,201,197→1,192,650 B、gzip 351,039→348,294 B。
+- **Stage B 同步底座**：基于根仓 `origin/master@d993d1eb` 执行 `sync-kit --emit-lock`，`generated=44`（13 个文件：`core/lv-shared-slots.ts`、`core/lv-runtime-v2.ts` 新增入投影；跨目录相对 import 按落点重写并统一无扩展名投影；同步 `public/lv-kit-ai-hub.js`、bridge/kit/gate/router/secret-host/theme/ui-prefs、测试底座、lock 与 `.gitattributes`）。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.69`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、bazaar preflight/bazaar-check 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.69` tag CI Release 为准。
 <details>
 <summary>展开查看历史版本更新摘要 · 📜 历史版本更新日志摘要（点击展开 / 收起）</summary>
 
+- **v2026.12.68（2026-12-31）**：分包导出去全局泄漏、Doctor 结果卡片对比度与 Stage B 底座同步。
 - **v2026.12.67（2026-12-31）**：设置台无障碍、真实版本注入与微核注入去重。
 - **v2026.12.66（2026-12-30）**：微核 shim 金丝雀接入与 Stage B lv-kit 罗盘设置 Doctor 同步。
 - **v2026.12.65（2026-12-30）**：Stage B lv-kit 罗盘快捷动作坞恢复与发布收口。
@@ -240,10 +240,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.68`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.69`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.68`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.69`

@@ -5,6 +5,13 @@
 
 ## Changelog (full history)
 
+### v2026.12.69 (2026-12-31)
+
+> Follows the previous release. This v2026.12.69 unified release for Lv Speed Switch lazily splits `lv-ai-gate` into `lv-ai-gate.js` and registers it in `publish.resources`, and removes unused imports in 9 files (index.js 1,201,197→1,192,650 B raw / 351,039→348,294 B gzip), and syncs the root d993d1eb Stage B lv-kit (generated=44, adding `core/lv-shared-slots.ts` and `core/lv-runtime-v2.ts`); no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.
+
+- **W5-B2 Path C main-bundle slimming (PR #106)**: `src/runtime/lifecycle-commands.ts` moves `lv-ai-gate` to the webpack chunk `lv-ai-gate` loaded on demand fire-and-forget (failure warns without blocking onload); `plugin.json.publish.resources` registers `lv-ai-gate.js`; removes unused imports in 9 files and syncs the controlled archive whitelist/baseline/readiness snapshot; main bundle raw 1,201,197→1,192,650 B, gzip 351,039→348,294 B.
+- **Stage B synced base**: runs `sync-kit --emit-lock` from root `origin/master@d993d1eb`, `generated=44` (13 files: new `core/lv-shared-slots.ts` and `core/lv-runtime-v2.ts` projections; cross-directory relative imports rewritten per destination and emitted extensionless; syncs `public/lv-kit-ai-hub.js`, bridge/kit/gate/router/secret-host/theme/ui-prefs, test base, lock and `.gitattributes`).
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.69`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines`, bazaar preflight/check results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.69` tag CI Release.
 ### v2026.12.68 (2026-12-31)
 
 > Follows the previous release. This v2026.12.68 unified release for Lv Speed Switch wraps the 8 lv-kit chunks in an outer IIFE to remove the `__LV_KIT_CHUNK_EXPORT__` global leak, fixes Doctor result-card contrast in the light theme, renames `lv-notice-kit` top-bar sentinels, and syncs the root 526bf5dc Stage B lv-kit base; no user-facing behavior changes, existing behavior semantics, budget JSON and English key semantics are unchanged.

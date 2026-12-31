@@ -4,6 +4,13 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.69（2026-12-31）
+
+> 承接上一版。本版为 v2026.12.69 统一发版之雷切：W5-B2 路径 C 将 `lv-ai-gate` 懒分拆为 `lv-ai-gate.js` 并登记 `publish.resources`、清理 9 个文件未使用导入（index.js 1,201,197→1,192,650 B raw / 351,039→348,294 B gzip）；基于根仓 `d993d1eb` 执行 Stage B lv-kit 同步（generated=44，新增 `core/lv-shared-slots.ts` / `core/lv-runtime-v2.ts`）；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
+
+- **W5-B2 路径 C 主包精简（PR #106）**：`src/runtime/lifecycle-commands.ts` 将 `lv-ai-gate` 改为 webpack 分包 `lv-ai-gate` 按需 fire-and-forget 加载（失败降级 warn，不阻塞 onload），`plugin.json.publish.resources` 登记 `lv-ai-gate.js`；清理 9 个文件未使用导入，受控白名单/基线/readiness 快照同步；主包 raw 1,201,197→1,192,650 B、gzip 351,039→348,294 B。
+- **Stage B 同步底座**：基于根仓 `origin/master@d993d1eb` 执行 `sync-kit --emit-lock`，`generated=44`（13 个文件：`core/lv-shared-slots.ts`、`core/lv-runtime-v2.ts` 新增入投影；跨目录相对 import 按落点重写并统一无扩展名投影；同步 `public/lv-kit-ai-hub.js`、bridge/kit/gate/router/secret-host/theme/ui-prefs、测试底座、lock 与 `.gitattributes`）。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.69`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines`、bazaar preflight/bazaar-check 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.69` tag CI Release 为准。
 ### v2026.12.68（2026-12-31）
 
 > 承接上一版。本版为 v2026.12.68 统一发版之雷切：8 个 lv-kit 分包外层 IIFE 去全局泄漏（消除 `__LV_KIT_CHUNK_EXPORT__` 全局污染）；修复 Doctor 结果卡片浅色主题对比度；同步 `lv-notice-kit` 顶栏哨兵改名；基于根仓 526bf5dc 执行 Stage B lv-kit 同步；无用户功能行为变更，不改行为语义、预算 JSON 与既有英文键语义。
