@@ -216,6 +216,7 @@ test('production graph size stays within the audited budget envelope', (t) => {
     // Wave 2 / T-W2-16：共享 src/libs/core/lv-ime.ts 静态入图（action-palette / doc-search / quick-actions / floating-ball 等统一 IME 守卫），实测 149；观测上限同口径 148→149。
     // T-W4-03（2026-12-30 经 lead 派单）：doc-search-ui.ts 拆出 doc-search-preview-pane.ts；snippet-studio-ui.js 拆出 snippet-studio-style-settings.ts / snippet-studio-overlay.ts / snippet-studio-dialogs.ts 四个功能模块（+4，非桶垫片），实测 153；观测上限同口径 149→153。
     // W5-B1（2026-12-30 经 lead 派单）：接入根仓微核金丝雀 vendored 封装 src/libs/lv-kit-shim.ts + src/libs/wave4-canary-shim.ts 两个共享模块（+2，非桶垫片），实测 155；观测上限同口径 153→155。
+    // W5-B3 Stage B（2026-12-31 经 lead 派单）：sync-kit generated=44 新增共享 core/lv-shared-slots.ts + core/lv-runtime-v2.ts 两个投影模块（+2，非桶垫片），实测 157；观测上限同口径 155→157。
     t.diagnostic(`production import graph modules: ${graph.size}`);
-    assert.ok(graph.size <= 155, `production graph grew to ${graph.size} modules; audited ceiling is 155`);
+    assert.ok(graph.size <= 157, `production graph grew to ${graph.size} modules; audited ceiling is 157`);
 });
