@@ -1,5 +1,12 @@
 # 当前状态与开放待办指针
 
+## v2026.12.72 发版准备口径（未发布）
+
+- 源码版本：`2026.12.72`（发布候选，tag/Release 未创建，STOP-BEFORE-MERGE）。
+- 变更范围：12.72 波次（T-W2-16 fetch 超时与 Phase 2 `lv-http` / `lv-ial` 共享投影、T-W2-17 wave2 `kernel-readonly` / GH6 / `lv-pinyin` 薄适配、T-W4-02 `ecosystem-reliability` 5 分片 + 薄 shim、清理 2 条 WP2 白名单、`docs/release-readiness.md` 分离 Current 工作树构建快照与 tracked sidecar）；仅版本号与发布文档同步，不改 lv-kit 托管文件、`.lv-kit.lock.json`、pins、预算阈值与 tracked `package.zip.sha256`（保持 v2026.12.71 官方 sidecar `e6369cc4fc99eb17d1e5b5b5e4119ba45967af68920e53cede91ca6c8b94960c`）。
+- 本地验证（2027-01-01）：`pnpm check`、`pnpm build`（UTC）、完整 `pnpm test`、`pnpm check:bundle`、`pnpm check:i18n`、`pnpm repro:audit`、`pnpm run release:check`、`pnpm run current-status:audit`、`pnpm run release:audit`、`node scripts/check-redlines.mjs`、UI 回归与发布契约/哈希审计以实际执行日志为准；本地/UTC 构建快照与最终发行资产以 `v2026.12.72` tag CI Release 为准。
+- 发布前状态：PR 仅准备版本与发布文档，不合并、不打 tag、不回写 sidecar；待负责人验收后按两阶段流程发布。
+
 ## v2026.12.71 发布记录（已发布，live 待同步）
 
 - 源码版本：`2026.12.71`（已发布；live 待同步）。

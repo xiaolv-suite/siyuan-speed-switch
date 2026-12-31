@@ -5,6 +5,17 @@
 
 ## Changelog (full history)
 
+### v2026.12.72 (2027-01-01)
+
+> Follows the previous release. This v2026.12.72 unified release for Lv Speed Switch ships T-W2-16 fetch timeout aborts and Phase 2 shared `lv-ial` / `lv-http` primitives (PR #117 / #121), converges T-W2-17 wave2 kernel-readonly and GH6 / 3.8 host adapters into thin shared lv-kit projections (PR #119 / #120), splits `ecosystem-reliability` into 5 shards + thin shim (PR #116), clears 2 WP2 whitelist entries (PR #118), and documents the Current working-tree snapshot separately from the tracked sidecar in `docs/release-readiness.md` (PR #122). No user-facing behavior changes; lv-kit managed files, pins, budget thresholds and existing English key semantics are unchanged; tracked `package.zip.sha256` keeps the v2026.12.71 official sidecar.
+
+- **T-W2-16 fetch timeout + Phase 2 lv-ial / lv-http**: 3 fetch calls in `external-command-receiver`, the default fallback fetch in `host-bridge` and `mobile-snippet-toggles` postSnippet now use `AbortController` timeouts that abort the underlying request and clear timers in `finally` (new `tests/w5-t216-fetch-timeout.test.cjs`); the shared projections `src/libs/core/lv-http.ts`, `src/libs/core/lv-ial.ts` and `public/asset/pinyin-dict.json` are wired in, unifying IAL writes and request timeouts on shared primitives.
+- **T-W2-17 wave2 thin adapters**: local `kernel-readonly` transport and GH6 / 3.8 host adapters converge into thin adapters over the projected `src/libs/core/lv-kernel-readonly.ts` / `lv-pinyin.ts`, keeping existing export names, transport shapes and error text.
+- **T-W4-02 shared test shards and WP2**: `tests/ecosystem-reliability.test.cjs` is split into 5 shards + `_helpers` + thin shim, `.lv-kit.lock.json` synced to generated=55 (sourceCommit `2397956b`); snippet demo template font size unified to 12px, clearing 2 WP2 whitelist entries.
+- **readiness snapshot vs sidecar**: `docs/release-readiness.md` records the Current working-tree snapshot separately from the tracked `package.zip.sha256` (v2026.12.71 official sidecar), so the root preflight validates both meanings independently.
+- **Measured sizes (full build, UTC)**: `dist/index.js` about 1,203,370 B raw / 351,359 B gzip (within budget); `package.zip` about 1.37 MB (within archive budget 1,392,640 B; exact snapshot in `docs/release-readiness.md`); budget thresholds, pins, release manifest, lv-kit managed files and sidecar unchanged.
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.72`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines` follow actual execution logs; release artifacts follow the actual `v2026.12.72` tag CI Release.
+
 ### v2026.12.71 (2026-12-31)
 
 > Follows the previous release. This v2026.12.71 unified release for Lv Speed Switch runs `sync-kit --emit-lock` from root `4dd62d07` (lock generated=45; updates `lv-notice-kit.ts`, `core/lv-doctor.ts`, `core/lv-shared-slots.ts` and 6 rebuilt chunks; no new public file names, `publish.resources` unchanged), and syncs the W5-B3 P3-2a–2g shared base (55 keys moved to canonical sharedSlots). No user-facing behavior changes; existing behavior semantics, budget JSON and English key semantics are unchanged; tracked `package.zip.sha256` and `docs/release-readiness.md` are aligned exactly to the v2026.12.71 Release assets.
