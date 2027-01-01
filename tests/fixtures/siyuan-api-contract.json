@@ -1,11 +1,18 @@
 {
+  "schema": "xiaolv-kernel-endpoint-contract/v1",
   "source": {
     "repo": "siyuan-note/siyuan",
     "branch": "master",
     "kernelVersion": "3.9.0",
     "retrievedAt": "2026-12-19",
     "note": "上游契约快照的有端子集；由 scripts/gen-api-contract.cjs 生成，勿手改。运行时真值以 docs/kernel-api-smoke-*.md 实测为准。",
-    "subsetSha256": "32f16add568802334af08c2cad7dc235778b24730ab55247e40334e2118eb2f5"
+    "subsetSha256": "b022f6171f4b67cb0440d1e5a64f7b05912bb1c697b320d222cbd2e6910fd285"
+  },
+  "promotedFrom": {
+    "repo": "siyuan-speed-switch",
+    "path": "tests/fixtures/siyuan-api-contract.json",
+    "commit": "718d7b408c6ec538755d679182b04b44c9af000e",
+    "note": "T-W4-07 PR4：共享内核端点契约 fixture 上移根仓；endpoints 与源 fixture 逐字节一致（subsetSha256 不变），其余 7 仓下一波接入只读引用本文件。"
   },
   "nonKernel": [
     {
@@ -29,7 +36,7 @@
     {
       "path": "/api/ai/chat",
       "usedBy": [
-        "src/libs/lv-ai-router.ts:1274"
+        "src/libs/lv-ai-router.ts:1259"
       ],
       "method": "POST",
       "handler": "aiChat",
@@ -75,9 +82,9 @@
     {
       "path": "/api/ai/editor/chat",
       "usedBy": [
-        "src/libs/lv-ai-router.ts:1245",
-        "src/snippet-studio-ai.ts:184",
-        "src/snippet-studio-ai.ts:185"
+        "src/libs/lv-ai-router.ts:1232",
+        "src/snippet-studio-ai.js:184",
+        "src/snippet-studio-ai.js:185"
       ],
       "method": "POST",
       "handler": "aiEditorChat",
@@ -130,7 +137,7 @@
     {
       "path": "/api/ai/testModel",
       "usedBy": [
-        "src/libs/lv-ai-router.ts:1175"
+        "src/libs/lv-ai-router.ts:1163"
       ],
       "method": "POST",
       "handler": "testModel",
@@ -203,10 +210,10 @@
     {
       "path": "/api/asset/getMissingAssets",
       "usedBy": [
-        "src/runtime/kernel-host.ts:34",
-        "src/runtime/kernel-host.ts:64",
-        "src/runtime/kernel-host.ts:203",
-        "src/runtime/kernel-host.ts:204"
+        "src/runtime/kernel-host.ts:33",
+        "src/runtime/kernel-host.ts:63",
+        "src/runtime/kernel-host.ts:202",
+        "src/runtime/kernel-host.ts:203"
       ],
       "method": "POST",
       "handler": "getMissingAssets",
@@ -261,11 +268,10 @@
     {
       "path": "/api/av/getAttributeView",
       "usedBy": [
-        "src/libs/core/lv-kernel-readonly.ts:281",
-        "src/runtime/kernel-host.ts:43",
-        "src/runtime/kernel-host.ts:66",
-        "src/runtime/kernel-host.ts:218",
-        "src/runtime/kernel-host.ts:219"
+        "src/runtime/kernel-host.ts:42",
+        "src/runtime/kernel-host.ts:65",
+        "src/runtime/kernel-host.ts:217",
+        "src/runtime/kernel-host.ts:218"
       ],
       "method": "POST",
       "handler": "getAttributeView",
@@ -395,12 +401,10 @@
     {
       "path": "/api/av/renderAttributeView",
       "usedBy": [
-        "src/libs/core/lv-kernel-readonly.ts:304",
-        "src/libs/core/lv-kernel-readonly.ts:390",
-        "src/runtime/kernel-host.ts:40",
-        "src/runtime/kernel-host.ts:66",
-        "src/runtime/kernel-host.ts:215",
-        "src/runtime/kernel-host.ts:216"
+        "src/runtime/kernel-host.ts:39",
+        "src/runtime/kernel-host.ts:65",
+        "src/runtime/kernel-host.ts:214",
+        "src/runtime/kernel-host.ts:215"
       ],
       "method": "POST",
       "handler": "renderAttributeView",
@@ -911,9 +915,9 @@
       "path": "/api/block/appendBlock",
       "usedBy": [
         "src/runtime/capture-journal-host.ts:274",
-        "src/runtime/kernel-host.ts:19",
-        "src/runtime/kernel-host.ts:179",
-        "src/runtime/kernel-host.ts:180"
+        "src/runtime/kernel-host.ts:18",
+        "src/runtime/kernel-host.ts:178",
+        "src/runtime/kernel-host.ts:179"
       ],
       "method": "POST",
       "handler": "appendBlock",
@@ -1048,10 +1052,10 @@
     {
       "path": "/api/block/getRecentUpdatedBlocks",
       "usedBy": [
-        "src/runtime/kernel-host.ts:33",
-        "src/runtime/kernel-host.ts:63",
-        "src/runtime/kernel-host.ts:200",
-        "src/runtime/kernel-host.ts:201"
+        "src/runtime/kernel-host.ts:32",
+        "src/runtime/kernel-host.ts:62",
+        "src/runtime/kernel-host.ts:199",
+        "src/runtime/kernel-host.ts:200"
       ],
       "method": "POST",
       "handler": "getRecentUpdatedBlocks",
@@ -1226,10 +1230,10 @@
       "usedBy": [
         "src/runtime/capture-journal-host.ts:333",
         "src/runtime/capture-journal-host.ts:844",
-        "src/runtime/kernel-host.ts:19",
+        "src/runtime/kernel-host.ts:18",
+        "src/runtime/kernel-host.ts:175",
         "src/runtime/kernel-host.ts:176",
-        "src/runtime/kernel-host.ts:177",
-        "src/runtime/lifecycle-commands.ts:606"
+        "src/runtime/lifecycle-commands.ts:564"
       ],
       "method": "POST",
       "handler": "insertBlock",
@@ -1310,10 +1314,10 @@
       "path": "/api/block/updateBlock",
       "usedBy": [
         "src/runtime/capture-journal-host.ts:813",
-        "src/runtime/kernel-host.ts:19",
+        "src/runtime/kernel-host.ts:18",
+        "src/runtime/kernel-host.ts:172",
         "src/runtime/kernel-host.ts:173",
-        "src/runtime/kernel-host.ts:174",
-        "src/runtime/lifecycle-commands.ts:536"
+        "src/runtime/lifecycle-commands.ts:494"
       ],
       "method": "POST",
       "handler": "updateBlock",
@@ -1390,11 +1394,11 @@
     {
       "path": "/api/bookmark/getBookmark",
       "usedBy": [
-        "src/penetration-search-orchestration.ts:198",
-        "src/runtime/kernel-host.ts:16",
-        "src/runtime/kernel-host.ts:58",
-        "src/runtime/kernel-host.ts:152",
-        "src/runtime/kernel-host.ts:153"
+        "src/penetration-search-orchestration.js:198",
+        "src/runtime/kernel-host.ts:15",
+        "src/runtime/kernel-host.ts:57",
+        "src/runtime/kernel-host.ts:151",
+        "src/runtime/kernel-host.ts:152"
       ],
       "method": "POST",
       "handler": "getBookmark",
@@ -1453,12 +1457,12 @@
     {
       "path": "/api/filetree/createDailyNote",
       "usedBy": [
-        "src/journal-actions.ts:101",
-        "src/journal-actions.ts:102",
-        "src/journal-actions.ts:116",
-        "src/runtime/kernel-host.ts:17",
-        "src/runtime/kernel-host.ts:170",
-        "src/runtime/kernel-host.ts:171"
+        "src/journal-actions.js:100",
+        "src/journal-actions.js:101",
+        "src/journal-actions.js:115",
+        "src/runtime/kernel-host.ts:16",
+        "src/runtime/kernel-host.ts:169",
+        "src/runtime/kernel-host.ts:170"
       ],
       "method": "POST",
       "handler": "createDailyNote",
@@ -1518,10 +1522,10 @@
       "path": "/api/filetree/createDocWithMd",
       "usedBy": [
         "src/runtime/capture-journal-host.ts:828",
-        "src/runtime/kernel-host.ts:17",
+        "src/runtime/kernel-host.ts:16",
+        "src/runtime/kernel-host.ts:166",
         "src/runtime/kernel-host.ts:167",
-        "src/runtime/kernel-host.ts:168",
-        "src/runtime/lifecycle-commands.ts:562"
+        "src/runtime/lifecycle-commands.ts:520"
       ],
       "method": "POST",
       "handler": "createDocWithMd",
@@ -1636,16 +1640,16 @@
     {
       "path": "/api/filetree/getDoc",
       "usedBy": [
-        "src/doc-search-preview-pane.ts:166",
-        "src/doc-search-preview-pane.ts:1469",
-        "src/mobile-switcher-ui.ts:1321",
-        "src/runtime/document-sets-host.ts:162",
+        "src/doc-search-ui.ts:1669",
+        "src/doc-search-ui.ts:2938",
+        "src/mobile-switcher-ui.ts:1317",
+        "src/runtime/document-sets-host.ts:166",
         "src/runtime/hierarchy-nav-host.ts:172",
-        "src/runtime/kernel-host.ts:17",
-        "src/runtime/kernel-host.ts:58",
+        "src/runtime/kernel-host.ts:16",
+        "src/runtime/kernel-host.ts:57",
+        "src/runtime/kernel-host.ts:154",
         "src/runtime/kernel-host.ts:155",
-        "src/runtime/kernel-host.ts:156",
-        "src/runtime/protyle-sidebar-host.ts:622"
+        "src/runtime/protyle-sidebar-host.ts:609"
       ],
       "method": "POST",
       "handler": "getDoc",
@@ -1879,10 +1883,10 @@
     {
       "path": "/api/filetree/getPinnedDocs",
       "usedBy": [
-        "src/runtime/kernel-host.ts:31",
-        "src/runtime/kernel-host.ts:61",
-        "src/runtime/kernel-host.ts:194",
-        "src/runtime/kernel-host.ts:195"
+        "src/runtime/kernel-host.ts:30",
+        "src/runtime/kernel-host.ts:60",
+        "src/runtime/kernel-host.ts:193",
+        "src/runtime/kernel-host.ts:194"
       ],
       "method": "POST",
       "handler": "getPinnedDocs",
@@ -1984,13 +1988,13 @@
     {
       "path": "/api/filetree/listDocsByPath",
       "usedBy": [
-        "src/doc-search-ui.ts:211",
-        "src/hierarchy-nav-model.ts:124",
-        "src/path-filter-model.ts:29",
-        "src/runtime/kernel-host.ts:27",
-        "src/runtime/kernel-host.ts:61",
-        "src/runtime/kernel-host.ts:188",
-        "src/runtime/kernel-host.ts:189"
+        "src/doc-search-ui.ts:210",
+        "src/hierarchy-nav-model.js:123",
+        "src/path-filter-model.js:29",
+        "src/runtime/kernel-host.ts:26",
+        "src/runtime/kernel-host.ts:60",
+        "src/runtime/kernel-host.ts:187",
+        "src/runtime/kernel-host.ts:188"
       ],
       "method": "POST",
       "handler": "listDocsByPath",
@@ -2107,15 +2111,15 @@
     {
       "path": "/api/filetree/searchDocs",
       "usedBy": [
-        "src/doc-search-ui.ts:1150",
-        "src/penetration-search-orchestration.ts:108",
-        "src/penetration-search-orchestration.ts:172",
-        "src/penetration-search-orchestration.ts:251",
-        "src/runtime/agent-host.ts:436",
-        "src/runtime/kernel-host.ts:18",
-        "src/runtime/kernel-host.ts:59",
-        "src/runtime/kernel-host.ts:158",
-        "src/runtime/kernel-host.ts:159"
+        "src/doc-search-ui.ts:1149",
+        "src/penetration-search-orchestration.js:108",
+        "src/penetration-search-orchestration.js:172",
+        "src/penetration-search-orchestration.js:251",
+        "src/runtime/agent-host.ts:422",
+        "src/runtime/kernel-host.ts:17",
+        "src/runtime/kernel-host.ts:58",
+        "src/runtime/kernel-host.ts:157",
+        "src/runtime/kernel-host.ts:158"
       ],
       "method": "POST",
       "handler": "searchDocs",
@@ -2208,10 +2212,10 @@
     {
       "path": "/api/inbox/getShorthands",
       "usedBy": [
-        "src/runtime/kernel-host.ts:32",
-        "src/runtime/kernel-host.ts:63",
-        "src/runtime/kernel-host.ts:197",
-        "src/runtime/kernel-host.ts:198"
+        "src/runtime/kernel-host.ts:31",
+        "src/runtime/kernel-host.ts:62",
+        "src/runtime/kernel-host.ts:196",
+        "src/runtime/kernel-host.ts:197"
       ],
       "method": "POST",
       "handler": "getShorthands",
@@ -2398,15 +2402,14 @@
     {
       "path": "/api/notebook/lsNotebooks",
       "usedBy": [
-        "src/doc-search-ui.ts:60",
-        "src/libs/core/lv-kernel-readonly.ts:243",
-        "src/libs/lv-notice-kit.ts:903",
+        "src/doc-search-ui.ts:59",
+        "src/libs/lv-notice-kit.ts:846",
         "src/runtime/capture-journal-host.ts:48",
-        "src/runtime/kernel-host.ts:29",
-        "src/runtime/kernel-host.ts:62",
+        "src/runtime/kernel-host.ts:28",
+        "src/runtime/kernel-host.ts:61",
+        "src/runtime/kernel-host.ts:190",
         "src/runtime/kernel-host.ts:191",
-        "src/runtime/kernel-host.ts:192",
-        "src/runtime/kernel-host.ts:286"
+        "src/runtime/kernel-host.ts:293"
       ],
       "method": "POST",
       "handler": "lsNotebooks",
@@ -2472,16 +2475,16 @@
     {
       "path": "/api/outline/getDocOutline",
       "usedBy": [
-        "src/doc-search-preview-pane.ts:165",
-        "src/doc-search-preview-pane.ts:1468",
-        "src/doc-search-ui.ts:1096",
-        "src/penetration-search-orchestration.ts:158",
-        "src/runtime/agent-host.ts:40",
-        "src/runtime/agent-host.ts:106",
-        "src/runtime/kernel-host.ts:24",
-        "src/runtime/kernel-host.ts:60",
-        "src/runtime/kernel-host.ts:182",
-        "src/runtime/kernel-host.ts:183"
+        "src/doc-search-ui.ts:1095",
+        "src/doc-search-ui.ts:1668",
+        "src/doc-search-ui.ts:2937",
+        "src/penetration-search-orchestration.js:158",
+        "src/runtime/agent-host.ts:39",
+        "src/runtime/agent-host.ts:105",
+        "src/runtime/kernel-host.ts:23",
+        "src/runtime/kernel-host.ts:59",
+        "src/runtime/kernel-host.ts:181",
+        "src/runtime/kernel-host.ts:182"
       ],
       "method": "POST",
       "handler": "getDocOutline",
@@ -2599,36 +2602,35 @@
     {
       "path": "/api/query/sql",
       "usedBy": [
-        "src/doc-search-preview-pane.ts:117",
-        "src/doc-search-preview-pane.ts:1587",
-        "src/doc-search-ui.ts:51",
-        "src/doc-search-ui.ts:1764",
-        "src/journal-actions.ts:117",
-        "src/journal-actions.ts:226",
-        "src/journal-actions.ts:277",
-        "src/journal-actions.ts:278",
-        "src/libs/core/lv-kernel-readonly.ts:233",
-        "src/libs/lv-notice-kit.ts:937",
-        "src/penetration-search-orchestration.ts:132",
-        "src/penetration-search-orchestration.ts:238",
-        "src/runtime/agent-host.ts:90",
+        "src/doc-search-ui.ts:50",
+        "src/doc-search-ui.ts:1620",
+        "src/doc-search-ui.ts:3267",
+        "src/doc-search-ui.ts:3318",
+        "src/journal-actions.js:116",
+        "src/journal-actions.js:225",
+        "src/journal-actions.js:276",
+        "src/journal-actions.js:277",
+        "src/libs/lv-notice-kit.ts:883",
+        "src/penetration-search-orchestration.js:132",
+        "src/penetration-search-orchestration.js:238",
+        "src/runtime/agent-host.ts:89",
         "src/runtime/capture-journal-host.ts:39",
         "src/runtime/capture-journal-host.ts:805",
         "src/runtime/capture-journal-host.ts:833",
-        "src/runtime/doc-search-host.ts:1326",
-        "src/runtime/favorites-host.ts:410",
-        "src/runtime/favorites-host.ts:607",
+        "src/runtime/doc-search-host.ts:1336",
+        "src/runtime/favorites-host.ts:409",
+        "src/runtime/favorites-host.ts:606",
         "src/runtime/history-host.ts:279",
-        "src/runtime/kernel-host.ts:16",
-        "src/runtime/kernel-host.ts:126",
+        "src/runtime/kernel-host.ts:15",
+        "src/runtime/kernel-host.ts:125",
+        "src/runtime/kernel-host.ts:145",
         "src/runtime/kernel-host.ts:146",
-        "src/runtime/kernel-host.ts:147",
-        "src/runtime/kernel-host.ts:368",
-        "src/runtime/kernel-host.ts:397",
-        "src/runtime/lifecycle-commands.ts:526",
-        "src/runtime/lifecycle-commands.ts:573",
-        "src/runtime/mobile-switcher-host.ts:90",
-        "src/runtime/palette-host.ts:581"
+        "src/runtime/kernel-host.ts:375",
+        "src/runtime/kernel-host.ts:404",
+        "src/runtime/lifecycle-commands.ts:484",
+        "src/runtime/lifecycle-commands.ts:531",
+        "src/runtime/mobile-switcher-host.ts:58",
+        "src/runtime/palette-host.ts:564"
       ],
       "method": "POST",
       "handler": "SQL",
@@ -2687,11 +2689,11 @@
     {
       "path": "/api/ref/getBacklink2",
       "usedBy": [
-        "src/runtime/doc-search-host.ts:1237",
-        "src/runtime/kernel-host.ts:36",
-        "src/runtime/kernel-host.ts:64",
-        "src/runtime/kernel-host.ts:206",
-        "src/runtime/kernel-host.ts:207"
+        "src/runtime/doc-search-host.ts:1247",
+        "src/runtime/kernel-host.ts:35",
+        "src/runtime/kernel-host.ts:63",
+        "src/runtime/kernel-host.ts:205",
+        "src/runtime/kernel-host.ts:206"
       ],
       "method": "POST",
       "handler": "getBacklink2",
@@ -2856,10 +2858,10 @@
     {
       "path": "/api/riff/getNotebookRiffDueCards",
       "usedBy": [
-        "src/runtime/kernel-host.ts:24",
-        "src/runtime/kernel-host.ts:60",
-        "src/runtime/kernel-host.ts:185",
-        "src/runtime/kernel-host.ts:186"
+        "src/runtime/kernel-host.ts:23",
+        "src/runtime/kernel-host.ts:59",
+        "src/runtime/kernel-host.ts:184",
+        "src/runtime/kernel-host.ts:185"
       ],
       "method": "POST",
       "handler": "getNotebookRiffDueCards",
@@ -2934,11 +2936,11 @@
     {
       "path": "/api/search/fullTextSearchBlock",
       "usedBy": [
-        "src/runtime/kernel-host.ts:18",
-        "src/runtime/kernel-host.ts:59",
+        "src/runtime/kernel-host.ts:17",
+        "src/runtime/kernel-host.ts:58",
+        "src/runtime/kernel-host.ts:163",
         "src/runtime/kernel-host.ts:164",
-        "src/runtime/kernel-host.ts:165",
-        "src/search-model.ts:1196"
+        "src/search-model.js:1205"
       ],
       "method": "POST",
       "handler": "fullTextSearchBlock",
@@ -3085,11 +3087,11 @@
     {
       "path": "/api/search/semanticSearchBlock",
       "usedBy": [
-        "src/runtime/kernel-host.ts:18",
-        "src/runtime/kernel-host.ts:59",
+        "src/runtime/kernel-host.ts:17",
+        "src/runtime/kernel-host.ts:58",
+        "src/runtime/kernel-host.ts:160",
         "src/runtime/kernel-host.ts:161",
-        "src/runtime/kernel-host.ts:162",
-        "src/search-model.ts:1196"
+        "src/search-model.js:1205"
       ],
       "method": "POST",
       "handler": "semanticSearchBlock",
@@ -3213,7 +3215,7 @@
     {
       "path": "/api/setting/patch",
       "usedBy": [
-        "src/runtime/settings-host.ts:125"
+        "src/runtime/settings-host.ts:95"
       ],
       "method": "POST",
       "handler": "patchSetting",
@@ -3329,10 +3331,12 @@
     {
       "path": "/api/setting/setSecrets",
       "usedBy": [
-        "src/libs/lv-secret-host.ts:344",
-        "src/runtime/kernel-host.ts:54",
-        "src/runtime/kernel-host.ts:233",
-        "src/runtime/kernel-host.ts:234"
+        "src/gist-secrets.ts:106",
+        "src/gist-secrets.ts:115",
+        "src/libs/lv-ai-router.ts:1589",
+        "src/runtime/kernel-host.ts:53",
+        "src/runtime/kernel-host.ts:232",
+        "src/runtime/kernel-host.ts:233"
       ],
       "method": "POST",
       "handler": "setSecrets",
@@ -3384,12 +3388,12 @@
     {
       "path": "/api/setting/setSnippet",
       "usedBy": [
-        "src/mobile-snippet-toggles.ts:223",
-        "src/mobile-snippet-toggles.ts:302",
-        "src/snippet-studio-host.ts:13",
-        "src/snippet-studio-host.ts:115",
-        "src/snippet-studio-host.ts:150",
-        "src/snippet-studio-host.ts:173"
+        "src/mobile-snippet-toggles.ts:212",
+        "src/mobile-snippet-toggles.ts:291",
+        "src/snippet-studio-host.js:12",
+        "src/snippet-studio-host.js:107",
+        "src/snippet-studio-host.js:142",
+        "src/snippet-studio-host.js:165"
       ],
       "method": "POST",
       "handler": "setConfSnippet",
@@ -3441,15 +3445,15 @@
     {
       "path": "/api/snippet/getSnippet",
       "usedBy": [
-        "src/mobile-snippet-toggles.ts:294",
-        "src/mobile-snippet-toggles.ts:328",
-        "src/runtime/doc-search-host.ts:1102",
-        "src/runtime/kernel-host.ts:52",
-        "src/runtime/kernel-host.ts:66",
+        "src/mobile-snippet-toggles.ts:283",
+        "src/mobile-snippet-toggles.ts:317",
+        "src/runtime/doc-search-host.ts:1112",
+        "src/runtime/kernel-host.ts:51",
+        "src/runtime/kernel-host.ts:65",
+        "src/runtime/kernel-host.ts:229",
         "src/runtime/kernel-host.ts:230",
-        "src/runtime/kernel-host.ts:231",
-        "src/snippet-studio-host.ts:11",
-        "src/snippet-studio-host.ts:87"
+        "src/snippet-studio-host.js:10",
+        "src/snippet-studio-host.js:79"
       ],
       "method": "POST",
       "handler": "getSnippet",
@@ -3519,11 +3523,11 @@
     {
       "path": "/api/snippet/setSnippet",
       "usedBy": [
-        "src/mobile-snippet-toggles.ts:298",
-        "src/snippet-studio-host.ts:12",
-        "src/snippet-studio-host.ts:46",
-        "src/snippet-studio-host.ts:141",
-        "src/snippet-studio-host.ts:171"
+        "src/mobile-snippet-toggles.ts:287",
+        "src/snippet-studio-host.js:11",
+        "src/snippet-studio-host.js:38",
+        "src/snippet-studio-host.js:133",
+        "src/snippet-studio-host.js:163"
       ],
       "method": "POST",
       "handler": "setSnippet",
@@ -3565,10 +3569,10 @@
     {
       "path": "/api/storage/getCriteria",
       "usedBy": [
-        "src/runtime/kernel-host.ts:38",
-        "src/runtime/kernel-host.ts:65",
-        "src/runtime/kernel-host.ts:212",
-        "src/runtime/kernel-host.ts:213"
+        "src/runtime/kernel-host.ts:37",
+        "src/runtime/kernel-host.ts:64",
+        "src/runtime/kernel-host.ts:211",
+        "src/runtime/kernel-host.ts:212"
       ],
       "method": "POST",
       "handler": "getCriteria",
@@ -3713,10 +3717,10 @@
       "path": "/api/storage/getRecentDocs",
       "usedBy": [
         "src/runtime/history-host.ts:296",
-        "src/runtime/kernel-host.ts:37",
-        "src/runtime/kernel-host.ts:65",
-        "src/runtime/kernel-host.ts:209",
-        "src/runtime/kernel-host.ts:210"
+        "src/runtime/kernel-host.ts:36",
+        "src/runtime/kernel-host.ts:64",
+        "src/runtime/kernel-host.ts:208",
+        "src/runtime/kernel-host.ts:209"
       ],
       "method": "POST",
       "handler": "getRecentDocs",
@@ -3783,10 +3787,10 @@
     {
       "path": "/api/sync/performSync",
       "usedBy": [
-        "src/runtime/kernel-host.ts:46",
+        "src/runtime/kernel-host.ts:45",
+        "src/runtime/kernel-host.ts:220",
         "src/runtime/kernel-host.ts:221",
-        "src/runtime/kernel-host.ts:222",
-        "src/runtime/storage-sync.ts:796"
+        "src/runtime/storage-sync.ts:797"
       ],
       "method": "POST",
       "handler": "performSync",
@@ -3839,9 +3843,8 @@
     {
       "path": "/api/system/getConf",
       "usedBy": [
-        "src/libs/lv-ai-router.ts:1140",
-        "src/libs/lv-ai-router.ts:1156",
-        "src/libs/lv-secret-host.ts:316"
+        "src/libs/lv-ai-router.ts:1128",
+        "src/libs/lv-ai-router.ts:1144"
       ],
       "method": "POST",
       "handler": "getConf",
@@ -4409,12 +4412,12 @@
     {
       "path": "/api/tag/getTag",
       "usedBy": [
-        "src/penetration-search-orchestration.ts:185",
-        "src/runtime/favorites-host.ts:633",
-        "src/runtime/kernel-host.ts:16",
-        "src/runtime/kernel-host.ts:58",
-        "src/runtime/kernel-host.ts:149",
-        "src/runtime/kernel-host.ts:150"
+        "src/penetration-search-orchestration.js:185",
+        "src/runtime/favorites-host.ts:632",
+        "src/runtime/kernel-host.ts:15",
+        "src/runtime/kernel-host.ts:57",
+        "src/runtime/kernel-host.ts:148",
+        "src/runtime/kernel-host.ts:149"
       ],
       "method": "POST",
       "handler": "getTag",
@@ -4491,9 +4494,9 @@
       "path": "/api/template/manage",
       "usedBy": [
         "src/runtime/capture-journal-host.ts:637",
-        "src/runtime/kernel-host.ts:49",
-        "src/runtime/kernel-host.ts:224",
-        "src/runtime/kernel-host.ts:225"
+        "src/runtime/kernel-host.ts:48",
+        "src/runtime/kernel-host.ts:223",
+        "src/runtime/kernel-host.ts:224"
       ],
       "method": "POST",
       "handler": "manageTemplateFiles",
@@ -4566,9 +4569,9 @@
       "path": "/api/template/render",
       "usedBy": [
         "src/runtime/capture-journal-host.ts:723",
-        "src/runtime/kernel-host.ts:50",
-        "src/runtime/kernel-host.ts:227",
-        "src/runtime/kernel-host.ts:228"
+        "src/runtime/kernel-host.ts:49",
+        "src/runtime/kernel-host.ts:226",
+        "src/runtime/kernel-host.ts:227"
       ],
       "method": "POST",
       "handler": "renderTemplate",

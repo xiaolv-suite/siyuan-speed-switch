@@ -1,11 +1,14 @@
 // 从思源上游 API 契约（kernel/apicontract/schema.json）生成插件侧使用的端点子集 fixture。
 // 用法：node scripts/gen-api-contract.cjs [上游 schema.json 路径]
 // 目的：把插件对内核端点的假设钉在官方契约快照上，而不是手写副本或运行时推断。
+// T-W4-07 PR4：输出格式对齐根仓共享契约 rules/kernel-endpoint-contract.json
+// （schema: xiaolv-kernel-endpoint-contract/v1）；端点或 subsetSha256 变化时需同步根仓共享契约。
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
 const ROOT = path.resolve(__dirname, "..");
+const KERNEL_ENDPOINT_CONTRACT_SCHEMA = "xiaolv-kernel-endpoint-contract/v1";
 const SCHEMA = process.argv[2]
     || path.join(ROOT, ".research/refs/siyuan-master/kernel/apicontract/schema.json");
 // 上游源码根从 schema 路径推导（schema 位于 <root>/kernel/apicontract/），
@@ -180,7 +183,9 @@ function main() {
     }
 
     const subset = JSON.stringify(kernel, null, 1);
+    const previous = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : null;
     const fixture = {
+        schema: KERNEL_ENDPOINT_CONTRACT_SCHEMA,
         source: {
             repo: "siyuan-note/siyuan",
             branch: "master",
@@ -189,6 +194,11 @@ function main() {
             retrievedAt: process.env.SW_CONTRACT_RETRIEVED_AT || "REPLACE_WITH_SNAPSHOT_DATE",
             note: "上游契约快照的有端子集；由 scripts/gen-api-contract.cjs 生成，勿手改。运行时真值以 docs/kernel-api-smoke-*.md 实测为准。",
             subsetSha256: crypto.createHash("sha256").update(subset).digest("hex"),
+        },
+        promotedFrom: previous && previous.promotedFrom ? previous.promotedFrom : {
+            repo: "siyuan-speed-switch",
+            path: "tests/fixtures/siyuan-api-contract.json",
+            note: "T-W4-07 PR4：共享内核端点契约 fixture 上移根仓；本文件为带 subsetSha256 封条的本地快照。",
         },
         nonKernel: rejected.map(({ path: p, reason }) => ({ path: p, reason })),
         endpoints: kernel,
