@@ -104,7 +104,8 @@ export class ProtyleSidebarRuntime {
 
         const icon = document.createElement("span");
         icon.className = "sw__dock-icon";
-        icon.innerHTML = `<svg><use xlink:href="#${panel.icon}"></use></svg>`;
+        const safePanelIcon = /^[A-Za-z][A-Za-z0-9_-]*$/.test(String(panel.icon || "")) ? String(panel.icon) : "iconFile";
+        icon.innerHTML = `<svg><use xlink:href="#${safePanelIcon}"></use></svg>`;
         const title = document.createElement("span");
         title.className = "sw__dock-title";
         title.textContent = panel.title;

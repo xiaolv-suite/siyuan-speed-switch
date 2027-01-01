@@ -652,6 +652,14 @@ test('resolveIconFallback: invalid multi-char string falls back to iconFile', ()
     assert.deepEqual(resolveIconFallback('icon'), {type: 'svg', value: 'iconFile'}); // 只有前缀没有名字
 });
 
+test('resolveIconFallback: B7 rejects HTML attribute breakout and unsafe symbol ids', () => {
+    assert.deepEqual(resolveIconFallback('icon" onload="x'), {type: 'svg', value: 'iconFile'});
+    assert.deepEqual(resolveIconFallback("icon' onclick='alert(1)"), {type: 'svg', value: 'iconFile'});
+    assert.deepEqual(resolveIconFallback('icon<svg>'), {type: 'svg', value: 'iconFile'});
+    assert.deepEqual(resolveIconFallback('icon File'), {type: 'svg', value: 'iconFile'});
+    assert.deepEqual(resolveIconFallback('icon-custom_1'), {type: 'svg', value: 'icon-custom_1'});
+});
+
 test('resolveIconReference: accepts custom plugin symbols only when registered', () => {
     const available = new Set(['iconFile', 'iconPlugin', 'siyuan-media-player-icon', 'lucide-book-search']);
     assert.deepEqual(resolveIconReference('siyuan-media-player-icon', available), {

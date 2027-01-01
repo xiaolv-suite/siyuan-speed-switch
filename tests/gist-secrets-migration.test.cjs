@@ -101,6 +101,10 @@ function createHostHarness(t, initialSettings, options = {}) {
                 return hit ? String(hit.value || "") : "";
             },
             fetchKernelJson: async (endpoint, body) => {
+                if (endpoint === "/api/system/getConf") {
+                    const snapshot = (dom.window.siyuan.config.secrets.items || []).map((it) => ({...it}));
+                    return {code: 0, msg: "", data: {conf: {secrets: {items: snapshot}}}};
+                }
                 if (endpoint === "/api/setting/setSecrets") {
                     setSecretsCalls.push(JSON.parse(JSON.stringify(body)));
                     if (typeof secretWriteResult === "function") return secretWriteResult(body);
@@ -235,4 +239,39 @@ test("saveGistSecretToHost 在只读模式拒绝写入且保留其他槽位", as
     });
     assert.equal(roRes.ok, false);
     assert.equal(roRes.readOnlyFallback, true);
+});
+
+test("B4 saveGistSecretToHost 走共享 lv-secret-host 锁与 getConf 回读：并发双写者双方槽位均保留", async (t) => {
+    const {dom} = createHostHarness(t, {}, {
+        initialSecrets: [{name: "existing_slot", value: "keep-me", allowedHosts: null}],
+    });
+    const {installLvSecretHost} = require("../src/libs/lv-secret-host.ts");
+    let serverItems = [{name: "existing_slot", value: "keep-me", allowedHosts: null}];
+    const makePostKernel = (delayMs) => async (endpoint, payload) => {
+        if (endpoint === "/api/system/getConf") {
+            if (delayMs > 0) await new Promise((r) => setTimeout(r, delayMs));
+            return {code: 0, msg: "", data: {conf: {secrets: {items: serverItems.map((it) => ({...it}))}}}};
+        }
+        if (endpoint === "/api/setting/setSecrets") {
+            serverItems = payload.items.map((it) => ({...it}));
+            return {code: 0, msg: "", data: {items: serverItems.map((it) => ({...it}))}};
+        }
+        return {code: 0, msg: "", data: null};
+    };
+    const otherSession = installLvSecretHost({owner: "other-plugin", allowedSlots: ["other_slot"]});
+    t.after(() => otherSession.dispose());
+    const otherFetch = async (url, init) => {
+        const res = await makePostKernel(0)(url, JSON.parse(String(init?.body || "{}")));
+        return {ok: true, status: 200, json: async () => res};
+    };
+    const [rGist, rOther] = await Promise.all([
+        saveGistSecretToHost("ghp_concurrentToken77", {hostWindow: dom.window, postKernel: makePostKernel(15)}),
+        otherSession.saveSlots({other_slot: "other-value"}, {fetch: otherFetch}),
+    ]);
+    assert.equal(rGist.ok, true);
+    assert.equal(rOther.ok, true);
+    assert.deepEqual(
+        serverItems.map((it) => `${it.name}=${it.value}`).sort(),
+        ["existing_slot=keep-me", `${GIST_SECRET_SLOT}=ghp_concurrentToken77`, "other_slot=other-value"].sort(),
+    );
 });

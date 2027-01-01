@@ -254,8 +254,8 @@ function resolveIconFallback(raw) {
     if (!trimmed) {
         return {type: "svg", value: "iconFile"};
     }
-    // 思源 svg 图标名统一以 "icon" 开头且后面跟着具体名字（如 iconFile）
-    if (trimmed.startsWith("icon") && trimmed.length > 4) {
+    // 思源 svg 图标名统一以 "icon" 开头且仅允许安全 symbol ID 字符，防止文档 icon 属性逃逸 HTML 属性（B7）
+    if (/^icon[A-Za-z0-9_-]+$/.test(trimmed)) {
         return {type: "svg", value: trimmed};
     }
     // 4-6 位十六进制视为 emoji codepoint（思源部分存储格式）

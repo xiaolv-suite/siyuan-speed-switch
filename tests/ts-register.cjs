@@ -48,6 +48,12 @@ Module._resolveFilename = function resolveWithTsFallback(request, parent, isMain
                     return originalResolveFilename.call(this, candidateTs, parent, isMain, options);
                 }
             }
+            if (!path.extname(request)) {
+                const candidateTs = path.resolve(baseDir, request + ".ts");
+                if (candidateTs.startsWith(SRC_DIR) && fs.existsSync(candidateTs)) {
+                    return originalResolveFilename.call(this, candidateTs, parent, isMain, options);
+                }
+            }
         }
         throw error;
     }

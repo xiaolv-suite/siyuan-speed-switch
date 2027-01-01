@@ -793,8 +793,9 @@ export function renderMobileList(this: MobileSwitcherUiHost, scrollElement: HTML
             header.type = "button";
             header.className = "sw__group-header";
             header.setAttribute("aria-expanded", collapsed ? "false" : "true");
+            const safeGroupIcon = /^[A-Za-z][A-Za-z0-9_-]*$/.test(String(icon || "")) ? String(icon) : "iconFile";
             header.innerHTML = '<svg class="sw__group-chevron"><use xlink:href="#' + (collapsed ? "iconRight" : "iconDown") + '"></use></svg>'
-                + '<svg class="sw__group-icon"><use xlink:href="#' + (icon || "iconFile") + '"></use></svg>'
+                + '<svg class="sw__group-icon"><use xlink:href="#' + safeGroupIcon + '"></use></svg>'
                 + '<span class="sw__group-title"></span>'
                 + '<span class="sw__group-count">' + count + '</span>';
             header.querySelector<HTMLElement>(".sw__group-title")!.textContent = label;

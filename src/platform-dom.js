@@ -387,7 +387,8 @@ function mountPlatformDialogTitleWrap(dialogElement, titleText, badgeText, iconN
     const d = doc || root.ownerDocument || document;
     const wrap = createPlatformElement(d, "div", "lv-dialog-title-wrap");
     const iconSpan = createPlatformElement(d, "span", "lv-dialog-title-icon");
-    iconSpan.innerHTML = `<svg aria-hidden="true"><use xlink:href="#${iconName || "iconLvSpeedSwitch"}"></use></svg>`;
+    const safeDialogIcon = /^[A-Za-z][A-Za-z0-9_-]*$/.test(String(iconName || "")) ? String(iconName) : "iconLvSpeedSwitch";
+    iconSpan.innerHTML = `<svg aria-hidden="true"><use xlink:href="#${safeDialogIcon}"></use></svg>`;
     const titleSpan = createPlatformElement(d, "span", "lv-dialog-title-text", titleText || "");
     wrap.append(iconSpan, titleSpan);
     if (badgeText) {
