@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const {readSourceFile} = require('./source-scan.cjs');
 
 const uiSource = readSourceFile('src/snippet-studio-ui.js');
-const model = readSourceFile('src/snippet-studio-model.js');
+const model = readSourceFile('src/snippet-studio-model.ts');
 const hostSource = readSourceFile('src/snippet-studio-host.ts');
 
 test('conflict wiring: save conflicts open the decidable conflict dialog', () => {

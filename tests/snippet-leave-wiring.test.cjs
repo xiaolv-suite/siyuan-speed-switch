@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const {readSourceFile} = require('./source-scan.cjs');
 
 const uiSource = readSourceFile('src/snippet-studio-ui.js');
-const model = readSourceFile('src/snippet-studio-model.js');
+const model = readSourceFile('src/snippet-studio-model.ts');
 
 test('leave intent wiring: canClose stays synchronous and blocks dirty drafts', () => {
     assert.match(uiSource, /canClose: \(\) => \{\s*if \(busy\) return false;\s*if \(!dirty\(\)\) return true;\s*const verdict = leave\.requestLeave\(true, busy, \(\) => platform\.onClose\?\.\(true\)\);\s*if \(verdict\.action === "confirm"\) openLeaveDialog\(\);\s*return false;\s*\},/,

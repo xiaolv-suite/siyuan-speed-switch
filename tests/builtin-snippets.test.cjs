@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {readSourceFile} = require("./source-scan.cjs");
 
-const modelSource = readSourceFile("src/snippet-studio-model.js");
+const modelSource = readSourceFile("src/snippet-studio-model.ts");
 const zh = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "src", "i18n", "zh-CN.json"), "utf8"));
 const en = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "src", "i18n", "en.json"), "utf8"));
 

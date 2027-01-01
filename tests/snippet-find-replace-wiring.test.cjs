@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const {readSourceFile} = require('./source-scan.cjs');
 
 const uiSource = readSourceFile('src/snippet-studio-ui.js');
-const model = readSourceFile('src/snippet-studio-model.js');
+const model = readSourceFile('src/snippet-studio-model.ts');
 
 test('find-replace wiring: toggle expands the find bar inside the editor section', () => {
     assert.ok(uiSource.includes('const findToggleButton = action("snippetFindBar", () => toggleFindBar());'), '工具条必须有查找开关');

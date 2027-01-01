@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const {readSourceFile} = require('./source-scan.cjs');
 
 const uiSource = readSourceFile('src/snippet-studio-ui.js');
-const model = readSourceFile('src/snippet-studio-model.js');
+const model = readSourceFile('src/snippet-studio-model.ts');
 
 test('draft history wiring: choose resets history only on snippet identity change', () => {
     assert.match(uiSource, /const identity = native\?\.id \|\| `draft:\$\{value\.source \|\| "draft"\}:\$\{value\.name\}:\$\{value\.type\}`;/,
