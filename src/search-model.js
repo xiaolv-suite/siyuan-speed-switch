@@ -17,7 +17,7 @@ const {
     sortPaletteActionsByMru,
     filterPaletteActions,
     createActionExecutionReceipt,
-} = require("./action-palette-model.js");
+} = require("./action-palette-model");
 // T-7338：Obsidian 风格深入穿透检索模型（: 大纲穿透 / ^ 块检索语法与过滤）。
 const {
     SEARCH_MODES,
@@ -38,7 +38,7 @@ const {
     updatePaletteQuery,
     movePaletteSelection,
     dispatchPaletteKey,
-} = require("./action-palette-navigation.js");
+} = require("./action-palette-navigation");
 // T-7340：次级动作画板面板 DOM 模型层（声明式结构 + a11y 契约 + 跨端 className 字典）。
 const {
     PANEL_SECTION_ORDER,
@@ -46,7 +46,7 @@ const {
     PANEL_LABELS,
     buildActionPalettePanelModel,
     assertActionPalettePanelContract,
-} = require("./action-palette-panel.js");
+} = require("./action-palette-panel");
 // T-7342：深入穿透检索运行时编排模型（端点规划、防注入 SQL 生成与大纲/块响应聚合）。
 const {
     MAX_SQL_NEEDLE_LENGTH,
@@ -58,7 +58,7 @@ const {
     planPenetrationSearchRequest,
     flattenOutlineTree,
     aggregatePenetrationResults,
-} = require("./penetration-search-orchestration.js");
+} = require("./penetration-search-orchestration");
 
 // Pure search-domain helpers. This module intentionally has no DOM or SiYuan
 // API dependency so the eventual desktop/sidebar/mobile adapters can share

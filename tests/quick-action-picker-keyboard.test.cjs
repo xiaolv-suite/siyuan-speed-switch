@@ -12,7 +12,7 @@ const fs = require("node:fs");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const quickJs = readSourceText(path.join(root, "src", "quick-actions-ui.js"));
+const quickJs = readSourceText(path.join(root, "src", "quick-actions-ui.ts"));
 
 test("T-7454: quick-actions-ui.js 包含 closePicker 回焦与 Escape 阶梯退出", () => {
     assert.match(

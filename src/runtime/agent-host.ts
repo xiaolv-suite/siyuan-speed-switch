@@ -216,7 +216,7 @@ export class AgentHostRuntime {
                             : this.getActiveTab();
                         const settings = this.getSettings();
                         const storedActions = sanitizeQuickActions(settings.quickActions);
-                        const actionItems = (storedActions.items.length > 0 ? storedActions.items : getDefaultQuickActions())
+                        const actionItems = ((storedActions.items.length > 0 ? storedActions.items : getDefaultQuickActions()) as any[])
                             .filter((action) => shouldRenderQuickAction(action, device))
                             .map((action) => ({label: action.label, kind: action.kind}));
                         // 今日日记只读探测：复用精确日记探针（排除冲突副本与标题模糊匹配，绝不调用 createDailyNote）

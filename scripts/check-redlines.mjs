@@ -271,8 +271,8 @@ export const REDLINE_BASELINE = {
         "naked-sql-query": {
             "src/doc-search-preview-pane.ts": 2,
             "src/doc-search-ui.ts": 2,
-            "src/journal-actions.js": 4,
-            "src/penetration-search-orchestration.js": 2,
+            "src/journal-actions.ts": 4,
+            "src/penetration-search-orchestration.ts": 2,
             "src/runtime/agent-host.ts": 1,
             "src/runtime/capture-journal-host.ts": 3,
             "src/runtime/doc-search-host.ts": 1,

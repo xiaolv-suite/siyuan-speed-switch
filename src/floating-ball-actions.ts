@@ -6,9 +6,9 @@
 // deterministic: callers provide host capabilities, and every invocation is
 // reduced to {ok:true} or a safe {ok:false, reason} result.
 
-const {getQuickActionCommandTargets, resolveQuickActionSupport} = require("./quick-actions.js");
+import {getQuickActionCommandTargets, resolveQuickActionSupport} from "./quick-actions";
 
-function success(result) {
+function success(result: any = undefined) {
     return result === undefined ? {ok: true} : {ok: true, result};
 }
 
@@ -150,7 +150,7 @@ async function invokeCommand(action, options) {
  * plugin-command failures are observed instead of becoming unhandled
  * rejections.  Unknown/unsupported records are safe no-ops.
  */
-async function executeFloatingBallAction(action, options = {}) {
+async function executeFloatingBallAction(action, options: any = {}) {
     if (!action || typeof action !== "object") return unavailable();
     const kind = typeof action.kind === "string" ? action.kind : "builtin";
     try {
@@ -351,11 +351,8 @@ async function executeFloatingBallAction(action, options = {}) {
     }
 }
 
-function createFloatingBallActionExecutor(options = {}) {
+function createFloatingBallActionExecutor(options: any = {}) {
     return (action) => executeFloatingBallAction(action, options);
 }
 
-module.exports = {
-    executeFloatingBallAction,
-    createFloatingBallActionExecutor,
-};
+export {executeFloatingBallAction, createFloatingBallActionExecutor};

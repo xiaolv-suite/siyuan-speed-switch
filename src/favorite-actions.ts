@@ -39,8 +39,7 @@ function migrateFavoriteEntry(entries, legacyKey, rootId) {
     return {items, changed: true, migrated: true, duplicate: false};
 }
 
-module.exports = {removeFavoriteEntry, setFavoriteEntryGroup, migrateFavoriteEntry,
-    normalizeFavoriteSmartGroups, buildTagSmartGroupQuery, projectTagSmartGroupEntries};
+export {removeFavoriteEntry, setFavoriteEntryGroup, migrateFavoriteEntry, normalizeFavoriteSmartGroups, buildTagSmartGroupQuery, projectTagSmartGroupEntries};
 
 // ==================== T-6804 智能分组（标签驱动的动态收藏组） ====================
 // 用户只选择标签名（来自内核 getTag），查询由插件按白名单端点参数化构造——
@@ -93,7 +92,7 @@ function normalizeFavoriteSmartGroups(value, max = SMART_GROUP_MAX) {
 //（"读"不会误配"读书"）。LIMIT 由插件注入并钳制，杜绝无界行数。
 // T-6817：group 可传对象 {tag, notebook?, updatedWithinDays?}；兼容旧字符串标签。
 // updated >= cutoff 利用 updated（YYYYMMDDHHMMSS 定长字符串）的字典序比较。
-function buildTagSmartGroupQuery(group, options = {}) {
+function buildTagSmartGroupQuery(group, options: any = {}) {
     const limit = typeof options === "number" ? options : (Number.isFinite(options?.limit) ? options.limit : SMART_GROUP_ENTRY_LIMIT);
     const nowMs = Number.isFinite(options?.nowMs) && options.nowMs > 0 ? options.nowMs : Date.now();
     const raw = group && typeof group === "object" ? group : {tag: group};

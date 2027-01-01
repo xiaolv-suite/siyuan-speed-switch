@@ -1,8 +1,8 @@
 // 日记宿主动作：只负责调用思源日记 API，UI 选择与打开由调用方管理。
 // T-7263：创建是写入，必须把“明确失败”和“结果待核实”分开；查询则复用
 // 共享 deadline/去重/有限重试，避免每个入口各自维护一套 fetch 计时器。
-const {buildRequestKey, createRequestService} = require("./request-service");
-const {appendIalLine} = require("./libs/core/lv-ial.ts");
+import {buildRequestKey, createRequestService} from "./request-service";
+import {appendIalLine} from "./libs/core/lv-ial";
 
 const journalRequests = createRequestService();
 const DEFAULT_TIMEOUT_MS = 5000;
@@ -18,7 +18,7 @@ function validNotebook(value) {
     return typeof value === "string" && /^[0-9]{14}-[0-9a-z]+$/i.test(value.trim());
 }
 
-function requestOutcome(result, {write = false} = {}) {
+function requestOutcome(result, {write = false}: any = {}) {
     if (result?.ok) return {ok: true, value: result.value, attempts: result.attempts};
     const kind = result?.error?.kind || "failed";
     return {
@@ -72,7 +72,7 @@ async function ensureTodayJournalOutcome({
     findOrCreateTodayDailyNoteDocId,
     fallbackPost,
     assertNotebookWritable,
-} = {}) {
+}: any = {}) {
     const trimmedNb = typeof notebook === "string" ? notebook.trim() : "";
     if (!trimmedNb || typeof fetchImpl !== "function") {
         return {ok: false, error: {kind: "invalid_input"}, attempts: 0, outcome: "failed"};
@@ -165,7 +165,7 @@ async function ensureTodayJournalOutcome({
     return executeLocked();
 }
 
-async function runJournalRequest({endpoint, body, fetchImpl, requestJson: sharedRequest, key, dedupe, latestKey = "", signal, timeoutMs, maxRetries}) {
+async function runJournalRequest({endpoint, body, fetchImpl, requestJson: sharedRequest, key, dedupe, latestKey = "", signal, timeoutMs, maxRetries}: any) {
     if (typeof sharedRequest === "function") {
         return sharedRequest(endpoint, body, {dedupe, latestKey, signal, timeoutMs});
     }
@@ -187,7 +187,7 @@ async function runJournalRequest({endpoint, body, fetchImpl, requestJson: shared
  * @param {{notebook: string, fetchImpl?: Function, logger?: {warn?: (...args: unknown[]) => void}, assertNotebookWritable?: (notebookID: string) => Promise<{ok: boolean, message?: string}>}}
  * @returns {Promise<string|null>}
  */
-async function ensureTodayJournal({notebook, fetchImpl = globalThis.fetch, logger, requestJson, withDailyNoteLock, findOrCreateTodayDailyNoteDocId, fallbackPost, assertNotebookWritable}) {
+async function ensureTodayJournal({notebook, fetchImpl = globalThis.fetch, logger, requestJson, withDailyNoteLock, findOrCreateTodayDailyNoteDocId, fallbackPost, assertNotebookWritable}: any) {
     const result = await ensureTodayJournalOutcome({notebook, fetchImpl, logger, requestJson, withDailyNoteLock, findOrCreateTodayDailyNoteDocId, fallbackPost, assertNotebookWritable});
     return result.ok ? result.id : null;
 }
@@ -207,7 +207,7 @@ async function findTodayJournalOutcome({
     probeTodayDailyNote,
     strictNotebook = false,
     fallbackPost,
-} = {}) {
+}: any = {}) {
     if (!validNotebook(notebook) || typeof fetchImpl !== "function") {
         return {ok: false, error: {kind: "invalid_input"}, attempts: 0, outcome: "failed"};
     }
@@ -291,7 +291,7 @@ async function findTodayJournalOutcome({
  * @param {{notebook: string, fetchImpl?: Function, logger?: {warn?: (...args: unknown[]) => void}, now?: Date}}
  * @returns {Promise<string|null>}
  */
-async function findTodayJournal({notebook, fetchImpl = globalThis.fetch, logger, now = new Date(), requestJson, probeTodayDailyNote, strictNotebook, fallbackPost}) {
+async function findTodayJournal({notebook, fetchImpl = globalThis.fetch, logger, now = new Date(), requestJson, probeTodayDailyNote, strictNotebook, fallbackPost}: any) {
     const result = await findTodayJournalOutcome({notebook, fetchImpl, logger, now, requestJson, probeTodayDailyNote, strictNotebook, fallbackPost});
     return result.ok ? result.id : null;
 }
@@ -308,4 +308,4 @@ function attachXiaolvLifeLogIal(markdown, attrs) {
     return appendIalLine(clean, filtered);
 }
 
-module.exports = {normalizeJournalDocumentId, ensureTodayJournal, ensureTodayJournalOutcome, findTodayJournal, findTodayJournalOutcome, attachXiaolvLifeLogIal};
+export {normalizeJournalDocumentId, ensureTodayJournal, ensureTodayJournalOutcome, findTodayJournal, findTodayJournalOutcome, attachXiaolvLifeLogIal};

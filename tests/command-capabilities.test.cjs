@@ -24,10 +24,14 @@ const action = {id: "saved-task", kind: "command", value, enabled: true, targets
 
 function loadModule(file, target, replacement) {
     const filename = require.resolve(file);
-    const source = readFileSync(filename, "utf8");
-    assert.equal(source.split(target).length - 1, 1, `unique production mutation: ${target}`);
+    const raw = readFileSync(filename, "utf8");
+    assert.equal(raw.split(target).length - 1, 1, `unique production mutation: ${target}`);
+    const replaced = raw.replace(target, replacement);
+    const source = filename.endsWith(".ts")
+        ? ts.transpileModule(replaced, {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022}}).outputText
+        : replaced;
     const module = {exports: {}};
-    new Function("require", "module", "exports", source.replace(target, replacement))(createRequire(filename), module, module.exports);
+    new Function("require", "module", "exports", source)(createRequire(filename), module, module.exports);
     return module.exports;
 }
 

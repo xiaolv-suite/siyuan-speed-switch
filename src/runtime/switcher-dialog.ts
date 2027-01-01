@@ -9,7 +9,7 @@ import {bindDocSearchFilter, disposeDocSearchSession, hasDocSearchFilter} from "
 import {encodeSurfaceFocusSource, resolveSurfaceFocusRestoreTarget} from "../platform-surface-model";
 import {applyDynamicOverlayLayer, mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap, isFramelessWindowHost} from "../platform-dom";
 import {BACK_TOP_THRESHOLD_PX, TabGroupMode} from "../constants";
-import {formatShortcutForPlatform} from "../action-palette-model.js";
+import {formatShortcutForPlatform} from "../action-palette-model";
 import {fitSwitcherLayoutWidths, normalizeSwitcherLayout, SWITCHER_LAYOUT_LIMITS} from "../settings-model";
 import {type Tab, type PlatformSurface, type PlatformSurfaceContext, type SortBy, type IOverlayClose, type ISwSettings, type ISpeedSwitchHost} from "./plugin-types";
 

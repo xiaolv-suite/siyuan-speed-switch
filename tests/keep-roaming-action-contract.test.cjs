@@ -16,7 +16,7 @@ const root = path.resolve(__dirname, "..");
 const {getBuiltinActionDefinitions} = require("../src/action-palette-model.js");
 const {getBuiltinQuickActions} = require("../src/quick-actions.js");
 const indexTs = readSourceText(path.join(root, "src", "index.ts"));
-const fbActions = readSourceText(path.join(root, "src", "floating-ball-actions.js"));
+const fbActions = readSourceText(path.join(root, "src", "floating-ball-actions.ts"));
 
 test("T-7394: action-palette-model 注册 glean-keep-roaming", () => {
     const actions = getBuiltinActionDefinitions({});

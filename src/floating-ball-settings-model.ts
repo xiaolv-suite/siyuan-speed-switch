@@ -4,7 +4,7 @@
 // stores only descriptors and delegates action metadata/capabilities to the
 // quick-action registry.  Keeping this module DOM-free makes import, restore
 // and migration safe to test in both Node and the host WebView.
-const {
+import {
     FLOATING_BALL_SCHEMA_VERSION,
     FLOATING_BALL_SURFACES,
     createDefaultFloatingBallConfig,
@@ -12,8 +12,8 @@ const {
     normalizeFloatingBallActionList,
     normalizeFloatingBallDigitSlot,
     resolveFloatingActionAvailability,
-} = require("./floating-ball-model.js");
-const {sanitizeQuickActions, getDefaultQuickActions, getBuiltinQuickActions, getGlobalQuickActions} = require("./quick-actions.js");
+} from "./floating-ball-model";
+import {sanitizeQuickActions, getDefaultQuickActions, getBuiltinQuickActions, getGlobalQuickActions} from "./quick-actions";
 
 const FLOATING_BALL_SETTINGS_SCHEMA_VERSION = 1;
 const FLOATING_BALL_SETTINGS_MAX_BYTES = 512 * 1024;
@@ -54,7 +54,7 @@ function normalizeSurfaceActions(config, surface) {
         order: Number.isFinite(Number(item.order)) ? Number(item.order) : (index + 1) * 10,
         __sourceIndex: index,
     })).sort((left, right) => left.order - right.order || left.__sourceIndex - right.__sourceIndex)
-        .map(({__sourceIndex, ...item}) => item);
+        .map(({__sourceIndex, ...item}: any) => item);
 }
 
 function withSurfaceActions(config, surface, actions) {
@@ -67,7 +67,7 @@ function withSurfaceActions(config, surface, actions) {
 }
 
 /** Update a configured action while preserving unknown provider metadata. */
-function updateFloatingBallAction(config, surface, actionId, patch = {}) {
+function updateFloatingBallAction(config, surface, actionId, patch: any = {}) {
     const target = surfaceOf(surface);
     const id = typeof actionId === "string" ? actionId.trim() : "";
     if (!id) return normalizeFloatingBallConfig(config);
@@ -123,13 +123,13 @@ function actionIdOf(action) {
  * rows. Missing actions remain visible as unavailable instead of being
  * silently deleted; this lets a provider recover after it is loaded again.
  */
-function buildFloatingBallSettingsRows(config, surface, catalog = [], options = {}) {
+function buildFloatingBallSettingsRows(config, surface, catalog: any = [], options: any = {}) {
     const target = surfaceOf(surface);
     if (!target) return [];
     const descriptors = normalizeSurfaceActions(config, target);
-    const byId = new Map((Array.isArray(catalog) ? catalog : [])
+    const byId = new Map<any, any>(((Array.isArray(catalog) ? catalog : [])
         .map((action) => [actionIdOf(action), action])
-        .filter(([id]) => Boolean(id)));
+        .filter(([id]: any) => Boolean(id))) as any);
     const rows = descriptors.map((descriptor) => {
         const action = byId.get(descriptor.actionId) || null;
         const availability = action
@@ -369,12 +369,12 @@ function importFloatingBallSettings(input, currentConfig, currentQuickActions = 
     };
 }
 
-function cleanOrphanThirdPartyActionsFromState({quickActions = [], floatingBall = {}, catalog = []} = {}) {
+function cleanOrphanThirdPartyActionsFromState({quickActions = [], floatingBall = {}, catalog = []}: any = {}) {
     const safeQuick = Array.isArray(quickActions) ? quickActions : [];
     const safeConfig = normalizeFloatingBallConfig(floatingBall);
-    const catalogById = new Map((Array.isArray(catalog) ? catalog : [])
+    const catalogById = new Map<any, any>(((Array.isArray(catalog) ? catalog : [])
         .map((action) => [actionIdOf(action), action])
-        .filter(([id]) => Boolean(id)));
+        .filter(([id]: any) => Boolean(id))) as any);
     const knownReserved = new Set([
         "switcher", "more", "__floating-ball-more__", "",
         ...getBuiltinQuickActions().map((item) => item.id),
@@ -388,7 +388,7 @@ function cleanOrphanThirdPartyActionsFromState({quickActions = [], floatingBall 
         return id.includes("::") || id.includes("/") || kindHint === "adapter" || kindHint === "command";
     };
 
-    const removedIds = new Set();
+    const removedIds = new Set<any>();
     const nextQuick = safeQuick.filter((action) => {
         const id = actionIdOf(action);
         if (action && (action.kind === "adapter" || action.kind === "command") && isOrphanId(id, action.kind)) {
@@ -454,18 +454,4 @@ function cleanOrphanThirdPartyActionsFromState({quickActions = [], floatingBall 
     };
 }
 
-module.exports = {
-    FLOATING_BALL_SETTINGS_SCHEMA_VERSION,
-    FLOATING_BALL_SETTINGS_MAX_BYTES,
-    updateFloatingBallAction,
-    moveFloatingBallAction,
-    removeFloatingBallAction,
-    restoreFloatingBallDefaults,
-    cleanOrphanThirdPartyActionsFromState,
-    buildFloatingBallSettingsRows,
-    exportFloatingBallSettings,
-    serializeFloatingBallSettings,
-    checkFloatingBallSettingsBudget,
-    importFloatingBallSettings,
-    byteLength,
-};
+export {FLOATING_BALL_SETTINGS_SCHEMA_VERSION, FLOATING_BALL_SETTINGS_MAX_BYTES, updateFloatingBallAction, moveFloatingBallAction, removeFloatingBallAction, restoreFloatingBallDefaults, cleanOrphanThirdPartyActionsFromState, buildFloatingBallSettingsRows, exportFloatingBallSettings, serializeFloatingBallSettings, checkFloatingBallSettingsBudget, importFloatingBallSettings, byteLength};

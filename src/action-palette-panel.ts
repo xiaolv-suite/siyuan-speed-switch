@@ -30,7 +30,7 @@ const PANEL_LABELS = Object.freeze({
  * @param {object} [options] 包含 platform, inputId, listId, itemIdPrefix
  * @returns {object} 声明式结构 { root, header, search, list, items, attrs }
  */
-function buildActionPalettePanelModel(state, options = {}) {
+function buildActionPalettePanelModel(state, options: any = {}) {
     if (!state || typeof state !== "object") {
         throw new TypeError("buildActionPalettePanelModel: 状态对象不可为空");
     }
@@ -164,10 +164,4 @@ function assertActionPalettePanelContract(panelModel) {
     return true;
 }
 
-module.exports = {
-    PANEL_SECTION_ORDER,
-    PANEL_CLASSNAMES,
-    PANEL_LABELS,
-    buildActionPalettePanelModel,
-    assertActionPalettePanelContract,
-};
+export {PANEL_SECTION_ORDER, PANEL_CLASSNAMES, PANEL_LABELS, buildActionPalettePanelModel, assertActionPalettePanelContract};

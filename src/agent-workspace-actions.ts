@@ -2,8 +2,8 @@
 
 // Fixed-action adapter for v0.17 plans.  The module validates and dispatches
 // only declared actions; host integration supplies the actual side effects.
-const {PLAN_ACTIONS} = require("./agent-workspace-plan.js");
-const {normalizeAgentDocumentId, normalizeAgentDocumentIds, normalizeAgentNotebookId, sanitizeJournalAppend} = require("./agent-capabilities.js");
+import {PLAN_ACTIONS} from "./agent-workspace-plan";
+import {normalizeAgentDocumentId, normalizeAgentDocumentIds, normalizeAgentNotebookId, sanitizeJournalAppend} from "./agent-capabilities";
 
 const ACTION_KEYS = Object.freeze({
     "open-document": "openDocument",
@@ -26,7 +26,7 @@ const WORKSPACE_ACTION_SPECS = Object.freeze({
 function normalizeWorkspaceStep(step) {
     if (!step || typeof step !== "object" || !PLAN_ACTIONS.includes(step.action)) return null;
     const action = step.action;
-    const out = {action};
+    const out: any = {action};
     if (action === "open-document" || action === "update-task-status") {
         const id = normalizeAgentDocumentId(Array.isArray(step.ids) ? step.ids[0] : step.id);
         if (!id) return null;
@@ -50,8 +50,8 @@ function normalizeWorkspaceStep(step) {
     return out;
 }
 
-function createWorkspaceActionExecutor(handlers = {}, options = {}) {
-    return async (step, index = 0, context = {}) => {
+function createWorkspaceActionExecutor(handlers: any = {}, options: any = {}) {
+    return async (step, index = 0, context: any = {}) => {
         const normalized = normalizeWorkspaceStep(step);
         if (!normalized) return {status: "failed", reason: "invalid_step"};
         const signal = options.signal || context.signal;
@@ -70,7 +70,7 @@ function createWorkspaceActionExecutor(handlers = {}, options = {}) {
 function normalizeWorkspaceActionResult(action, result) {
     const source = result && typeof result === "object" ? result : {};
     const status = ["completed", "skipped", "failed", "cancelled"].includes(source.status) ? source.status : "completed";
-    const out = {status};
+    const out: any = {status};
     if (status === "failed") out.reason = cleanResultToken(source.reason || "handler_failed");
     if (action === "open-document" || action === "update-task-status") {
         const id = normalizeAgentDocumentId(source.id);
@@ -117,4 +117,4 @@ function buildWorkspacePlanSummary(plan) {
     };
 }
 
-module.exports = {ACTION_KEYS, WORKSPACE_ACTION_SPECS, normalizeWorkspaceStep, normalizeWorkspaceActionResult, validateWorkspaceActionPostcondition, createWorkspaceActionExecutor, buildWorkspacePlanSummary};
+export {ACTION_KEYS, WORKSPACE_ACTION_SPECS, normalizeWorkspaceStep, normalizeWorkspaceActionResult, validateWorkspaceActionPostcondition, createWorkspaceActionExecutor, buildWorkspacePlanSummary};

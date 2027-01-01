@@ -14,7 +14,7 @@ function isDocumentOpenSuccess(result) {
  *   logger?: {warn?: (...args: unknown[]) => void}, onFailure?: (error: unknown) => void}}
  * @returns {Promise<boolean>}
  */
-async function openDocumentOnMobile({rootId, tabs, app, openTab, logger, onFailure}) {
+async function openDocumentOnMobile({rootId, tabs, app, openTab, logger, onFailure}: any) {
     if (typeof rootId !== "string" || !rootId || typeof openTab !== "function") return false;
     if (typeof tabs?.open === "function") {
         try {
@@ -52,12 +52,12 @@ async function openDocumentOnMobile({rootId, tabs, app, openTab, logger, onFailu
  * @returns {Promise<boolean>}
  */
 async function openDocumentOnDesktop({rootId, hitId = null, app, openTab, logger, position,
-    keepCursor = false, mode = "", removeCurrentTab = false, afterOpen = null}) {
+    keepCursor = false, mode = "", removeCurrentTab = false, afterOpen = null}: any) {
     if (typeof rootId !== "string" || !rootId || typeof openTab !== "function") return false;
     const targetId = typeof hitId === "string" && hitId && hitId !== rootId ? hitId : rootId;
     // T-6810 并排打开：position "right"/"bottom" 为思源 openTab 官方参数
     //（API.ts openTab options），仅桌面布局有效。
-    const doc = targetId === rootId ? {id: rootId} : {id: targetId, action: ["cb-get-scroll"]};
+    const doc: any = targetId === rootId ? {id: rootId} : {id: targetId, action: ["cb-get-scroll"]};
     if (mode === "preview") doc.mode = "preview";
     const extra = {
         ...(position === "right" || position === "bottom" ? {position} : {}),
@@ -88,4 +88,4 @@ async function openDocumentOnDesktop({rootId, hitId = null, app, openTab, logger
     }
 }
 
-module.exports = {isDocumentOpenSuccess, openDocumentOnMobile, openDocumentOnDesktop};
+export {isDocumentOpenSuccess, openDocumentOnMobile, openDocumentOnDesktop};

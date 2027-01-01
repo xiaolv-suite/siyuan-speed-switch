@@ -1,13 +1,13 @@
 "use strict";
 
-const {createNavigationActionHandlers} = require("./agent-host-actions.js");
-const {createDocumentSetRestoreHandler} = require("./agent-document-set-actions.js");
-const {createWriteActionHandlers} = require("./agent-write-actions");
+import {createNavigationActionHandlers} from "./agent-host-actions";
+import {createDocumentSetRestoreHandler} from "./agent-document-set-actions";
+import {createWriteActionHandlers} from "./agent-write-actions";
 
 // Compose all fixed workspace actions without capturing Plugin state.  Each
 // group receives its own host callbacks, so tests and older SiYuan adapters can
 // replace one boundary without changing the plan executor.
-function createWorkspaceHostHandlers(options = {}) {
+function createWorkspaceHostHandlers(options: any = {}) {
     const navigation = createNavigationActionHandlers(options.navigation || options);
     const restoreDocumentSet = createDocumentSetRestoreHandler(options.documentSet || {});
     const writes = createWriteActionHandlers(options.write || {});
@@ -21,4 +21,4 @@ function createWorkspaceHostHandlers(options = {}) {
     });
 }
 
-module.exports = {createWorkspaceHostHandlers};
+export {createWorkspaceHostHandlers};

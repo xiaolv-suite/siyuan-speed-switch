@@ -162,7 +162,7 @@ test("Wave1B-Speed-3a: Style Settings /*[[var]]*/ 一键安全原位转写 var(-
 test("Wave1B-Speed-3b: 动作画板与卡片快捷键单一事实源静态无冲突门禁（含死代码检测与负向破坏性探针）", () => {
     const model = require("../src/action-palette-model.js");
     const nav = require("../src/action-palette-navigation.js");
-    const navSrc = readSourceFile("src/action-palette-navigation.js");
+    const navSrc = readSourceFile("src/action-palette-navigation.ts");
     const cardsSrc = readSourceFile("src/runtime/switcher-cards.ts");
 
     // 1. 注册表无重复、无保留键冲突、无跨区无效绑定

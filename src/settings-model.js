@@ -1,7 +1,7 @@
 "use strict";
 const {normalizeModuleVisibility} = require("./platform-surface-model");
 
-const {normalizeFloatingBallConfig} = require("./floating-ball-model.js");
+const {normalizeFloatingBallConfig} = require("./floating-ball-model");
 
 // GH6：3.8 宿主能力受限提示（isKernel38Host / kernel38WriteBanner）归位共享 lv-encrypted-notebook。
 const {isKernel38Host, kernel38WriteBanner} = require("./libs/lv-encrypted-notebook");

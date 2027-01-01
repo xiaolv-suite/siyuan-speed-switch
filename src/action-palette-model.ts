@@ -4,8 +4,8 @@
 // 文案回退与 i18n 完整交由调用方在 actions 渲染前注入（见 src/i18n/*.json），
 // 模型本体不内嵌回退字符串，以控制 zip 体积。
 
-const {analyzeSelectionContext, rankActionsBySelectionContext} = require("./selection-context-model");
-const {classifySelectionContext, rankActionsWithSelectionPromotion} = require("./selection-context-classifier");
+import {analyzeSelectionContext, rankActionsBySelectionContext} from "./selection-context-model";
+import {classifySelectionContext, rankActionsWithSelectionPromotion} from "./selection-context-classifier";
 
 const ACTION_MAX_QUERY_LENGTH = 64;
 const ACTION_MAX_RESULTS = 24;
@@ -80,13 +80,13 @@ function extractActionContext(item) {
  * @param {object} i18n 多语言标签映射（可选）
  * @returns {Array<object>} 动作定义字典
  */
-function getBuiltinActionDefinitions(i18n) {
+function getBuiltinActionDefinitions(i18n = undefined) {
     const t = i18n && typeof i18n === "object" ? i18n : {};
     const ALL_PLATFORMS = ["desktop", "mobile", "sidebar"];
     const DESKTOP_ONLY = ["desktop"];
     const ALL_KINDS = ["tab", "doc", "favorite", "closed"];
     const s = ACTION_SECTION_MAP;
-    const lk = (k, defaultLabel) => {
+    const lk = (k, defaultLabel = undefined) => {
         const keyWithPrefix = "actionPalette" + k.charAt(0).toUpperCase() + k.slice(1);
         return t[keyWithPrefix] || t[k] || defaultLabel || k;
     };
@@ -133,7 +133,7 @@ function getBuiltinActionDefinitions(i18n) {
 /**
  * 根据条目上下文与当前运行端侧，筛选当前可用的动作列表。
  */
-function getAvailableActions(context, options = {}) {
+function getAvailableActions(context, options: any = {}) {
     const safeCtx = context && typeof context === "object" ? context : extractActionContext(null);
     // 穿透命中（heading/block/task/tag/bookmark）保留原始 kind 以便上下文无损透传，
     // 但可用动作按 doc 语义筛选（同一 rootId/blockId 文档内容目标）。只在此处归一，
@@ -201,13 +201,14 @@ function isApplePlatform(platformHint) {
         const raw = `${navigator.platform || ""} ${navigator.userAgent || ""}`;
         if (raw.trim()) return /Mac|iPhone|iPad|iPod|Darwin/i.test(raw);
     }
-    if (typeof process !== "undefined" && process.platform) {
-        return process.platform === "darwin";
+    const proc = (globalThis as any).process;
+    if (proc && proc.platform) {
+        return proc.platform === "darwin";
     }
     return false;
 }
 
-function formatShortcutForPlatform(shortcut, platformHint) {
+function formatShortcutForPlatform(shortcut, platformHint = undefined) {
     if (typeof shortcut !== "string" || !shortcut) return "";
     if (isApplePlatform(platformHint)) return shortcut;
     return shortcut
@@ -221,7 +222,7 @@ function formatShortcutForPlatform(shortcut, platformHint) {
 /**
  * 在动作画板内针对输入的查询过滤动作项（支持标签、ID、快捷键匹配与 MRU 偏好）。
  */
-function filterPaletteActions(actions, query, options = {}) {
+function filterPaletteActions(actions, query, options: any = {}) {
     if (!Array.isArray(actions)) return [];
     const recentActionIds = Array.isArray(options.recentActionIds) ? options.recentActionIds : [];
     const mruSorted = recentActionIds.length > 0
@@ -332,7 +333,7 @@ function parseShortcutCombo(shortcut) {
     return {alt, cmd, ctrl, shift, key, signature};
 }
 
-function matchesShortcutEvent(shortcut, event, options = {}) {
+function matchesShortcutEvent(shortcut, event, options: any = {}) {
     if (!event || typeof event !== "object" || typeof event.key !== "string") return false;
     const combo = typeof shortcut === "string" ? parseShortcutCombo(shortcut) : shortcut;
     if (!combo) return false;
@@ -457,27 +458,5 @@ function validateActionShortcutRegistry(definitions = getBuiltinActionDefinition
     };
 }
 
-module.exports = {
-    ACTION_SECTIONS: ACTION_SECTION_MAP,
-    ACTION_MAX_QUERY_LENGTH,
-    ACTION_MAX_RESULTS,
-    PALETTE_RESERVED_NAVIGATION_SHORTCUTS,
-    CARD_RESERVED_SHORTCUTS,
-    extractActionContext,
-    getBuiltinActionDefinitions,
-    getAvailableActions,
-    sortPaletteActionsByMru,
-    filterPaletteActions,
-    parseShortcutCombo,
-    isApplePlatform,
-    formatShortcutForPlatform,
-    matchesShortcutEvent,
-    resolvePaletteDirectAction,
-    resolveCardDirectAction,
-    validateActionShortcutRegistry,
-    createActionExecutionReceipt,
-    analyzeSelectionContext,
-    classifySelectionContext,
-    rankActionsWithSelectionPromotion,
-    rankPaletteActionsBySelection: (actions, selectionInput) => rankActionsBySelectionContext(actions, selectionInput, {target: "palette"}),
-};
+const rankPaletteActionsBySelection = (actions, selectionInput) => rankActionsBySelectionContext(actions, selectionInput, {target: "palette"});
+export {ACTION_SECTION_MAP as ACTION_SECTIONS, ACTION_MAX_QUERY_LENGTH, ACTION_MAX_RESULTS, PALETTE_RESERVED_NAVIGATION_SHORTCUTS, CARD_RESERVED_SHORTCUTS, extractActionContext, getBuiltinActionDefinitions, getAvailableActions, sortPaletteActionsByMru, filterPaletteActions, parseShortcutCombo, isApplePlatform, formatShortcutForPlatform, matchesShortcutEvent, resolvePaletteDirectAction, resolveCardDirectAction, validateActionShortcutRegistry, createActionExecutionReceipt, analyzeSelectionContext, classifySelectionContext, rankActionsWithSelectionPromotion, rankPaletteActionsBySelection};

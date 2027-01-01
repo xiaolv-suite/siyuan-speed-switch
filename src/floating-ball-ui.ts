@@ -9,7 +9,7 @@
  */
 
 import {layoutFloatingBallActions, hitTestFloatingBallActions} from "./floating-ball-layout";
-import {classifyFlickDirection, FLOATING_BALL_DOUBLE_TAP_MS, FLOATING_BALL_LONG_PRESS_MS, isDoubleTapGesture} from "./floating-ball-model.js";
+import {classifyFlickDirection, FLOATING_BALL_DOUBLE_TAP_MS, FLOATING_BALL_LONG_PRESS_MS, isDoubleTapGesture} from "./floating-ball-model";
 
 /** Q-01：FAB 动态层级上界/回退固定在共享浮层梯子 --lv-z-float(960) 之下，避免压过模态/确认框。 */
 const SW_FAB_Z_CAP = 959;

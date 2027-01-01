@@ -1,11 +1,11 @@
 "use strict";
 
-const {openDocumentOnDesktop, openDocumentOnMobile} = require("./document-actions.js");
+import {openDocumentOnDesktop, openDocumentOnMobile} from "./document-actions";
 
 // Builds the first real host adapter without capturing Plugin/DOM state.  The
 // caller supplies app, openTab and optional MobileTabs; handlers stay replaceable
 // for tests and older SiYuan hosts.
-function createNavigationActionHandlers(options = {}) {
+function createNavigationActionHandlers(options: any = {}) {
     const isMobile = options.isMobile === true;
     const openOne = async (id, signal) => {
         if (signal?.aborted) return false;
@@ -14,11 +14,11 @@ function createNavigationActionHandlers(options = {}) {
             : openDocumentOnDesktop({rootId: id, app: options.app, openTab: options.openTab, logger: options.logger});
     };
     return {
-        openDocument: async (step, context = {}) => {
+        openDocument: async (step, context: any = {}) => {
             const ok = await openOne(step.id, context.signal);
             return ok ? {status: "completed", id: step.id} : {status: context.signal?.aborted ? "cancelled" : "failed", reason: "open_failed"};
         },
-        openDocuments: async (step, context = {}) => {
+        openDocuments: async (step, context: any = {}) => {
             const opened = [], failed = [];
             for (const id of step.ids || []) {
                 if (context.signal?.aborted) break;
@@ -32,4 +32,4 @@ function createNavigationActionHandlers(options = {}) {
     };
 }
 
-module.exports = {createNavigationActionHandlers};
+export {createNavigationActionHandlers};

@@ -4,10 +4,10 @@
 // callbacks and provider instances stay in the host layer.  Keeping this
 // module dependency-free (apart from the existing quick-action capability
 // helper) makes migration and geometry safe to exercise in isolation.
-const {resolveQuickActionSupport} = require("./quick-actions.js");
-const {normalizeCustomIcon} = require("./util.js");
-const {analyzeSelectionContext} = require("./selection-context-model");
-const {classifySelectionContext, CONTEXT_ACTIONS} = require("./selection-context-classifier");
+import {resolveQuickActionSupport} from "./quick-actions";
+import {normalizeCustomIcon} from "./util";
+import {analyzeSelectionContext} from "./selection-context-model";
+import {classifySelectionContext, CONTEXT_ACTIONS} from "./selection-context-classifier";
 
 const FLOATING_BALL_SCHEMA_VERSION = 1;
 const FLOATING_BALL_SURFACES = ["desktop", "sidebar", "mobile"];
@@ -80,7 +80,7 @@ function normalizeFloatingBallDigitSlot(value) {
     return null;
 }
 
-function normalizeFloatingBallDigitSlots(value, fallback = {}) {
+function normalizeFloatingBallDigitSlots(value, fallback: any = {}) {
     const source = isRecord(value) ? value : {};
     const base = isRecord(fallback) ? fallback : {};
     return Object.fromEntries(FLOATING_BALL_SURFACES.map((surface) => {
@@ -273,13 +273,13 @@ function pickNextFloatingBallPreset(presets, currentPresetId) {
     return list[(index + 1 + list.length) % list.length] || list[0];
 }
 
-function normalizeFloatingBallConfig(input, options = {}) {
+function normalizeFloatingBallConfig(input, options: any = {}) {
     const defaults = createDefaultFloatingBallConfig();
     // Settings integrations may pass the full settings object.  Accepting the
     // nested form here makes the migration boundary difficult to misuse.
     const outer = isRecord(input) ? input : {};
     const source = isRecord(outer.floatingBall) ? outer.floatingBall : outer;
-    const config = {
+    const config: any = {
         schemaVersion: FLOATING_BALL_SCHEMA_VERSION,
         enabled: {},
         position: {},
@@ -384,7 +384,7 @@ function normalizeFloatingBallConfig(input, options = {}) {
     return config;
 }
 
-function sanitizeFloatingBallConfig(value, options = {}) {
+function sanitizeFloatingBallConfig(value, options: any = {}) {
     const source = isRecord(value) ? value : {};
     const nested = isRecord(source.floatingBall) ? source.floatingBall : source;
     const config = normalizeFloatingBallConfig(value, options);
@@ -400,7 +400,7 @@ function sanitizeFloatingBallConfig(value, options = {}) {
     return {config, changed, migrated: legacy || nested.schemaVersion !== FLOATING_BALL_SCHEMA_VERSION};
 }
 
-function positionMetrics(viewport = {}, options = {}) {
+function positionMetrics(viewport: any = {}, options: any = {}) {
     const width = Math.max(0, Number(viewport.width) || 0);
     const height = Math.max(0, Number(viewport.height) || 0);
     const size = clamp(options.size, 44, 128, 48);
@@ -418,7 +418,7 @@ function positionMetrics(viewport = {}, options = {}) {
  * `y` are interpreted as the ball centre when supplied; persisted positions
  * use `edge` and `yRatio` and are independent of viewport pixels.
  */
-function clampFloatingBallPosition(position, viewport = {}, options = {}) {
+function clampFloatingBallPosition(position, viewport: any = {}, options: any = {}) {
     const source = isRecord(position) ? position : {};
     const metrics = positionMetrics(viewport, options);
     const edge = normalizeEdge(source.edge, Number.isFinite(Number(source.x)) && metrics.width > 0
@@ -438,7 +438,7 @@ function clampFloatingBallPosition(position, viewport = {}, options = {}) {
 }
 
 /** Snap a pointer position to the nearest horizontal edge, then clamp y. */
-function snapFloatingBallPosition(position, viewport = {}, options = {}) {
+function snapFloatingBallPosition(position, viewport: any = {}, options: any = {}) {
     const source = isRecord(position) ? position : {};
     const width = Math.max(0, Number(viewport.width) || 0);
     const edge = width > 0 && Number.isFinite(Number(source.x))
@@ -448,7 +448,7 @@ function snapFloatingBallPosition(position, viewport = {}, options = {}) {
 }
 
 /** Convert normalized edge/yRatio data to a centre point for rendering. */
-function resolveFloatingBallPosition(position, viewport = {}, options = {}) {
+function resolveFloatingBallPosition(position, viewport: any = {}, options: any = {}) {
     const metrics = positionMetrics(viewport, options);
     const normalized = clampFloatingBallPosition(position, viewport, options);
     const usableHeight = metrics.usableHeight;
@@ -491,7 +491,7 @@ function applyFloatingBallActionPresentation(action, descriptor) {
     };
 }
 
-function resolveFloatingActionAvailability(action, surface, options = {}) {
+function resolveFloatingActionAvailability(action, surface, options: any = {}) {
     const normalizedSurface = normalizeSurface(surface);
     if (!action || action.enabled === false) return {status: "unavailable", reason: "disabled"};
     if (action.available === false) return {status: "unavailable", reason: action.reason || "unavailable"};
@@ -544,7 +544,7 @@ function makeFloatingBallSwitcherAction() {
  * slot is always the synthetic "more" action.  If no configured action can
  * be rendered, a switcher safety entry is inserted before it.
  */
-function selectFloatingBallFirstLayer(config, surface, availableActions = [], options = {}) {
+function selectFloatingBallFirstLayer(config, surface, availableActions = [], options: any = {}) {
     const normalizedSurface = normalizeSurface(surface);
     const source = isRecord(config) ? config : {};
     const descriptors = Array.isArray(source.actions?.[normalizedSurface])
@@ -644,7 +644,7 @@ function selectFloatingBallFirstLayer(config, surface, availableActions = [], op
 }
 
 /** Resolve the click target, preserving a safe switcher/settings route. */
-function resolveFloatingBallClickAction(requested, availableActions = [], surface = "desktop", options = {}) {
+function resolveFloatingBallClickAction(requested, availableActions = [], surface = "desktop", options: any = {}) {
     const available = Array.isArray(availableActions) ? availableActions : [];
     const normalizedSurface = normalizeSurface(surface);
     const raw = isRecord(requested) ? requested : findFloatingAction(available, requested);
@@ -702,46 +702,4 @@ function isDoubleTapGesture(gapMs) {
     return Number.isFinite(time) && time > 0 && time <= FLOATING_BALL_DOUBLE_TAP_MS;
 }
 
-module.exports = {
-    FLOATING_BALL_SCHEMA_VERSION,
-    FLOATING_BALL_SURFACES,
-    FLOATING_BALL_PRESET_MAX,
-    FLOATING_BALL_UI_SURFACES,
-    FLOATING_BALL_EDGES,
-    FLOATING_BALL_FIRST_LAYER_LIMIT,
-    FLOATING_BALL_ACTION_LIMIT,
-    FLOATING_BALL_MORE_ACTION_ID,
-    FLOATING_BALL_SWITCHER_ACTION_ID,
-    FLOATING_BALL_DIGIT_SLOT_COUNT,
-    DEFAULT_ACTION_IDS,
-    createDefaultFloatingBallConfig,
-    normalizeFloatingBallConfig,
-    sanitizeFloatingBallConfig,
-    normalizeFloatingBallPosition,
-    normalizeFloatingBallActionList,
-    normalizeFloatingBallDigitSlot,
-    normalizeFloatingBallDigitSlots,
-    findFloatingAction,
-    setFloatingBallDigitSlot,
-    clampFloatingBallPosition,
-    snapFloatingBallPosition,
-    resolveFloatingBallPosition,
-    resolveFloatingActionAvailability,
-    selectFloatingBallFirstLayer,
-    resolveFloatingBallClickAction,
-    classifyFlickDirection,
-    isLongPressGesture,
-    isDoubleTapGesture,
-    FLOATING_BALL_LONG_PRESS_MS,
-    FLOATING_BALL_DOUBLE_TAP_MS,
-    normalizeFloatingBallPresets,
-    saveFloatingBallPreset,
-    applyFloatingBallPreset,
-    removeFloatingBallPreset,
-    pickNextFloatingBallPreset,
-    applyFloatingBallActionPresentation,
-    DEFAULT_CLICK_ACTION,
-    makeFloatingBallMoreAction,
-    makeFloatingBallSwitcherAction,
-    analyzeSelectionContext,
-};
+export {FLOATING_BALL_SCHEMA_VERSION, FLOATING_BALL_SURFACES, FLOATING_BALL_PRESET_MAX, FLOATING_BALL_UI_SURFACES, FLOATING_BALL_EDGES, FLOATING_BALL_FIRST_LAYER_LIMIT, FLOATING_BALL_ACTION_LIMIT, FLOATING_BALL_MORE_ACTION_ID, FLOATING_BALL_SWITCHER_ACTION_ID, FLOATING_BALL_DIGIT_SLOT_COUNT, DEFAULT_ACTION_IDS, createDefaultFloatingBallConfig, normalizeFloatingBallConfig, sanitizeFloatingBallConfig, normalizeFloatingBallPosition, normalizeFloatingBallActionList, normalizeFloatingBallDigitSlot, normalizeFloatingBallDigitSlots, findFloatingAction, setFloatingBallDigitSlot, clampFloatingBallPosition, snapFloatingBallPosition, resolveFloatingBallPosition, resolveFloatingActionAvailability, selectFloatingBallFirstLayer, resolveFloatingBallClickAction, classifyFlickDirection, isLongPressGesture, isDoubleTapGesture, FLOATING_BALL_LONG_PRESS_MS, FLOATING_BALL_DOUBLE_TAP_MS, normalizeFloatingBallPresets, saveFloatingBallPreset, applyFloatingBallPreset, removeFloatingBallPreset, pickNextFloatingBallPreset, applyFloatingBallActionPresentation, DEFAULT_CLICK_ACTION, makeFloatingBallMoreAction, makeFloatingBallSwitcherAction, analyzeSelectionContext};

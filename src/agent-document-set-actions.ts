@@ -1,12 +1,12 @@
 "use strict";
 
-const {planDocumentSetRestore, runDocumentSetRestore} = require("./document-sets.js");
+import {planDocumentSetRestore, runDocumentSetRestore} from "./document-sets";
 
 // Document-set restore adapter.  The host supplies set lookup, open-tab and
 // optional availability probing; this module owns ordering, de-duplication and
 // cancellation semantics without reading Plugin/DOM state.
-function createDocumentSetRestoreHandler(options = {}) {
-    return async (step, context = {}) => {
+function createDocumentSetRestoreHandler(options: any = {}) {
+    return async (step, context: any = {}) => {
         const setId = typeof step?.setId === "string" ? step.setId.trim().slice(0, 64) : "";
         if (!setId || typeof options.getSet !== "function" || typeof options.openDocument !== "function") return {status: "failed", reason: "handler_missing"};
         if (context.signal?.aborted) return {status: "cancelled"};
@@ -28,4 +28,4 @@ function createDocumentSetRestoreHandler(options = {}) {
     };
 }
 
-module.exports = {createDocumentSetRestoreHandler};
+export {createDocumentSetRestoreHandler};

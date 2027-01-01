@@ -6,7 +6,7 @@ import {sanitizeQuickActions} from "../quick-actions";
 import {collectSettingsSearchEntries, collectEntryGroups, searchSettingsIndex} from "../settings-search-model";
 import {bindSettingControlSemantics} from "../settings-control-dom";
 import {normalizeSurfaceId, normalizeSurfaceContext} from "../platform-surface-model";
-import {formatShortcutForPlatform} from "../action-palette-model.js";
+import {formatShortcutForPlatform} from "../action-palette-model";
 import {createPlatformKbd, createPlatformSegmented, mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap, mountPlatformDialogMobileClose} from "../platform-dom";
 import {normalizeSettings, normalizeSnippetGistSettings, resolvePanelSize} from "../settings-model";
 import {readGistSecretFromHost, saveGistSecretToHost} from "../gist-secrets";

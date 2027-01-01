@@ -766,7 +766,7 @@ test("preset rows: the current scene shows a badge instead of a no-op apply butt
 test("quickbar switcher wording is unified with the surface name (M1)", () => {
     assert.equal(i18n.quickBuiltinSwitcher, "切换器", "快捷条内建切换器文案统一为表面名");
     assert.equal(i18n.actionSwitcher, "切换器", "快捷动作目录切换器文案统一为表面名");
-    const catalog = readSourceFile("src/quick-actions.js");
+    const catalog = readSourceFile("src/quick-actions.ts");
     assert.match(catalog, /\{id: "switcher", label: "切换器",/, "内建目录回退 label 同步统一");
 });
 
