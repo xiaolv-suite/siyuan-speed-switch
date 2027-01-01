@@ -506,8 +506,9 @@ export class SwitcherCardsRuntime {
         header.type = "button";
         header.className = "sw__group-header";
         header.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        const safeGroupIcon = /^[A-Za-z][A-Za-z0-9_-]*$/.test(String(def.icon || "")) ? String(def.icon) : "iconFile";
         header.innerHTML = '<svg class="sw__group-chevron"><use xlink:href="#' + (collapsed ? "iconRight" : "iconDown") + '"></use></svg>'
-            + '<svg class="sw__group-icon"><use xlink:href="#' + (def.icon || "iconFile") + '"></use></svg>'
+            + '<svg class="sw__group-icon"><use xlink:href="#' + safeGroupIcon + '"></use></svg>'
             + '<span class="sw__group-title"></span>'
             + '<span class="sw__group-count">' + ordered.length + '</span>';
         header.querySelector<HTMLElement>(".sw__group-title")!.textContent = def.label;
@@ -1246,8 +1247,15 @@ private async waitForTabStates(ids: string[], shouldBeOpen: boolean, matchTabId 
         const graphic = tab.headElement?.querySelector<SVGElement>(".item__graphic use");
         const emoji = tab.headElement?.querySelector(".item__icon");
         if (graphic) {
-            const href = graphic.getAttribute("xlink:href");
-            iconBox.innerHTML = href ? `<svg aria-hidden="true"><use xlink:href="${href}"></use></svg>` : "";
+            const href = graphic.getAttribute("xlink:href") || "";
+            if (/^#[A-Za-z][A-Za-z0-9_-]*$/.test(href)) {
+                const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                svg.setAttribute("aria-hidden", "true");
+                const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+                use.setAttribute("xlink:href", href);
+                svg.appendChild(use);
+                iconBox.appendChild(svg);
+            }
         } else if (emoji) {
             iconBox.textContent = emoji.textContent || "";
             iconBox.classList.add("sw__icon-emoji");
@@ -1259,7 +1267,13 @@ private async waitForTabStates(ids: string[], shouldBeOpen: boolean, matchTabId 
                 iconBox.textContent = fallback.value;
                 iconBox.classList.add("sw__icon-emoji");
             } else {
-                iconBox.innerHTML = `<svg aria-hidden="true"><use xlink:href="#${fallback.value}"></use></svg>`;
+                const safeId = /^icon[A-Za-z0-9_-]+$/.test(fallback.value) ? fallback.value : "iconFile";
+                const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                svg.setAttribute("aria-hidden", "true");
+                const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+                use.setAttribute("xlink:href", `#${safeId}`);
+                svg.appendChild(use);
+                iconBox.appendChild(svg);
             }
         }
         return iconBox;

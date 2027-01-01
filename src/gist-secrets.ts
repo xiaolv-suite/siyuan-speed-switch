@@ -1,3 +1,5 @@
+import {installLvSecretHost} from "./libs/lv-secret-host";
+
 export const GIST_SECRET_SLOT = "lv_raikiri_gist_token";
 
 const GIST_TOKEN_MAX = 512;
@@ -11,8 +13,6 @@ export interface SecretItemEntry {
     value: string;
     allowedHosts?: string[] | null;
 }
-
-let gistSecretWriteQueue: Promise<unknown> = Promise.resolve();
 
 export function normalizeGistSecretValue(value: unknown): string {
     const candidate = typeof value === "string" ? value.trim() : "";
@@ -56,6 +56,8 @@ export async function saveGistSecretToHost(
         postKernel?: (endpoint: string, payload: Record<string, unknown>) => Promise<any>;
         fetchImpl?: typeof fetch;
         hostWindow?: any;
+        timeoutMs?: number;
+        allowedHosts?: string[];
     } = {},
 ): Promise<{ok: boolean; readOnlyFallback?: boolean; reason?: string}> {
     const trimmed = value === "" ? "" : normalizeGistSecretValue(value);
@@ -63,7 +65,8 @@ export async function saveGistSecretToHost(
         return {ok: false, reason: "invalid_token"};
     }
 
-    const w = options.hostWindow ?? (typeof window !== "undefined" ? (window as any) : (typeof globalThis !== "undefined" ? (globalThis as any).window : null));
+    const globalWin = typeof window !== "undefined" ? (window as any) : (typeof globalThis !== "undefined" ? (globalThis as any).window : null);
+    const w = options.hostWindow ?? globalWin;
     const isReadOnly =
         w?.siyuan?.isReadOnly === true ||
         w?.isReadOnly === true ||
@@ -72,73 +75,103 @@ export async function saveGistSecretToHost(
         return {ok: false, readOnlyFallback: true, reason: "readonly_or_non_admin"};
     }
 
-    const task: Promise<{ok: boolean; readOnlyFallback?: boolean; reason?: string}> = gistSecretWriteQueue
-        .catch((): void => undefined)
-        .then(async (): Promise<{ok: boolean; readOnlyFallback?: boolean; reason?: string}> => {
-        try {
-            const existingItems: SecretItemEntry[] = Array.isArray(w?.siyuan?.config?.secrets?.items)
-                ? w.siyuan.config.secrets.items
-                    .filter(Boolean)
-                    .map((it: any) => ({
-                        name: String(it.name || it.key || ""),
-                        value: String(it.value ?? ""),
-                        allowedHosts: it.allowedHosts ?? null,
-                    }))
-                    .filter((it: SecretItemEntry) => it.name.length > 0)
-                : [];
-
-            const idx = existingItems.findIndex((it) => it.name === GIST_SECRET_SLOT);
-            const nextItems = existingItems.slice();
-            if (!trimmed) {
-                if (idx >= 0) nextItems.splice(idx, 1);
-            } else {
-                const nextEntry: SecretItemEntry = {
-                    name: GIST_SECRET_SLOT,
-                    value: trimmed,
-                    allowedHosts: idx >= 0 ? existingItems[idx]?.allowedHosts ?? null : null,
-                };
-                if (idx >= 0) nextItems[idx] = nextEntry;
-                else nextItems.push(nextEntry);
+    let lastApiReason = "";
+    let lastVerifiedItems: SecretItemEntry[] | null = null;
+    let fetchAdapter: typeof fetch | null = null;
+    if (typeof options.postKernel === "function") {
+        const postKernel = options.postKernel;
+        fetchAdapter = (async (input: RequestInfo | URL, init?: RequestInit) => {
+            const url = typeof input === "string" ? input : String(input);
+            let payload: Record<string, unknown> = {};
+            try {
+                payload = init?.body ? JSON.parse(String(init.body)) : {};
+            } catch {
+                payload = {};
             }
-
-            let res: any = null;
-            if (typeof options.postKernel === "function") {
-                res = await options.postKernel("/api/setting/setSecrets", {items: nextItems});
-                if (!res || (typeof res.code === "number" && res.code !== 0)) {
-                    return {ok: false, reason: String(res?.msg || (res ? `code_${res.code}` : "kernel_unavailable"))};
-                }
-            } else {
-                const fetchFn = options.fetchImpl ?? (typeof fetch === "function" ? fetch : null);
-                if (!fetchFn) {
-                    return {ok: false, readOnlyFallback: true, reason: "fetch_unavailable"};
-                }
-                const resp = await fetchFn("/api/setting/setSecrets", {
-                    method: "POST",
-                    headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({items: nextItems}),
-                });
-                if (resp.status === 401 || resp.status === 403) {
-                    return {ok: false, readOnlyFallback: true, reason: `http_${resp.status}`};
-                }
-                if (!resp.ok) {
-                    return {ok: false, reason: `http_${resp.status}`};
-                }
-                res = await resp.json().catch((): null => null);
-                if (res && typeof res.code === "number" && res.code !== 0) {
-                    return {ok: false, reason: String(res.msg || `code_${res.code}`)};
-                }
+            const res = await postKernel(url, payload);
+            if (!res) {
+                lastApiReason = "kernel_unavailable";
+                return {
+                    ok: false,
+                    status: 503,
+                    json: async () => ({code: -1, msg: "kernel_unavailable"}),
+                } as Response;
             }
-
-            if (w?.siyuan?.config) {
-                if (!w.siyuan.config.secrets) w.siyuan.config.secrets = {items: []};
-                w.siyuan.config.secrets.items = Array.isArray(res?.data?.items) ? res.data.items : nextItems;
+            if (typeof res.code === "number" && res.code !== 0) {
+                lastApiReason = String(res.msg || `code_${res.code}`);
+                return {
+                    ok: true,
+                    status: res.code === 401 || res.code === 403 ? res.code : 200,
+                    json: async () => res,
+                } as Response;
             }
-            return {ok: true};
-        } catch (err: any) {
-            return {ok: false, reason: String(err?.message || "setSecrets_error")};
+            if (Array.isArray(res?.data?.items)) lastVerifiedItems = res.data.items;
+            else if (Array.isArray(res?.data?.conf?.secrets?.items)) lastVerifiedItems = res.data.conf.secrets.items;
+            return {
+                ok: true,
+                status: 200,
+                json: async () => res,
+            } as Response;
+        }) as typeof fetch;
+    } else {
+        const rawFetch = options.fetchImpl ?? (typeof fetch === "function" ? fetch : null);
+        if (!rawFetch) {
+            return {ok: false, readOnlyFallback: true, reason: "fetch_unavailable"};
         }
-    });
+        fetchAdapter = (async (input: RequestInfo | URL, init?: RequestInit) => {
+            const resp = await rawFetch(input, init);
+            if (resp.ok) {
+                try {
+                    const cloned = typeof resp.clone === "function" ? resp.clone() : resp;
+                    const json: any = await cloned.json();
+                    if (json && typeof json.code === "number" && json.code !== 0) {
+                        lastApiReason = String(json.msg || `code_${json.code}`);
+                    } else if (Array.isArray(json?.data?.items)) {
+                        lastVerifiedItems = json.data.items;
+                    } else if (Array.isArray(json?.data?.conf?.secrets?.items)) {
+                        lastVerifiedItems = json.data.conf.secrets.items;
+                    }
+                } catch {
+                    // 交由 lv-secret-host fail-closed 处理
+                }
+            }
+            return resp;
+        }) as typeof fetch;
+    }
 
-    gistSecretWriteQueue = task;
-    return task;
+    // 统一委托 lv-secret-host：Web Locks / 同窗队列 + 锁内 /api/system/getConf 新鲜回读 + 槽位合并 + 写后核验。
+    const session = installLvSecretHost({
+        owner: "siyuan-speed-switch",
+        allowedSlots: [GIST_SECRET_SLOT],
+    });
+    try {
+        const result = await session.saveSlots(
+            {[GIST_SECRET_SLOT]: trimmed},
+            {
+                fetch: fetchAdapter,
+                readOnly: false,
+                applyLocalCache: Boolean(globalWin && w === globalWin),
+                source: "siyuan-speed-switch",
+                purpose: "raikiri-gist-token",
+                ...(Number.isFinite(options.timeoutMs) && (options.timeoutMs ?? 0) > 0 ? {timeoutMs: options.timeoutMs} : {}),
+                ...(options.allowedHosts !== undefined ? {allowedHosts: options.allowedHosts} : {}),
+            },
+        );
+        if (!result.ok) {
+            return {
+                ok: false,
+                ...(result.readOnlyFallback ? {readOnlyFallback: true} : {}),
+                reason: lastApiReason || result.reason || "setSecrets_error",
+            };
+        }
+        if (lastVerifiedItems && w?.siyuan?.config) {
+            if (!w.siyuan.config.secrets) w.siyuan.config.secrets = {items: []};
+            w.siyuan.config.secrets.items = lastVerifiedItems.map((it) => ({...it}));
+        }
+        return {ok: true};
+    } catch (err: any) {
+        return {ok: false, reason: String(err?.message || "setSecrets_error")};
+    } finally {
+        session.dispose();
+    }
 }

@@ -158,7 +158,8 @@ function mountActionPalette(container, actions = [], options = {}) {
                 const iconSpan = mk("span");
                 iconSpan.className = "sw__palette-item-icon";
                 if (itemModel.icon) {
-                    iconSpan.innerHTML = `<svg><use xlink:href="#${itemModel.icon}"></use></svg>`;
+                    const safeIcon = /^[A-Za-z][A-Za-z0-9_-]*$/.test(String(itemModel.icon)) ? String(itemModel.icon) : "iconFile";
+                    iconSpan.innerHTML = `<svg><use xlink:href="#${safeIcon}"></use></svg>`;
                 }
 
                 const labelSpan = mk("span");
