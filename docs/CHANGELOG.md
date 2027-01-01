@@ -6,10 +6,11 @@
 
 ### v2026.12.73（2027-01-01）
 
-> 承接上一版。本版为 v2026.12.73 补发修复：v2026.12.72 tag 保留不复用，Release 因模板 `reject-^asset/` 归档布局检查与本仓运行时资产 `asset/pinyin-dict.json` 冲突而失败；本版关闭 `.github/workflows/release.yml` 的 `verify-archive-layout`（与 home 同口径）并更新对应契约测试，preflight 仍做包根必要文件与 dot 检查。无用户功能行为变更，不改 lv-kit 托管文件、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.71 官方 sidecar 不回写。
+> 承接上一版。本版为 v2026.12.73 补发修复：v2026.12.72 tag 保留不复用，Release 因模板 `reject-^asset/` 归档布局检查与本仓运行时资产 `asset/pinyin-dict.json` 冲突而失败；本版关闭 `.github/workflows/release.yml` 的 `verify-archive-layout`（与 home 同口径）并更新对应契约测试，preflight 仍做包根必要文件与 dot 检查。无用户功能行为变更，不改 lv-kit 托管文件、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已按 v2026.12.73 Release 实际资产回写。
 
 - **修复 Release 归档布局检查**：`.github/workflows/release.yml` 设 `verify-archive-layout: false` 并注明模板 `reject-^asset/` 与本仓包内 `asset/pinyin-dict.json` 冲突，`bazaar-release-preflight.mjs` 仍强制非空 `package.zip`、包根 `README.md` / `plugin.json` / `index.js` 并拒绝 dot 前缀条目；`tests/host/release-dry-run.test.cjs` 与 `tests/host/release-final-consistency.test.cjs` 契约同步锁定 false + 说明注释，并完成注入 true 的负向验证（精确失败后字节还原）。
 - **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.73`；最终发行资产以 `v2026.12.73` tag CI Release 为准，新增 `docs/releases/release-notes-2026.12.73.md` 与 `docs/v2026.12.73-change-log.md`。
+- **发布回执**：v2026.12.73 已由 tag CI 发布 GitHub Release（release id 505983076，published 2027-01-01T00:43:21Z）；Linux CI 构建 `dist/index.js` 1203370 B、`dist/index.css` 545524 B、`package.zip` 1376349 B / SHA-256 `e5eea25ab5ac7796849047fa2c6ccde2cc03493b1fe8f457cfc0cab7af71dea8`；Release 资产含 `package.zip`、`package.zip.sha256`（78 B `<hex>  package.zip` / asset digest `b8fed55c5fc9245a149b9384dae80e72d8a1a28ddb6728eb0996a181e26d4089`）与 `release-provenance.json` 8364 B / SHA-256 `c85a14a3a8b8f58214eb0fc85918629814dd7daacc3dbb1f4d28de67e9fa0500`；另附 `index.css` 545524 B / digest `909a423b9e970c5265dbf09536bcf04bb025f280a62d1052103306e7288316c9`、`index.js` 1203370 B / digest `d7ba9f25bac202e8d7ab7512e23517bcf782d812147344831ad5f741200ae630`、`plugin.json` 2567 B / digest `22f7d68718928191c14b72a5bcd5454aea0b84638246e4f203b2d7bfeb6d313b`；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已精确对齐本 Release。
 
 ### v2026.12.72（2027-01-01）
 
