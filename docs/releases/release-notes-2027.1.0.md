@@ -3,7 +3,7 @@
 - 版本：`v2027.1.0`
 - 日期：2027-01-01
 - 适用：思源笔记 3.8.4+
-- 兼容性：不改变用户数据、既有导出名与预算阈值；本升版 PR 不触碰 lv-kit 托管文件；tracked `package.zip.sha256` 保持 v2026.12.75 官方 sidecar 不回写，发行资产以 `v2027.1.0` tag CI Release 为准
+- 兼容性：不改变用户数据、既有导出名与预算阈值；本升版 PR 不触碰 lv-kit 托管文件；tracked `package.zip.sha256` 已按 Release 实际资产回写
 
 ## 本版亮点
 
@@ -16,10 +16,15 @@
 - **红线基线**：`scripts/important-baseline.json` 同步 2027.1.0 `!important` 基线 6,697/138（跟根仓 PR #98）。
 - **版本与文档同步**：`package.json` / `plugin.json` / `src/constants.ts` → `2027.1.0`；双语 README、ROADMAP、双语 CHANGELOG、`CHANGELOG.md`、`docs/CURRENT-STATUS.md` 与 `docs/release-readiness.md` 同步；新增本发布说明与 `docs/v2027.1.0-change-log.md`。
 
-## 构建快照（本地候选，未发布）
+## 构建快照（本地）
 
-- `dist/index.js` 1,192,026 B（gzip 349,301 B）、`dist/index.css` 545,524 B、`plugin.json` 2,565 B（version `2027.1.0`）、`package.zip` 1,374,020 B / SHA-256 `9aa9a2fc73edf8a05b66a3d17f7c4eb3d0f5900658c1ac1ea481436148936c9f`；tracked `package.zip.sha256` 保持 `v2026.12.75` 官方 sidecar 不回写
-- tracked `package.zip.sha256` 保持 v2026.12.75 官方 Release sidecar 不回写；正式发版资产由 `v2027.1.0` tag CI Release 生成，发布后由回写 PR 更新 sidecar 与 readiness 快照。
+- `dist/index.js` 1,192,026 B（gzip 349,301 B）、`dist/index.css` 545,524 B、`plugin.json` 2,565 B（version `2027.1.0`）、`package.zip` 1,374,020 B / SHA-256 `9aa9a2fc73edf8a05b66a3d17f7c4eb3d0f5900658c1ac1ea481436148936c9f`；`package.zip.sha256` 与 `docs/release-readiness.md` 已按 Release 实际资产回写
+- 本地 Windows 快照与 Release 实际资产一致；正式发行资产见下方「发布回执」。
+
+## 发布回执（已发布）
+
+- v2027.1.0 已由 tag CI 发布 GitHub Release（release id `506662724`，published `2027-01-01T16:27:51Z`）：`dist/index.js` 1,192,026 B（SHA-256 `0e552dc35ef635219a49f684bd664d6872e56e84a6bcb93aebc6698813710c1b`）、`dist/index.css` 545,524 B（SHA-256 `909a423b9e970c5265dbf09536bcf04bb025f280a62d1052103306e7288316c9`）、`package.zip` 1,374,020 B / SHA-256 `9aa9a2fc73edf8a05b66a3d17f7c4eb3d0f5900658c1ac1ea481436148936c9f`、`package.zip.sha256` 78 B / asset digest `a1941bf8b464e3c071080b9676dd994fea17b4e9736dd983f2cf61942375ad0a`、`plugin.json` 2,565 B（SHA-256 `57852ec377d3459022f83a365df28f1e910838d9e15f4a57c0458baa1b6caa6a`）、`release-provenance.json` 8,360 B / SHA-256 `d1f09d05e3b76a6fea2902ff543e5732fcb3f95622e894e2fb6d1e6647b6751a`。
+- tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已按上述 Release 实际资产回写；回写 PR 为 STOP-BEFORE-MERGE，不改业务代码、版本号、预算阈值、共享 kit 或 tag。
 
 ## 验证
 

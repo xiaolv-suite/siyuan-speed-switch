@@ -6,7 +6,7 @@
 
 ### v2027.1.0（2027-01-01）
 
-> 承接 `v2026.12.75`。本版为 2027.1.0 统一发版之雷切仓：四原语加固与 B8 bridge fail-closed 投影落地（kit #99/#100、kit #102），`gist-secrets` 与外部命令写入接入 `isHostReadOnly` 只读守卫，诊断/历史/会话/外部命令日志接入 bounded-log 有界裁剪；完成 JS→TS 70/70 迁移与 T-W4-07 PR4 共享内核端点契约接入；同步 2027.1.0 `!important` 基线 6,697/138。不改用户功能语义、用户 Markdown 与数据、lv-kit 托管文件本身、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 保持 `v2026.12.75` 官方 sidecar 不回写，发行资产以 `v2027.1.0` tag CI Release 为准。
+> 承接 `v2026.12.75`。本版为 2027.1.0 统一发版之雷切仓：四原语加固与 B8 bridge fail-closed 投影落地（kit #99/#100、kit #102），`gist-secrets` 与外部命令写入接入 `isHostReadOnly` 只读守卫，诊断/历史/会话/外部命令日志接入 bounded-log 有界裁剪；完成 JS→TS 70/70 迁移与 T-W4-07 PR4 共享内核端点契约接入；同步 2027.1.0 `!important` 基线 6,697/138。不改用户功能语义、用户 Markdown 与数据、lv-kit 托管文件本身、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已按 v2027.1.0 Release 实际资产回写。
 
 - **四原语首批接入（PR #139）**：`isHostReadOnly` 守卫覆盖 `gist-secrets` 与外部命令 `checkin.record`（只读时以 `host-readonly` 拒绝）；bounded-log `trimBoundedLogEntries` 接入 `agent-capabilities` 诊断、`agent-readonly-audit` 历史、`agent-workspace-runtime` 队列/事件/会话；新增 `trimExternalCommandJournal`（上限 512 条 / 24h TTL，保留未确认 `status=unknown` 预约）并接入 `external-command-receiver` 与 `lifecycle-commands` 存取裁剪；新增 `tests/four-primitives-integration.test.cjs`。
 - **2027.1.0 kit 投影（PR #134 / #137）**：kit #99/#100 同步 T-W3-13 四原语加固与 B8 bridge fail-closed；kit #102 同步 host-readonly 投影（含 `lv-secret-host` / `lv-ai-router`）；`.lv-kit.lock.json` 同步哈希（不手改托管文件）。
@@ -14,6 +14,7 @@
 - **T-W4-07 PR4 共享内核端点契约（PR #141）**：接入共享内核端点契约测试、4.0 schema 字段级 diff 与 `scripts/kernel-contract-probe.cjs` 探针，扩展 `tests/kernel-endpoint-contract.test.cjs`。
 - **红线基线**：`scripts/important-baseline.json` 同步 2027.1.0 `!important` 基线 6,697/138（跟根仓 PR #98）。
 - **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2027.1.0`；新增 `docs/releases/release-notes-2027.1.0.md` 与 `docs/v2027.1.0-change-log.md`；本地 UTC 构建快照见 `docs/release-readiness.md`，最终发行资产以 `v2027.1.0` tag CI Release 为准。
+- **发布回执**：v2027.1.0 已由 tag CI 发布 GitHub Release（release id 506662724，published 2027-01-01T16:27:51Z）；Linux CI 构建 `dist/index.js` 1192026 B、`dist/index.css` 545524 B、`package.zip` 1374020 B / SHA-256 `9aa9a2fc73edf8a05b66a3d17f7c4eb3d0f5900658c1ac1ea481436148936c9f`；Release 资产含 `package.zip`、`package.zip.sha256`（78 B `<hex>  package.zip` / asset digest `a1941bf8b464e3c071080b9676dd994fea17b4e9736dd983f2cf61942375ad0a`）与 `release-provenance.json` 8360 B / SHA-256 `d1f09d05e3b76a6fea2902ff543e5732fcb3f95622e894e2fb6d1e6647b6751a`；另附 `index.css` 545524 B / digest `909a423b9e970c5265dbf09536bcf04bb025f280a62d1052103306e7288316c9`、`index.js` 1192026 B / digest `0e552dc35ef635219a49f684bd664d6872e56e84a6bcb93aebc6698813710c1b`、`plugin.json` 2565 B / digest `57852ec377d3459022f83a365df28f1e910838d9e15f4a57c0458baa1b6caa6a`；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已精确对齐本 Release。
 
 ### v2026.12.75（2027-01-01）
 
