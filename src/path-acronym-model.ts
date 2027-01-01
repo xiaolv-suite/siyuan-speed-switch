@@ -7,7 +7,7 @@
 //   - 只对"几乎不可能误命中"的极短 ASCII 查询生效（默认 2~6 字节）；
 //   - 只有路径段的拼音首字母序列"逐段"消费查询时才计分，段边界与顺序均不得跨越。
 // 纯模型：无 DOM、无网络、无持久化；可独立 require 并做契约测试。
-// 汉字拼音复用共享 lv-kit lv-pinyin（src/pinyin-engine.js），与 T-6805 一致，不新增依赖。
+// 汉字拼音复用共享 lv-kit lv-pinyin（src/pinyin-engine.ts），与 T-6805 一致，不新增依赖。
 
 const ACRONYM_MIN_BYTES = 2;
 const ACRONYM_MAX_BYTES = 6;

@@ -11,7 +11,7 @@ const fs = require("node:fs");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const panelJs = readSourceText(path.join(root, "src", "floating-ball-panel.js"));
+const panelJs = readSourceText(path.join(root, "src", "floating-ball-panel.ts"));
 
 test("T-7426: floating-ball-panel.js 在 firstLayerHost 声明方向键循环流与 Escape 回焦", () => {
     assert.match(

@@ -6,7 +6,7 @@ const {readSourceFile} = require('./source-scan.cjs');
 
 const sectionsSource = readSourceFile('src/settings-sections.ts');
 const indexSource = readSourceFile('src/index.ts');
-const model = readSourceFile('src/config-pack-model.js');
+const model = readSourceFile('src/config-pack-model.ts');
 
 test('pack diff wiring: import normalizes first, then opens the diff dialog', () => {
     assert.match(sectionsSource, /const normalized = normalizeConfigPackImport\(parsed\);/,

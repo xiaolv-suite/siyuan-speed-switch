@@ -12,7 +12,7 @@ const fs = require("node:fs");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const panelJs = readSourceText(path.join(root, "src", "floating-ball-panel.js"));
+const panelJs = readSourceText(path.join(root, "src", "floating-ball-panel.ts"));
 
 test("T-7421: floating-ball-panel.js 声明 searchInput focus select()", () => {
     assert.match(

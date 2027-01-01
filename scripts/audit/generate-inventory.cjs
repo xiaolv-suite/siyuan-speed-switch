@@ -254,7 +254,7 @@ addElement({
 });
 addElement({
     domain: '全局悬浮球',
-    location: 'src/floating-ball-panel.js:250-400',
+    location: 'src/floating-ball-panel.ts:250-400',
     selector: '.sw-fab-more-drawer',
     type: '弹窗与抽屉',
     name: '悬浮球更多动作抽屉 (Floating Ball More Actions Drawer)',

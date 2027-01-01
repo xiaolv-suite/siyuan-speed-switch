@@ -44,7 +44,7 @@ reg('第三面板', 'src/snippet-studio-ui.js:1800-1920', '.sw-snippet-import-di
 reg('第三面板', 'src/snippet-studio-ui.js:1450-1520', '.sw-snippet-conflict-dialog', '弹窗与抽屉', '片段重名/保存冲突解决弹窗 (Snippet Conflict Dialog)', '对比本地与目标片段差异，提供“覆盖”、“保留两者”、“放弃”选项', '差异高亮展示', 'H');
 reg('第三面板', 'src/snippet-studio-ui.js:2000-2080', '.sw-snippet-gist-recovery', '弹窗与抽屉', 'Gist 备份与版本恢复弹窗 (Snippet Gist Recovery Dialog)', '从 Gist 历史拉取并差异对比片段快照，一键恢复', '展示 Gist 版本列表', 'M');
 reg('第三面板', 'src/snippet-studio-ui.js:2100-2160', '.sw-snippet-leave-dialog', '弹窗与抽屉', '片段未保存离开提示弹窗 (Snippet Unsaved Leave Dialog)', '检测未保存更改，提示用户“保存后离开”、“放弃更改”、“取消”', '默认焦点在保存', 'H');
-reg('全局悬浮球', 'src/floating-ball-panel.js:250-400', '.sw-fab-more-drawer', '弹窗与抽屉', '悬浮球更多动作抽屉 (Floating Ball More Actions Drawer)', '呼出 25 项快捷动作完整列表，支持搜索、数字键 1-9 触发与右键固定', '展示未固定至首层的动作列表', 'M');
+reg('全局悬浮球', 'src/floating-ball-panel.ts:250-400', '.sw-fab-more-drawer', '弹窗与抽屉', '悬浮球更多动作抽屉 (Floating Ball More Actions Drawer)', '呼出 25 项快捷动作完整列表，支持搜索、数字键 1-9 触发与右键固定', '展示未固定至首层的动作列表', 'M');
 reg('全局悬浮球', 'src/index.ts:3131-3160', '.sw-quick-capture', '弹窗与抽屉', 'Flomo 式快速捕获弹窗 (Quick Capture Dialog)', '多行文本输入，自动追加至今日日记或当前文档尾部', '光标自动聚焦输入框', 'H');
 reg('全局悬浮球', 'src/index.ts:6550-6570', '.sw-template-picker', '弹窗与抽屉', '模板选择器弹窗 (Template Picker Dialog)', '展示思源模板列表，支持即搜即选，一键插入当前文档', '列表展示所有可用模板', 'H');
 reg('全局悬浮球', 'src/index.ts:3473-3500', '.sw-journal-prompt', '弹窗与抽屉', '默认日记本引导选择弹窗 (Journal Notebook Prompt Dialog)', '首次使用日记功能时引导绑定日记笔记本', '下拉选择默认笔记本', 'H');

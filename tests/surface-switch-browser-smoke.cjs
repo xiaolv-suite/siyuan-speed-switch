@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
 const {createRequire} = require("node:module");
+require("./ts-register.cjs");
 const assert = require("node:assert/strict");
 const esbuild = createRequire(require.resolve("esbuild-loader"))("esbuild");
 const {withBrowser} = require("./support/browser.cjs");
@@ -964,7 +965,7 @@ async function main() {
             await delay(120);
         };
 
-        const {parsePenetrationQuery} = require(path.join(repo, "src", "penetration-search-model.js"));
+        const {parsePenetrationQuery} = require(path.join(repo, "src", "penetration-search-model.ts"));
 
         const testPrefixWithRealTyping = async (prefixText, expectedHint, expectedMode, screenshotName) => {
             const parsedPenetration = parsePenetrationQuery(prefixText);

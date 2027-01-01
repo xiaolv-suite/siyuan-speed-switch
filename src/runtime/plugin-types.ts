@@ -51,18 +51,6 @@ declare module "../quick-actions" {
     export function createQuickActionRegistry(): any;
 }
 
-declare module "../floating-ball-panel" {
-    export function createFloatingBallPanelController(options: Record<string, unknown>): {
-        mount: () => HTMLElement | null;
-        update: (patch?: Record<string, unknown>) => void;
-        openMore: () => void;
-        closeMore: (options?: {restoreFocus?: boolean}) => void;
-        destroy: () => void;
-        getElement: () => HTMLElement | null;
-        isMoreOpen: () => boolean;
-    } | null;
-}
-
 declare module "../floating-ball-actions" {
     export function createFloatingBallActionExecutor(options: Record<string, unknown>): (action: unknown) => Promise<{ok: boolean; reason?: string; result?: unknown}>;
 }

@@ -928,7 +928,7 @@
         "docs/dev-plan-2026-10-06.md",
         "docs/product-review-2026-10-06.md",
         "docs/storage-compatibility-matrix.md",
-        "src/config-pack-model.js",
+        "src/config-pack-model.ts",
         "src/snippet-gist.ts",
         "docs/data-scope-2026-10-06.md",
         "src/constants.ts",
@@ -950,7 +950,7 @@
         "docs/dev-plan-2026-10-06.md",
         "docs/product-review-2026-10-06.md",
         "docs/storage-compatibility-matrix.md",
-        "src/config-pack-model.js",
+        "src/config-pack-model.ts",
         "src/snippet-gist.ts",
         "docs/data-scope-2026-10-06.md",
         "docs/backup-recovery-playbook-2026-10-06.md",
@@ -997,7 +997,7 @@
         "docs/dev-plan-2026-10-06.md",
         "docs/product-review-2026-10-06.md",
         "docs/storage-compatibility-matrix.md",
-        "src/config-pack-model.js",
+        "src/config-pack-model.ts",
         "src/snippet-gist.ts",
         "docs/data-flow-inventory-2026-10-06.md"
       ],
@@ -4018,7 +4018,7 @@
       "evidence": [
         "docs/dev-plan-2026-10-06.md",
         "docs/adr/0230-t7338-penetration-search-model.md",
-        "src/penetration-search-model.js",
+        "src/penetration-search-model.ts",
         "src/search-model.ts",
         "tests/penetration-search-model.test.cjs",
         "tests/production-graph-isolation.test.cjs"
@@ -4284,7 +4284,7 @@
       "evidence": [
         "docs/dev-plan-2026-10-06.md",
         "docs/adr/0244-t7351-penetration-symbol-multimodal-routing.md",
-        "src/penetration-search-model.js",
+        "src/penetration-search-model.ts",
         "src/penetration-search-orchestration.ts",
         "src/search-model.ts",
         "tests/penetration-symbol-multimodal.test.cjs"

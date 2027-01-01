@@ -11,13 +11,14 @@ const path = require("node:path");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const panelJs = readSourceText(path.join(root, "src", "floating-ball-panel.js"));
+const panelJs = readSourceText(path.join(root, "src", "floating-ball-panel.ts"));
 const indexTs = readSourceText(path.join(root, "src", "index.ts"));
 
 test("T-7841: 悬浮球更多动作抽屉接入拼音首字母与字母键单键跳转聚焦", () => {
+    assert.match(panelJs, /import \* as pinyinEngine from "\.\/pinyin-engine";/, "必须导入共享拼音适配层");
     assert.match(
         panelJs,
-        /function getPinyinFirstLetter\(str\)[\s\S]*?pinyin-engine[\s\S]*?getFirstLetter/,
+        /function getPinyinFirstLetter\(str\)[\s\S]*?pinyinEngine\.getFirstLetter/,
         "必须包含共享拼音适配层首字母提取逻辑",
     );
     assert.match(

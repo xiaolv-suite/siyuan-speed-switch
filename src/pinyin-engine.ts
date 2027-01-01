@@ -4,7 +4,7 @@
 // 8s 超时 / 失败静默降级（不阻塞基础子串搜索）。
 "use strict";
 
-const lvPinyin = require("./libs/core/lv-pinyin.ts");
+import * as lvPinyin from "./libs/core/lv-pinyin";
 
 const PINYIN_DICT_PATH = "/plugins/siyuan-speed-switch/asset/pinyin-dict.json";
 const PINYIN_FETCH_TIMEOUT_MS = 8000;
@@ -81,7 +81,7 @@ function resetPinyinDictLoader() {
     dictLoadPromise = null;
 }
 
-module.exports = {
+export {
     PINYIN_DICT_PATH,
     PINYIN_FETCH_TIMEOUT_MS,
     setPinyinDict,

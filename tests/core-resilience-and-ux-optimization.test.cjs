@@ -14,7 +14,7 @@ const {readSourceText} = require("./source-scan.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const indexTs = readSourceText(path.join(ROOT, "src", "index.ts"));
-const penetrationModelJs = readSourceText(path.join(ROOT, "src", "penetration-search-model.js"));
+const penetrationModelJs = readSourceText(path.join(ROOT, "src", "penetration-search-model.ts"));
 const mobileScss = readSourceText(path.join(ROOT, "src", "styles", "_03-switcher-mobile.scss"));
 const sidebarScss = mobileScss;
 const {parsePenetrationQuery, SEARCH_MODES} = require("../src/penetration-search-model.js");

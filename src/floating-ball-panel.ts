@@ -1,22 +1,23 @@
 "use strict";
 
-const {isImeComposing} = require("./libs/core/lv-ime.ts");
+import {isImeComposing} from "./libs/core/lv-ime";
 // B2 action panel boundary.  The floating-ball lifecycle controller owns the
 // portal and pointer gestures; this module owns only action selection and the
 // small first-layer/more-actions DOM subtree.  Keeping the two boundaries
 // independent makes the panel usable by desktop, sidebar and mobile hosts.
-const {FLOATING_BALL_MORE_ACTION_ID, FLOATING_BALL_FIRST_LAYER_LIMIT,
-    normalizeFloatingBallDigitSlots} = require("./floating-ball-model");
-const {getBuiltinQuickActions, createQuickActionRegistry} = require("./quick-actions");
-const {
+import {FLOATING_BALL_MORE_ACTION_ID, FLOATING_BALL_FIRST_LAYER_LIMIT,
+    normalizeFloatingBallDigitSlots} from "./floating-ball-model";
+import {getBuiltinQuickActions, createQuickActionRegistry} from "./quick-actions";
+import {
     normalizeFloatingBallConfig,
     resolveFloatingActionAvailability,
     selectFloatingBallFirstLayer,
     makeFloatingBallMoreAction,
     makeFloatingBallSwitcherAction,
     applyFloatingBallActionPresentation,
-} = require("./floating-ball-model");
-const {normalizeCustomIcon, isImageIconReference} = require("./util");
+} from "./floating-ball-model";
+import {normalizeCustomIcon, isImageIconReference} from "./util";
+import * as pinyinEngine from "./pinyin-engine";
 
 const DEFAULT_LABELS = Object.freeze({
     more: "更多动作",
@@ -75,7 +76,7 @@ function normalizeAction(action) {
     };
 }
 
-function resolveActionLabel(action, labels = {}, options = {}) {
+function resolveActionLabel(action, labels: any = {}, options: any = {}) {
     if (action?.labelOverride) return action.labelOverride;
     const id = actionIdOf(action);
     const value = typeof action?.value === "string" ? action.value.trim() : "";
@@ -103,7 +104,7 @@ function localizeAction(action, labels, options) {
  * list. Registry providers are intentionally optional: tests and lightweight
  * hosts can pass a plain array without constructing a registry.
  */
-function collectFloatingBallActions(options = {}) {
+function collectFloatingBallActions(options: any = {}) {
     const list = [];
     const seen = new Set();
     const add = (raw) => {
@@ -133,7 +134,7 @@ function configEntries(config, surface) {
  * actions whose capability is unknown remain visible but disabled so users
  * can understand why an entry cannot be run on the current surface.
  */
-function selectFloatingBallMoreActions(config, surface, availableActions = [], options = {}) {
+function selectFloatingBallMoreActions(config, surface, availableActions: any[] = [], options: any = {}) {
     const normalizedSurface = ["desktop", "sidebar", "mobile"].includes(surface) ? surface : "desktop";
     const entries = configEntries(config, normalizedSurface);
     const available = (Array.isArray(availableActions) ? availableActions : [])
@@ -426,7 +427,7 @@ function isEditableTarget(target) {
  * panel beside any other trigger. `onAction` receives only capability-
  * supported actions, while the more action is handled internally.
  */
-function createFloatingBallPanelController(options = {}) {
+function createFloatingBallPanelController(options: any = {}) {
     const documentRef = options.document || options.container?.ownerDocument;
     const container = options.container;
     if (!documentRef || !container || typeof container.appendChild !== "function") return null;
@@ -628,13 +629,11 @@ function createFloatingBallPanelController(options = {}) {
         });
     }
 
-    let pinyinEngine = null;
     function getPinyinFirstLetter(str) {
         if (!str) return "";
         const firstChar = str.trim().charAt(0).toLowerCase();
         if (/^[a-z0-9]$/.test(firstChar)) return firstChar;
         try {
-            if (!pinyinEngine) pinyinEngine = require("./pinyin-engine.js");
             if (pinyinEngine && typeof pinyinEngine.getFirstLetter === "function") {
                 return pinyinEngine.getFirstLetter(firstChar);
             }
@@ -664,7 +663,7 @@ function createFloatingBallPanelController(options = {}) {
         // T-7841: 悬浮球更多动作抽屉支持字母按键单键首字母跳转聚焦 (CAND-03)
         if (/^[a-zA-Z]$/.test(event.key)) {
             const letter = event.key.toLowerCase();
-            const visibleButtons = Array.from(listHost.querySelectorAll(".sw__floating-ball-more-row:not([hidden]) button:not(:disabled)"));
+            const visibleButtons: any[] = Array.from(listHost.querySelectorAll(".sw__floating-ball-more-row:not([hidden]) button:not(:disabled)"));
             if (visibleButtons.length === 0) return;
             const currentIdx = visibleButtons.indexOf(documentRef.activeElement);
             const nextMatch = visibleButtons.find((btn, i) => {
@@ -1074,7 +1073,7 @@ function createFloatingBallPanelController(options = {}) {
         firstLayerHost.addEventListener("keydown", (event) => {
             if (open) return;
             if (["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(event.key)) {
-                const buttons = Array.from(firstLayerHost.querySelectorAll("button:not(:disabled)"));
+                const buttons: any[] = Array.from(firstLayerHost.querySelectorAll("button:not(:disabled)"));
                 const idx = buttons.indexOf(documentRef.activeElement);
                 if (idx >= 0) {
                     event.preventDefault();
@@ -1214,7 +1213,7 @@ function createFloatingBallPanelController(options = {}) {
                 return;
             }
             if (event.key === "Home" || event.key === "End") {
-                const visibleButtons = Array.from(listHost.querySelectorAll(".sw__floating-ball-more-row:not([hidden]) button:not(:disabled)"));
+                const visibleButtons: any[] = Array.from(listHost.querySelectorAll(".sw__floating-ball-more-row:not([hidden]) button:not(:disabled)"));
                 if (visibleButtons.length > 0) {
                     event.preventDefault();
                     const target = event.key === "Home" ? visibleButtons[0] : visibleButtons[visibleButtons.length - 1];
@@ -1224,7 +1223,7 @@ function createFloatingBallPanelController(options = {}) {
                 }
             }
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                const visibleButtons = Array.from(listHost.querySelectorAll(".sw__floating-ball-more-row:not([hidden]) button:not(:disabled)"));
+                const visibleButtons: any[] = Array.from(listHost.querySelectorAll(".sw__floating-ball-more-row:not([hidden]) button:not(:disabled)"));
                 const idx = visibleButtons.indexOf(documentRef.activeElement);
                 if (idx >= 0) {
                     if (event.key === "ArrowUp" && idx === 0) {
@@ -1321,7 +1320,7 @@ function createFloatingBallPanelController(options = {}) {
         }
     }
 
-    function closeMore(closeOptions = {}) {
+    function closeMore(closeOptions: any = {}) {
         if (disposed || !open) return;
         clearConfigureTimer();
         detachMorePanelListeners();
@@ -1349,7 +1348,7 @@ function createFloatingBallPanelController(options = {}) {
         lastFocusedActionId = null;
     }
 
-    function update(patch = {}) {
+    function update(patch: any = {}) {
         if (disposed) return;
         options = {...options, ...patch};
         labels = {...DEFAULT_LABELS, ...(options.labels || {})};
@@ -1429,7 +1428,7 @@ function createFloatingBallPanelController(options = {}) {
     };
 }
 
-module.exports = {
+export {
     DEFAULT_LABELS,
     collectFloatingBallActions,
     resolveFloatingBallDigitTargets,

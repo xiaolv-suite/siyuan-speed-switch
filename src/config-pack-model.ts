@@ -21,7 +21,7 @@ const CONFIG_PACK_SETTINGS_KEYS = [
     "journalNotebook",
 ];
 
-function buildConfigPack(source, options = {}) {
+function buildConfigPack(source, options: any = {}) {
     const settings = source && typeof source === "object" ? source : {};
     const note = typeof options.note === "string" ? options.note.trim().slice(0, CONFIG_PACK_NOTE_MAX) : "";
     return {
@@ -78,7 +78,7 @@ function sameJson(left, right) {
     return JSON.stringify(left === undefined ? null : left) === JSON.stringify(right === undefined ? null : right);
 }
 
-function diffConfigPackGroups(normalized, current, options = {}) {
+function diffConfigPackGroups(normalized, current, options: any = {}) {
     const currentSettings = current && typeof current.settings === "object" ? current.settings : {};
     const currentSets = current && current.documentSets && typeof current.documentSets === "object" ? current.documentSets : null;
     const groups = [];
@@ -118,7 +118,7 @@ function diffConfigPackGroups(normalized, current, options = {}) {
 // 未知组 id 忽略。settings 只含白名单键，documentSets 原样传递（深校验在调用方）。
 function mergeConfigPackSelection(normalized, selectedGroups) {
     const selected = new Set(Array.isArray(selectedGroups) ? selectedGroups : []);
-    const patch = {};
+    const patch: any = {};
     if (selected.has("settings") && normalized?.settings && typeof normalized.settings === "object") {
         patch.settings = {...normalized.settings};
     }
@@ -134,7 +134,7 @@ function configPackBaselineSignature(current) {
     return JSON.stringify({settings: current?.settings ?? null, documentSets: current?.documentSets ?? null});
 }
 
-module.exports = {
+export {
     CONFIG_PACK_SCHEMA_VERSION,
     CONFIG_PACK_SETTINGS_KEYS,
     buildConfigPack,
