@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.72-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.73-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.72 (2027-01-01)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.73 (2027-01-01)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,16 +21,17 @@
 
 ---
 
-## What's New In v2026.12.72 (2027-01-01)
+## What's New In v2026.12.73 (2027-01-01)
 
-> Follows the previous release. This v2026.12.72 unified release for Lv Speed Switch ships T-W2-16 Phase 2 shared `lv-ial` / `lv-http` primitives plus fetch timeout aborts (PR #117 / #121), converges the T-W2-17 wave2 kernel-readonly and GH6 / 3.8 host adapters into thin shared lv-kit projections (PR #119 / #120), splits `ecosystem-reliability` into 5 shards + thin shim (PR #116), clears 2 WP2 whitelist entries (PR #118), and records the Current build snapshot separately from the tracked sidecar in `docs/release-readiness.md` (PR #122). No user-facing behavior changes; lv-kit managed files, pins, budget thresholds and existing English key semantics are unchanged; tracked `package.zip.sha256` keeps the v2026.12.71 official sidecar.
+> Follows the previous release. This v2026.12.73 re-release fix disables `verify-archive-layout` in `.github/workflows/release.yml` (same stance as home: the template's `reject-^asset/` rule conflicts with the runtime `asset/pinyin-dict.json` shipped in this package, which failed the v2026.12.72 Release archive layout check), while `bazaar-release-preflight` still enforces required root files and rejects dot-prefixed entries. No user-facing behavior changes; lv-kit managed files, pins, budget thresholds and existing English key semantics are unchanged; the v2026.12.72 tag is kept and not reused, and the tracked `package.zip.sha256` keeps the v2026.12.71 official sidecar.
 
-- **Shared base migration (T-W2-16 / T-W2-17)**: fetch calls in external-command-receiver, host-bridge fallback and mobile-snippet-toggles now use AbortController timeouts with `finally` cleanup; IAL writes and request timeouts reuse the shared `lv-http` / `lv-ial` primitives; `kernel-readonly` and GH6 / 3.8 host adapters become thin adapters over the shared `lv-kernel-readonly` / `lv-pinyin` projections, keeping existing export names, transport shapes and error text.
-- **Shared tests & docs**: `tests/ecosystem-reliability.test.cjs` is split into 5 shards + `_helpers` + thin shim (`.lv-kit.lock.json` synced to generated=55); `docs/release-readiness.md` documents the Current working-tree snapshot separately from the tracked `package.zip.sha256`; snippet demo template font size is unified to 12px (clears 2 WP2 whitelist entries).
-- **Measured sizes (full build, UTC)**: `dist/index.js` about 1,203,370 B raw / 351,359 B gzip (within budget); `package.zip` about 1.37 MB (within archive budget 1,392,640 B; exact snapshot in `docs/release-readiness.md`); budget thresholds, pins, release manifest, lv-kit managed files and sidecar unchanged.
-- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.72`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.72` tag CI Release.
+- **Release archive layout gate fix**: `.github/workflows/release.yml` sets `verify-archive-layout: false` with the rationale (the package includes `asset/pinyin-dict.json`, so the template's `reject-^asset/` check does not apply; preflight still requires non-empty root `README.md` / `plugin.json` / `index.js` and rejects dot-prefixed entries); contract assertions in `tests/host/release-dry-run.test.cjs` and `tests/host/release-final-consistency.test.cjs` are updated and negatively verified.
+- **Measured sizes (full build, UTC)**: `dist/index.js` about 1,203,370 B raw / 351,360 B gzip (within budget); `package.zip` about 1.38 MB (within archive budget 1,392,640 B; exact snapshot in `docs/release-readiness.md`); budget thresholds, pins, release manifest, lv-kit managed files and sidecar unchanged.
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.73`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.73` tag CI Release.
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
+
+- **v2026.12.72 (2027-01-01)**: unified 12.72 release (T-W2-16 fetch timeouts and lv-http/lv-ial, T-W2-17 wave2 thin adapters, T-W4-02 5 shared test shards, WP2 cleanup, readiness/sidecar separation); tag kept and not reused, Release failed the archive layout gate and is re-shipped in 12.73.
 
 - **v2026.12.71 (2026-12-31)**: Stage B lv-kit `4dd62d07` sync (generated=45, 55 sharedSlots keys) and 12.71 unified release close-out.
 
@@ -237,10 +238,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.72`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.73`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.72`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.73`.
