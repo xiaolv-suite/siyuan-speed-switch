@@ -1,5 +1,12 @@
 # 当前状态与开放待办指针
 
+## v2026.12.75 发版准备记录（未发布）
+
+- 源码版本：`2026.12.75`（发版准备中，未发布）。
+- 变更范围：PR #129 12.75 修复——B7 图标属性注入（`resolveIconFallback` 白名单 `/^icon[A-Za-z0-9_-]+$/`；`switcher-cards` / `action-palette-ui` / `mobile-switcher-ui` / `platform-dom` / `protyle-sidebar-host` 统一收敛图标 ID 并改用 DOM `setAttribute` 或白名单输出）；B4 Gist 密钥并发写入（`gist-secrets` 迁移至 `lv-secret-host` 锁内 `/api/system/getConf` 回读合并与写后核验，保留 `postKernel` / `fetchImpl` 与本地缓存更新）；同步 12.75 Stage B lv-kit 投影（`lv-sync-safe-persist` 安全卸载冲刷与看门狗、`lv-batch-write` i18n 文案与撤销前置校验、`lv-http` 错误体超时收口）；仅版本号与发布文档同步，不改用户 Markdown/数据、lv-kit 托管文件本身（本升版 PR 不触碰）、pins、预算阈值与 tracked `package.zip.sha256`（保持 v2026.12.74 官方 sidecar）。
+- 本地构建快照（2027-01-01，Windows TZ=UTC）：`dist/index.js` 1204618 B（gzip 351724 B）、`dist/index.css` 545524 B、`plugin.json` 2567 B（version `2026.12.75`）、`package.zip` 1377583 B / SHA-256 `a8e1a9f6b5999cb99ae4b748557a423cb12eb4cb43f0cd2b1414327ecc055610`。
+- 验证口径：`pnpm check`、`pnpm build`（UTC）、完整 `pnpm test`、`pnpm check:bundle`、`pnpm check:i18n`、`pnpm repro:audit`、`pnpm run release:check`、`pnpm run current-status:audit`、`pnpm run release:audit`、`pnpm run quality:audit`、`node scripts/check-redlines.mjs`、`compatibility:probe`、`desktop:acceptance`、`integration:audit` 与 UI 回归以实际执行日志为准；最终发行资产以 `v2026.12.75` tag CI Release 为准。
+
 ## v2026.12.74 发布记录（已发布）
 
 - 源码版本：`2026.12.74`（已发布 GitHub Release id `506140193`）。

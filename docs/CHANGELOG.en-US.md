@@ -5,6 +5,15 @@
 
 ## Changelog (full history)
 
+### v2026.12.75 (2027-01-01)
+
+> Follows the previous release. This release ships the 12.75 fixes (PR #129): B7 icon attribute injection (icon IDs converged through a whitelist and emitted via DOM `setAttribute`) and B4 concurrent Gist secret writes (migrated to `lv-secret-host` with in-lock `getConf` read-merge and post-write verification), together with the 12.75 Stage B lv-kit projection (`lv-sync-safe-persist` safe unload flush and watchdog, `lv-batch-write` i18n labels and pre-execute undo validation, `lv-http` error-body timeout handling). User Markdown and data, managed lv-kit files themselves (untouched by this bump PR), pins, budget thresholds and existing English key semantics are unchanged; the tracked `package.zip.sha256` keeps the v2026.12.74 official sidecar.
+
+- **B7 icon attribute injection fix (PR #129)**: tightens `resolveIconFallback` to the `/^icon[A-Za-z0-9_-]+$/` whitelist; `switcher-cards` / `action-palette-ui` / `mobile-switcher-ui` / `platform-dom` / `protyle-sidebar-host` converge icon IDs and emit via DOM `setAttribute` or whitelisted concatenation, with injection regression tests.
+- **B4 concurrent secret-write fix (PR #129)**: `gist-secrets` migrates to `lv-secret-host` with in-lock `/api/system/getConf` fresh read-merge and post-write verification, preserving `postKernel` / `fetchImpl` adapters and local cache updates, plus a concurrent double-writer regression.
+- **12.75 Stage B lv-kit projection**: `lv-sync-safe-persist` adds the `maxSyncingMs` watchdog (60s default) and `dispose({flush:true})` / `disposeAsync()` unload flush (B1); `lv-batch-write` supports caller i18n labels and pre-execute undo validation; `lv-http` races error-body reads against the same timeout/abort signal; `.lv-kit.lock.json` synced.
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.75`; new `docs/releases/release-notes-2026.12.75.md` and `docs/v2026.12.75-change-log.md`; local UTC build snapshot in `docs/release-readiness.md`, final artifacts follow the actual `v2026.12.75` tag CI Release.
+
 ### v2026.12.74 (2027-01-01)
 
 > Follows the previous release. This release syncs the root repo's WP2 Stage B shared lv-kit update: light-theme muted text contrast is deepened from `#26262ea3` to `#26262eb0`, and small notice typography is unified to 12px (more pill, source badge, repeat count, notice/mute/capsule buttons and entry moon badge); on the same basis the root `wp2-whitelist` is cleared down to the remaining 4 approved exceptions. No user-facing behavior changes; application logic, user Markdown and data, managed lv-kit files themselves, pins, budget thresholds and existing English key semantics are unchanged; the tracked `package.zip.sha256` and `docs/release-readiness.md` are aligned exactly to the v2026.12.74 Release assets.
