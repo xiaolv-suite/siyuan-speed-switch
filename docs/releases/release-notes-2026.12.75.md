@@ -3,7 +3,7 @@
 - 版本：`v2026.12.75`
 - 日期：2027-01-01
 - 适用：思源笔记 3.8.4+
-- 兼容性：不改变用户数据、既有导出名与预算阈值；本升版 PR 不触碰 lv-kit 托管文件；tracked `package.zip.sha256` 保持 v2026.12.74 官方 sidecar 不回写
+- 兼容性：不改变用户数据、既有导出名与预算阈值；本升版 PR 不触碰 lv-kit 托管文件；tracked `package.zip.sha256` 已按 Release 实际资产回写
 
 ## 本版亮点
 
@@ -17,8 +17,13 @@
 ## 构建快照
 
 - 本地构建快照（2027-01-01，Windows TZ=UTC）：`dist/index.js` 1,204,618 B（gzip 351,724 B）、`dist/index.css` 545,524 B、`plugin.json` 2,567 B（version `2026.12.75`）。
-- 本地 `package.zip`：1,377,583 B / SHA-256 `a8e1a9f6b5999cb99ae4b748557a423cb12eb4cb43f0cd2b1414327ecc055610`（归档预算 1,392,640 B 内）。
-- 最终发行资产以 `v2026.12.75` tag CI Release 为准；tracked `package.zip.sha256` 保持 `v2026.12.74` 官方 sidecar（release id `506140193`，`package.zip` 1376452 B / SHA-256 `9b6da7e03262766a0c840b2baaeeee3f663d45f407e5d932730f3998911562a1`）不回写。
+- 本地 `package.zip`：1,377,583 B / SHA-256 `a8e1a9f6b5999cb99ae4b748557a423cb12eb4cb43f0cd2b1414327ecc055610`（归档预算 1,392,640 B 内；与 Release 实际资产一致）。
+- 本地 Windows 快照留档（与 Release 实际资产一致）；正式发版资产见下方「发布回执」，tracked `package.zip.sha256` 已按 Release 实际资产回写。
+
+## 发布回执（已发布）
+
+- v2026.12.75 已由 tag CI 发布 GitHub Release（release id `506320805`，published 2027-01-01T09:36:58Z）：`dist/index.js` 1204618 B（SHA-256 `e0de22ea635ab3558962d625562b07135e9b17024d4241391d6d5e504568a120`）、`dist/index.css` 545524 B（SHA-256 `909a423b9e970c5265dbf09536bcf04bb025f280a62d1052103306e7288316c9`）、`package.zip` 1377583 B / SHA-256 `a8e1a9f6b5999cb99ae4b748557a423cb12eb4cb43f0cd2b1414327ecc055610`、`package.zip.sha256` 78 B / asset digest `798eff562e680de416fc2c34b0d75ae06958c84febf353e23db5ffa4dcc00f94`、`plugin.json` 2567 B（SHA-256 `ee6cd011bb26d1c756404c14a60f887c3202976e1154b248028ce3acc1e28b15`）、`release-provenance.json` 8364 B / SHA-256 `0691ea39faf652052f0732e1eeec8c1f3c6962cbc4cc6d142427abaea1f69d07`。
+- tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已按上述 Release 实际资产回写；回写 PR 为 STOP-BEFORE-MERGE，不改业务代码、版本号、预算阈值、共享 kit 或 tag。
 
 ## 验证
 
