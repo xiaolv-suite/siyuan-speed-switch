@@ -218,6 +218,7 @@ test('production graph size stays within the audited budget envelope', (t) => {
     // W5-B1（2026-12-30 经 lead 派单）：接入根仓微核金丝雀 vendored 封装 src/libs/lv-kit-shim.ts + src/libs/wave4-canary-shim.ts 两个共享模块（+2，非桶垫片），实测 155；观测上限同口径 153→155。
     // W5-B3 Stage B（2026-12-31 经 lead 派单）：sync-kit generated=44 新增共享 core/lv-shared-slots.ts + core/lv-runtime-v2.ts 两个投影模块（+2，非桶垫片），实测 157；观测上限同口径 155→157。
     // T-W2-16 Phase 2（2027-01-01 经 lead 派单）：sync-kit generated 新增共享 core/lv-http.ts + core/lv-ial.ts 两个投影模块（+2，非桶垫片，统一 fetch 超时与 IAL 转义/合并），实测 159；观测上限同口径 157→159，bundle-budget.json 阈值未调整。
+    // Wave 5 四原语第二批（2027-01-02）：兼容读门禁新增 src/compat-read-gate.ts + kit #99 投影 src/libs/core/lv-boundary-schema.ts 两个模块（+2），实测 161；观测上限同口径 159→161，bundle-budget.json 阈值未调整。
     t.diagnostic(`production import graph modules: ${graph.size}`);
-    assert.ok(graph.size <= 159, `production graph grew to ${graph.size} modules; audited ceiling is 159`);
+    assert.ok(graph.size <= 161, `production graph grew to ${graph.size} modules; audited ceiling is 161`);
 });

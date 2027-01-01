@@ -1,5 +1,7 @@
 "use strict";
 
+import {parseConfigPackCompat, type CompatGateOptions} from "./compat-read-gate";
+
 // T-6824 可迁移配置包（表面迁移批，D15）：把用户可迁移的配置面（设置白名单
 // 子集 + 文档集）打包为一个版本化 JSON，导入时先整体校验再原子应用。
 // 本模块只做构造与校验；文件读写、确认弹窗与落盘由调用方负责。
@@ -41,32 +43,30 @@ function buildConfigPack(source, options: any = {}) {
  * documentSets 必须是 null（不迁移）或 {schemaVersion, sets} 形态——深校验
  * 交给调用方既有的 normalizeDocumentSets（导入合并/迁移门禁在那里执行）。
  */
-function normalizeConfigPackImport(payload) {
-    if (!payload || typeof payload !== "object") return {ok: false, reason: "invalid"};
-    if (payload.app !== "siyuan-speed-switch") return {ok: false, reason: "foreign"};
-    if (!Number.isFinite(payload.schemaVersion) || payload.schemaVersion < 1 || payload.schemaVersion > CONFIG_PACK_SCHEMA_VERSION) {
-        return {ok: false, reason: "unsupported-version"};
-    }
-    if (!payload.settings || typeof payload.settings !== "object") return {ok: false, reason: "invalid"};
-    const ds = payload.documentSets;
+function normalizeConfigPackImport(payload, options: CompatGateOptions = {}) {
+    const parsed = parseConfigPackCompat(payload, options);
+    if (!parsed.ok) return {ok: false, reason: parsed.reason};
+    const value = parsed.value;
+    if (!value.settings || typeof value.settings !== "object") return {ok: false, reason: "invalid"};
+    const ds = value.documentSets;
     if (ds !== null && ds !== undefined && (typeof ds !== "object" || !Array.isArray(ds.sets))) {
         return {ok: false, reason: "invalid"};
     }
     const settings = {};
     for (const key of CONFIG_PACK_SETTINGS_KEYS) {
-        if (Object.hasOwn(payload.settings, key) && payload.settings[key] !== undefined) {
-            settings[key] = payload.settings[key];
+        if (Object.hasOwn(value.settings, key) && value.settings[key] !== undefined) {
+            settings[key] = value.settings[key];
         }
     }
-    const note = typeof payload.note === "string"
-        ? payload.note.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, CONFIG_PACK_NOTE_MAX)
+    const note = typeof value.note === "string"
+        ? value.note.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, CONFIG_PACK_NOTE_MAX)
         : "";
     return {
         ok: true,
         settings,
         documentSets: ds ?? null,
-        schemaVersion: payload.schemaVersion,
-        generatedAt: Number.isFinite(payload.generatedAt) && payload.generatedAt > 0 ? Math.floor(payload.generatedAt) : 0,
+        schemaVersion: value.schemaVersion,
+        generatedAt: Number.isFinite(value.generatedAt) && value.generatedAt > 0 ? Math.floor(value.generatedAt) : 0,
         note,
     };
 }

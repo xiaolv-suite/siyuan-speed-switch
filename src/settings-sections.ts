@@ -98,7 +98,7 @@ import {FLOATING_BALL_SETTINGS_MAX_BYTES, buildFloatingBallSettingsRows, updateF
 import type {PanelSizeMode, HomeSizeMode, StudioSizeMode} from "./constants";
 import type {ISwSettings, IFavoriteItem, IQuickAction, IQuickActionPickerCandidate, QuickActionSupport, QuickActionTarget, SortBy, QuickActionDisplay, HomePalette, DockDisplay, SidebarLayout} from "./runtime/plugin-types";
 declare module "./document-sets" {
-    export function normalizeDocumentSets(value: unknown, max?: number): {schemaVersion: number; sets: unknown[]; changed: boolean; truncated?: boolean; droppedEntries?: number; droppedSets?: number};
+    export function normalizeDocumentSets(value: unknown, max?: number, options?: {boundary?: string; source?: string; quarantine?: (input: any) => unknown}): {schemaVersion: number; sets: unknown[]; changed: boolean; truncated?: boolean; droppedEntries?: number; droppedSets?: number; ok?: boolean; reason?: string; code?: string; issues?: unknown[]; quarantined?: boolean; quarantinePath?: string; quarantineError?: string};
     export function createDocumentSet(name: string, entries: unknown[], options?: Record<string, unknown>): any;
     export function orderDocumentSetRestoreEntries(value: unknown): any;
     export function upsertDocumentSet(value: unknown, candidate: unknown, options?: Record<string, unknown>): any;
@@ -1327,12 +1327,15 @@ export function buildQuickActionsTransferControls(this: SettingsSectionsHost, on
                 }
                 const text = await file.text();
                 if (this.isUnloading || !box.isConnected) return;
-                const parsed = JSON.parse(text);
-                const result = importFloatingBallSettings(parsed, this.getSettings().floatingBall, this.getQuickActions());
+                const result = importFloatingBallSettings(text, this.getSettings().floatingBall, this.getQuickActions(), {
+                    boundary: "import-file",
+                    source: "settings.floating-ball-import",
+                });
                 if (!result.ok) {
                     showMessage(floatingBall ? this.i18n.floatingBallImportFailed : this.i18n.quickImportFailed);
                     return;
                 }
+                const parsed = JSON.parse(text);
                 const hasFloatingBall = Boolean(parsed && typeof parsed === "object" && !Array.isArray(parsed)
                     && Object.prototype.hasOwnProperty.call(parsed, "floatingBall"));
                 if (result.reason === "legacy-quick-actions") {
@@ -1433,9 +1436,12 @@ export function buildSettingsDocumentSets(this: SettingsSectionsHost, ): HTMLEle
                     showMessage(this.i18n.documentSetImportFailed);
                     return;
                 }
-                const parsed = JSON.parse(await file.text());
-                const normalized = normalizeDocumentSets(parsed);
-                if (!normalized.sets.length) {
+                const text = await file.text();
+                const normalized = normalizeDocumentSets(text, undefined, {
+                    boundary: "import-file",
+                    source: "settings.document-sets-import",
+                });
+                if (normalized.ok === false || !normalized.sets.length) {
                     showMessage(this.i18n.documentSetImportFailed);
                     return;
                 }

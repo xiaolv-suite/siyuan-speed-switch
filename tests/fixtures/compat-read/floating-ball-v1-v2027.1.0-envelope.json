@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "quickActions": [
+    {
+      "id": "search",
+      "label": "搜索",
+      "langKey": "actionSearch",
+      "icon": "iconSearch",
+      "kind": "builtin",
+      "value": "search",
+      "targets": [
+        "desktop",
+        "sidebar",
+        "mobile"
+      ],
+      "order": 20,
+      "enabled": true
+    },
+    {
+      "id": "journal",
+      "label": "日记",
+      "langKey": "actionJournal",
+      "icon": "iconCalendar",
+      "kind": "builtin",
+      "value": "journal",
+      "targets": [
+        "desktop",
+        "sidebar",
+        "mobile"
+      ],
+      "order": 10,
+      "enabled": true
+    },
+    {
+      "id": "settings",
+      "label": "设置",
+      "langKey": "actionSettings",
+      "icon": "iconSettings",
+      "kind": "builtin",
+      "value": "settings",
+      "targets": [
+        "desktop",
+        "sidebar",
+        "mobile"
+      ],
+      "order": 20,
+      "enabled": true
+    }
+  ],
+  "floatingBall": {
+    "schemaVersion": 1,
+    "enabled": {
+      "desktop": false,
+      "sidebar": false,
+      "mobile": false
+    },
+    "appearance": {
+      "size": 48,
+      "marginPx": 8,
+      "idleOpacity": 0.4,
+      "halfHide": true,
+      "idleDelayMs": 5000
+    },
+    "clickAction": {
+      "desktop": "switcher",
+      "sidebar": "switcher",
+      "mobile": "switcher"
+    },
+    "behavior": {
+      "snap": true,
+      "hideOnScroll": true,
+      "hideOnFullscreen": true,
+      "yieldToModals": true,
+      "edgeAvoidMobile": false,
+      "touchSlopPx": 8,
+      "flickActions": {
+        "up": "more",
+        "down": "quick-capture",
+        "left": "previous-tab",
+        "right": "next-tab"
+      },
+      "doubleTapAction": "",
+      "longPressAction": ""
+    },
+    "digitSlots": {
+      "desktop": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sidebar": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "mobile": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "actions": {
+      "desktop": [
+        {
+          "actionId": "journal",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 10
+        },
+        {
+          "actionId": "search",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 20
+        },
+        {
+          "actionId": "settings",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 30
+        }
+      ],
+      "sidebar": [
+        {
+          "actionId": "journal",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 10
+        },
+        {
+          "actionId": "search",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 20
+        },
+        {
+          "actionId": "settings",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 30
+        }
+      ],
+      "mobile": [
+        {
+          "actionId": "journal",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 10
+        },
+        {
+          "actionId": "search",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 20
+        },
+        {
+          "actionId": "settings",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 30
+        }
+      ]
+    }
+  }
+}

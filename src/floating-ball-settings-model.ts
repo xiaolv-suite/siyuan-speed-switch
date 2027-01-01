@@ -14,6 +14,7 @@ import {
     resolveFloatingActionAvailability,
 } from "./floating-ball-model";
 import {sanitizeQuickActions, getDefaultQuickActions, getBuiltinQuickActions, getGlobalQuickActions} from "./quick-actions";
+import {parseFloatingBallSettingsCompat, type CompatGateOptions} from "./compat-read-gate";
 
 const FLOATING_BALL_SETTINGS_SCHEMA_VERSION = 1;
 const FLOATING_BALL_SETTINGS_MAX_BYTES = 512 * 1024;
@@ -229,17 +230,6 @@ function currentImportState(currentConfig, currentQuickActions) {
     return {config, quickActions};
 }
 
-function parseSchemaVersion(value, max = FLOATING_BALL_SETTINGS_SCHEMA_VERSION) {
-    // Missing versions are the explicitly supported v0 migration shape. Once
-    // a version key is present it must be a finite integer, never a numeric
-    // string, decimal, negative value, or future version.
-    if (value === undefined) return {ok: true, version: 0, missing: true};
-    if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > max) {
-        return {ok: false, version: null, missing: false};
-    }
-    return {ok: true, version: value, missing: false};
-}
-
 function hasFloatingBallPayload(value) {
     if (!isRecord(value)) return false;
     const defaults = createDefaultFloatingBallConfig();
@@ -285,15 +275,11 @@ function validFloatingBallSections(value) {
  * value contains the normalized current state, so callers can assign the
  * result without accidentally wiping settings.
  */
-function importFloatingBallSettings(input, currentConfig, currentQuickActions = []) {
+function importFloatingBallSettings(input, currentConfig, currentQuickActions = [], options: CompatGateOptions = {}) {
     const current = currentImportState(currentConfig, currentQuickActions);
-    let parsed = input;
     if (typeof input === "string") {
         if (byteLength(input) > FLOATING_BALL_SETTINGS_MAX_BYTES) {
             return {ok: false, reason: "too-large", ...current, migrated: false};
-        }
-        try { parsed = JSON.parse(input); } catch {
-            return {ok: false, reason: "invalid-json", ...current, migrated: false};
         }
     } else {
         // Callers in tests and host adapters may already have parsed JSON.
@@ -307,16 +293,22 @@ function importFloatingBallSettings(input, currentConfig, currentQuickActions = 
             return {ok: false, reason: "invalid-shape", ...current, migrated: false};
         }
     }
-    // The legacy quick-action transfer exported a bare array. Keep accepting it
-    // for backwards compatibility while leaving floating-ball state untouched.
-    if (Array.isArray(parsed)) {
-        const quick = sanitizeQuickActions(parsed, 12);
-        if (!quick.items.length && parsed.length > 0) return {ok: false, reason: "invalid-actions", ...current, migrated: false};
+    // Version/shape gate (kit #99 lv-boundary-schema): v0 (bare quick-action
+    // arrays and versionless/v0 envelopes) migrates to v1; unknown, future or
+    // malformed versions fail closed and quarantine the original raw text.
+    const compat = parseFloatingBallSettingsCompat(input, options);
+    if (!compat.ok) {
+        return {ok: false, reason: compat.reason, ...current, migrated: false};
+    }
+    if (compat.legacyShape) {
+        // The legacy quick-action transfer exported a bare array. Keep accepting it
+        // for backwards compatibility while leaving floating-ball state untouched.
+        const legacyActions = Array.isArray(compat.value?.quickActions) ? compat.value.quickActions : [];
+        const quick = sanitizeQuickActions(legacyActions, 12);
+        if (!quick.items.length && legacyActions.length > 0) return {ok: false, reason: "invalid-actions", ...current, migrated: false};
         return {ok: true, reason: "legacy-quick-actions", config: current.config, quickActions: quick.items, migrated: true};
     }
-    if (!isRecord(parsed)) return {ok: false, reason: "invalid-shape", ...current, migrated: false};
-    const topSchema = parseSchemaVersion(parsed.schemaVersion);
-    if (!topSchema.ok) return {ok: false, reason: "invalid-schema", ...current, migrated: false};
+    const parsed = compat.value;
     const hasFloatingBallKey = Object.prototype.hasOwnProperty.call(parsed, "floatingBall");
     if (hasFloatingBallKey && !isRecord(parsed.floatingBall)) {
         return {ok: false, reason: "invalid-floating-ball", ...current, migrated: false};
@@ -326,8 +318,6 @@ function importFloatingBallSettings(input, currentConfig, currentQuickActions = 
     if (hasQuick && !Array.isArray(parsed.quickActions)) {
         return {ok: false, reason: "invalid-actions", ...current, migrated: false};
     }
-    const nestedSchema = importedBall ? parseSchemaVersion(importedBall.schemaVersion) : null;
-    if (nestedSchema && !nestedSchema.ok) return {ok: false, reason: "invalid-schema", ...current, migrated: false};
     if (importedBall && !validFloatingBallSections(importedBall)) {
         return {ok: false, reason: "invalid-floating-ball", ...current, migrated: false};
     }
@@ -358,8 +348,7 @@ function importFloatingBallSettings(input, currentConfig, currentQuickActions = 
     if (hasQuick && !quick.items.length && parsed.quickActions.length > 0) {
         return {ok: false, reason: "invalid-actions", ...current, migrated: false};
     }
-    const migrated = topSchema.version !== FLOATING_BALL_SETTINGS_SCHEMA_VERSION
-        || Boolean(nestedSchema && nestedSchema.version !== FLOATING_BALL_SCHEMA_VERSION);
+    const migrated = Boolean(compat.migrated);
     return {
         ok: true,
         reason: migrated ? "migrated" : "imported",

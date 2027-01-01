@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "quickActions": [
+    {
+      "id": "search",
+      "label": "搜索",
+      "icon": "iconSearch",
+      "kind": "builtin",
+      "value": "search",
+      "targets": [
+        "desktop",
+        "sidebar",
+        "mobile"
+      ],
+      "order": 20,
+      "enabled": true
+    },
+    {
+      "id": "journal",
+      "label": "日记",
+      "icon": "iconCalendar",
+      "kind": "builtin",
+      "value": "journal",
+      "targets": [
+        "desktop",
+        "sidebar",
+        "mobile"
+      ],
+      "order": 10,
+      "enabled": true
+    },
+    {
+      "id": "settings",
+      "label": "设置",
+      "icon": "iconSettings",
+      "kind": "builtin",
+      "value": "settings",
+      "targets": [
+        "desktop",
+        "sidebar",
+        "mobile"
+      ],
+      "order": 20,
+      "enabled": true
+    }
+  ],
+  "floatingBall": {
+    "schemaVersion": 1,
+    "enabled": {
+      "desktop": false,
+      "sidebar": false,
+      "mobile": false
+    },
+    "appearance": {
+      "size": 48,
+      "marginPx": 8,
+      "idleOpacity": 0.4,
+      "halfHide": true,
+      "idleDelayMs": 5000
+    },
+    "behavior": {
+      "snap": true,
+      "hideOnScroll": true,
+      "hideOnFullscreen": true,
+      "yieldToModals": true,
+      "touchSlopPx": 8
+    },
+    "actions": {
+      "desktop": [
+        {
+          "actionId": "journal",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 10
+        },
+        {
+          "actionId": "search",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 20
+        },
+        {
+          "actionId": "home",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 30
+        },
+        {
+          "actionId": "settings",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 40
+        }
+      ],
+      "sidebar": [
+        {
+          "actionId": "journal",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 10
+        },
+        {
+          "actionId": "search",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 20
+        },
+        {
+          "actionId": "home",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 30
+        },
+        {
+          "actionId": "settings",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 40
+        }
+      ],
+      "mobile": [
+        {
+          "actionId": "journal",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 10
+        },
+        {
+          "actionId": "search",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 20
+        },
+        {
+          "actionId": "home",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 30
+        },
+        {
+          "actionId": "settings",
+          "enabled": true,
+          "firstLayer": true,
+          "order": 40
+        }
+      ]
+    }
+  }
+}

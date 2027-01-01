@@ -357,7 +357,14 @@ export class StorageSyncRuntime {
             this.saveDataDebounced(CLOSED_HISTORY_KEY);
         }
         const documentSets = normalizeDocumentSets(this.data[DOCUMENT_SETS_KEY]);
-        if (documentSets.truncated) {
+        if (documentSets.ok === false) {
+            // 兼容读门禁 fail-closed：未知/未来/畸形版本保留原文，不截断、不写盘。
+            logger.warn("document sets rejected by compatibility gate; preserving original data", {
+                reason: documentSets.reason,
+                code: documentSets.code,
+                quarantined: documentSets.quarantined === true,
+            });
+        } else if (documentSets.truncated) {
             // M-13/SPEED-02：加载发现超限数据只做内存截断并提示一次，不静默回写磁盘覆盖原始数据。
             logger.warn("document sets exceed limits; truncated in memory only", {droppedEntries: documentSets.droppedEntries, droppedSets: documentSets.droppedSets});
             this.data[DOCUMENT_SETS_KEY] = {schemaVersion: documentSets.schemaVersion, sets: documentSets.sets};
@@ -666,11 +673,20 @@ export class StorageSyncRuntime {
                 this.saveDataDebounced(QUICK_ACTIONS_KEY);
             }
             if (incoming.documentSets !== undefined && incoming.documentSets !== null) {
-                const cur = normalizeDocumentSets(this.data[DOCUMENT_SETS_KEY]).sets as Array<{setId?: string}>;
-                const inc = normalizeDocumentSets(incoming.documentSets).sets as Array<{setId?: string}>;
-                const merged = mergeByKey(cur, inc, (s) => String(s?.setId || ""), 24);
-                this.data[DOCUMENT_SETS_KEY] = normalizeDocumentSets({schemaVersion: 1, sets: merged});
-                this.saveDataDebounced(DOCUMENT_SETS_KEY);
+                const curState = normalizeDocumentSets(this.data[DOCUMENT_SETS_KEY]);
+                const incState = normalizeDocumentSets(incoming.documentSets);
+                if (curState.ok === false || incState.ok === false) {
+                    logger.warn("merge skipped documentSets: compatibility gate rejected payload", {
+                        current: curState.reason || "",
+                        incoming: incState.reason || "",
+                    });
+                } else {
+                    const cur = curState.sets as Array<{setId?: string}>;
+                    const inc = incState.sets as Array<{setId?: string}>;
+                    const merged = mergeByKey(cur, inc, (s) => String(s?.setId || ""), 24);
+                    this.data[DOCUMENT_SETS_KEY] = normalizeDocumentSets({schemaVersion: 1, sets: merged});
+                    this.saveDataDebounced(DOCUMENT_SETS_KEY);
+                }
             }
             if (incoming.homeState !== undefined && incoming.homeState !== null) {
                 this.data[HOME_STATE_KEY] = stripVaultSecrets(incoming.homeState);
@@ -766,6 +782,9 @@ export class StorageSyncRuntime {
         let dropped = 0;
         if (selected.has("documentSets") && result.documentSets) {
             const normalized = normalizeDocumentSets(result.documentSets);
+            if (normalized.ok === false) {
+                return {ok: false, reason: normalized.reason === "schema-version-mismatch" ? "unsupported-version" : "invalid"};
+            }
             dsState = {schemaVersion: normalized.schemaVersion, sets: normalized.sets};
             dropped = (normalized.droppedEntries || 0) + (normalized.droppedSets || 0);
         }

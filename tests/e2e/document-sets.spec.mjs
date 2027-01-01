@@ -94,7 +94,7 @@ test("document sets snapshot, save, skip-opened and restore in isolated host", a
                 entries: setCandidate.entries,
                 savedAt: Date.now(),
             });
-            plugin.data["sw_document_sets"] = {schemaVersion: 2, sets: allSets};
+            plugin.data["sw_document_sets"] = {schemaVersion: 1, sets: allSets};
             const updatedSets = plugin.getDocumentSets();
             const found = updatedSets.find(s => s && s.name === setName);
             return {
