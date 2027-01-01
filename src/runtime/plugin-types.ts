@@ -77,7 +77,7 @@ declare module "../favorite-actions" {
     export function migrateFavoriteEntry<T extends {key?: string; rootId?: string}>(entries: T[], legacyKey: string, rootId: string): {items: T[]; changed: boolean; migrated: boolean; duplicate?: boolean};
 }
 declare module "../document-sets" {
-    export function normalizeDocumentSets(value: unknown, max?: number): {schemaVersion: number; sets: unknown[]; changed: boolean; truncated?: boolean; droppedEntries?: number; droppedSets?: number};
+    export function normalizeDocumentSets(value: unknown, max?: number, options?: {boundary?: string; source?: string; quarantine?: (input: any) => unknown}): {schemaVersion: number; sets: unknown[]; changed: boolean; truncated?: boolean; droppedEntries?: number; droppedSets?: number; ok?: boolean; reason?: string; code?: string; issues?: unknown[]; quarantined?: boolean; quarantinePath?: string; quarantineError?: string};
     export function createDocumentSet(name: string, entries: unknown[], options?: Record<string, unknown>): any;
     export function orderDocumentSetRestoreEntries(value: unknown): Array<{rootId: string; title?: string; index?: number; active?: boolean}>;
     export function upsertDocumentSet(value: unknown, candidate: unknown, options?: Record<string, unknown>): any;

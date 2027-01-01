@@ -186,6 +186,16 @@ const HANDLERS = {
     },
     "sw_document_sets": (value) => {
         const result = normalizeDocumentSets(value);
+        if (result.ok === false) {
+            // fail-closed：未知/未来/畸形版本保留原文不覆盖、不产出迁移数据。
+            return {
+                value: null,
+                status: "reset",
+                kept: 0,
+                removed: 0,
+                note: boundNote("unsupported document sets schema; preserved untouched"),
+            };
+        }
         const legacyShape = !Array.isArray(value) && !(value && typeof value === "object" && Array.isArray(value.sets));
         const staleVersion = !legacyShape && value && typeof value === "object" && value.schemaVersion !== result.schemaVersion;
         const status = legacyShape ? "migrated" : (staleVersion ? "migrated" : (result.changed ? "cleaned" : "kept"));

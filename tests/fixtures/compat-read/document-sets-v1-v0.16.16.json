@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "sets": [
+    {
+      "setId": "set-work",
+      "name": "工作区",
+      "entries": [
+        {
+          "rootId": "20260101000000-docwork",
+          "title": "工作文档",
+          "group": "",
+          "index": 0
+        }
+      ],
+      "createdAt": 1000,
+      "updatedAt": 1000
+    }
+  ]
+}

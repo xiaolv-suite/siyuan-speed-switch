@@ -1,0 +1,43 @@
+[
+  {
+    "id": "search",
+    "label": "搜索",
+    "icon": "iconSearch",
+    "kind": "builtin",
+    "value": "search",
+    "targets": [
+      "desktop",
+      "sidebar",
+      "mobile"
+    ],
+    "order": 20,
+    "enabled": true
+  },
+  {
+    "id": "journal",
+    "label": "日记",
+    "icon": "iconCalendar",
+    "kind": "builtin",
+    "value": "journal",
+    "targets": [
+      "desktop",
+      "mobile"
+    ],
+    "order": 10,
+    "enabled": true
+  },
+  {
+    "id": "settings",
+    "label": "设置",
+    "icon": "iconSettings",
+    "kind": "builtin",
+    "value": "settings",
+    "targets": [
+      "desktop",
+      "sidebar",
+      "mobile"
+    ],
+    "order": 20,
+    "enabled": true
+  }
+]

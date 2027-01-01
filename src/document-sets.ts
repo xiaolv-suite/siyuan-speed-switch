@@ -1,5 +1,7 @@
 "use strict";
 
+import {parseDocumentSetsCompat, type CompatGateOptions} from "./compat-read-gate";
+
 // 文档集只保存可稳定恢复的根文档信息；布局字段保持最小且可迁移。
 const DOCUMENT_SET_SCHEMA_VERSION = 1;
 const DOCUMENT_SET_MAX = 24;
@@ -94,12 +96,30 @@ function normalizeSet(value, index = 0): any {
     return normalizeSetWithMeta(value, index).item;
 }
 
-function normalizeDocumentSets(value, max = DOCUMENT_SET_MAX): any {
+function normalizeDocumentSets(value, max = DOCUMENT_SET_MAX, options: CompatGateOptions = {}): any {
     const limit = Number.isFinite(max) && max > 0 ? Math.floor(max) : DOCUMENT_SET_MAX;
-    const source = Array.isArray(value) ? value : (value && Array.isArray(value.sets) ? value.sets : []);
+    const parsed = parseDocumentSetsCompat(value, options);
+    if (!parsed.ok) {
+        return {
+            schemaVersion: DOCUMENT_SET_SCHEMA_VERSION,
+            sets: [],
+            changed: false,
+            truncated: false,
+            droppedEntries: 0,
+            droppedSets: 0,
+            ok: false,
+            reason: parsed.reason,
+            code: parsed.code,
+            issues: parsed.issues,
+            quarantined: parsed.quarantined,
+            quarantinePath: parsed.quarantinePath,
+            quarantineError: parsed.quarantineError,
+        };
+    }
+    const source = Array.isArray(parsed.value?.sets) ? parsed.value.sets : [];
     const sets = [];
     const ids = new Set();
-    let changed = !Array.isArray(value) && !(value && Array.isArray(value.sets));
+    let changed = Boolean(parsed.migrated || parsed.legacyShape);
     let truncated = false;
     let droppedEntries = 0;
     let droppedSets = 0;
@@ -123,7 +143,7 @@ function normalizeDocumentSets(value, max = DOCUMENT_SET_MAX): any {
         if (JSON.stringify(item) !== JSON.stringify(raw)) changed = true;
     });
     if (sets.length !== source.length) changed = true;
-    return {schemaVersion: DOCUMENT_SET_SCHEMA_VERSION, sets, changed, truncated, droppedEntries, droppedSets};
+    return {schemaVersion: DOCUMENT_SET_SCHEMA_VERSION, sets, changed, truncated, droppedEntries, droppedSets, ok: true};
 }
 
 function createDocumentSet(name, entries, options: any = {}) {
