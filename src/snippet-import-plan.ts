@@ -53,7 +53,7 @@ function isValidSnippetEntry(item) {
 function planSnippetImport(localSnippets = [], incomingSnippets = [], {
     mode = "merge",
     idGenerator = defaultIdGenerator
-} = {}) {
+}: any = {}) {
     const safeLocal = Array.isArray(localSnippets) ? clone(localSnippets) : [];
     const validIncoming = (Array.isArray(incomingSnippets) ? incomingSnippets : []).filter(isValidSnippetEntry);
     const skippedCount = (Array.isArray(incomingSnippets) ? incomingSnippets.length : 0) - validIncoming.length;
@@ -117,7 +117,7 @@ function planSnippetImport(localSnippets = [], incomingSnippets = [], {
 
     // 模式 3: 默认增量合并 (merge)
     const merged = clone(safeLocal);
-    const localById = new Map(merged.map(s => [s.id, s]));
+    const localById = new Map<any, any>(merged.map(s => [s.id, s]));
     const existingIds = new Set(merged.map(s => s.id));
     const additions = [];
     let updatedCount = 0;
@@ -168,7 +168,7 @@ function planSnippetImport(localSnippets = [], incomingSnippets = [], {
     };
 }
 
-module.exports = {
+export {
     planSnippetImport,
     isValidSnippetEntry,
     defaultIdGenerator

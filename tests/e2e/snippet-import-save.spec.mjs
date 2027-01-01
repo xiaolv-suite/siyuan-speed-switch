@@ -6,7 +6,8 @@ import {createRequire} from "node:module";
 import {openApp, createClient} from "./helpers/app.mjs";
 
 const require = createRequire(import.meta.url);
-const {planSnippetImport} = require("../../src/snippet-import-plan.js");
+require("../../tests/ts-register.cjs");
+const {planSnippetImport} = require("../../src/snippet-import-plan.ts");
 const {snippetSnapshotSignature} = require("../../src/snippet-studio-model.js");
 
 const RUN = String(Date.now()).slice(-6);

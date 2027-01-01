@@ -95,7 +95,7 @@ function createRequestService() {
     const inFlight = new Map();
     const generations = new Map();
 
-    function request(options = {}) {
+    function request(options: any = {}) {
         if (typeof options.execute !== "function") {
             return Promise.resolve({ok: false, error: Object.freeze({kind: "failed"}), attempts: 0});
         }
@@ -162,7 +162,7 @@ function createRequestService() {
     });
 }
 
-module.exports = {
+export {
     DEFAULT_TIMEOUT_MS,
     MAX_RETRIES,
     REQUEST_KINDS,

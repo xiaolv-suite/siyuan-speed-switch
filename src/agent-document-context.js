@@ -3,7 +3,7 @@
 // v0.17 Agent groundwork.  Kept as a standalone contract until the host-side
 // capability is wired after a real desktop cancellation/permission audit.
 const {flattenOutline, normalizeAgentDocumentId, normalizeAgentNotebookId} = require("./agent-capabilities.js");
-const {analyzeSelectionContext} = require("./selection-context-model.js");
+const {analyzeSelectionContext} = require("./selection-context-model");
 
 const MAX_HEADINGS = 24;
 const MAX_PATH_LENGTH = 256;

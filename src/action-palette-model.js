@@ -4,8 +4,8 @@
 // 文案回退与 i18n 完整交由调用方在 actions 渲染前注入（见 src/i18n/*.json），
 // 模型本体不内嵌回退字符串，以控制 zip 体积。
 
-const {analyzeSelectionContext, rankActionsBySelectionContext} = require("./selection-context-model.js");
-const {classifySelectionContext, rankActionsWithSelectionPromotion} = require("./selection-context-classifier.js");
+const {analyzeSelectionContext, rankActionsBySelectionContext} = require("./selection-context-model");
+const {classifySelectionContext, rankActionsWithSelectionPromotion} = require("./selection-context-classifier");
 
 const ACTION_MAX_QUERY_LENGTH = 64;
 const ACTION_MAX_RESULTS = 24;

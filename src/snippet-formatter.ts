@@ -11,7 +11,7 @@ const DEFAULT_INDENT = "  ";
  * @param {{ indent?: string }} [options] 格式化选项
  * @returns {string} 格式化后的 CSS
  */
-function formatCss(code, { indent = DEFAULT_INDENT } = {}) {
+function formatCss(code, { indent = DEFAULT_INDENT }: any = {}) {
     if (!code || typeof code !== "string") return "";
 
     let formatted = "";
@@ -64,7 +64,7 @@ function formatCss(code, { indent = DEFAULT_INDENT } = {}) {
                 stringChar = "";
             }
             buffer += char;
-            escaped = inString && char === "\\" && !escaped;
+            escaped = inString && (char as string) === "\\" && !escaped;
             continue;
         }
         if (inString) {
@@ -164,7 +164,7 @@ function findTopLevelColon(value) {
                 inString = false;
                 stringChar = "";
             }
-            escaped = inString && char === "\\" && !escaped;
+            escaped = inString && (char as string) === "\\" && !escaped;
             continue;
         }
         if (inString) {
@@ -219,7 +219,7 @@ function collapseCssWhitespace(value) {
                 stringChar = "";
             }
             output += char;
-            escaped = inString && char === "\\" && !escaped;
+            escaped = inString && (char as string) === "\\" && !escaped;
             continue;
         }
         if (inString) {
@@ -246,7 +246,7 @@ function collapseCssWhitespace(value) {
  * @param {{ indent?: string }} [options] 选项
  * @returns {{ formatted: string, cursorOffset: number }}
  */
-function formatWithCursor(code, cursorOffset = 0, type = "css", options = {}) {
+function formatWithCursor(code, cursorOffset = 0, type = "css", options: any = {}) {
     if (!code || typeof code !== "string") {
         return { formatted: "", cursorOffset: 0 };
     }
@@ -283,7 +283,7 @@ function formatWithCursor(code, cursorOffset = 0, type = "css", options = {}) {
     };
 }
 
-module.exports = {
+export {
     formatCss,
     formatWithCursor,
     normalizeDeclaration

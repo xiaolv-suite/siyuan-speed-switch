@@ -3,7 +3,7 @@
 let sequence = 0;
 
 /** Give native settings controls the visible row title and description. */
-function bindSettingControlSemantics(item, title, description, action, labels = {}) {
+function bindSettingControlSemantics(item, title, description, action, labels: any = {}) {
     const id = "sw-setting-" + (++sequence);
     title.id = id + "-title";
     if (description) description.id = id + "-description";
@@ -22,7 +22,7 @@ function bindSettingControlSemantics(item, title, description, action, labels = 
     }
     controls.forEach((control) => {
         const labelled = control.getAttribute("aria-label")?.trim() || control.getAttribute("aria-labelledby")?.trim();
-        const nativeLabel = Array.from(control.labels || []).some((label) => label.textContent.trim());
+        const nativeLabel = Array.from(control.labels || []).some((label: any) => label.textContent.trim());
         const textButton = control.tagName === "BUTTON" && control.textContent.trim();
         if (!labelled && !nativeLabel && !textButton) {
             if (fields.length > 1 && fields.includes(control)) {
@@ -42,4 +42,4 @@ function bindSettingControlSemantics(item, title, description, action, labels = 
     return item;
 }
 
-module.exports = {bindSettingControlSemantics};
+export {bindSettingControlSemantics};

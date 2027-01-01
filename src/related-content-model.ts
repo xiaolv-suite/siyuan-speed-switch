@@ -33,7 +33,7 @@ function projectRelatedItem(raw, source) {
  * 反链优先于提及（显式引用 > 命名命中）；同类内保持内核返回顺序（更新时间降序）。
  * counts 保留内核给出的总量（可能大于投影数）——截断可解释，不伪装成全量。
  */
-function projectRelatedContent(payload, options = {}) {
+function projectRelatedContent(payload, options: any = {}) {
     const limit = Number.isFinite(options.limit) && options.limit > 0
         ? Math.min(Math.floor(options.limit), RELATED_ITEM_MAX)
         : RELATED_ITEM_MAX;
@@ -115,7 +115,7 @@ function normalizeRelatedSwrProjection(value) {
  * 持久化存储值 → 可信条目数组（纯函数，onload 载入与写入前清洗共用）。
  * 非法条目整条剔除；rootId 去重保留最新；过期（>7 天）剔除；按 at 降序、上限 8。
  */
-function normalizeRelatedSwrStore(value, options = {}) {
+function normalizeRelatedSwrStore(value, options: any = {}) {
     const now = Number.isFinite(options.nowMs) ? options.nowMs : Date.now();
     if (!value || typeof value !== "object" || value.version !== RELATED_SWR_VERSION || !Array.isArray(value.entries)) {
         return {version: RELATED_SWR_VERSION, entries: []};
@@ -150,7 +150,7 @@ function buildRelatedSwrStore(entries) {
     });
 }
 
-function mergeRelatedSwrEntry(entries, entry, options = {}) {
+function mergeRelatedSwrEntry(entries, entry, options: any = {}) {
     const candidates = Array.isArray(entries) ? entries.slice() : [];
     if (entry && typeof entry === "object") candidates.push(entry);
     return normalizeRelatedSwrStore({
@@ -177,7 +177,7 @@ function finishRelatedContentRequest(requests, rootId, generation) {
     return true;
 }
 
-module.exports = {
+export {
     RELATED_ITEM_MAX,
     RELATED_SWR_VERSION,
     RELATED_SWR_MAX_ENTRIES,

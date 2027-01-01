@@ -1,7 +1,7 @@
 // 日记宿主动作：只负责调用思源日记 API，UI 选择与打开由调用方管理。
 // T-7263：创建是写入，必须把“明确失败”和“结果待核实”分开；查询则复用
 // 共享 deadline/去重/有限重试，避免每个入口各自维护一套 fetch 计时器。
-const {buildRequestKey, createRequestService} = require("./request-service.js");
+const {buildRequestKey, createRequestService} = require("./request-service");
 const {appendIalLine} = require("./libs/core/lv-ial.ts");
 
 const journalRequests = createRequestService();

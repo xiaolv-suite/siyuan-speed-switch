@@ -1,10 +1,10 @@
 "use strict";
 
-const {flipTaskMarkdown, normalizeAgentDocumentId, normalizeAgentNotebookId, sanitizeJournalAppend} = require("./agent-capabilities.js");
+import {flipTaskMarkdown, normalizeAgentDocumentId, normalizeAgentNotebookId, sanitizeJournalAppend} from "./agent-capabilities";
 
-function createWriteActionHandlers(options = {}) {
+function createWriteActionHandlers(options: any = {}) {
     return {
-        updateTaskStatus: async (step, context = {}) => {
+        updateTaskStatus: async (step, context: any = {}) => {
             if (context.signal?.aborted) return {status: "cancelled"};
             if (typeof options.readTask !== "function" || typeof options.updateBlock !== "function") return {status: "failed", reason: "handler_missing"};
             const id = normalizeAgentDocumentId(step.id);
@@ -17,7 +17,7 @@ function createWriteActionHandlers(options = {}) {
             const ok = await options.updateBlock(id, markdown, context);
             return ok ? {status: "completed", id, done: step.done === true} : {status: "failed", reason: "update_failed"};
         },
-        createDocument: async (step, context = {}) => {
+        createDocument: async (step, context: any = {}) => {
             if (context.signal?.aborted) return {status: "cancelled"};
             if (typeof options.createDocument !== "function") return {status: "failed", reason: "handler_missing"};
             const notebook = normalizeAgentNotebookId(step.notebook) || String(step.notebook || "").trim().slice(0, 64);
@@ -28,7 +28,7 @@ function createWriteActionHandlers(options = {}) {
             const docId = normalizeAgentDocumentId(result?.docId);
             return docId ? {status: "completed", docId} : {status: "failed", reason: "create_failed"};
         },
-        appendToJournal: async (step, context = {}) => {
+        appendToJournal: async (step, context: any = {}) => {
             if (context.signal?.aborted) return {status: "cancelled"};
             if (typeof options.ensureJournal !== "function" || typeof options.appendBlock !== "function") return {status: "failed", reason: "handler_missing"};
             const content = sanitizeJournalAppend(step.content);
@@ -42,4 +42,4 @@ function createWriteActionHandlers(options = {}) {
     };
 }
 
-module.exports = {createWriteActionHandlers};
+export {createWriteActionHandlers};

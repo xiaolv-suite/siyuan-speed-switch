@@ -2,7 +2,7 @@
 
 const {createNavigationActionHandlers} = require("./agent-host-actions.js");
 const {createDocumentSetRestoreHandler} = require("./agent-document-set-actions.js");
-const {createWriteActionHandlers} = require("./agent-write-actions.js");
+const {createWriteActionHandlers} = require("./agent-write-actions");
 
 // Compose all fixed workspace actions without capturing Plugin state.  Each
 // group receives its own host callbacks, so tests and older SiYuan adapters can

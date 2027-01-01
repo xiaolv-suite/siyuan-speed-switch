@@ -31,7 +31,7 @@ function isReadOnlyAgentEffects(value) {
     const effects = Array.isArray(value) ? value : [];
     return effects.length === 1 && effects[0] === "localRead";
 }
-function buildAgentCapabilityAuditItem(definition, options = {}) {
+function buildAgentCapabilityAuditItem(definition, options: any = {}) {
     const raw = definition && typeof definition === "object" ? definition : {};
     const source = raw.spec && typeof raw.spec === "object" ? raw.spec : raw;
     const effects = normalizeAgentAuditEffects(source.effects || options.effects || ["localRead"]);
@@ -40,11 +40,11 @@ function buildAgentCapabilityAuditItem(definition, options = {}) {
     const valid = !!name && isReadOnlyAgentEffects(effects) && devices.length > 0;
     return {name, valid, readOnly: isReadOnlyAgentEffects(effects), effects, devices};
 }
-function auditAgentCapabilityDefinition(definition, options = {}) {
+function auditAgentCapabilityDefinition(definition, options: any = {}) {
     const item = buildAgentCapabilityAuditItem(definition, options);
     return {...item, reason: item.valid ? "" : (!item.name ? "missing_name" : (!item.readOnly ? "non_read_only" : "invalid_devices"))};
 }
-function auditAgentCapabilityDefinitions(definitions, options = {}) {
+function auditAgentCapabilityDefinitions(definitions, options: any = {}) {
     const list = Array.isArray(definitions) ? definitions.slice(0, MAX_ITEMS) : [];
     const items = list.map((item) => auditAgentCapabilityDefinition(item?.spec || item, options));
     const names = new Set();
@@ -57,7 +57,7 @@ function summarizeAgentCapabilityAudit(audit) {
     const source = audit && typeof audit === "object" ? audit : {};
     return {valid: source.valid === true, total: normalizeAgentAuditCount(source.total), validCount: normalizeAgentAuditCount(source.validCount), invalidCount: normalizeAgentAuditCount(source.invalidCount), duplicates: normalizeAgentAuditCount(source.duplicates)};
 }
-function buildAgentReadOnlyAuditSnapshot(input = {}) {
+function buildAgentReadOnlyAuditSnapshot(input: any = {}) {
     const source = input && typeof input === "object" ? input : {};
     const audit = source.audit || auditAgentCapabilityDefinitions(source.definitions, source);
     return {version: 1, device: normalizeAgentAuditDevice(source.device), audit: summarizeAgentCapabilityAudit(audit), status: normalizeAgentAuditStatus(source.status || "ready"), reason: normalizeAgentAuditReason(source.reason || "unavailable"), disposed: normalizeAgentAuditBoolean(source.disposed)};
@@ -144,7 +144,7 @@ function normalizeAgentAuditHistoryEvent(value) {
     return {sequence: normalizeAgentAuditCursor(source.sequence), type: normalizeAgentAuditHistoryEventType(source.type), count: normalizeAgentAuditCount(source.count, MAX_HISTORY_EVENTS)};
 }
 function buildAgentReadOnlyAuditHistorySummary(history) {
-    let status = {};
+    let status: any = {};
     let latest = null;
     try { status = history && typeof history.status === "function" ? history.status() : {}; } catch (_) { status = {}; }
     try { latest = history && typeof history.latest === "function" ? history.latest() : null; } catch (_) { latest = null; }
@@ -164,7 +164,7 @@ function buildAgentReadOnlyAuditEventSummary(events) {
     const latest = list.length ? list[list.length - 1] : null;
     return {total: list.length, latestType: latest ? latest.type : "unchanged", counts};
 }
-module.exports = {
+export {
     DEVICES,
     STATUS,
     REASONS,

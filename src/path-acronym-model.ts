@@ -17,7 +17,7 @@ const MAX_CANDIDATES = 400;
 const ASCII_ACRONYM_RE = /^[a-z0-9]+$/;
 const SEGMENT_CACHE_MAX = 2000;
 
-const {pinyinReady: pinyinDictReady, ensurePinyinDict, getPinyinInitials} = require("./pinyin-engine.js");
+import {pinyinReady as pinyinDictReady, ensurePinyinDict, getPinyinInitials} from "./pinyin-engine";
 
 const SEGMENT_CACHE = new Map();
 
@@ -132,7 +132,7 @@ function matchAcronym(initials, needle) {
  * @param {object} [options]    pathOf：自定义取路径；limit：参与重排的最大条数
  * @returns {Array<object>} 新数组
  */
-function rankByPathAcronym(docs, query, options = {}) {
+function rankByPathAcronym(docs, query, options: any = {}) {
     const safeOptions = options && typeof options === "object" ? options : {};
     if (!Array.isArray(docs) || !isAcronymQuery(query)) return Array.isArray(docs) ? docs.slice() : [];
     const pathOf = typeof safeOptions.pathOf === "function"
@@ -155,7 +155,7 @@ function rankByPathAcronym(docs, query, options = {}) {
     return [...scored.map((item) => item.doc), ...rest, ...tail];
 }
 
-module.exports = {
+export {
     splitPathSegments,
     segmentInitials,
     isAcronymQuery,

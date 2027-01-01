@@ -7,7 +7,7 @@
 // ADR 0063（T-6677）：自建审批管线（bridge/session/capability/execution/
 // approval/token）已撤除，本模块只保留 diagnostics 定义的构造与校验；
 // plan/execute 处理器将按宿主确认卡路线重新接线。
-const {buildWorkspaceCapabilityProbeSnapshot} = require("./agent-workspace-probe.js");
+const {buildWorkspaceCapabilityProbeSnapshot} = require("./agent-workspace-probe");
 // v0.17 阶段 1（D-220）：运行时/会话/registry/diagnostics 簇已整体搬移至
 // agent-workspace-runtime.js；此处同名引入并继续 re-export，供既有契约测试使用。
 const {

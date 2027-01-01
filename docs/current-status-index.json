@@ -456,7 +456,7 @@
         "src/index.ts",
         "src/mobile-switcher-ui.ts",
         "src/settings-sections.ts",
-        "src/settings-control-dom.js",
+        "src/settings-control-dom.ts",
         "src/i18n/zh-CN.json",
         "src/i18n/en.json",
         "tests/keyboard-navigation-contract.test.cjs",
@@ -2902,7 +2902,7 @@
         "T-7259"
       ],
       "evidence": [
-        "src/request-service.js",
+        "src/request-service.ts",
         "src/index.ts",
         "src/doc-search-ui.ts",
         "src/i18n/zh-CN.json",
@@ -3746,7 +3746,7 @@
         "docs/adr/0222-t7296-snippet-ai-draft-sandbox-and-execution-guard-contract.md",
         "tests/snippet-ai-sandbox-execution-guard-contract.test.cjs",
         "src/snippet-studio-preview.js",
-        "src/snippet-diff.js"
+        "src/snippet-diff.ts"
       ],
       "next": "T-7297"
     },
@@ -3830,8 +3830,8 @@
         "docs/research-tcotc-snippets-benchmark-and-fusion-2026-10-17.md",
         "docs/design/platform-ui-masterpiece-2026-10-17.html",
         "tests/snippet-formatter-and-import-plan.test.cjs",
-        "src/snippet-formatter.js",
-        "src/snippet-import-plan.js",
+        "src/snippet-formatter.ts",
+        "src/snippet-import-plan.ts",
         "src/snippet-studio-ui.js"
       ],
       "next": "T-7144"
@@ -3936,7 +3936,7 @@
       "evidence": [
         "docs/dev-plan-2026-10-06.md",
         "docs/adr/0226-t7334-path-acronym-scoring.md",
-        "src/path-acronym-model.js",
+        "src/path-acronym-model.ts",
         "src/search-model.js",
         "src/doc-search-ui.ts",
         "src/index.ts",

@@ -6,8 +6,8 @@
 // helper) makes migration and geometry safe to exercise in isolation.
 const {resolveQuickActionSupport} = require("./quick-actions.js");
 const {normalizeCustomIcon} = require("./util.js");
-const {analyzeSelectionContext} = require("./selection-context-model.js");
-const {classifySelectionContext, CONTEXT_ACTIONS} = require("./selection-context-classifier.js");
+const {analyzeSelectionContext} = require("./selection-context-model");
+const {classifySelectionContext, CONTEXT_ACTIONS} = require("./selection-context-classifier");
 
 const FLOATING_BALL_SCHEMA_VERSION = 1;
 const FLOATING_BALL_SURFACES = ["desktop", "sidebar", "mobile"];

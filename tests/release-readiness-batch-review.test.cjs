@@ -14,7 +14,7 @@ const metrics = require("../scripts/release-readiness-metrics.cjs");
 const ROOT = path.resolve(__dirname, "..");
 
 const DELIVERED_MODULES = [
-    "src/path-acronym-model.js",
+    "src/path-acronym-model.ts",
     "src/action-palette-model.js",
     "src/penetration-search-model.js",
     "src/action-palette-navigation.js",

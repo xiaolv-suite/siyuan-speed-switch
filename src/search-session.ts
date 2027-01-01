@@ -66,4 +66,4 @@ function disposeSearchSession(session) {
     if (session.cache instanceof Map) session.cache.clear();
 }
 
-module.exports = {createSearchSession, beginSearch, cacheSearchResult, disposeSearchSession};
+export {createSearchSession, beginSearch, cacheSearchResult, disposeSearchSession};
