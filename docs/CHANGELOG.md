@@ -4,6 +4,15 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.75（2027-01-01）
+
+> 承接 `v2026.12.74`。本版为 12.75 修复发版（PR #129）：修复 B7 图标属性注入（图标 ID 统一白名单收敛与 DOM `setAttribute` 输出）与 B4 Gist 密钥并发写入（迁移至 `lv-secret-host` 锁内 `getConf` 回读合并与写后核验），并同步 12.75 Stage B lv-kit 投影（`lv-sync-safe-persist` 安全卸载冲刷与看门狗、`lv-batch-write` i18n 文案与撤销前置校验、`lv-http` 错误体超时收口）。不改用户 Markdown 与数据、lv-kit 托管文件本身（本升版 PR 不触碰）、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 保持 `v2026.12.74` 官方 sidecar 不回写。
+
+- **B7 图标属性注入修复（PR #129）**：`resolveIconFallback` 白名单收紧为 `/^icon[A-Za-z0-9_-]+$/`；`switcher-cards` / `action-palette-ui` / `mobile-switcher-ui` / `platform-dom` / `protyle-sidebar-host` 统一收敛图标 ID 并改用 DOM `setAttribute` 或白名单输出，补注入回归单测。
+- **B4 密钥并发写入修复（PR #129）**：`gist-secrets` 迁移至 `lv-secret-host` 锁内 `/api/system/getConf` 回读合并与写后核验，保留 `postKernel` / `fetchImpl` 适配与本地缓存更新，新增并发双写者回归。
+- **12.75 Stage B lv-kit 投影**：`lv-sync-safe-persist` 新增 `maxSyncingMs` 看门狗（默认 60s）与 `dispose({flush:true})` / `disposeAsync()` 卸载前冲刷（B1）；`lv-batch-write` 支持调用方 i18n 文案注入与撤销前置校验；`lv-http` 错误体读取纳入同一超时/取消窗口；`.lv-kit.lock.json` 同步哈希。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.75`；新增 `docs/releases/release-notes-2026.12.75.md` 与 `docs/v2026.12.75-change-log.md`；本地 UTC 构建快照见 `docs/release-readiness.md`，最终发行资产以 `v2026.12.75` tag CI Release 为准。
+
 ### v2026.12.74（2027-01-01）
 
 > 承接上一版。本版同步根仓 WP2 Stage B 共享 lv-kit 更新：lv-ui 浅色 muted 文本对比度由 `#26262ea3` 加深为 `#26262eb0`；lv-notice-kit 通知小字号统一为 12px（更多胶囊、来源徽标、重复计数、通知/静音/胶囊按钮及入口月亮角标）；同口径下根仓 `wp2-whitelist` 清零至剩余 4 条已批准例外。无用户功能行为变更，不改业务逻辑、用户 Markdown 与数据、lv-kit 托管文件本身、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已按 v2026.12.74 Release 实际资产回写。
