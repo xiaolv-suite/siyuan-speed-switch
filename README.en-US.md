@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.73-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2026.12.74-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.73 (2027-01-01)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2026.12.74 (2027-01-01)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,16 +21,18 @@
 
 ---
 
-## What's New In v2026.12.73 (2027-01-01)
+## What's New In v2026.12.74 (2027-01-01)
 
-> Follows the previous release. This v2026.12.73 re-release fix disables `verify-archive-layout` in `.github/workflows/release.yml` (same stance as home: the template's `reject-^asset/` rule conflicts with the runtime `asset/pinyin-dict.json` shipped in this package, which failed the v2026.12.72 Release archive layout check), while `bazaar-release-preflight` still enforces required root files and rejects dot-prefixed entries. No user-facing behavior changes; lv-kit managed files, pins, budget thresholds and existing English key semantics are unchanged; the v2026.12.72 tag is kept and not reused, and the tracked `package.zip.sha256` keeps the v2026.12.71 official sidecar.
+> Follows the previous release. This release syncs the root repo's WP2 Stage B shared lv-kit update: light-theme muted text contrast is deepened from `#26262ea3` to `#26262eb0`, and small notice typography is unified to 12px (more pill, source badge, repeat count, notice/mute/capsule buttons and entry moon badge); on the same basis the root `wp2-whitelist` is cleared down to the remaining 4 approved exceptions. No user-facing behavior changes; application logic, user Markdown and data, managed lv-kit files themselves, pins, budget thresholds and existing English key semantics are unchanged; the tracked `package.zip.sha256` keeps the v2026.12.73 official sidecar.
 
-- **Release archive layout gate fix**: `.github/workflows/release.yml` sets `verify-archive-layout: false` with the rationale (the package includes `asset/pinyin-dict.json`, so the template's `reject-^asset/` check does not apply; preflight still requires non-empty root `README.md` / `plugin.json` / `index.js` and rejects dot-prefixed entries); contract assertions in `tests/host/release-dry-run.test.cjs` and `tests/host/release-final-consistency.test.cjs` are updated and negatively verified.
-- **Measured sizes (full build, UTC)**: `dist/index.js` about 1,203,370 B raw / 351,360 B gzip (within budget); `package.zip` about 1.38 MB (within archive budget 1,392,640 B; exact snapshot in `docs/release-readiness.md`); budget thresholds, pins, release manifest, lv-kit managed files and sidecar unchanged.
-- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.73`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.73` tag CI Release.
+- **WP2 Stage B shared kit sync (PR #126)**: `src/libs/ui/lv-ui.css` / `src/libs/ui/lv-ui.ts` deepen light `--lvx-text-muted` from `#26262ea3` to `#26262eb0`; `src/libs/lv-notice-kit.ts` unifies small notice font sizes to 12px; `.lv-kit.lock.json` synced with the three file hashes (managed files not hand-edited).
+- **WP2 whitelist**: the root `wp2-whitelist` is cleared to the remaining 4 approved exceptions with no new entries.
+- **Measured sizes (full build, UTC)**: `dist/index.js` about 1,203,xxx B raw / 351,xxx B gzip (within budget); `package.zip` about 1.38 MB (within archive budget 1,392,640 B; exact snapshot in `docs/release-readiness.md`); budget thresholds, pins, release manifest, lv-kit managed files and sidecar unchanged.
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.74`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines` results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.74` tag CI Release.
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
 
+- **v2026.12.73 (2027-01-01)**: re-release fixing the Release archive layout check (disables `verify-archive-layout`, same stance as home; v2026.12.72 tag kept and not reused).
 - **v2026.12.72 (2027-01-01)**: unified 12.72 release (T-W2-16 fetch timeouts and lv-http/lv-ial, T-W2-17 wave2 thin adapters, T-W4-02 5 shared test shards, WP2 cleanup, readiness/sidecar separation); tag kept and not reused, Release failed the archive layout gate and is re-shipped in 12.73.
 
 - **v2026.12.71 (2026-12-31)**: Stage B lv-kit `4dd62d07` sync (generated=45, 55 sharedSlots keys) and 12.71 unified release close-out.
@@ -238,10 +240,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.73`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.74`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.73`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.74`.
