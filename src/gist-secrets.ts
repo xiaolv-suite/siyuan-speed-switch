@@ -1,4 +1,5 @@
 import {installLvSecretHost} from "./libs/lv-secret-host";
+import {isHostReadOnly} from "./libs/core/lv-host-readonly";
 
 export const GIST_SECRET_SLOT = "lv_raikiri_gist_token";
 
@@ -67,11 +68,7 @@ export async function saveGistSecretToHost(
 
     const globalWin = typeof window !== "undefined" ? (window as any) : (typeof globalThis !== "undefined" ? (globalThis as any).window : null);
     const w = options.hostWindow ?? globalWin;
-    const isReadOnly =
-        w?.siyuan?.isReadOnly === true ||
-        w?.isReadOnly === true ||
-        w?.isAdmin === false;
-    if (isReadOnly) {
+    if (isHostReadOnly(w)) {
         return {ok: false, readOnlyFallback: true, reason: "readonly_or_non_admin"};
     }
 

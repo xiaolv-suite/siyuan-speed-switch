@@ -1,5 +1,7 @@
 "use strict";
 
+import {trimBoundedLogEntries} from "./libs/core/lv-bounded-log";
+
 // v0.17 阶段 1（D-220）：workspace 运行时基础设施——事件队列、恢复协调器、
 // 执行会话、session registry、registry diff 队列与只读 diagnostics 处理器。
 // 全部为纯内存/纯函数实现（无宿主、无 I/O），自 agent-workspace-capability-definitions.js
@@ -117,7 +119,7 @@ function buildWorkspaceCapabilityRuntimeEvents(diff) {
 
 function createWorkspaceCapabilityEventQueue(maxItems = 16) {
     const max = Math.min(16, Math.max(1, Math.trunc(Number(maxItems) || 16)));
-    const queue = [];
+    let queue: any[] = [];
     let disposed = false;
     let nextSequence = 1;
     return Object.freeze({
@@ -125,7 +127,7 @@ function createWorkspaceCapabilityEventQueue(maxItems = 16) {
             if (disposed) return 0;
             const normalized = normalizeWorkspaceCapabilityRuntimeEvents(events);
             normalized.forEach((event) => queue.push({sequence: nextSequence++, event}));
-            while (queue.length > max) queue.shift();
+            if (queue.length > max) queue = trimBoundedLogEntries(queue, {maxEntries: max, timestampKeys: ["sequence"]});
             return normalized.length;
         },
         read(limit = max) {
@@ -287,11 +289,11 @@ function createWorkspaceCapabilityRuntimeSessionRegistry(maxSessions = MAX_RUNTI
     const sessions = new Map();
     const lastSeen = new Map();
     let disposed = false;
-    const events = [];
+    let events: any[] = [];
     let nextEventSequence = 1;
     const emit = (type, sessionId) => {
         events.push({sequence: nextEventSequence++, type, sessionId});
-        while (events.length > 8) events.shift();
+        if (events.length > 8) events = trimBoundedLogEntries(events, {maxEntries: 8, timestampKeys: ["sequence"]});
         if (typeof options.onEvent === "function") {
             try { options.onEvent({type, sessionId}); } catch (_error) { /* isolate observer */ }
         }
@@ -525,7 +527,7 @@ function buildWorkspaceCapabilityRuntimeSessionRegistrySummary(value) {
 
 function createWorkspaceCapabilityRuntimeRegistryDiffQueue(maxItems = 8) {
     const max = Math.min(8, Math.max(1, Math.trunc(Number(maxItems) || 8)));
-    const queue = [];
+    let queue: any[] = [];
     let disposed = false;
     let nextSequence = 1;
     return Object.freeze({
@@ -533,7 +535,7 @@ function createWorkspaceCapabilityRuntimeRegistryDiffQueue(maxItems = 8) {
             if (disposed) return 0;
             const normalized = normalizeWorkspaceCapabilityRuntimeSessionRegistryDiff(events);
             normalized.forEach((event) => queue.push({sequence: nextSequence++, event}));
-            while (queue.length > max) queue.shift();
+            if (queue.length > max) queue = trimBoundedLogEntries(queue, {maxEntries: max, timestampKeys: ["sequence"]});
             return normalized.length;
         },
         readSince(cursor = 0, limit = max) {
