@@ -3,11 +3,11 @@
   "metric": "node:zlib gzipSync(dist/index.js, { level: 6 }).length",
   "hardMaxBytes": 400000,
   "warnAtBytes": 375000,
-  "ratchetBaselineBytes": 388340,
+  "ratchetBaselineBytes": 349301,
   "ratchetMaxGrowthPercent": 2,
   "rawBundleBudgetBytes": 2350080,
   "rawBundleBudgetAdr": "0573",
-  "archiveBudgetBytes": 1392640,
+  "archiveBudgetBytes": 1376256,
   "policy": "基线只能在发布时由维护者手动下调（node scripts/check-bundle-budget.mjs --update-baseline）；CI 只读，绝不自动抬高。",
-  "updatedAt": "2026-12-29"
+  "updatedAt": "2027-01-01"
 }
