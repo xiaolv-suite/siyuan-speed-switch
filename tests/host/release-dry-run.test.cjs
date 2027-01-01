@@ -51,10 +51,14 @@ test('release browser setup runs before the complete gate and package gate', () 
 test('dry-run asset list remains bounded and explicit', () => {
     // 复用 reusable-plugin-release.yml 后默认上传 package.zip 与 sidecar（2 项）；
     // run-provenance 接入后显式追加 dist/index.js、dist/index.css、plugin.json 三项（共 5 项有界白名单），
-    // 此处校验 caller 使用精确白名单、未注入通配符或无界 extra-release-assets，并锁定 78 B sidecar 与包结构校验。
+    // 此处校验 caller 使用精确白名单、未注入通配符或无界 extra-release-assets，并锁定 78 B sidecar 与包结构口径。
     const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'release.yml'), 'utf8');
     assert.match(workflow, /checksum-mode:\s*sidecar/);
-    assert.match(workflow, /verify-archive-layout:\s*true/);
+    // 本仓包内含 asset/pinyin-dict.json（运行时加载），必须关闭模板 reject-^asset/ 布局检查；
+    // preflight 仍做包根必要文件/dot 检查，故此处锁定 false + 说明注释。
+    assert.match(workflow, /verify-archive-layout:\s*false/);
+    assert.match(workflow, /reject-\^asset\/ check must be disabled here/);
+    assert.match(workflow, /asset\/pinyin-dict\.json/);
     assert.match(workflow, /^\s*run-provenance:\s*true\s*$/m, 'release must enable run-provenance for .artifacts/release-provenance.json');
     assert.match(workflow, /^\s*extra-release-assets:\s*dist\/index\.js,dist\/index\.css,plugin\.json\s*$/m,
         'caller extra-release-assets must stay the bounded explicit provenance list');

@@ -1,11 +1,15 @@
 # 当前状态与开放待办指针
 
-## v2026.12.72 发版准备口径（未发布）
+## v2026.12.73 发版准备口径（补发修复，未发布）
 
-- 源码版本：`2026.12.72`（发布候选，tag/Release 未创建，STOP-BEFORE-MERGE）。
-- 变更范围：12.72 波次（T-W2-16 fetch 超时与 Phase 2 `lv-http` / `lv-ial` 共享投影、T-W2-17 wave2 `kernel-readonly` / GH6 / `lv-pinyin` 薄适配、T-W4-02 `ecosystem-reliability` 5 分片 + 薄 shim、清理 2 条 WP2 白名单、`docs/release-readiness.md` 分离 Current 工作树构建快照与 tracked sidecar）；仅版本号与发布文档同步，不改 lv-kit 托管文件、`.lv-kit.lock.json`、pins、预算阈值与 tracked `package.zip.sha256`（保持 v2026.12.71 官方 sidecar `e6369cc4fc99eb17d1e5b5b5e4119ba45967af68920e53cede91ca6c8b94960c`）。
-- 本地验证（2027-01-01）：`pnpm check`、`pnpm build`（UTC）、完整 `pnpm test`、`pnpm check:bundle`、`pnpm check:i18n`、`pnpm repro:audit`、`pnpm run release:check`、`pnpm run current-status:audit`、`pnpm run release:audit`、`node scripts/check-redlines.mjs`、UI 回归与发布契约/哈希审计以实际执行日志为准；本地/UTC 构建快照与最终发行资产以 `v2026.12.72` tag CI Release 为准。
+- 源码版本：`2026.12.73`（发布候选，tag/Release 未创建，STOP-BEFORE-MERGE）。
+- 变更范围：修复 v2026.12.72 Release 失败原因——`.github/workflows/release.yml` 的 `verify-archive-layout` 由 true 改为 false（与 home 同口径；模板 `reject-^asset/` 与本仓包内运行时资产 `asset/pinyin-dict.json` 冲突，preflight 仍做包根必要文件与 dot 检查）；`tests/host/release-dry-run.test.cjs` 与 `tests/host/release-final-consistency.test.cjs` 契约同步并完成注入 true 的负向验证；版本号与发布文档同步至 `2026.12.73`。v2026.12.72 tag 保留不复用；不改 lv-kit 托管文件、`.lv-kit.lock.json`、pins、预算阈值与 tracked `package.zip.sha256`（保持 v2026.12.71 官方 sidecar `e6369cc4fc99eb17d1e5b5b5e4119ba45967af68920e53cede91ca6c8b94960c`）。
+- 本地验证（2027-01-01）：`pnpm check`、`pnpm build`（UTC）、完整 `pnpm test`、`pnpm check:bundle`、`pnpm check:i18n`、`pnpm repro:audit`、`pnpm run release:check`、`pnpm run current-status:audit`、`pnpm run release:audit`、`node scripts/check-redlines.mjs`、UI 回归与发布契约/哈希审计以实际执行日志为准；本地/UTC 构建快照与最终发行资产以 `v2026.12.73` tag CI Release 为准。
 - 发布前状态：PR 仅准备版本与发布文档，不合并、不打 tag、不回写 sidecar；待负责人验收后按两阶段流程发布。
+
+## v2026.12.72 发版记录（Release 归档布局检查失败，tag 保留不复用）
+
+- 源码版本：`2026.12.72`；tag `v2026.12.72` 已创建但 Release 失败（`release.yml` `verify-archive-layout: true` 模板 `reject-^asset/` 拒绝包内 `asset/pinyin-dict.json`），按裁定保留旧 tag 不复用，修复后以 `2026.12.73` 另打标补发；源码内容与 12.72 功能波次保持不变。
 
 ## v2026.12.71 发布记录（已发布，live 待同步）
 

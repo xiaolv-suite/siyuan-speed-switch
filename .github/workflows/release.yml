@@ -39,7 +39,11 @@ jobs:
         node scripts/release-version-preflight.cjs
         pnpm verify:release
       post-verify-commands: SW_REQUIRE_PACKAGE=1 node --test tests/host/package-integrity.test.cjs tests/host/final-package-audit.test.cjs
-      verify-archive-layout: true
+      # src/core/pinyin.ts:32 loads asset/pinyin-dict.json at runtime (copied by vite.config.ts:86),
+      # so template's reject-^asset/ check must be disabled here; bazaar-release-preflight.mjs
+      # still unconditionally enforces non-empty package.zip, root README.md/plugin.json/index.js,
+      # and rejects dot-prefixed entries.
+      verify-archive-layout: false
       release-notes-mode: generated
       run-provenance: true
       extra-release-assets: dist/index.js,dist/index.css,plugin.json

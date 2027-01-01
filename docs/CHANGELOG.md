@@ -4,6 +4,13 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.73（2027-01-01）
+
+> 承接上一版。本版为 v2026.12.73 补发修复：v2026.12.72 tag 保留不复用，Release 因模板 `reject-^asset/` 归档布局检查与本仓运行时资产 `asset/pinyin-dict.json` 冲突而失败；本版关闭 `.github/workflows/release.yml` 的 `verify-archive-layout`（与 home 同口径）并更新对应契约测试，preflight 仍做包根必要文件与 dot 检查。无用户功能行为变更，不改 lv-kit 托管文件、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.71 官方 sidecar 不回写。
+
+- **修复 Release 归档布局检查**：`.github/workflows/release.yml` 设 `verify-archive-layout: false` 并注明模板 `reject-^asset/` 与本仓包内 `asset/pinyin-dict.json` 冲突，`bazaar-release-preflight.mjs` 仍强制非空 `package.zip`、包根 `README.md` / `plugin.json` / `index.js` 并拒绝 dot 前缀条目；`tests/host/release-dry-run.test.cjs` 与 `tests/host/release-final-consistency.test.cjs` 契约同步锁定 false + 说明注释，并完成注入 true 的负向验证（精确失败后字节还原）。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.73`；最终发行资产以 `v2026.12.73` tag CI Release 为准，新增 `docs/releases/release-notes-2026.12.73.md` 与 `docs/v2026.12.73-change-log.md`。
+
 ### v2026.12.72（2027-01-01）
 
 > 承接上一版。本版为 v2026.12.72 统一发版之雷切：T-W2-16 fetch 超时 abort 与 Phase 2 共享 `lv-ial` / `lv-http` 原语接入（PR #117 / #121）；T-W2-17 wave2 kernel-readonly 与 GH6 / 3.8 host 适配器收敛为共享 lv-kit 投影薄壳（PR #119 / #120）；T-W4-02 `ecosystem-reliability` 5 分片 + 薄 shim（PR #116）；清理 2 条 WP2 白名单（PR #118）；`docs/release-readiness.md` 分开记录 Current 工作树快照与 tracked sidecar（PR #122）；无用户功能行为变更，不改 lv-kit 托管文件、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.71 官方 sidecar 不回写。

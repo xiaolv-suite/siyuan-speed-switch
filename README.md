@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2026.12.72** ｜ 最近正式版：v2026.12.72（2027-01-01） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2026.12.73** ｜ 最近正式版：v2026.12.73（2027-01-01） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2026.12.72-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2026.12.73-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,16 +25,17 @@
 
 ---
 
-## 本次更新（v2026.12.72 · 2027-01-01）
+## 本次更新（v2026.12.73 · 2027-01-01）
 
-> 承接上一版。本版为 v2026.12.72 统一发版之雷切：T-W2-16 Phase 2 接入共享 `lv-ial` / `lv-http` 原语并补齐 fetch 超时 abort（PR #117 / #121）；T-W2-17 wave2 将 kernel-readonly 与 GH6 / 3.8 host 适配器收敛为共享 lv-kit 投影薄壳（PR #119 / #120）；T-W4-02 `ecosystem-reliability` 测试拆为 5 分片 + 薄 shim（PR #116）；清理 2 条 WP2 白名单（PR #118）；`docs/release-readiness.md` 分开记录 Current 构建快照与 tracked sidecar（PR #122）；无用户功能行为变更，不改 lv-kit 托管文件、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.71 官方 sidecar 不回写。
+> 承接上一版。本版为 v2026.12.73 补发修复：关闭 `.github/workflows/release.yml` 的 `verify-archive-layout`（与 home 同口径；模板 `reject-^asset/` 与本仓包内运行时 `asset/pinyin-dict.json` 冲突，导致 v2026.12.72 Release 归档布局检查失败），`bazaar-release-preflight` 仍做包根必要文件与 dot 检查；无用户功能行为变更，不改 lv-kit 托管文件、pins、预算阈值与既有英文键语义；v2026.12.72 tag 保留不复用，tracked `package.zip.sha256` 保持 v2026.12.71 官方 sidecar 不回写。
 
-- **共享底座迁移（T-W2-16 / T-W2-17）**：external-command-receiver、host-bridge fallback 与 mobile-snippet-toggles 的 fetch 接入 AbortController 超时并在 finally 清理；IAL 写入与请求超时统一复用共享 `lv-http` / `lv-ial` 原语；`kernel-readonly` 与 GH6 / 3.8 host 适配器收敛为共享 `lv-kernel-readonly` / `lv-pinyin` 投影薄壳，保留既有导出名、传输形态与错误文案。
-- **共享测试与文档**：`tests/ecosystem-reliability.test.cjs` 拆为 5 个分片 + `_helpers` + 薄 shim（`.lv-kit.lock.json` 同步 generated=55）；`docs/release-readiness.md` 将 Current 工作树快照与 tracked `package.zip.sha256` 分开记录；片段演示模板字号统一 12px（清 2 条 WP2 白名单）。
-- **实测体积（全量 build，UTC）**：`dist/index.js` 约 1,203,370 raw / 351,359 gzip（预算内）；`package.zip` 约 1.37 MB（归档预算 1,392,640 B 内，精确快照见 `docs/release-readiness.md`）；未改预算阈值/pins/release-manifest/lv-kit 托管文件/sidecar。
-- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.72`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines` 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.72` tag CI Release 为准。
+- **修复 Release 归档布局门禁**：`.github/workflows/release.yml` 设 `verify-archive-layout: false` 并注明原因（包内含 `asset/pinyin-dict.json`，模板 `reject-^asset/` 检查不适用；preflight 仍强制包根 `README.md` / `plugin.json` / `index.js` 非空并拒绝 dot 前缀条目）；同步更新 `tests/host/release-dry-run.test.cjs` 与 `tests/host/release-final-consistency.test.cjs` 契约断言并完成负向验证。
+- **实测体积（全量 build，UTC）**：`dist/index.js` 约 1,203,370 raw / 351,360 gzip（预算内）；`package.zip` 约 1.38 MB（归档预算 1,392,640 B 内，精确快照见 `docs/release-readiness.md`）；未改预算阈值/pins/release-manifest/lv-kit 托管文件/sidecar。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.73`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines` 结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2026.12.73` tag CI Release 为准。
 <details>
 <summary>展开查看历史版本更新摘要 · 📜 历史版本更新日志摘要（点击展开 / 收起）</summary>
+
+- **v2026.12.72（2027-01-01）**：12.72 统一发版（T-W2-16 fetch 超时与 lv-http/lv-ial、T-W2-17 wave2 薄适配、T-W4-02 共享测试 5 分片、WP2 清理、readiness/sidecar 分离）；tag 保留不复用，Release 因归档布局检查失败在 12.73 修复补发。
 
 - **v2026.12.71（2026-12-31）**：Stage B lv-kit `4dd62d07` 同步（generated=45，sharedSlots 55 键）与 12.71 统一发布收口。
 
@@ -245,10 +246,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.72`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2026.12.73`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.72`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2026.12.73`

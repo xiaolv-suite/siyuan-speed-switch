@@ -5,6 +5,13 @@
 
 ## Changelog (full history)
 
+### v2026.12.73 (2027-01-01)
+
+> Follows the previous release. This v2026.12.73 re-release fix keeps the v2026.12.72 tag and does not reuse it: the v2026.12.72 Release failed the template's `reject-^asset/` archive layout check because this package ships the runtime asset `asset/pinyin-dict.json`. This release disables `verify-archive-layout` in `.github/workflows/release.yml` (same stance as home) and updates the matching contract tests; preflight still enforces required root files and rejects dot-prefixed entries. No user-facing behavior changes; lv-kit managed files, pins, budget thresholds and existing English key semantics are unchanged; the tracked `package.zip.sha256` keeps the v2026.12.71 official sidecar.
+
+- **Release archive layout check fix**: `.github/workflows/release.yml` sets `verify-archive-layout: false` and documents that the template's `reject-^asset/` conflicts with the packaged `asset/pinyin-dict.json`; `bazaar-release-preflight.mjs` still enforces non-empty `package.zip`, root `README.md` / `plugin.json` / `index.js` and rejects dot-prefixed entries. `tests/host/release-dry-run.test.cjs` and `tests/host/release-final-consistency.test.cjs` lock false plus the explanatory comment, with negative verification (inject true -> exact failure, then byte-exact restore).
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.73`; release artifacts follow the actual `v2026.12.73` tag CI Release; new `docs/releases/release-notes-2026.12.73.md` and `docs/v2026.12.73-change-log.md`.
+
 ### v2026.12.72 (2027-01-01)
 
 > Follows the previous release. This v2026.12.72 unified release for Lv Speed Switch ships T-W2-16 fetch timeout aborts and Phase 2 shared `lv-ial` / `lv-http` primitives (PR #117 / #121), converges T-W2-17 wave2 kernel-readonly and GH6 / 3.8 host adapters into thin shared lv-kit projections (PR #119 / #120), splits `ecosystem-reliability` into 5 shards + thin shim (PR #116), clears 2 WP2 whitelist entries (PR #118), and documents the Current working-tree snapshot separately from the tracked sidecar in `docs/release-readiness.md` (PR #122). No user-facing behavior changes; lv-kit managed files, pins, budget thresholds and existing English key semantics are unchanged; tracked `package.zip.sha256` keeps the v2026.12.71 official sidecar.
