@@ -11,7 +11,7 @@ const fs = require("node:fs");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const fabJs = readSourceText(path.join(root, "src", "floating-ball-panel.js"));
+const fabJs = readSourceText(path.join(root, "src", "floating-ball-panel.ts"));
 
 test("T-7443: floating-ball-panel.js 在 listHost 声明 Home/End 与 Escape 支持", () => {
     assert.match(

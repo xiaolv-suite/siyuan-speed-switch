@@ -418,15 +418,19 @@ test("floating ball real panel honors mobile opt-in, custom builtin labels and p
 });
 
 test("floating ball real panel contracts reject warning-based disabling and lost builtin overrides in memory", (t) => {
-    const original = readSourceFile("src/floating-ball-panel.js");
+    const original = readSourceFile("src/floating-ball-panel.ts");
     for (const [target, replacement, failure] of [
         ['if (action.availability && action.availability.status !== "supported")', 'if (reason)', "the unverified warning does not disable an opted-in action"],
         ['if (action?.labelOverride) return action.labelOverride;', '', "a custom builtin label wins over localization"],
     ]) {
         assert.equal(original.split(target).length - 1, 1, `mutation target exists exactly once: ${target}`);
         const module = {exports: {}};
-        const requirePanel = createRequire(require.resolve("../src/floating-ball-panel.js"));
-        new Function("require", "module", "exports", original.replace(target, replacement))(requirePanel, module, module.exports);
+        const requirePanel = createRequire(require.resolve("../src/floating-ball-panel.ts"));
+        const mutated = ts.transpileModule(original.replace(target, replacement), {
+            fileName: "floating-ball-panel.ts",
+            compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022},
+        }).outputText;
+        new Function("require", "module", "exports", mutated)(requirePanel, module, module.exports);
         assert.throws(() => assertRealMobilePanel(t, {createRealPanel: module.exports.createFloatingBallPanelController}),
             (error) => error instanceof assert.AssertionError && error.message.includes(failure),
             `the actual panel mutation must violate its named behavioral contract: ${target}`);

@@ -33,7 +33,7 @@ function decodeSiYuanEntities(text) {
     });
 }
 
-function stripSiYuanInlineMarkup(raw, options = {}) {
+function stripSiYuanInlineMarkup(raw, options: any = {}) {
     if (raw === null || raw === undefined) return "";
     const str = String(raw);
     if (!str) return "";
@@ -368,7 +368,7 @@ function findOutlineSeparatorIndex(text, separator) {
  * @param {object} [i18n] 多语言字典
  * @returns {object} { key, badge, icon, prefix }
  */
-function resolveSearchModeBadge(mode, bundle = {}) {
+function resolveSearchModeBadge(mode, bundle: any = {}) {
     const meta = MODE_BADGES[mode] || MODE_BADGES[SEARCH_MODES.DOC];
     const localized = bundle && typeof bundle === "object" ? bundle[`searchMode_${meta.key}`] : "";
     return {
@@ -423,7 +423,7 @@ function findOutlineColonIndex(text) {
  * @param {object} [options] 限制上限等参数
  * @returns {Array<object>} 过滤并排序后的标题列表
  */
-function filterOutlineHeadings(headings, needle, options = {}) {
+function filterOutlineHeadings(headings, needle, options: any = {}) {
     if (!Array.isArray(headings)) return [];
     const rawQuery = typeof needle === "string" ? needle.trim().toLowerCase() : "";
     const limit = Number.isFinite(options.limit) && options.limit > 0
@@ -477,7 +477,7 @@ function filterOutlineHeadings(headings, needle, options = {}) {
  * @param {object} [docScope] 所属文档上下文 { rootId, title, path }
  * @returns {object|null} 归一化后的块结果
  */
-function normalizePenetrationBlockResult(rawBlock, docScope = {}) {
+function normalizePenetrationBlockResult(rawBlock, docScope: any = {}) {
     if (!rawBlock || typeof rawBlock !== "object") return null;
 
     const blockId = String(rawBlock.id || rawBlock.block_id || rawBlock.rootID || "");
@@ -501,7 +501,7 @@ function normalizePenetrationBlockResult(rawBlock, docScope = {}) {
     };
 }
 
-module.exports = {
+export {
     SEARCH_MODES,
     MODE_BADGES,
     MAX_QUERY_LENGTH,

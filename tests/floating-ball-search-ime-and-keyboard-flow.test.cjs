@@ -13,7 +13,7 @@ const path = require("node:path");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const ballPanelJs = readSourceText(path.join(root, "src", "floating-ball-panel.js"));
+const ballPanelJs = readSourceText(path.join(root, "src", "floating-ball-panel.ts"));
 
 test("T-7382: 悬浮球更多面板 searchInput 具备 IME 输入法合成状态管理", () => {
     assert.match(

@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const {readSourceFile} = require('./source-scan.cjs');
 
 const source = readSourceFile('src/index.ts');
-const model = readSourceFile('src/settings-search-model.js');
+const model = readSourceFile('src/settings-search-model.ts');
 
 test('settings search wiring: index is collected from the real panels DOM', () => {
     assert.ok(source.includes('collectSettingsSearchEntries(panels, panelLabels)'),

@@ -11,7 +11,7 @@ const DEFAULT_SEARCH_LIMIT = 12;
 // 标题 / 描述 / 控件）。element 引用留在条目上供「定位到真实控件」使用。
 // T-7002：group = 条目所在分组卡的组标题（sw-settings__group-title），作为
 // 「路径结果」的二级归属（面板 > 分组），并进入匹配词与分组 chips 过滤。
-function collectSettingsSearchEntries(panelsRoot, panelLabels) {
+function collectSettingsSearchEntries(panelsRoot, panelLabels: any = {}) {
     if (!panelsRoot) return [];
     const labels = panelLabels || {};
     const entries = [];
@@ -51,7 +51,7 @@ function entryMatchesQuery(entry, tokens) {
 // 查询设置索引：空白查询返回 {results: [], total: 0}（回到分组浏览）。
 // 排序：标题命中优先于描述/面板命中，同权按索引稳定序；结果按 limit 截断，
 // total 保留截断前总数（供「仅显示前 N 项」提示）。
-function searchSettingsIndex(entries, rawQuery, limit) {
+function searchSettingsIndex(entries, rawQuery, limit = DEFAULT_SEARCH_LIMIT) {
     const max = Number.isInteger(limit) && limit > 0 ? limit : DEFAULT_SEARCH_LIMIT;
     const query = typeof rawQuery === "string" ? rawQuery.trim() : "";
     if (!query) return {results: [], total: 0};
@@ -72,7 +72,7 @@ function searchSettingsIndex(entries, rawQuery, limit) {
 
 // T-7002：从（已截断的）结果集中收集分组 chips——按首次出现顺序去重、有界
 // （chip 数不超过结果数，上限随调用方传入），空串分组不产出 chip。
-function collectEntryGroups(results, limit) {
+function collectEntryGroups(results, limit = DEFAULT_SEARCH_LIMIT) {
     const max = Number.isInteger(limit) && limit > 0 ? limit : DEFAULT_SEARCH_LIMIT;
     const groups = [];
     (Array.isArray(results) ? results : []).forEach((entry) => {
@@ -83,4 +83,4 @@ function collectEntryGroups(results, limit) {
     return groups;
 }
 
-module.exports = {DEFAULT_SEARCH_LIMIT, collectSettingsSearchEntries, collectEntryGroups, entryMatchesQuery, searchSettingsIndex};
+export {DEFAULT_SEARCH_LIMIT, collectSettingsSearchEntries, collectEntryGroups, entryMatchesQuery, searchSettingsIndex};

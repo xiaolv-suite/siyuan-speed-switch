@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const {readSourceFile} = require('./source-scan.cjs');
 
 const indexSource = readSourceFile('src/index.ts');
-const model = readSourceFile('src/settings-search-model.js');
+const model = readSourceFile('src/settings-search-model.ts');
 
 function loadLocale(locale) {
     return JSON.parse(fs.readFileSync(`src/i18n/${locale}.json`, 'utf8'));

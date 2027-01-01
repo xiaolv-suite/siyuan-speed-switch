@@ -4,5 +4,5 @@ require("../public/lv-kit-compass-daily.js");
 globalThis.__LV_KIT_CHUNKS__ = globalThis.__LV_KIT_CHUNKS__ || {};
 
 // T-W2-17：Node 单测无插件资产 fetch，预注入共享紧凑字典（等价插件 onload 拉取 asset/pinyin-dict.json 成功）。
-const pinyinEngine = require("../src/pinyin-engine.js");
+const pinyinEngine = require("../src/pinyin-engine.ts");
 pinyinEngine.setPinyinDict(require("../public/asset/pinyin-dict.json"));

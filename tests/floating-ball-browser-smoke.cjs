@@ -16,7 +16,7 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const css = fs.readFileSync(path.join(__dirname, "fixtures/siyuan-mobile-base.css"), "utf8")
     + sass.compile(path.join(repo, "src/index.scss"), {style: "compressed", logger: {warn() {}, debug() {}}}).css;
 const bundle = esbuild.buildSync({stdin: {
-    contents: `window.__fab = {...require('./floating-ball-ui.ts'), ...require('./floating-ball-panel.js'),
+    contents: `window.__fab = {...require('./floating-ball-ui.ts'), ...require('./floating-ball-panel.ts'),
         ...require('./floating-ball-model.ts'), ...require('./quick-actions.ts')};`,
     resolveDir: path.join(repo, "src"), loader: "js",
 }, bundle: true, format: "iife", platform: "browser", write: false}).outputFiles[0].text;
