@@ -1,6 +1,7 @@
 // T-W4-03: pure-JS type-blindspot containment.
-// Core util/search-model must stay inside the TypeScript program via @ts-check,
-// and the legacy plain-JS surface must not grow while split/type work proceeds.
+// Core util/search-model migrated to TypeScript in batch 3 and stay inside the
+// TypeScript program (with @ts-check retained), while the legacy plain-JS
+// surface must not grow as split/type work proceeds.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -19,12 +20,14 @@ function walkJs(dir) {
     return out;
 }
 
-const CORE_CHECKED_FILES = ["src/util.js", "src/search-model.js"];
+const CORE_CHECKED_FILES = ["src/util.ts", "src/search-model.ts"];
 
-test("T-W4-03 核心纯 JS util/search-model 纳入 TypeScript checkJs 工程并声明 @ts-check", () => {
+test("T-W4-03 核心 util/search-model 纳入 TypeScript 工程并声明 @ts-check", () => {
     const tsconfig = JSON.parse(read("tsconfig.json"));
+    assert.ok(Array.isArray(tsconfig.include) && tsconfig.include.includes("src/**/*.ts"), "tsconfig.include must include src/**/*.ts");
     for (const rel of CORE_CHECKED_FILES) {
-        assert.ok(Array.isArray(tsconfig.include) && tsconfig.include.includes(rel), `tsconfig.include must include ${rel}`);
+        assert.ok(fs.existsSync(path.join(ROOT, rel)), `${rel} must exist as TypeScript source`);
+        assert.ok(!fs.existsSync(path.join(ROOT, rel.replace(/\.ts$/, ".js"))), `${rel} must not keep a legacy .js twin`);
         const source = read(rel);
         const head = source.split(/\r?\n/, 4).join("\n");
         assert.match(head, /^\s*\/\/\s*@ts-check\b/m, `${rel} must declare // @ts-check in its file header`);
@@ -32,10 +35,11 @@ test("T-W4-03 核心纯 JS util/search-model 纳入 TypeScript checkJs 工程并
     }
 });
 
-test("T-W4-03 纯 JS 类型盲区清单不再增长（<=70，核心两文件已受检）", () => {
+test("T-W4-03 纯 JS 类型盲区清单不再增长（<=70，核心两文件已迁移 TS）", () => {
     const allJs = walkJs(path.join(ROOT, "src"));
     assert.ok(allJs.length <= 70, `plain-JS surface grew past the 70-file baseline: ${allJs.length}`);
-    const checked = allJs.filter((file) => /^\s*\/\/\s*@ts-check\b/m.test(fs.readFileSync(file, "utf8")));
-    const checkedRel = checked.map((file) => path.relative(ROOT, file).replace(/\\/g, "/")).sort();
-    for (const rel of CORE_CHECKED_FILES) assert.ok(checkedRel.includes(rel), `${rel} must be counted as type-checked`);
+    const jsRel = new Set(allJs.map((file) => path.relative(ROOT, file).replace(/\\/g, "/")));
+    for (const rel of CORE_CHECKED_FILES) {
+        assert.ok(!jsRel.has(rel.replace(/\.ts$/, ".js")), `${rel} must no longer be part of the plain-JS surface`);
+    }
 });

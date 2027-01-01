@@ -1,10 +1,10 @@
 "use strict";
-const {normalizeModuleVisibility} = require("./platform-surface-model");
+import {normalizeModuleVisibility} from "./platform-surface-model";
 
-const {normalizeFloatingBallConfig} = require("./floating-ball-model");
+import {normalizeFloatingBallConfig} from "./floating-ball-model";
 
 // GH6：3.8 宿主能力受限提示（isKernel38Host / kernel38WriteBanner）归位共享 lv-encrypted-notebook。
-const {isKernel38Host, kernel38WriteBanner} = require("./libs/lv-encrypted-notebook");
+import {isKernel38Host, kernel38WriteBanner} from "./libs/lv-encrypted-notebook";
 
 function normalizeSnippetGistUrl(value) {
     if (typeof value !== "string" || value.length > 256) return "";
@@ -67,10 +67,10 @@ function normalizeSkin(value) {
 
 // T-6851：组件商店视图状态清洗——密度/视图模式白名单、排序白名单、折叠分组
 // 名称有界（≤32 条、每条 ≤48 字符、去重）。只保留有值字段，空对象=无状态。
-function normalizeHomeStoreState(value, defaults = {}) {
+function normalizeHomeStoreState(value, defaults: any = {}) {
     const raw = value && typeof value === "object" && !Array.isArray(value) ? value : {};
     const defaultState = defaults && typeof defaults === "object" && !Array.isArray(defaults) ? defaults : {};
-    const cleaned = {};
+    const cleaned: any = {};
     const rememberState = typeof raw.rememberState === "boolean"
         ? raw.rememberState
         : (typeof defaultState.rememberState === "boolean" ? defaultState.rememberState : undefined);
@@ -118,7 +118,7 @@ function normalizeRecentSearchQueries(value) {
     return out;
 }
 
-function normalizeSettings(saved, options = {}) {    const defaults = options.defaults && typeof options.defaults === "object" ? options.defaults : {};
+function normalizeSettings(saved, options: any = {}) {    const defaults = options.defaults && typeof options.defaults === "object" ? options.defaults : {};
     const source = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
     const clamp = typeof options.clamp === "function" ? options.clamp : (value, _min, _max, fallback) => value ?? fallback;
     const normalizeEnum = typeof options.normalizeEnum === "function" ? options.normalizeEnum : (value, _allowed, fallback) => value ?? fallback;
@@ -380,4 +380,4 @@ function fitSwitcherLayoutWidths(prefs, viewportWidth) {
     };
 }
 
-module.exports = {normalizeSettings, normalizeRecentSearchQueries, resolvePanelSize, formatStorageBytes, buildStorageUsageSummary, normalizeSkin, normalizeEssentials, normalizeSnippetGistSettings, redactSnippetGistSettings, normalizeSnippetGistUrl, SKIN_IDS, isKernel38Host, kernel38WriteBanner, SWITCHER_LAYOUT_LIMITS, normalizeSwitcherLayout, defaultSwitcherLayoutWidths, resolveSwitcherLayoutWidths, fitSwitcherLayoutWidths};
+export {normalizeSettings, normalizeRecentSearchQueries, resolvePanelSize, formatStorageBytes, buildStorageUsageSummary, normalizeSkin, normalizeEssentials, normalizeSnippetGistSettings, redactSnippetGistSettings, normalizeSnippetGistUrl, SKIN_IDS, isKernel38Host, kernel38WriteBanner, SWITCHER_LAYOUT_LIMITS, normalizeSwitcherLayout, defaultSwitcherLayoutWidths, resolveSwitcherLayoutWidths, fitSwitcherLayoutWidths};

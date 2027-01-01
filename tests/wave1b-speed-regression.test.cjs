@@ -7,13 +7,13 @@ const {readSourceFile} = require("./source-scan.cjs");
 
 test("Wave1B-Speed-2: 轻量共享内核校验与阴影层 (snippet-kernel-core) 统一桌面与手机端防回滚/防误删基线", () => {
     const core = require("../src/snippet-kernel-core.js");
-    const studioHostSrc = readSourceFile("src/snippet-studio-host.js");
+    const studioHostSrc = readSourceFile("src/snippet-studio-host.ts");
     const mobileTogglesSrc = readSourceFile("src/mobile-snippet-toggles.ts");
-    const coreSrc = readSourceFile("src/snippet-kernel-core.js");
+    const coreSrc = readSourceFile("src/snippet-kernel-core.ts");
 
-    // 1. 源码轻量与单一事实源校验：桌面与手机端共用 ./snippet-kernel-core.js，无编辑器重依赖
-    assert.match(studioHostSrc, /require\(["']\.\/snippet-kernel-core\.js["']\)/);
-    assert.match(mobileTogglesSrc, /from ["']\.\/snippet-kernel-core\.js["']/);
+    // 1. 源码轻量与单一事实源校验：桌面与手机端共用 ./snippet-kernel-core，无编辑器重依赖
+    assert.match(studioHostSrc, /from ["']\.\/snippet-kernel-core["']/);
+    assert.match(mobileTogglesSrc, /from ["']\.\/snippet-kernel-core["']/);
     assert.doesNotMatch(coreSrc, /snippet-studio-ui|snippet-studio-preview|snippet-diff|snippet-formatter|snippet-lint|snippet-studio-model/);
     assert.doesNotMatch(mobileTogglesSrc, /snippet-studio-model|snippet-studio-ui|snippet-studio-preview/);
 

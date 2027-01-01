@@ -82,7 +82,7 @@ test("topic#140: _03 手机 10px 组内非角标（历史分区标题/历史 met
 const fs = require("node:fs");
 const path = require("node:path");
 const REPO_ROOT = path.resolve(__dirname, "..");
-const INLINE_EXEMPT_FILES = new Set(["src/snippet-studio-model.js", "src/snippet-studio-preview.js"]);
+const INLINE_EXEMPT_FILES = new Set(["src/snippet-studio-model.js", "src/snippet-studio-preview.ts"]);
 
 function stripCssJsComments(source) {
     return source

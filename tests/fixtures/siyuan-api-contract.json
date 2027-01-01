@@ -5,7 +5,7 @@
     "kernelVersion": "3.9.0",
     "retrievedAt": "2026-12-19",
     "note": "上游契约快照的有端子集；由 scripts/gen-api-contract.cjs 生成，勿手改。运行时真值以 docs/kernel-api-smoke-*.md 实测为准。",
-    "subsetSha256": "89f2f16f74d08c6ac70e1bd1a23373afbfc5577ed75945e970ecc76e22a40fe8"
+    "subsetSha256": "32f16add568802334af08c2cad7dc235778b24730ab55247e40334e2118eb2f5"
   },
   "nonKernel": [
     {
@@ -29,7 +29,7 @@
     {
       "path": "/api/ai/chat",
       "usedBy": [
-        "src/libs/lv-ai-router.ts:1273"
+        "src/libs/lv-ai-router.ts:1274"
       ],
       "method": "POST",
       "handler": "aiChat",
@@ -75,7 +75,7 @@
     {
       "path": "/api/ai/editor/chat",
       "usedBy": [
-        "src/libs/lv-ai-router.ts:1244",
+        "src/libs/lv-ai-router.ts:1245",
         "src/snippet-studio-ai.ts:184",
         "src/snippet-studio-ai.ts:185"
       ],
@@ -130,7 +130,7 @@
     {
       "path": "/api/ai/testModel",
       "usedBy": [
-        "src/libs/lv-ai-router.ts:1174"
+        "src/libs/lv-ai-router.ts:1175"
       ],
       "method": "POST",
       "handler": "testModel",
@@ -2938,7 +2938,7 @@
         "src/runtime/kernel-host.ts:59",
         "src/runtime/kernel-host.ts:164",
         "src/runtime/kernel-host.ts:165",
-        "src/search-model.js:1196"
+        "src/search-model.ts:1196"
       ],
       "method": "POST",
       "handler": "fullTextSearchBlock",
@@ -3089,7 +3089,7 @@
         "src/runtime/kernel-host.ts:59",
         "src/runtime/kernel-host.ts:161",
         "src/runtime/kernel-host.ts:162",
-        "src/search-model.js:1196"
+        "src/search-model.ts:1196"
       ],
       "method": "POST",
       "handler": "semanticSearchBlock",
@@ -3329,7 +3329,7 @@
     {
       "path": "/api/setting/setSecrets",
       "usedBy": [
-        "src/libs/lv-secret-host.ts:347",
+        "src/libs/lv-secret-host.ts:344",
         "src/runtime/kernel-host.ts:54",
         "src/runtime/kernel-host.ts:233",
         "src/runtime/kernel-host.ts:234"
@@ -3386,10 +3386,10 @@
       "usedBy": [
         "src/mobile-snippet-toggles.ts:223",
         "src/mobile-snippet-toggles.ts:302",
-        "src/snippet-studio-host.js:13",
-        "src/snippet-studio-host.js:115",
-        "src/snippet-studio-host.js:150",
-        "src/snippet-studio-host.js:173"
+        "src/snippet-studio-host.ts:13",
+        "src/snippet-studio-host.ts:115",
+        "src/snippet-studio-host.ts:150",
+        "src/snippet-studio-host.ts:173"
       ],
       "method": "POST",
       "handler": "setConfSnippet",
@@ -3448,8 +3448,8 @@
         "src/runtime/kernel-host.ts:66",
         "src/runtime/kernel-host.ts:230",
         "src/runtime/kernel-host.ts:231",
-        "src/snippet-studio-host.js:11",
-        "src/snippet-studio-host.js:87"
+        "src/snippet-studio-host.ts:11",
+        "src/snippet-studio-host.ts:87"
       ],
       "method": "POST",
       "handler": "getSnippet",
@@ -3520,10 +3520,10 @@
       "path": "/api/snippet/setSnippet",
       "usedBy": [
         "src/mobile-snippet-toggles.ts:298",
-        "src/snippet-studio-host.js:12",
-        "src/snippet-studio-host.js:46",
-        "src/snippet-studio-host.js:141",
-        "src/snippet-studio-host.js:171"
+        "src/snippet-studio-host.ts:12",
+        "src/snippet-studio-host.ts:46",
+        "src/snippet-studio-host.ts:141",
+        "src/snippet-studio-host.ts:171"
       ],
       "method": "POST",
       "handler": "setSnippet",
@@ -3839,9 +3839,9 @@
     {
       "path": "/api/system/getConf",
       "usedBy": [
-        "src/libs/lv-ai-router.ts:1139",
-        "src/libs/lv-ai-router.ts:1155",
-        "src/libs/lv-secret-host.ts:319"
+        "src/libs/lv-ai-router.ts:1140",
+        "src/libs/lv-ai-router.ts:1156",
+        "src/libs/lv-secret-host.ts:316"
       ],
       "method": "POST",
       "handler": "getConf",

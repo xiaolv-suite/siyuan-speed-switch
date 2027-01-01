@@ -1,6 +1,6 @@
 // 小驴雷切 —— 片段工作室通用确认/分组命名对话框（从 snippet-studio-ui.js 按功能拆出）
 import {isImeComposing} from "./libs/core/lv-ime";
-import {mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap} from "./platform-dom.js";
+import {mountPlatformDialogCloseHint, mountPlatformDialogTitleWrap} from "./platform-dom";
 
 export interface SnippetDialogHost {
     Dialog: any;

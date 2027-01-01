@@ -16,7 +16,7 @@ const {
     makeFloatingBallSwitcherAction,
     applyFloatingBallActionPresentation,
 } = require("./floating-ball-model");
-const {normalizeCustomIcon, isImageIconReference} = require("./util.js");
+const {normalizeCustomIcon, isImageIconReference} = require("./util");
 
 const DEFAULT_LABELS = Object.freeze({
     more: "更多动作",

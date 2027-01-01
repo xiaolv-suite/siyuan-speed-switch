@@ -9,11 +9,11 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const docSearchUi = readSourceText(path.join(root, "src", "doc-search-ui.ts"));
-const searchModel = readSourceText(path.join(root, "src", "search-model.js"));
+const searchModel = readSourceText(path.join(root, "src", "search-model.ts"));
 // 下面 "pagination cursors never enter search cache keys" 刻意断言 JSDoc 里声明的不
 // 变量（"The expansion * cursor never enters search cache keys"）——那是一条文档契约，
 // 注释就是被断言的客体，因此该条断言必须读**原始文本**，不能被剥注释（D-395）。
-const searchModelRaw = fs.readFileSync(path.join(root, "src", "search-model.js"), "utf8");
+const searchModelRaw = fs.readFileSync(path.join(root, "src", "search-model.ts"), "utf8");
 const constants = readSourceText(path.join(root, "src", "constants.ts"));
 const index = readSourceText(path.join(root, "src", "index.ts"));
 const zh = JSON.parse(fs.readFileSync(path.join(root, "src", "i18n", "zh-CN.json"), "utf8"));

@@ -41,7 +41,7 @@ test("Q-01 雷切 FAB/片段工坊动态层使用具名上限 959/1349，不残�
     assert.match(studio, /Math\.min\(OVERLAY_Z_MAX, Math\.max\(current, 200\) \+ 1\)/);
     assert.doesNotMatch(studio, /const next = Math\.max\(current, 200\) \+ 1;/);
 
-    const platform = read("src/platform-dom.js");
+    const platform = read("src/platform-dom.ts");
     const {applyDynamicOverlayLayer, resolveDynamicOverlayZIndex} = require(path.join(root, "src", "platform-dom.js"));
     assert.equal(resolveDynamicOverlayZIndex({siyuan: {zIndex: 99999}}), 1349);
     const el = {style: {}};

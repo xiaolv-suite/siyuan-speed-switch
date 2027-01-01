@@ -104,7 +104,7 @@ function normalizeSortBy(value, allowed, fallback) {
 }
 
 /** Sort tab-like items without mutating the input array. */
-function sortItems(items, sortBy, mru = [], options = {}) {
+function sortItems(items, sortBy, mru: any = [], options: any = {}) {
     const ordered = Array.from(items || []);
     const titleOf = typeof options.titleOf === "function" ? options.titleOf : () => "";
     const rootIdOf = typeof options.rootIdOf === "function" ? options.rootIdOf : () => "";
@@ -140,7 +140,7 @@ function sortItems(items, sortBy, mru = [], options = {}) {
 }
 
 /** Keep pinned items first, then apply the selected ordering to the remainder. */
-function sortGroupItems(group, sortBy, mru = [], pinned = new Set(), updatedMap = {}, callbacks = {}) {
+function sortGroupItems(group, sortBy, mru: any = [], pinned = new Set(), updatedMap: any = {}, callbacks: any = {}) {
     const pinKeyOf = typeof callbacks.pinKeyOf === "function"
         ? callbacks.pinKeyOf
         : (typeof callbacks.rootIdOf === "function" ? callbacks.rootIdOf : () => "");
@@ -155,7 +155,7 @@ function sortGroupItems(group, sortBy, mru = [], pinned = new Set(), updatedMap 
 }
 
 /** Resolve the presentation state shared by quick-action surfaces. */
-function resolveQuickActionSurfaceState(surface, settings = {}, selector = ".sw__quick-actions") {
+function resolveQuickActionSurfaceState(surface, settings: any = {}, selector = ".sw__quick-actions") {
     const normalizedSurface = surface === "sidebar" || surface === "mobile" ? surface : "desktop";
     const display = normalizedSurface === "desktop" ? settings.quickActionsDisplayDesktop
         : normalizedSurface === "sidebar" ? settings.quickActionsDisplaySidebar
@@ -286,7 +286,7 @@ function resolveIconFallback(raw) {
  * @param {string|string[]} fallback
  * @returns {{type: "svg", value: string} | {type: "emoji", value: string} | {type: "image", value: string}}
  */
-function resolveIconReference(raw, availableSymbols, fallback = "iconFile") {
+function resolveIconReference(raw, availableSymbols, fallback: any = "iconFile") {
     const value = typeof raw === "string" ? raw.trim() : "";
     const symbols = availableSymbols == null ? null : new Set(availableSymbols);
     const isSafeSymbolId = (candidate) => /^[A-Za-z][A-Za-z0-9_-]*$/.test(candidate);
@@ -473,7 +473,7 @@ function buildStorageCapacitySnapshot(input, limits) {
 /** Normalize an externally supplied capacity snapshot without trusting fields. */
 function normalizeStorageCapacitySnapshot(input) {
     const source = input && typeof input === "object" ? input : {};
-    const output = {};
+    const output: any = {};
     ["favorites", "pinned", "favoriteGroups"].forEach((name) => {
         const raw = source[name] && typeof source[name] === "object" ? source[name] : {};
         const max = normalizeCapacityLimit(raw.max);
@@ -864,7 +864,7 @@ function normalizeStorageCapacityReportEvents(input) {
     const allowed = new Set(["risk_changed", "usage_trend", "over_capacity", "over_capacity_cleared", "near_capacity", "near_capacity_cleared"]);
     const source = Array.isArray(input) ? input : [];
     return source.filter((event) => event && typeof event === "object" && allowed.has(event.type)).slice(0, 8).map((event) => {
-        const normalized = {type: event.type};
+        const normalized: any = {type: event.type};
         if (event.type === "risk_changed") { normalized.from = ["normal", "warning", "critical"].includes(event.from) ? event.from : "normal"; normalized.to = ["normal", "warning", "critical"].includes(event.to) ? event.to : "normal"; }
         if (event.type === "usage_trend") normalized.direction = ["up", "down"].includes(event.direction) ? event.direction : "up";
         if (event.type !== "risk_changed" && event.type !== "usage_trend") normalized.buckets = [...new Set((Array.isArray(event.buckets) ? event.buckets : []).filter((name) => ["favorites", "pinned", "favoriteGroups"].includes(name)))].slice(0, 3);
@@ -898,7 +898,7 @@ function createStorageCapacityReportEventQueue(max = 8) {
     };
 }
 
-function replayStorageCapacityReportEvents(queue, options = {}) {
+function replayStorageCapacityReportEvents(queue, options: any = {}) {
     if (!queue || typeof queue.read !== "function") return {mode: "failed", reason: "queue_unavailable", events: []};
     if (options.signal?.aborted) return {mode: "cancelled", reason: "cancelled", events: []};
     if (Number.isFinite(options.deadline) && Date.now() >= options.deadline) return {mode: "timeout", reason: "timeout", events: []};
@@ -1202,7 +1202,7 @@ function sanitizeOpenHistory(values, max = 50) {
  *
  * @returns {{cache: Object, kept: number, removed: number, changed: boolean}}
  */
-function normalizeThumbCache(values, options = {}) {
+function normalizeThumbCache(values, options: any = {}) {
     const max = Number.isFinite(options.max) && options.max > 0 ? Math.floor(options.max) : 40;
     const htmlMax = Number.isFinite(options.htmlMax) && options.htmlMax > 0 ? Math.floor(options.htmlMax) : 200 * 1024;
     if (!values || typeof values !== "object" || Array.isArray(values)) {
@@ -1506,8 +1506,8 @@ function groupTabsByMode(tabs, mode, ctx) {
                     return compareText(a.label, b.label);
                 }
 
-                const ia = order.has(a.id) ? order.get(a.id) : Number.MAX_SAFE_INTEGER;
-                const ib = order.has(b.id) ? order.get(b.id) : Number.MAX_SAFE_INTEGER;
+                const ia: any = order.has(a.id) ? order.get(a.id) : Number.MAX_SAFE_INTEGER;
+                const ib: any = order.has(b.id) ? order.get(b.id) : Number.MAX_SAFE_INTEGER;
                 return ia !== ib ? ia - ib : compareText(a.label, b.label);
             });
     }
@@ -1534,8 +1534,8 @@ function groupTabsByMode(tabs, mode, ctx) {
             .sort((a, b) => {
                 if (a.key === "__unfavorited__") return 1;
                 if (b.key === "__unfavorited__") return -1;
-                const oa = order.has(a.label) ? order.get(a.label) : Number.MAX_SAFE_INTEGER;
-                const ob = order.has(b.label) ? order.get(b.label) : Number.MAX_SAFE_INTEGER;
+                const oa: any = order.has(a.label) ? order.get(a.label) : Number.MAX_SAFE_INTEGER;
+                const ob: any = order.has(b.label) ? order.get(b.label) : Number.MAX_SAFE_INTEGER;
                 return oa !== ob ? oa - ob : compareText(a.label, b.label);
             });
     }
@@ -1594,7 +1594,7 @@ const DEFAULT_ICON_FALLBACK_PX = 16;
 function clampOversizedIcons(root) {
     if (!root || typeof root.querySelectorAll !== "function") return 0;
     const toFix = [];
-    const svgs = Array.from(root.querySelectorAll("svg"));
+    const svgs: any[] = Array.from(root.querySelectorAll("svg"));
     // Phase 1: 纯读取阶段（集中读取几何尺寸，无任何 DOM 写入，杜绝交替回流）
     for (let i = 0; i < svgs.length; i++) {
         const svg = svgs[i];
@@ -1745,7 +1745,7 @@ function isBlankThumbNode(node) {
 
 // 裁剪缩略图克隆内容的前导空白块（日记等文档常见开头空行）；上限防御病态结构。
 // 返回裁掉的数量；裁剪后是否整体空白由调用方用 hasVisibleThumbContent 兜底成标题占位。
-function trimLeadingBlankThumbNodes(root, max) {
+function trimLeadingBlankThumbNodes(root, max = undefined) {
     const limit = Number.isFinite(max) && max > 0 ? max : 32;
     let removed = 0;
     while (root.firstChild && removed < limit && isBlankThumbNode(root.firstChild)) {
@@ -1762,7 +1762,7 @@ function hasVisibleThumbContent(root) {
 function getVisibleSwitcherCards(container) {
     if (!container || typeof container.querySelectorAll !== "function") return [];
     return Array.from(container.querySelectorAll(".sw__card"))
-        .filter((card) => !card.closest(".fn__none, .sw__group--collapsed"));
+        .filter((card: any) => !card.closest(".fn__none, .sw__group--collapsed"));
 }
 
 // SPEED-06：块引用标题锚点清洗——双引号/换行会破坏 ((id "anchor")) 语法；
@@ -1954,7 +1954,7 @@ function openIndexedDbCache() {
 }
 
 function idbRequestPromise(request) {
-    return new Promise((resolve, reject) => {
+    return new Promise<any>((resolve, reject) => {
         if (!request) { reject(new Error("IndexedDB request missing")); return; }
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error || new Error("IndexedDB request failed"));
@@ -1962,7 +1962,7 @@ function idbRequestPromise(request) {
 }
 
 function idbTransactionDone(tx) {
-    return new Promise((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
         if (!tx) { resolve(); return; }
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error || new Error("IndexedDB transaction failed"));
@@ -2120,4 +2120,4 @@ async function saveWithDeviceLocal(key, data, hooks) {
     return hooks.legacySave(key, data);
 }
 
-module.exports = {DEVICE_LOCAL_KEYS, INDEXEDDB_CACHE_KEYS, DEVICE_LOCAL_MAX_TOTAL_BYTES, INDEXEDDB_CACHE_MAX_BYTES, isDeviceLocalKey, isIndexedDbCacheKey, hasDeviceLocalStorage, hasIndexedDbCache, readIndexedDbCache, writeIndexedDbCache, removeIndexedDbCache, loadWithDeviceLocal, saveWithDeviceLocal, escapeBlockRefAnchor, getVisibleSwitcherCards, detectSpecialTabKind, isGlobalShortcutHostReady, safeRegisterPluginCommand, MOBILE_ICON_SIZE_FALLBACKS, clampOversizedIcons, graphemeLength, graphemeSlice, graphemeSliceByCodePoints, clampNum, stableSortBy, normalizeSortBy, sortItems, sortGroupItems, resolveQuickActionSurfaceState, groupFavoritesByGroup, groupTabsByMode, resolveIconFallback, resolveIconReference, normalizeCustomIcon, isImageIconReference, buildTabGroupsByParent, resolveTabRootId, resolveFavoriteRootId, planGroupOpenFavorites, sanitizeDocIds, normalizeSqlResult, normalizeCapacityLimit, buildCapacitySummary, buildStorageCapacitySnapshot, normalizeStorageCapacitySnapshot, serializeStorageCapacitySnapshot, parseStorageCapacitySnapshot, mergeStorageCapacitySnapshots, diffStorageCapacitySnapshots, summarizeStorageCapacityDiff, classifyStorageCapacityRisk, buildStorageCapacityHealth, normalizeStorageCapacityHealth, serializeStorageCapacityHealth, parseStorageCapacityHealth, diffStorageCapacityHealth, assessStorageCapacityTrend, normalizeStorageCapacityTrend, serializeStorageCapacityTrend, parseStorageCapacityTrend, buildStorageCapacityReport, normalizeStorageCapacityReport, serializeStorageCapacityReport, parseStorageCapacityReport, summarizeStorageCapacityReports, trimStorageCapacityReportHistory, selectStorageCapacityReportWindow, summarizeStorageCapacityReportWindow, normalizeStorageCapacityReportWindow, serializeStorageCapacityReportWindow, parseStorageCapacityReportWindow, validateStorageCapacityReportWindow, validateStorageCapacityReport, reconcileStorageCapacityReport, buildStorageCapacityReportEvents, normalizeStorageCapacityReportEvents, serializeStorageCapacityReportEvents, parseStorageCapacityReportEvents, createStorageCapacityReportEventQueue, replayStorageCapacityReportEvents, recoverStorageCapacityReportEventQueue, createStorageCapacityReportEventCoordinator, readStorageCapacityReportEventsWithSignal, readStorageCapacityReportEventsWithDeadline, normalizeStorageCapacityReportEventQueueStatus, getStorageCapacityReportEventQueueStatus, normalizeStorageCapacityReportEventQueueSummary, serializeStorageCapacityReportEventQueueSummary, parseStorageCapacityReportEventQueueSummary, diffStorageCapacityReportEventQueueSummary, buildStorageCapacityReportEventQueueSummaryEvents, normalizeStorageCapacityReportEventQueueSummaryHistory, summarizeStorageCapacityReportEventQueueSummaryHistory, serializeStorageCapacityReportEventQueueSummaryHistory, parseStorageCapacityReportEventQueueSummaryHistory, validateStorageCapacityReportEventQueueSummary, capMru, sanitizeStringList, sanitizeFavorites, sanitizeOpenHistory, isSuccessfulMobileTabsResult, normalizeQuickActionText, normalizeThumbCache, compareText, isBlankThumbNode, trimLeadingBlankThumbNodes, hasVisibleThumbContent};
+export {DEVICE_LOCAL_KEYS, INDEXEDDB_CACHE_KEYS, DEVICE_LOCAL_MAX_TOTAL_BYTES, INDEXEDDB_CACHE_MAX_BYTES, isDeviceLocalKey, isIndexedDbCacheKey, hasDeviceLocalStorage, hasIndexedDbCache, readIndexedDbCache, writeIndexedDbCache, removeIndexedDbCache, loadWithDeviceLocal, saveWithDeviceLocal, escapeBlockRefAnchor, getVisibleSwitcherCards, detectSpecialTabKind, isGlobalShortcutHostReady, safeRegisterPluginCommand, MOBILE_ICON_SIZE_FALLBACKS, clampOversizedIcons, graphemeLength, graphemeSlice, graphemeSliceByCodePoints, clampNum, stableSortBy, normalizeSortBy, sortItems, sortGroupItems, resolveQuickActionSurfaceState, groupFavoritesByGroup, groupTabsByMode, resolveIconFallback, resolveIconReference, normalizeCustomIcon, isImageIconReference, buildTabGroupsByParent, resolveTabRootId, resolveFavoriteRootId, planGroupOpenFavorites, sanitizeDocIds, normalizeSqlResult, normalizeCapacityLimit, buildCapacitySummary, buildStorageCapacitySnapshot, normalizeStorageCapacitySnapshot, serializeStorageCapacitySnapshot, parseStorageCapacitySnapshot, mergeStorageCapacitySnapshots, diffStorageCapacitySnapshots, summarizeStorageCapacityDiff, classifyStorageCapacityRisk, buildStorageCapacityHealth, normalizeStorageCapacityHealth, serializeStorageCapacityHealth, parseStorageCapacityHealth, diffStorageCapacityHealth, assessStorageCapacityTrend, normalizeStorageCapacityTrend, serializeStorageCapacityTrend, parseStorageCapacityTrend, buildStorageCapacityReport, normalizeStorageCapacityReport, serializeStorageCapacityReport, parseStorageCapacityReport, summarizeStorageCapacityReports, trimStorageCapacityReportHistory, selectStorageCapacityReportWindow, summarizeStorageCapacityReportWindow, normalizeStorageCapacityReportWindow, serializeStorageCapacityReportWindow, parseStorageCapacityReportWindow, validateStorageCapacityReportWindow, validateStorageCapacityReport, reconcileStorageCapacityReport, buildStorageCapacityReportEvents, normalizeStorageCapacityReportEvents, serializeStorageCapacityReportEvents, parseStorageCapacityReportEvents, createStorageCapacityReportEventQueue, replayStorageCapacityReportEvents, recoverStorageCapacityReportEventQueue, createStorageCapacityReportEventCoordinator, readStorageCapacityReportEventsWithSignal, readStorageCapacityReportEventsWithDeadline, normalizeStorageCapacityReportEventQueueStatus, getStorageCapacityReportEventQueueStatus, normalizeStorageCapacityReportEventQueueSummary, serializeStorageCapacityReportEventQueueSummary, parseStorageCapacityReportEventQueueSummary, diffStorageCapacityReportEventQueueSummary, buildStorageCapacityReportEventQueueSummaryEvents, normalizeStorageCapacityReportEventQueueSummaryHistory, summarizeStorageCapacityReportEventQueueSummaryHistory, serializeStorageCapacityReportEventQueueSummaryHistory, parseStorageCapacityReportEventQueueSummaryHistory, validateStorageCapacityReportEventQueueSummary, capMru, sanitizeStringList, sanitizeFavorites, sanitizeOpenHistory, isSuccessfulMobileTabsResult, normalizeQuickActionText, normalizeThumbCache, compareText, isBlankThumbNode, trimLeadingBlankThumbNodes, hasVisibleThumbContent};

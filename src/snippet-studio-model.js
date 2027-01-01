@@ -11,7 +11,7 @@ const {
     cloneNativeList,
     normalizeSnippetSettings,
     readNativeSnippetResponse,
-} = require("./snippet-kernel-core.js");
+} = require("./snippet-kernel-core");
 
 const SNIPPET_CODE_MAX = 65536;
 const NEW_SNIPPET_ID = /^\d{14}-[a-z0-9]{7}$/;

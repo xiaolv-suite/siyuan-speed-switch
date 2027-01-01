@@ -17,7 +17,7 @@ const {
 } = require("../src/action-palette-navigation.js");
 
 const root = path.resolve(__dirname, "..");
-const uiJs = readSourceText(path.join(root, "src", "action-palette-ui.js"));
+const uiJs = readSourceText(path.join(root, "src", "action-palette-ui.ts"));
 
 test("T-7412: action-palette-ui.js 搜索框 focus 执行 select()", () => {
     assert.match(

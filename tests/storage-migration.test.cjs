@@ -391,9 +391,9 @@ test('defaults mirror constants.ts and host wiring stays homogenous (contract)',
     // 结束（列 0 的 `}`），否则窗口滑到文件尾部，命中别的函数里的 Array.isArray
     // 就是伪锚点——断言通过却与 normalizeThumbCache 无关。util.js 是 CRLF，
     // 必须先归一化换行，否则 `\n}\n` 这个锚点根本不匹配（切片变成空串）。
-    const util = fs.readFileSync(path.join(root, 'src', 'util.js'), 'utf8').replace(/\r\n/g, '\n');
+    const util = fs.readFileSync(path.join(root, 'src', 'util.ts'), 'utf8').replace(/\r\n/g, '\n');
     const normalizerStart = util.indexOf('function normalizeThumbCache');
-    assert.ok(normalizerStart > 0, 'normalizeThumbCache must exist in util.js');
+    assert.ok(normalizerStart > 0, 'normalizeThumbCache must exist in util.ts');
     const normalizerEnd = util.indexOf('\n}\n', normalizerStart);
     assert.ok(normalizerEnd > normalizerStart, 'the normalizer slice must be bounded');
     const normalizer = util.slice(normalizerStart, normalizerEnd);

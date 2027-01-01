@@ -15,7 +15,7 @@ const {
 
 const indexSource = readSourceFile('src/index.ts');
 const sectionsSource = readSourceFile('src/settings-sections.ts');
-const settingsModel = readSourceFile('src/settings-model.js');
+const settingsModel = readSourceFile('src/settings-model.ts');
 const zh = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'i18n', 'zh-CN.json'), 'utf8'));
 const en = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'i18n', 'en.json'), 'utf8'));
 

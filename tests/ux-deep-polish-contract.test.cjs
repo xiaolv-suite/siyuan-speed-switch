@@ -13,7 +13,7 @@ const fs = require("node:fs");
 const {readSourceText} = require("./source-scan.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
-const settingsModelJs = readSourceText(path.join(ROOT, "src", "settings-model.js"));
+const settingsModelJs = readSourceText(path.join(ROOT, "src", "settings-model.ts"));
 const indexTs = readSourceText(path.join(ROOT, "src", "index.ts"));
 const docSearchTs = readSourceText(path.join(ROOT, "src", "doc-search-ui.ts"));
 const polishScss = readSourceText(path.join(ROOT, "src", "styles", "_11-ui-polish.scss"));

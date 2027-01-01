@@ -124,7 +124,7 @@ export class SwitcherCardsRuntime {
         return visible;
     }
 
-    // 排序领域逻辑位于 util.js；这里仅注入宿主 Tab 适配器，避免 UI 层持有排序细节。
+    // 排序领域逻辑位于 util.ts；这里仅注入宿主 Tab 适配器，避免 UI 层持有排序细节。
     private sortItems(items: IGroupedTab[], sortBy: SortBy, mru: string[], updatedMap: {[rootId: string]: string}) {
         return sortItemsUtil(items, sortBy, mru, {
             titleOf: (item) => this.titleOf(item.tab),

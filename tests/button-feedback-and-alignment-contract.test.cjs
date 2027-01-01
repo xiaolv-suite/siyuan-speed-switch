@@ -15,7 +15,7 @@ const {readSourceText} = require("./source-scan.cjs");
 const ROOT = path.resolve(__dirname, "..");
 const polishScss = readSourceText(path.join(ROOT, "src", "styles", "_11-ui-polish.scss"));
 const mobileScss = readSourceText(path.join(ROOT, "src", "styles", "_03-switcher-mobile.scss"));
-const platformDomJs = readSourceText(path.join(ROOT, "src", "platform-dom.js"));
+const platformDomJs = readSourceText(path.join(ROOT, "src", "platform-dom.ts"));
 const {trapDialogFocus} = require("../src/platform-dom.js");
 
 test("T-7581: 全表面核心交互按钮必须具备 cursor: pointer 与 :active 微触感反馈", () => {

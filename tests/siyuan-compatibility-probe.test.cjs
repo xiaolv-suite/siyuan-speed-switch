@@ -29,9 +29,9 @@ test("T-7114 probe rejects lifecycle cleanup drift", () => {
 
 test("T-7114 probe runs under plain Node without TS loader and util keys stay aligned with constants.ts", () => {
     const root = path.join(__dirname, "..");
-    const utilSource = fs.readFileSync(path.join(root, "src", "util.js"), "utf8");
+    const utilSource = fs.readFileSync(path.join(root, "src", "util.ts"), "utf8");
     assert.doesNotMatch(utilSource, /require\(["']\.\/constants(?:\.ts)?["']\)/,
-        "util.js must not require TS constants at runtime (plain Node probe breaks)");
+        "util.ts must not require TS constants at runtime (plain Node probe breaks)");
     const util = require("../src/util.js");
     const constants = require("../src/constants.ts");
     const expected = [constants.MRU_KEY, constants.HISTORY_KEY, constants.CLOSED_HISTORY_KEY, constants.FAV_COLLAPSED_KEY];

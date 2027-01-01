@@ -6,7 +6,7 @@ const {readSourceFile} = require('./source-scan.cjs');
 
 const uiSource = readSourceFile('src/doc-search-ui.ts');
 const indexSource = readSourceFile('src/index.ts');
-const model = readSourceFile('src/search-model.js');
+const model = readSourceFile('src/search-model.ts');
 
 test('saved-search edit wiring: menu expands each entry into apply/edit/delete', () => {
     assert.ok(uiSource.includes('searchSavedApply'), '应用子项缺失');

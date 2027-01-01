@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {JSDOM} = require('jsdom');
 
-const platformDomSrc = fs.readFileSync(path.join(__dirname, '../src/platform-dom.js'), 'utf8');
+const platformDomSrc = fs.readFileSync(path.join(__dirname, '../src/platform-dom.ts'), 'utf8');
 const {trapDialogFocus, mountPlatformDialogTitleWrap} = require('../src/platform-dom.js');
 
 test('T-7576: platform-dom.js 导出 trapDialogFocus 并在 mountPlatformDialogTitleWrap 中自动挂载', () => {

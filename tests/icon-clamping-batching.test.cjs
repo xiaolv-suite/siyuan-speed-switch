@@ -11,7 +11,7 @@ const fs = require("node:fs");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const utilJs = readSourceText(path.join(root, "src", "util.js"));
+const utilJs = readSourceText(path.join(root, "src", "util.ts"));
 
 test("T-7570: util.js 中 clampOversizedIcons 实行严格的两阶段读写分离批处理", () => {
     assert.match(

@@ -14,7 +14,7 @@ const {readSourceText} = require("./source-scan.cjs");
 const root = path.resolve(__dirname, "..");
 const indexTs = readSourceText(path.join(root, "src", "index.ts"));
 const indexJs = readSourceText(path.join(root, "src", "index.js"));
-const platformDomJs = readSourceText(path.join(root, "src", "platform-dom.js"));
+const platformDomJs = readSourceText(path.join(root, "src", "platform-dom.ts"));
 
 test("T-7566: index.ts 与 index.js 在 onunload 清理活动弹窗与 .sw-platform-dialog", () => {
     // TS onunload

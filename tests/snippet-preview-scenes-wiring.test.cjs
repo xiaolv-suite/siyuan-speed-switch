@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const {readSourceFile} = require('./source-scan.cjs');
 
 const uiSource = readSourceFile('src/snippet-studio-ui.js');
-const previewSource = readSourceFile('src/snippet-studio-preview.js');
+const previewSource = readSourceFile('src/snippet-studio-preview.ts');
 
 test('preview scenes wiring: toolbar exposes whitelisted scene and width selects', () => {
     assert.match(uiSource, /const sceneSelect = select\("snippetScene", \[\["reading", "snippetSceneReading"\], \["table", "snippetSceneTable"\], \["controls", "snippetSceneControls"\]\]\);/,

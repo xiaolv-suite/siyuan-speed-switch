@@ -15,7 +15,7 @@ const root = path.resolve(__dirname, "..");
 const indexSource = readSourceText(path.join(root, "src", "index.ts"));
 const ballUiSource = readSourceText(path.join(root, "src", "floating-ball-ui.ts"));
 const settingsSource = readSourceText(path.join(root, "src", "settings-sections.ts"));
-const platformDomSource = readSourceText(path.join(root, "src", "platform-dom.js"));
+const platformDomSource = readSourceText(path.join(root, "src", "platform-dom.ts"));
 
 test("T-7864 审计 1：Esc-only 关闭面审计与平台弹窗手机端关闭按钮 (isMobileFrontend)", () => {
     // platform-dom 导出 mountPlatformDialogMobileClose 并在移动端自动挂载

@@ -1,14 +1,14 @@
 const {isImeComposing} = require("./libs/core/lv-ime.ts");
 const {Dialog} = require("siyuan");
-const {mountPlatformDialogTitleWrap, mountPlatformDialogCloseHint} = require("./platform-dom.js");
+const {mountPlatformDialogTitleWrap, mountPlatformDialogCloseHint} = require("./platform-dom");
 const {buildEditorLineNumbers, analyzeEditorBrackets} = require("./snippet-editor-model");
 const {BUILTIN_SNIPPETS, COMMUNITY_SNIPPETS, SNIPPET_CODE_MAX, SNIPPET_BACKUP_MAX_BYTES, parseSnippetImport, filterSnippetCatalog, buildUsercssHeader, hasUsercssHeader, normalizePickerHexColor, parseStyleSettingsSchema, applyStyleSettingsOverrides, renderStyleSettingsPreviewCss, findUsercssPlaceholders, convertUsercssPlaceholdersToCssVars, createLeaveIntentCoordinator, createDraftHistory, pushDraftHistory, undoDraftHistory, redoDraftHistory, canUndoDraftHistory, canRedoDraftHistory, findDraftMatches, replaceDraftMatches, nextConflictCopyName, buildConflictCopyEntry, rememberRecentSnippet, buildSnippetBackup, normalizeSnippetBackup, diffSnippetBackup, buildSnippetRestorePlan, snippetSnapshotSignature, calculateSnippetStats, buildSnippetMetricPills} = require("./snippet-studio-model.js");
 const {buildSnippetDiff, summarizeDiff, applyDiffHunks} = require("./snippet-diff");
 const {lintSnippet} = require("./snippet-lint");
-const {createSnippetStore} = require("./snippet-studio-host.js");
+const {createSnippetStore} = require("./snippet-studio-host");
 const {buildRecycleEntry, appendRecycleEntry, purgeRecycleEntry, normalizeRecycleStore, clearRecycleStore} = require("./snippet-recycle");
 const {normalizeSnippetGroupStore, addSnippetGroup, createSnippetGroupId, renameSnippetGroup, setSnippetGroupCollapsed, removeSnippetGroup, moveSnippetToGroup, setSnippetGroupView, reconcileSnippetGroups, setSnippetMetadata, snippetMetadataSignature, projectSnippetMetadata} = require("./snippet-groups");
-const {createSnippetPreview, resolvePreviewCapability, formatPreviewCapability, analyzeSelectorDiagnostics, analyzeCssCoverage} = require("./snippet-studio-preview.js");
+const {createSnippetPreview, resolvePreviewCapability, formatPreviewCapability, analyzeSelectorDiagnostics, analyzeCssCoverage} = require("./snippet-studio-preview");
 const {createSnippetAIClient, selectSnippetAIContext} = require("./snippet-studio-ai");
 const {normalizeGistSettings, maskGistToken, rememberGistLink, buildGistImportDraft, fetchGistPreview, publishGist} = require("./snippet-gist");
 const {formatWithCursor} = require("./snippet-formatter");
