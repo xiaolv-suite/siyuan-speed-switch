@@ -1,6 +1,6 @@
 {
   "name": "siyuan-speed-switch",
-  "version": "2026.12.75",
+  "version": "2027.1.0",
   "description": "Local-first SiYuan navigation and work-context platform: switcher, workbench, snippet lab, and floating-ball actions.",
   "main": "index.js",
   "scripts": {
