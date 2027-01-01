@@ -26,8 +26,8 @@ function readSource(relative) {
 }
 
 const constantsSource = stripComments(readSource('src/constants.ts'));
-const rawMigrationSource = readSource('src/storage-migration.js');
-const documentSetsSource = stripComments(readSource('src/document-sets.js'));
+const rawMigrationSource = readSource('src/storage-migration.ts');
+const documentSetsSource = stripComments(readSource('src/document-sets.ts'));
 
 function documentSource() {
     return readSource('docs/storage-compatibility-matrix.md');

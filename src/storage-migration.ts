@@ -16,13 +16,13 @@
 //    迁移随宿主接线批次注册；thumb_cache 已在 D-392 批次毕业为实处理
 //    （读取侧归一化与宿主 setThumbCache 镜像），因为它是三者中唯一存在真实
 //    数据完整性缺口的 key——超限/损坏条目原本永远不会被清理。
-const {capMru, sanitizeStringList, sanitizeFavorites, sanitizeOpenHistory, normalizeThumbCache} = require("./util.js");
-const {normalizeClosedEntries} = require("./recent-closed");
-const {normalizeRecycleStore} = require("./snippet-recycle");
-const {normalizeSnippetGroupStore} = require("./snippet-groups");
-const {sanitizeQuickActions, migrateQuickActionDefaults, QUICK_ACTION_DEFAULTS_VERSION} = require("./quick-actions.js");
-const {normalizeDocumentSets} = require("./document-sets.js");
-const {normalizeRelatedSwrStore} = require("./related-content-model");
+import {capMru, sanitizeStringList, sanitizeFavorites, sanitizeOpenHistory, normalizeThumbCache} from "./util";
+import {normalizeClosedEntries} from "./recent-closed";
+import {normalizeRecycleStore} from "./snippet-recycle";
+import {normalizeSnippetGroupStore} from "./snippet-groups";
+import {sanitizeQuickActions, migrateQuickActionDefaults, QUICK_ACTION_DEFAULTS_VERSION} from "./quick-actions";
+import {normalizeDocumentSets} from "./document-sets";
+import {normalizeRelatedSwrStore} from "./related-content-model";
 
 // 与 constants.ts 的上限保持一致（一致性由 storage-migration 契约测试锁定）。
 const DEFAULT_LIMITS = Object.freeze({
@@ -278,7 +278,7 @@ function metaHandler(value) {
 // - data 仅包含被处理且输入存在的 key（missing 不产出；inspect 类不产出）；
 //   调用方应以宿主默认值补齐缺失 key。
 // - report.keys 与 KEY_ORDER 一一对应，顺序稳定便于 diff。
-function runStorageMigration(payloads, options = {}) {
+function runStorageMigration(payloads, options: any = {}) {
     const source = payloads && typeof payloads === "object" && !Array.isArray(payloads) ? payloads : {};
     const limits = {...DEFAULT_LIMITS, ...(options.limits && typeof options.limits === "object" ? options.limits : {})};
     const fromVersion = Number.isFinite(options.fromVersion) ? Math.floor(options.fromVersion) : 0;
@@ -316,13 +316,4 @@ function runStorageMigration(payloads, options = {}) {
     };
 }
 
-module.exports = {
-    STORAGE_SCHEMA_VERSION,
-    DEFAULT_LIMITS,
-    KEY_ORDER,
-    HANDLED_KEYS,
-    INSPECTED_KEYS,
-    META_KEYS,
-    describeShape,
-    runStorageMigration,
-};
+export {STORAGE_SCHEMA_VERSION, DEFAULT_LIMITS, KEY_ORDER, HANDLED_KEYS, INSPECTED_KEYS, META_KEYS, describeShape, runStorageMigration};

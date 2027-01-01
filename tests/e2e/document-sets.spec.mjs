@@ -6,7 +6,8 @@ import {createRequire} from "node:module";
 import {openApp, openSwitcher, createClient} from "./helpers/app.mjs";
 
 const require = createRequire(import.meta.url);
-const {planDocumentSetRestore, runDocumentSetRestore, summarizeDocumentSetRestore} = require("../../src/document-sets.js");
+require("../../tests/ts-register.cjs");
+const {planDocumentSetRestore, runDocumentSetRestore, summarizeDocumentSetRestore} = require("../../src/document-sets.ts");
 
 const RUN = String(Date.now()).slice(-6);
 const NOTEBOOK_PREFIX = "速切E2E文档集";

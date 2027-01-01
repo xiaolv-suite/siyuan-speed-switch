@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const {readSourceFile} = require('./source-scan.cjs');
 
 const sectionsSource = readSourceFile('src/settings-sections.ts');
-const model = readSourceFile('src/document-sets.js');
+const model = readSourceFile('src/document-sets.ts');
 
 test('doc-set diff wiring: every version row exposes a read-only diff entry', () => {
     assert.ok(sectionsSource.includes('sw-setting__doc-set-diff'), '版本行必须挂查看差异按钮');

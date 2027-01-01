@@ -12,7 +12,7 @@ const path = require("node:path");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const paletteModelJs = readSourceText(path.join(root, "src", "action-palette-model.js"));
+const paletteModelJs = readSourceText(path.join(root, "src", "action-palette-model.ts"));
 const indexTs = readSourceText(path.join(root, "src", "index.ts"));
 
 test("T-7386: action-palette-model 包含三大批量页签关闭动作定义", () => {

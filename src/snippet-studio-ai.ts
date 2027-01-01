@@ -1,7 +1,7 @@
 "use strict";
 
 // 宿主 3.8.5 的编辑 AI 只返回内容，不启动 Agent 工具会话或自动应用片段。
-const {SNIPPET_AI_POLICY_VERSION, getSnippetAIPolicy} = require("./snippet-ai-policy");
+import {SNIPPET_AI_POLICY_VERSION, getSnippetAIPolicy} from "./snippet-ai-policy";
 const SNIPPET_AI_MAX_BYTES = 64 * 1024;
 // 空闲/首包超时：30s 没有收到任何事件就收口为 timeout。收到事件会重置该计时，
 // 因此正常的长时间流式生成不会被误杀，而挂死的连接最多等 30s 就会退出等待态。
@@ -18,7 +18,7 @@ function newTaskID() {
 }
 
 function aiError(code) {
-    const error = new Error(code);
+    const error: any = new Error(code);
     error.code = code;
     return error;
 }
@@ -41,7 +41,7 @@ function bytes(value) {
     return new TextEncoder().encode(value).byteLength;
 }
 
-function selectSnippetAIContext({content = "", history = [], includeCode = false, includeHistory = false} = {}) {
+function selectSnippetAIContext({content = "", history = [], includeCode = false, includeHistory = false}: any = {}) {
     const selectedContent = includeCode === true ? content : "";
     if (typeof selectedContent !== "string") throw aiError("invalid_output");
     if (includeHistory === true && Array.isArray(history) && history.length <= SNIPPET_AI_HISTORY_MAX_MESSAGES
@@ -99,7 +99,7 @@ function snippetAIAction(type, mode) {
         + "The result is a draft for manual review, so do not claim it has been applied or tested.";
 }
 
-function buildSnippetAIRequest({type, content = "", instruction, mode = "generate", taskID = newTaskID(), history = []} = {}) {
+function buildSnippetAIRequest({type, content = "", instruction, mode = "generate", taskID = newTaskID(), history = []}: any = {}) {
     if (type !== "css" && type !== "js") throw aiError("unsupported");
     if (typeof instruction !== "string" || !instruction.trim() || typeof content !== "string"
         || typeof taskID !== "string" || !taskID.trim()
@@ -125,7 +125,7 @@ function parseSnippetAIExplanation(output, type) {
     return {content, type, mode: "explain"};
 }
 
-function parseSnippetAIOutput(output, type, mode = "generate") {
+function parseSnippetAIOutput(output, type, mode: any = "generate") {
     if (type !== "css" && type !== "js") throw aiError("unsupported");
     if (typeof mode === "object") mode = mode?.mode || "generate";
     if (mode === "explain") return parseSnippetAIExplanation(output, type);
@@ -143,7 +143,7 @@ function parseSnippetAIOutput(output, type, mode = "generate") {
     return {content, type};
 }
 
-function createSnippetAIClient({fetchImpl = globalThis.fetch} = {}) {
+function createSnippetAIClient({fetchImpl = globalThis.fetch}: any = {}) {
     let active = null;
     let generation = 0;
     let disposed = false;
@@ -157,7 +157,7 @@ function createSnippetAIClient({fetchImpl = globalThis.fetch} = {}) {
         run.reject(aiError(code));
     }
 
-    async function generate(options = {}) {
+    async function generate(options: any = {}) {
         if (disposed) throw aiError("cancelled");
         if (typeof fetchImpl !== "function" || typeof AbortController !== "function") throw aiError("unsupported");
         const body = buildSnippetAIRequest(options);
@@ -181,7 +181,7 @@ function createSnippetAIClient({fetchImpl = globalThis.fetch} = {}) {
         };
         let reader = null;
         const request = async () => {
-            assertCurrent(); (globalThis.__LV_AI_GATE__ || (typeof window !== "undefined" ? window.__LV_AI_GATE__ : null))?.assertLvAiChannelAllowed?.({pluginId: "siyuan-speed-switch", channel: "siyuan_editor", url: "/api/ai/editor/chat"});
+            assertCurrent(); ((globalThis as any).__LV_AI_GATE__ || (typeof window !== "undefined" ? (window as any).__LV_AI_GATE__ : null))?.assertLvAiChannelAllowed?.({pluginId: "siyuan-speed-switch", channel: "siyuan_editor", url: "/api/ai/editor/chat"});
             const response = await fetchImpl("/api/ai/editor/chat", {
                 method: "POST",
                 credentials: "same-origin",
@@ -316,9 +316,4 @@ function createSnippetAIClient({fetchImpl = globalThis.fetch} = {}) {
     return {generate, cancel: () => stop(), dispose: () => { disposed = true; stop(); }};
 }
 
-module.exports = {
-    SNIPPET_AI_MAX_BYTES, SNIPPET_AI_TIMEOUT_MS, SNIPPET_AI_HISTORY_MAX_MESSAGES,
-    SNIPPET_AI_HISTORY_MAX_BYTES, SNIPPET_AI_MODES, SNIPPET_AI_POLICY_VERSION, buildSnippetAIRequest,
-    normalizeSnippetAIHistory, parseSnippetAIExplanation, parseSnippetAIOutput, createSnippetAIClient,
-    selectSnippetAIContext,
-};
+export {SNIPPET_AI_MAX_BYTES, SNIPPET_AI_TIMEOUT_MS, SNIPPET_AI_HISTORY_MAX_MESSAGES, SNIPPET_AI_HISTORY_MAX_BYTES, SNIPPET_AI_MODES, SNIPPET_AI_POLICY_VERSION, buildSnippetAIRequest, normalizeSnippetAIHistory, parseSnippetAIExplanation, parseSnippetAIOutput, createSnippetAIClient, selectSnippetAIContext};

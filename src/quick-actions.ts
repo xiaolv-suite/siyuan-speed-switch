@@ -1,5 +1,5 @@
 // 快捷入口配置的纯函数层：持久化数据不可信，所有字段在进入 UI 前统一清理。
-const {normalizeQuickActionText, graphemeLength, graphemeSlice, normalizeCustomIcon} = require("./util.js");
+import {normalizeQuickActionText, graphemeLength, graphemeSlice, normalizeCustomIcon} from "./util";
 const QUICK_ACTION_KINDS = new Set(["builtin", "dock", "adapter", "command", "global"]);
 const QUICK_ACTION_TARGETS = ["desktop", "sidebar", "mobile"];
 const BUILTIN_VALUES = new Set([
@@ -343,7 +343,7 @@ function resolveQuickActionLabel(action, translations) {
     if (!action || typeof action !== "object") return "";
     if (typeof translations !== "object" || !translations) return action.label || "";
     const catalog = action.kind === "global" ? GLOBAL_QUICK_ACTIONS : BUILTIN_QUICK_ACTIONS;
-    const entry = catalog.find((item) => item.id === action.id && item.kind === action.kind);
+    const entry: any = catalog.find((item) => item.id === action.id && item.kind === action.kind);
     const langKey = entry?.langKey || entry?.keyLang || action.langKey || action.keyLang;
     if (langKey && typeof translations[langKey] === "string" && translations[langKey]) {
         return translations[langKey];
@@ -394,23 +394,4 @@ function resolveQuickActionPickerLabels(i18n) {
     };
 }
 
-module.exports = {
-    getQuickActionCommandTargets,
-    normalizeProvider,
-    describeProviderProtocol,
-    QUICK_ACTION_PROVIDER_PROTOCOL_VERSION,
-    createQuickActionRegistry,
-    sanitizeQuickActions,
-    getDefaultQuickActions,
-    getBuiltinQuickActions,
-    getGlobalQuickActions,
-    resolveQuickActionLabel,
-    resolveQuickActionPickerLabels,
-    getDefaultQuickActionTargets,
-    resolveQuickActionSupport,
-    shouldRenderQuickAction,
-    appendQuickAction,
-    migrateQuickActionDefaults,
-    QUICK_ACTION_DEFAULTS_VERSION,
-    graphemeLength,
-};
+export {getQuickActionCommandTargets, normalizeProvider, describeProviderProtocol, QUICK_ACTION_PROVIDER_PROTOCOL_VERSION, createQuickActionRegistry, sanitizeQuickActions, getDefaultQuickActions, getBuiltinQuickActions, getGlobalQuickActions, resolveQuickActionLabel, resolveQuickActionPickerLabels, getDefaultQuickActionTargets, resolveQuickActionSupport, shouldRenderQuickAction, appendQuickAction, migrateQuickActionDefaults, QUICK_ACTION_DEFAULTS_VERSION, graphemeLength};

@@ -1,8 +1,8 @@
 "use strict";
 
-const {normalizeSnippetGistSettings, normalizeSnippetGistUrl} = require("./settings-model.js");
-const {parseSnippetImport} = require("./snippet-studio-model.js");
-const {createLinkedTimeoutSignal} = require("./libs/core/lv-http.ts");
+import {normalizeSnippetGistSettings, normalizeSnippetGistUrl} from "./settings-model";
+import {parseSnippetImport} from "./snippet-studio-model";
+import {createLinkedTimeoutSignal} from "./libs/core/lv-http";
 
 const GIST_API_ORIGIN = "https://api.github.com";
 const GIST_WEB_ORIGIN = "https://gist.github.com";
@@ -39,7 +39,7 @@ function rememberGistLink(value, snippetId, url) {
     const settings = normalizeSnippetGistSettings(value);
     const normalized = normalizeSnippetGistUrl(url);
     if (!GIST_SNIPPET_ID_RE.test(String(snippetId || "")) || !normalized) return settings;
-    const entries = Object.entries(settings.links).filter(([id]) => id !== snippetId);
+    const entries = Object.entries(settings.links).filter(([id]: any) => id !== snippetId);
     return {...settings, links: Object.fromEntries([...entries, [snippetId, normalized]].slice(-GIST_LINKS_MAX))};
 }
 
@@ -57,15 +57,15 @@ function buildGistDescription(description) {
     return cleanText(description, GIST_DESCRIPTION_MAX);
 }
 
-function buildGistRequest({token = "", method = "GET", body, signal} = {}) {
+function buildGistRequest({token = "", method = "GET", body, signal}: any = {}) {
     if (!["GET", "POST", "PATCH"].includes(method)) throw new Error("gist-request-invalid");
     if (typeof token !== "string" || token.length > GIST_TOKEN_MAX || /\s|[\u0000-\u001f\u007f]/.test(token)) {
         throw new Error("gist-token-invalid");
     }
     if (method !== "GET" && !token) throw new Error("gist-token-required");
-    const headers = {Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"};
+    const headers: any = {Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"};
     if (token) headers.Authorization = "Bearer " + token;
-    const init = {method, headers, signal, credentials: "omit", redirect: "error", referrerPolicy: "no-referrer"};
+    const init: any = {method, headers, signal, credentials: "omit", redirect: "error", referrerPolicy: "no-referrer"};
     if (body !== undefined) {
         headers["Content-Type"] = "application/json";
         init.body = JSON.stringify(body);
@@ -154,7 +154,7 @@ function buildGistImportPreview(payload) {
     const parseable = files.filter((file) => file.parseable);
     if (parseable.length === 1 && name && parseable[0].remoteId) parseable[0].name = cleanText(name, 120);
     const snapshot = JSON.stringify([payload.description, payload.updated_at, payload.history?.[0]?.version,
-        Object.entries(payload.files).sort(([left], [right]) => left.localeCompare(right)).map(([key, file]) =>
+        Object.entries(payload.files).sort(([left]: any, [right]: any) => left.localeCompare(right)).map(([key, file]: any) =>
             [key, file?.filename, file?.content, file?.size, file?.truncated])]);
     return {id: payload.id, url, description: name, snapshot, files, parseable};
 }
@@ -176,7 +176,7 @@ function buildGistPublishBody(snippet, description) {
         files: {[buildGistFileName(snippet)]: {content: snippet.content}}};
 }
 
-async function requestGist(url, {token, method = "GET", body, fetchImpl = fetch, timeoutMs = 10000, signal, onWriteStart} = {}) {
+async function requestGist(url, {token, method = "GET", body, fetchImpl = fetch, timeoutMs = 10000, signal, onWriteStart}: any = {}) {
     const boundedTimeoutMs = Number.isFinite(timeoutMs) && timeoutMs > 0 ? Math.min(timeoutMs, 30000) : 10000;
     const linked = createLinkedTimeoutSignal(signal, boundedTimeoutMs, {message: "gist-timeout"});
     const init = buildGistRequest({token, method, body, signal: linked.signal});
@@ -208,7 +208,7 @@ async function requestGist(url, {token, method = "GET", body, fetchImpl = fetch,
     }
 }
 
-async function fetchGistPreview(url, options = {}) {
+async function fetchGistPreview(url, options: any = {}) {
     const parsed = parseGistUrl(url);
     if (!parsed) throw new Error("gist-url-invalid");
     const preview = buildGistImportPreview(await requestGist(parsed.apiUrl, {...options, method: "GET", body: undefined}));
@@ -216,7 +216,7 @@ async function fetchGistPreview(url, options = {}) {
     return preview;
 }
 
-async function publishGist({token, snippet, gistUrl = "", description = "", expected = null, ...options} = {}) {
+async function publishGist({token, snippet, gistUrl = "", description = "", expected = null, ...options}: any = {}) {
     const parsed = gistUrl ? parseGistUrl(gistUrl) : null;
     if (gistUrl && !parsed) throw new Error("gist-url-invalid");
     const body = buildGistPublishBody(snippet, description);
@@ -248,9 +248,4 @@ async function publishGist({token, snippet, gistUrl = "", description = "", expe
     return {id: payload.id, url, description: buildGistDescription(payload.description), mode: parsed ? "update" : "create"};
 }
 
-module.exports = {GIST_API_ORIGIN, GIST_WEB_ORIGIN, GIST_TOKEN_MAX, GIST_DESCRIPTION_MAX,
-    GIST_FILE_MAX_BYTES, GIST_FILE_COUNT_MAX, GIST_REMOTE_RESPONSE_MAX_BYTES,
-    parseGistUrl, normalizeGistUrl: normalizeSnippetGistUrl, maskGistToken,
-    normalizeGistSettings: normalizeSnippetGistSettings, rememberGistLink, buildGistFileName,
-    parseSnippetIdFromGistFileName, buildGistDescription, buildGistRequest, normalizeGistFile,
-    buildGistImportPreview, buildGistImportDraft, buildGistPublishBody, fetchGistPreview, publishGist};
+export {GIST_API_ORIGIN, GIST_WEB_ORIGIN, GIST_TOKEN_MAX, GIST_DESCRIPTION_MAX, GIST_FILE_MAX_BYTES, GIST_FILE_COUNT_MAX, GIST_REMOTE_RESPONSE_MAX_BYTES, parseGistUrl, normalizeSnippetGistUrl as normalizeGistUrl, maskGistToken, normalizeSnippetGistSettings as normalizeGistSettings, rememberGistLink, buildGistFileName, parseSnippetIdFromGistFileName, buildGistDescription, buildGistRequest, normalizeGistFile, buildGistImportPreview, buildGistImportDraft, buildGistPublishBody, fetchGistPreview, publishGist};

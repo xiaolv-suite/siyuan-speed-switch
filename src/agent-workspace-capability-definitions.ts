@@ -7,10 +7,10 @@
 // ADR 0063（T-6677）：自建审批管线（bridge/session/capability/execution/
 // approval/token）已撤除，本模块只保留 diagnostics 定义的构造与校验；
 // plan/execute 处理器将按宿主确认卡路线重新接线。
-const {buildWorkspaceCapabilityProbeSnapshot} = require("./agent-workspace-probe");
+import {buildWorkspaceCapabilityProbeSnapshot} from "./agent-workspace-probe";
 // v0.17 阶段 1（D-220）：运行时/会话/registry/diagnostics 簇已整体搬移至
 // agent-workspace-runtime.js；此处同名引入并继续 re-export，供既有契约测试使用。
-const {
+import {
     WORKSPACE_RUNTIME_REGISTRY_DIAGNOSTICS_EFFECTS,
     WORKSPACE_RUNTIME_SNAPSHOT_VERSION,
     WORKSPACE_RUNTIME_SESSION_REGISTRY_SNAPSHOT_VERSION,
@@ -44,7 +44,7 @@ const {
     buildWorkspaceCapabilityRuntimeSessionRegistryDiagnostics,
     normalizeWorkspaceCapabilityRuntimeSessionRegistryDiagnostics,
     createWorkspaceCapabilityRuntimeSessionRegistryDiagnosticsHandler,
-} = require("./agent-workspace-runtime.js");
+} from "./agent-workspace-runtime";
 
 // ADR 0063：plan/execute 处理器的 effects 常量随自建管线撤除；
 // 未来按宿主确认卡路线重新接线时在此登记新的声明。
@@ -63,7 +63,7 @@ function normalizeWorkspaceCapabilityHandle(handle) {
     return {managed: false, kind: "invalid"};
 }
 
-function createWorkspaceCapabilityDiagnosticsDefinition(registry, diffQueue = null, diffCoordinator = null) {
+function createWorkspaceCapabilityDiagnosticsDefinition(registry: any = undefined, diffQueue: any = null, diffCoordinator: any = null) {
     return Object.freeze({
         spec: WORKSPACE_RUNTIME_REGISTRY_DIAGNOSTICS_SPEC,
         effects: WORKSPACE_RUNTIME_REGISTRY_DIAGNOSTICS_EFFECTS,
@@ -104,7 +104,7 @@ function normalizeWorkspaceCapabilityRegistrationFailureReason(error) {
 // Register only the known definitions.  Effects are selected by capability
 // name instead of trusting caller-supplied metadata, preventing a malformed
 // definition from silently downgrading an execution capability to read-only.
-function registerWorkspaceCapabilityDefinitions(host, definitions, onError = (_error, _spec) => {}) {
+function registerWorkspaceCapabilityDefinitions(host, definitions, onError: any = (_error, _spec) => {}) {
     if (!host || typeof host.addAgentCapability !== "function") return [];
     const registered = [];
     (Array.isArray(definitions) ? definitions : []).forEach((definition) => {
@@ -125,7 +125,7 @@ function registerWorkspaceCapabilityDefinitions(host, definitions, onError = (_e
 // Best-effort lifecycle cleanup for hosts that expose a disposer or explicit
 // removeAgentCapability API.  Unknown handles are ignored; teardown must never
 // make plugin unload fail or leak an exception into the Agent channel.
-function disposeWorkspaceCapabilityRegistrations(host, registrations, onError = (_error) => {}) {
+function disposeWorkspaceCapabilityRegistrations(host, registrations, onError: any = (_error) => {}) {
     const items = Array.isArray(registrations) ? registrations : [];
     let disposed = 0;
     items.forEach((handle) => {
@@ -147,7 +147,7 @@ function disposeWorkspaceCapabilityRegistrations(host, registrations, onError = 
     return disposed;
 }
 
-function createWorkspaceCapabilityLifecycle(host, bridge, now = Date.now, onError = (_error, _spec) => {}) {
+function createWorkspaceCapabilityLifecycle(host, bridge, now = Date.now, onError: any = (_error, _spec) => {}) {
     let registrations = [];
     let disposed = false;
     let failed = 0;
@@ -315,8 +315,8 @@ function diffWorkspaceCapabilityRuntimeSessionRegistrySnapshots(previous, curren
     const before = normalizeWorkspaceCapabilityRuntimeSessionRegistrySnapshot(previous);
     const after = normalizeWorkspaceCapabilityRuntimeSessionRegistrySnapshot(current);
     const events = [];
-    const beforeMap = new Map(before.sessions.map((session) => [session.sessionId, session]));
-    const afterMap = new Map(after.sessions.map((session) => [session.sessionId, session]));
+    const beforeMap = new Map<any, any>(before.sessions.map((session) => [session.sessionId, session]));
+    const afterMap = new Map<any, any>(after.sessions.map((session) => [session.sessionId, session]));
     for (const sessionId of afterMap.keys()) if (!beforeMap.has(sessionId)) events.push({type: "created", sessionId});
     for (const sessionId of beforeMap.keys()) if (!afterMap.has(sessionId)) events.push({type: "removed", sessionId});
     for (const [sessionId, session] of afterMap) {
@@ -553,7 +553,7 @@ function createWorkspaceCapabilityDiagnosticsJointRecoveryCoordinator(queue) {
 }
 
 function createWorkspaceCapabilityDiagnosticsJointRecoveryHandler(coordinator, snapshotProvider = null) {
-    return function diagnosticsJointRecoveryHandler(input = {}) {
+    return function diagnosticsJointRecoveryHandler(input: any = {}) {
         try {
             const cursor = Math.max(0, Math.trunc(Number(input?.cursor) || 0));
             const limit = Math.min(8, Math.max(1, Math.trunc(Number(input?.limit) || 8)));
@@ -783,102 +783,4 @@ function createWorkspaceCapabilityRuntimeRegistryRecoveryCoordinator(registry) {
     });
 }
 
-module.exports = {
-    WORKSPACE_CAPABILITY_NAMES,
-    WORKSPACE_RUNTIME_REGISTRY_DIAGNOSTICS_SPEC,
-    WORKSPACE_RUNTIME_REGISTRY_DIAGNOSTICS_EFFECTS,
-    normalizeWorkspaceCapabilityHandle,
-    createWorkspaceCapabilityDiagnosticsDefinition,
-    normalizeWorkspaceCapabilityRuntimeRegistryDiagnosticsInput,
-    validateWorkspaceCapabilityDefinition,
-    validateWorkspaceCapabilityDefinitions,
-    normalizeWorkspaceCapabilityRegistrationFailureReason,
-    registerWorkspaceCapabilityDefinitions,
-    disposeWorkspaceCapabilityRegistrations,
-    createWorkspaceCapabilityLifecycle,
-    buildWorkspaceCapabilityRuntimeSnapshot,
-    WORKSPACE_RUNTIME_SNAPSHOT_VERSION,
-    normalizeWorkspaceCapabilityRuntimeSnapshot,
-    isWorkspaceCapabilityRuntimeSnapshotCompatible,
-    validateWorkspaceCapabilityRuntimeSnapshot,
-    diffWorkspaceCapabilityRuntimeSnapshots,
-    buildWorkspaceCapabilityRuntimeEvents,
-    normalizeWorkspaceCapabilityRuntimeEvents,
-    createWorkspaceCapabilityEventQueue,
-    enqueueWorkspaceCapabilityRuntimeDiff,
-    readWorkspaceCapabilityRuntimeEventsForReplay,
-    recoverWorkspaceCapabilityRuntime,
-    recoverWorkspaceCapabilityRuntimeWithSignal,
-    recoverWorkspaceCapabilityRuntimeWithDeadline,
-    normalizeWorkspaceCapabilityRuntimeRecoveryResult,
-    commitWorkspaceCapabilityRuntimeRecovery,
-    recoverAndCommitWorkspaceCapabilityRuntime,
-    recoverWorkspaceCapabilityRuntimeSafe,
-    createWorkspaceCapabilityRecoveryCoordinator,
-    createWorkspaceCapabilityRuntimeSession,
-    WORKSPACE_RUNTIME_SESSION_SNAPSHOT_VERSION,
-    WORKSPACE_RUNTIME_SESSION_REGISTRY_SNAPSHOT_VERSION,
-    WORKSPACE_CAPABILITY_DIAGNOSTICS_SNAPSHOT_VERSION,
-    MAX_RUNTIME_SESSIONS,
-    buildWorkspaceCapabilityRuntimeSessionSnapshot,
-    normalizeWorkspaceCapabilityRuntimeSessionSnapshot,
-    createWorkspaceCapabilityRuntimeSessionRegistry,
-    normalizeWorkspaceCapabilityRuntimeSessionRegistrySnapshot,
-    buildWorkspaceCapabilityRuntimeSessionRegistrySnapshot,
-    isWorkspaceCapabilityRuntimeSessionRegistrySnapshotCompatible,
-    validateWorkspaceCapabilityRuntimeSessionRegistrySnapshot,
-    normalizeWorkspaceCapabilityRuntimeSessionRegistryDiff,
-    diffWorkspaceCapabilityRuntimeSessionRegistrySnapshots,
-    buildWorkspaceCapabilityRuntimeSessionRegistrySummary,
-    createWorkspaceCapabilityRuntimeRegistryDiffQueue,
-    enqueueWorkspaceCapabilityRuntimeSessionRegistryDiff,
-    readWorkspaceCapabilityRuntimeSessionRegistryDiffForReplay,
-    readWorkspaceCapabilityRuntimeSessionRegistryDiffForReplayWithSignal,
-    readWorkspaceCapabilityRuntimeSessionRegistryDiffForSignal: readWorkspaceCapabilityRuntimeSessionRegistryDiffForReplayWithSignal,
-    readWorkspaceCapabilityRuntimeSessionRegistryDiffForReplayWithDeadline,
-    commitWorkspaceCapabilityRuntimeSessionRegistryDiffReplay,
-    recoverWorkspaceCapabilityRuntimeSessionRegistryDiff,
-    normalizeWorkspaceCapabilityRuntimeSessionRegistryDiffRecoveryResult,
-    recoverWorkspaceCapabilityRuntimeSessionRegistryDiffSafe,
-    commitWorkspaceCapabilityRuntimeSessionRegistryDiffRecovery,
-    createWorkspaceCapabilityRuntimeSessionRegistryDiffRecoveryCoordinator,
-    buildWorkspaceCapabilityRuntimeSessionRegistryDiagnostics,
-    normalizeWorkspaceCapabilityRuntimeSessionRegistryJointRecoveryResult,
-    normalizeWorkspaceCapabilityRuntimeSessionRegistryDiagnostics,
-    createWorkspaceCapabilityRuntimeSessionRegistryDiagnosticsHandler,
-    buildWorkspaceCapabilityDefinitionsDiagnostics,
-    normalizeWorkspaceCapabilityDefinitionsDiagnostics,
-    buildWorkspaceCapabilityLifecycleDiagnostics,
-    buildWorkspaceCapabilityDefinitionLifecycleDiagnostics,
-    buildWorkspaceCapabilityDiagnosticsSnapshot,
-    normalizeWorkspaceCapabilityDiagnosticsSnapshot,
-    isWorkspaceCapabilityDiagnosticsSnapshotCompatible,
-    validateWorkspaceCapabilityDiagnosticsSnapshot,
-    diffWorkspaceCapabilityDiagnosticsSnapshots,
-    buildWorkspaceCapabilityDiagnosticsEvents,
-    normalizeWorkspaceCapabilityDiagnosticsEvents,
-    createWorkspaceCapabilityDiagnosticsEventQueue,
-    enqueueWorkspaceCapabilityDiagnosticsDiff,
-    readWorkspaceCapabilityDiagnosticsEventsForReplay,
-    commitWorkspaceCapabilityDiagnosticsReplay,
-    recoverWorkspaceCapabilityDiagnostics,
-    readWorkspaceCapabilityDiagnosticsEventsForReplayWithSignal,
-    readWorkspaceCapabilityDiagnosticsEventsForReplayWithDeadline,
-    normalizeWorkspaceCapabilityDiagnosticsRecoveryResult,
-    commitWorkspaceCapabilityDiagnosticsRecovery,
-    createWorkspaceCapabilityDiagnosticsRecoveryCoordinator,
-    normalizeWorkspaceCapabilityDiagnosticsJointRecoveryResult,
-    createWorkspaceCapabilityDiagnosticsJointRecoveryCoordinator,
-    createWorkspaceCapabilityDiagnosticsJointRecoveryHandler,
-    createWorkspaceCapabilityRuntimeSessionRegistryJointRecoveryCoordinator,
-    normalizeWorkspaceCapabilityRuntimeRegistryEvents,
-    readWorkspaceCapabilityRuntimeRegistryEventsForReplay,
-    readWorkspaceCapabilityRuntimeRegistryEventsForReplayWithSignal,
-    readWorkspaceCapabilityRuntimeRegistryEventsForReplayWithDeadline,
-    commitWorkspaceCapabilityRuntimeRegistryReplay,
-    commitWorkspaceCapabilityRuntimeRegistryRecovery,
-    recoverWorkspaceCapabilityRuntimeRegistry,
-    normalizeWorkspaceCapabilityRuntimeRegistryRecoveryResult,
-    recoverWorkspaceCapabilityRuntimeRegistrySafe,
-    createWorkspaceCapabilityRuntimeRegistryRecoveryCoordinator,
-};
+export {WORKSPACE_CAPABILITY_NAMES, WORKSPACE_RUNTIME_REGISTRY_DIAGNOSTICS_SPEC, WORKSPACE_RUNTIME_REGISTRY_DIAGNOSTICS_EFFECTS, normalizeWorkspaceCapabilityHandle, createWorkspaceCapabilityDiagnosticsDefinition, normalizeWorkspaceCapabilityRuntimeRegistryDiagnosticsInput, validateWorkspaceCapabilityDefinition, validateWorkspaceCapabilityDefinitions, normalizeWorkspaceCapabilityRegistrationFailureReason, registerWorkspaceCapabilityDefinitions, disposeWorkspaceCapabilityRegistrations, createWorkspaceCapabilityLifecycle, buildWorkspaceCapabilityRuntimeSnapshot, WORKSPACE_RUNTIME_SNAPSHOT_VERSION, normalizeWorkspaceCapabilityRuntimeSnapshot, isWorkspaceCapabilityRuntimeSnapshotCompatible, validateWorkspaceCapabilityRuntimeSnapshot, diffWorkspaceCapabilityRuntimeSnapshots, buildWorkspaceCapabilityRuntimeEvents, normalizeWorkspaceCapabilityRuntimeEvents, createWorkspaceCapabilityEventQueue, enqueueWorkspaceCapabilityRuntimeDiff, readWorkspaceCapabilityRuntimeEventsForReplay, recoverWorkspaceCapabilityRuntime, recoverWorkspaceCapabilityRuntimeWithSignal, recoverWorkspaceCapabilityRuntimeWithDeadline, normalizeWorkspaceCapabilityRuntimeRecoveryResult, commitWorkspaceCapabilityRuntimeRecovery, recoverAndCommitWorkspaceCapabilityRuntime, recoverWorkspaceCapabilityRuntimeSafe, createWorkspaceCapabilityRecoveryCoordinator, createWorkspaceCapabilityRuntimeSession, WORKSPACE_RUNTIME_SESSION_SNAPSHOT_VERSION, WORKSPACE_RUNTIME_SESSION_REGISTRY_SNAPSHOT_VERSION, WORKSPACE_CAPABILITY_DIAGNOSTICS_SNAPSHOT_VERSION, MAX_RUNTIME_SESSIONS, buildWorkspaceCapabilityRuntimeSessionSnapshot, normalizeWorkspaceCapabilityRuntimeSessionSnapshot, createWorkspaceCapabilityRuntimeSessionRegistry, normalizeWorkspaceCapabilityRuntimeSessionRegistrySnapshot, buildWorkspaceCapabilityRuntimeSessionRegistrySnapshot, isWorkspaceCapabilityRuntimeSessionRegistrySnapshotCompatible, validateWorkspaceCapabilityRuntimeSessionRegistrySnapshot, normalizeWorkspaceCapabilityRuntimeSessionRegistryDiff, diffWorkspaceCapabilityRuntimeSessionRegistrySnapshots, buildWorkspaceCapabilityRuntimeSessionRegistrySummary, createWorkspaceCapabilityRuntimeRegistryDiffQueue, enqueueWorkspaceCapabilityRuntimeSessionRegistryDiff, readWorkspaceCapabilityRuntimeSessionRegistryDiffForReplay, readWorkspaceCapabilityRuntimeSessionRegistryDiffForReplayWithSignal, readWorkspaceCapabilityRuntimeSessionRegistryDiffForReplayWithSignal as readWorkspaceCapabilityRuntimeSessionRegistryDiffForSignal, readWorkspaceCapabilityRuntimeSessionRegistryDiffForReplayWithDeadline, commitWorkspaceCapabilityRuntimeSessionRegistryDiffReplay, recoverWorkspaceCapabilityRuntimeSessionRegistryDiff, normalizeWorkspaceCapabilityRuntimeSessionRegistryDiffRecoveryResult, recoverWorkspaceCapabilityRuntimeSessionRegistryDiffSafe, commitWorkspaceCapabilityRuntimeSessionRegistryDiffRecovery, createWorkspaceCapabilityRuntimeSessionRegistryDiffRecoveryCoordinator, buildWorkspaceCapabilityRuntimeSessionRegistryDiagnostics, normalizeWorkspaceCapabilityRuntimeSessionRegistryJointRecoveryResult, normalizeWorkspaceCapabilityRuntimeSessionRegistryDiagnostics, createWorkspaceCapabilityRuntimeSessionRegistryDiagnosticsHandler, buildWorkspaceCapabilityDefinitionsDiagnostics, normalizeWorkspaceCapabilityDefinitionsDiagnostics, buildWorkspaceCapabilityLifecycleDiagnostics, buildWorkspaceCapabilityDefinitionLifecycleDiagnostics, buildWorkspaceCapabilityDiagnosticsSnapshot, normalizeWorkspaceCapabilityDiagnosticsSnapshot, isWorkspaceCapabilityDiagnosticsSnapshotCompatible, validateWorkspaceCapabilityDiagnosticsSnapshot, diffWorkspaceCapabilityDiagnosticsSnapshots, buildWorkspaceCapabilityDiagnosticsEvents, normalizeWorkspaceCapabilityDiagnosticsEvents, createWorkspaceCapabilityDiagnosticsEventQueue, enqueueWorkspaceCapabilityDiagnosticsDiff, readWorkspaceCapabilityDiagnosticsEventsForReplay, commitWorkspaceCapabilityDiagnosticsReplay, recoverWorkspaceCapabilityDiagnostics, readWorkspaceCapabilityDiagnosticsEventsForReplayWithSignal, readWorkspaceCapabilityDiagnosticsEventsForReplayWithDeadline, normalizeWorkspaceCapabilityDiagnosticsRecoveryResult, commitWorkspaceCapabilityDiagnosticsRecovery, createWorkspaceCapabilityDiagnosticsRecoveryCoordinator, normalizeWorkspaceCapabilityDiagnosticsJointRecoveryResult, createWorkspaceCapabilityDiagnosticsJointRecoveryCoordinator, createWorkspaceCapabilityDiagnosticsJointRecoveryHandler, createWorkspaceCapabilityRuntimeSessionRegistryJointRecoveryCoordinator, normalizeWorkspaceCapabilityRuntimeRegistryEvents, readWorkspaceCapabilityRuntimeRegistryEventsForReplay, readWorkspaceCapabilityRuntimeRegistryEventsForReplayWithSignal, readWorkspaceCapabilityRuntimeRegistryEventsForReplayWithDeadline, commitWorkspaceCapabilityRuntimeRegistryReplay, commitWorkspaceCapabilityRuntimeRegistryRecovery, recoverWorkspaceCapabilityRuntimeRegistry, normalizeWorkspaceCapabilityRuntimeRegistryRecoveryResult, recoverWorkspaceCapabilityRuntimeRegistrySafe, createWorkspaceCapabilityRuntimeRegistryRecoveryCoordinator};

@@ -8,13 +8,13 @@
 //   - 防注入 SQL 生成：严格单引号转义、剔除危险字符（分号/注释）、强制 SELECT、固定 ORDER 与有界 LIMIT；
 //   - 结果聚合归一化：将大纲节点树或 SQL 数据行统一映射为切换器展示项。
 
-const {
+import {
     SEARCH_MODES,
     parsePenetrationQuery,
     filterOutlineHeadings,
     normalizePenetrationBlockResult,
     stripSiYuanInlineMarkup,
-} = require("./penetration-search-model.js");
+} from "./penetration-search-model";
 
 const MAX_SQL_NEEDLE_LENGTH = 0; // SPEED-04：已取消 64 字静默截断（保留导出兼容旧消费方）
 const DEFAULT_BLOCK_LIMIT = 20;
@@ -55,7 +55,7 @@ function escapeSqlLike(value) {
  * @param {object} [options] 包含 notebookId, limit 等
  * @returns {string} 安全的 SELECT SQL 语句
  */
-function buildBlockSearchSql(needle, options = {}) {
+function buildBlockSearchSql(needle, options: any = {}) {
     const escaped = escapeSqlLike(needle);
     const limit = Number.isFinite(options.limit) && options.limit > 0
         ? Math.min(Math.floor(options.limit), MAX_BLOCK_LIMIT)
@@ -73,7 +73,7 @@ function buildBlockSearchSql(needle, options = {}) {
 /**
  * 构造用于待办任务深入穿透检索的只读 SQL 语句（type='i' AND subtype='t'）。
  */
-function buildTaskSearchSql(needle, options = {}) {
+function buildTaskSearchSql(needle, options: any = {}) {
     const escaped = escapeSqlLike(needle);
     const limit = Number.isFinite(options.limit) && options.limit > 0
         ? Math.min(Math.floor(options.limit), MAX_BLOCK_LIMIT)
@@ -96,7 +96,7 @@ function buildTaskSearchSql(needle, options = {}) {
  * @param {object} [options] 额外配置（limit 等）
  * @returns {object} 结构化的请求计划
  */
-function planPenetrationSearchRequest(rawQuery, context = {}, options = {}) {
+function planPenetrationSearchRequest(rawQuery, context: any = {}, options: any = {}) {
     const parsed = parsePenetrationQuery(rawQuery);
     const safeCtx = context && typeof context === "object" ? context : {};
 
@@ -301,7 +301,7 @@ function flattenOutlineTree(nodes, depth = 1) {
  * @param {object} [context] 包含 activeDocId, activeDocTitle 等
  * @returns {Array<object>} 归一化后的搜索条目列表
  */
-function aggregatePenetrationResults(plan, rawResponse, context = {}) {
+function aggregatePenetrationResults(plan, rawResponse, context: any = {}) {
     if (!plan || !plan.isPenetration || !rawResponse) return [];
     const safeCtx = context && typeof context === "object" ? context : {};
 
@@ -470,15 +470,4 @@ function aggregatePenetrationResults(plan, rawResponse, context = {}) {
     return [];
 }
 
-module.exports = {
-    MAX_SQL_NEEDLE_LENGTH,
-    DEFAULT_BLOCK_LIMIT,
-    MAX_BLOCK_LIMIT,
-    escapeSqlLiteral,
-    escapeSqlLike,
-    buildBlockSearchSql,
-    buildTaskSearchSql,
-    planPenetrationSearchRequest,
-    flattenOutlineTree,
-    aggregatePenetrationResults,
-};
+export {MAX_SQL_NEEDLE_LENGTH, DEFAULT_BLOCK_LIMIT, MAX_BLOCK_LIMIT, escapeSqlLiteral, escapeSqlLike, buildBlockSearchSql, buildTaskSearchSql, planPenetrationSearchRequest, flattenOutlineTree, aggregatePenetrationResults};

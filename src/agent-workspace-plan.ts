@@ -2,7 +2,7 @@
 
 // Fixed workspace plans are proposed read-only, then executed after the host's
 // whole-plan confirmation. Local callers can additionally supply an AbortSignal.
-const {normalizeAgentDocumentId, normalizeAgentDocumentIds, normalizeAgentNotebookId, sanitizeJournalAppend} = require("./agent-capabilities.js");
+import {normalizeAgentDocumentId, normalizeAgentDocumentIds, normalizeAgentNotebookId, sanitizeJournalAppend} from "./agent-capabilities";
 
 const MAX_PLAN_STEPS = 8;
 const MAX_PLAN_TTL_MS = 10 * 60 * 1000;
@@ -146,7 +146,7 @@ function buildWorkspacePlan(input, now = Date.now()) {
     (Array.isArray(source.steps) ? source.steps : []).slice(0, MAX_PLAN_STEPS).forEach((raw) => {
         if (!raw || typeof raw !== "object" || !PLAN_ACTIONS.includes(raw.action)) return;
         const action = raw.action;
-        const item = {index: steps.length, action, requiresWrite: WRITE_ACTIONS.includes(action)};
+        const item: any = {index: steps.length, action, requiresWrite: WRITE_ACTIONS.includes(action)};
         if (action === "open-document" || action === "update-task-status") {
             const id = normalizeAgentDocumentId(raw.id);
             if (!id) return;
@@ -289,7 +289,7 @@ function summarizeWriteTarget(step) {
 }
 
 // 执行状态机只依赖注入的 runStep，不接触思源 API；宿主接入时可复用同一套取消/过期语义。
-async function runWorkspacePlan(plan, options = {}) {
+async function runWorkspacePlan(plan, options: any = {}) {
     const now = () => typeof options.now === "function" ? Number(options.now()) : Number(options.now || Date.now());
     const structure = validateWorkspacePlan(plan);
     if (!structure.ok) return buildWorkspaceReceipt({planId: typeof plan?.planId === "string" ? plan.planId : "", steps: []}, [], now(), "failed");
@@ -339,4 +339,4 @@ function makePlanId(createdAt, steps) {
     return `wp-${createdAt.toString(36)}-${hash.toString(36)}`.slice(0, 32);
 }
 
-module.exports = {MAX_PLAN_STEPS, MAX_PLAN_TTL_MS, MAX_SUMMARY_CHARS, PLAN_ACTIONS, WORKSPACE_PLAN_SPEC, WORKSPACE_EXECUTE_SPEC, WORKSPACE_PLAN_RECEIPT_SCHEMA, buildWorkspacePlan, isWorkspacePlanExpired, validateWorkspacePlan, buildWorkspaceReceipt, buildWorkspacePlanWriteSummary, runWorkspacePlan};
+export {MAX_PLAN_STEPS, MAX_PLAN_TTL_MS, MAX_SUMMARY_CHARS, PLAN_ACTIONS, WORKSPACE_PLAN_SPEC, WORKSPACE_EXECUTE_SPEC, WORKSPACE_PLAN_RECEIPT_SCHEMA, buildWorkspacePlan, isWorkspacePlanExpired, validateWorkspacePlan, buildWorkspaceReceipt, buildWorkspacePlanWriteSummary, runWorkspacePlan};

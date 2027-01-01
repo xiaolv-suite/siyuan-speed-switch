@@ -17,7 +17,7 @@ const css = fs.readFileSync(path.join(__dirname, "fixtures/siyuan-mobile-base.cs
     + sass.compile(path.join(repo, "src/index.scss"), {style: "compressed", logger: {warn() {}, debug() {}}}).css;
 const bundle = esbuild.buildSync({stdin: {
     contents: `window.__fab = {...require('./floating-ball-ui.ts'), ...require('./floating-ball-panel.js'),
-        ...require('./floating-ball-model.js'), ...require('./quick-actions.js')};`,
+        ...require('./floating-ball-model.ts'), ...require('./quick-actions.ts')};`,
     resolveDir: path.join(repo, "src"), loader: "js",
 }, bundle: true, format: "iife", platform: "browser", write: false}).outputFiles[0].text;
 // The isolated page has no SiYuan sprite. These small fixture-only symbols

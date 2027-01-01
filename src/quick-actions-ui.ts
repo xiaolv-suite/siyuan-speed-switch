@@ -1,9 +1,9 @@
-const {isImeComposing} = require("./libs/core/lv-ime.ts");
-const {normalizeQuickActionText, resolveIconReference} = require("./util.js");
+import {isImeComposing} from "./libs/core/lv-ime";
+import {normalizeQuickActionText, resolveIconReference} from "./util";
 
 function makeQuickEl(doc, tag) { return doc.createElement(tag); }
-function getAvailableSymbolIds(document) {
-    return new Set(Array.from(document.querySelectorAll("symbol[id]")).map((symbol) => symbol.id));
+function getAvailableSymbolIds(document: any) {
+    return new Set(Array.from(document.querySelectorAll("symbol[id]")).map((symbol: any) => symbol.id));
 }
 
 function appendIcon(document, host, icon, fallback = "iconFile") {
@@ -179,7 +179,7 @@ function mountQuickActionPicker(options) {
     });
     results.addEventListener("keydown", (event) => {
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-            const buttons = Array.from(results.querySelectorAll("button.sw-setting__quick-picker-item:not(:disabled)"));
+            const buttons: any[] = Array.from(results.querySelectorAll("button.sw-setting__quick-picker-item:not(:disabled)"));
             const idx = buttons.indexOf(document.activeElement);
             if (idx >= 0) {
                 if (event.key === "ArrowUp" && idx === 0) {
@@ -194,7 +194,7 @@ function mountQuickActionPicker(options) {
             }
         }
         if (event.key === "Home" || event.key === "End") {
-            const buttons = Array.from(results.querySelectorAll("button.sw-setting__quick-picker-item:not(:disabled)"));
+            const buttons: any[] = Array.from(results.querySelectorAll("button.sw-setting__quick-picker-item:not(:disabled)"));
             if (buttons.length > 0) {
                 event.preventDefault();
                 const target = event.key === "Home" ? buttons[0] : buttons[buttons.length - 1];
@@ -209,4 +209,4 @@ function mountQuickActionPicker(options) {
     return picker;
 }
 
-module.exports = {mountQuickActionPicker};
+export {mountQuickActionPicker};

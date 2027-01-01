@@ -68,7 +68,7 @@ function normalizeVersions(value) {
 
 // M-13/SPEED-02：区分「截断丢弃」与普通结构清洗——额外返回 droppedEntries，
 // 让调用方能把超限丢弃显式告知用户/拒绝保存，而不是静默丢页签。
-function normalizeSetWithMeta(value, index = 0) {
+function normalizeSetWithMeta(value, index = 0): any {
     if (!value || typeof value !== "object") return {item: null, droppedEntries: 0};
     const entries = [];
     const seen = new Set();
@@ -90,11 +90,11 @@ function normalizeSetWithMeta(value, index = 0) {
     return {item: {setId, name, entries, createdAt, updatedAt, versions: normalizeVersions(value.versions), ...(presetId ? {presetId} : {})}, droppedEntries};
 }
 
-function normalizeSet(value, index = 0) {
+function normalizeSet(value, index = 0): any {
     return normalizeSetWithMeta(value, index).item;
 }
 
-function normalizeDocumentSets(value, max = DOCUMENT_SET_MAX) {
+function normalizeDocumentSets(value, max = DOCUMENT_SET_MAX): any {
     const limit = Number.isFinite(max) && max > 0 ? Math.floor(max) : DOCUMENT_SET_MAX;
     const source = Array.isArray(value) ? value : (value && Array.isArray(value.sets) ? value.sets : []);
     const sets = [];
@@ -126,7 +126,7 @@ function normalizeDocumentSets(value, max = DOCUMENT_SET_MAX) {
     return {schemaVersion: DOCUMENT_SET_SCHEMA_VERSION, sets, changed, truncated, droppedEntries, droppedSets};
 }
 
-function createDocumentSet(name, entries, options = {}) {
+function createDocumentSet(name, entries, options: any = {}) {
     const now = Number.isFinite(options.now) && options.now > 0 ? options.now : Date.now();
     const normalized = normalizeSet({
         setId: options.setId,
@@ -138,12 +138,12 @@ function createDocumentSet(name, entries, options = {}) {
     return normalized ? normalized : null;
 }
 
-function upsertDocumentSet(value, candidate, options = {}) {
+function upsertDocumentSet(value, candidate, options: any = {}) {
     const limit = Number.isFinite(options.max) && options.max > 0 ? Math.floor(options.max) : DOCUMENT_SET_MAX;
-    const normalizedState = normalizeDocumentSets(value, options.max);
-    const state = normalizedState.sets;
-    const normalizedMeta = normalizeSetWithMeta(candidate, state.length);
-    const normalized = normalizedMeta.item;
+    const normalizedState: any = normalizeDocumentSets(value, options.max);
+    const state: any = normalizedState.sets;
+    const normalizedMeta: any = normalizeSetWithMeta(candidate, state.length);
+    const normalized: any = normalizedMeta.item;
     // M-13：超 40 条页签直接拒绝并保留原集，绝不静默截断后覆盖原快照。
     if (normalizedMeta.droppedEntries > 0) {
         return {state: normalizedState, changed: false, item: null, rejected: "entries_limit", dropped: normalizedMeta.droppedEntries, limit: DOCUMENT_SET_ENTRY_MAX};
@@ -178,13 +178,13 @@ function upsertDocumentSet(value, candidate, options = {}) {
  * 被选中的版本从栈中移除（成为正文）。无版本可回滚时返回 changed: false；
  * 纯函数，now 由调用方注入以便测试。
  */
-function rollbackDocumentSet(value, setId, options = {}) {
-    const state = normalizeDocumentSets(value, options.max).sets;
+function rollbackDocumentSet(value, setId, options: any = {}) {
+    const state: any = normalizeDocumentSets(value, options.max).sets;
     const now = Number.isFinite(options.now) && options.now > 0 ? options.now : Date.now();
-    const index = state.findIndex((item) => item.setId === cleanText(setId, 96));
+    const index = state.findIndex((item: any) => item.setId === cleanText(setId, 96));
     if (index < 0) return {state: normalizeDocumentSets(value, options.max), changed: false, item: null};
     const item = state[index];
-    const versions = item.versions || [];
+    const versions: any = item.versions || [];
     const versionIndex = Number.isFinite(options.versionIndex) ? Math.max(0, Math.min(versions.length - 1, Math.floor(options.versionIndex))) : 0;
     const target = versions[versionIndex];
     if (!target) return {state: normalizeDocumentSets(value, options.max), changed: false, item};
@@ -250,14 +250,14 @@ function diffDocumentSetVersion(currentEntries, versionEntries) {
     return {restore, remove, changed, unchangedCount};
 }
 
-function removeDocumentSet(value, setId, options = {}) {
+function removeDocumentSet(value, setId, options: any = {}) {
     const normalized = normalizeDocumentSets(value, options.max);
     const id = cleanText(setId, 96);
-    const sets = normalized.sets.filter((item) => item.setId !== id);
+    const sets = normalized.sets.filter((item: any) => item.setId !== id);
     return {state: {schemaVersion: DOCUMENT_SET_SCHEMA_VERSION, sets}, changed: sets.length !== normalized.sets.length};
 }
 
-function mergeDocumentSets(value, incoming, options = {}) {
+function mergeDocumentSets(value, incoming, options: any = {}) {
     let state = normalizeDocumentSets(value, options.max);
     const incomingNormalized = normalizeDocumentSets(incoming, options.max);
     const imported = incomingNormalized.sets;
@@ -288,7 +288,7 @@ function planDocumentSetRestore(value, openedRootIds, availableRootIds, max = DO
     item.entries.slice(0, limit)
         .map((entry, index) => ({entry, index}))
         .sort((left, right) => left.entry.index - right.entry.index || left.index - right.index)
-        .forEach(({entry}) => {
+        .forEach(({entry}: any) => {
         if (opened.has(entry.rootId)) openedEntries.push(entry);
         else if (available && !available.has(entry.rootId)) missingEntries.push(entry);
         else pendingEntries.push(entry);
@@ -297,7 +297,7 @@ function planDocumentSetRestore(value, openedRootIds, availableRootIds, max = DO
 }
 
 /** Normalize restore execution counters into one stable UI/report contract. */
-function summarizeDocumentSetRestore(plan, probe, execution = {}) {
+function summarizeDocumentSetRestore(plan, probe, execution: any = {}) {
     const safePlan = plan && typeof plan === "object" ? plan : {};
     const safeProbe = probe && typeof probe === "object" ? probe : {};
     const succeeded = Number.isFinite(execution.succeeded) ? Math.max(0, Math.floor(execution.succeeded)) : 0;
@@ -310,7 +310,7 @@ function summarizeDocumentSetRestore(plan, probe, execution = {}) {
 }
 
 /** Execute restore candidates sequentially with cancellation and failure isolation. */
-async function runDocumentSetRestore(entries, openRoot, options = {}) {
+async function runDocumentSetRestore(entries, openRoot, options: any = {}) {
     const source = Array.isArray(entries) ? entries.slice(0, DOCUMENT_SET_ENTRY_MAX) : [];
     const signal = options.signal;
     const results = [];
@@ -367,7 +367,7 @@ function collectRootIds(value) {
  * 因此不含时间戳；本报告是用户主动导出的本地文件，时间戳正是其价值所在。
  * `now` 仍由调用方注入，便于测试构造确定性快照。
  */
-function buildDocumentSetRestoreReport(plan, probe, execution = {}, options = {}) {
+function buildDocumentSetRestoreReport(plan, probe, execution: any = {}, options: any = {}) {
     const safePlan = plan && typeof plan === "object" ? plan : {};
     const set = safePlan.set && typeof safePlan.set === "object" ? safePlan.set : null;
     const safeExecution = execution && typeof execution === "object" ? execution : {};
@@ -385,13 +385,13 @@ function buildDocumentSetRestoreReport(plan, probe, execution = {}, options = {}
         .slice(0, DOCUMENT_SET_ENTRY_MAX)
         .map((entry, position) => ({entry, position}))
         .sort((left, right) => left.entry.index - right.entry.index || left.position - right.position)
-        .map(({entry}) => {
+        .map(({entry}: any) => {
             const result = resultByRootId.get(entry.rootId);
-            let status = DOCUMENT_SET_RESTORE_STATUS.pending;
+            let status: string = DOCUMENT_SET_RESTORE_STATUS.pending;
             if (openedIds.has(entry.rootId)) status = DOCUMENT_SET_RESTORE_STATUS.opened;
             else if (result) status = result.ok ? DOCUMENT_SET_RESTORE_STATUS.restored : DOCUMENT_SET_RESTORE_STATUS.failed;
             else if (missingIds.has(entry.rootId)) status = DOCUMENT_SET_RESTORE_STATUS.missing;
-            const record = {rootId: entry.rootId, title: entry.title, status};
+            const record: any = {rootId: entry.rootId, title: entry.title, status};
             if (status === DOCUMENT_SET_RESTORE_STATUS.failed) {
                 // 异常文本可能很长且带控制字符，导出前统一裁剪清洗
                 record.error = typeof result.error === "string" ? cleanText(result.error, DOCUMENT_SET_REPORT_ERROR_MAX) : "";
@@ -426,7 +426,7 @@ function normalizeEssentialsOutcome(value) {
         if (!rootId) continue;
         const status = raw.status === "restored" || raw.status === "failed" || raw.status === "skipped" ? raw.status : "";
         if (!status) continue;
-        const record = {rootId, status};
+        const record: any = {rootId, status};
         if (status === "failed" && typeof raw.error === "string" && raw.error) {
             record.error = cleanText(raw.error, DOCUMENT_SET_REPORT_ERROR_MAX);
         }
@@ -491,28 +491,7 @@ function pickNextDocumentSet(sets, currentSetId) {
     return list[(index + 1 + list.length) % list.length] || list[0];
 }
 
-module.exports = {
-    DOCUMENT_SET_SCHEMA_VERSION,
-    DOCUMENT_SET_MAX,
-    DOCUMENT_SET_ENTRY_MAX,
-    DOCUMENT_SET_VERSION_MAX,
-    DOCUMENT_SET_RESTORE_REPORT_VERSION,
-    DOCUMENT_SET_RESTORE_STATUS,
-    normalizeDocumentSets,
-    createDocumentSet,
-    upsertDocumentSet,
-    removeDocumentSet,
-    rollbackDocumentSet,
-    mergeDocumentSets,
-    planDocumentSetRestore,
-    summarizeDocumentSetRestore,
-    runDocumentSetRestore,
-    buildDocumentSetRestoreReport,
-    documentSetRestoreReportToMarkdown,
-    diffDocumentSetVersion,
-    pickNextDocumentSet,
-    orderDocumentSetRestoreEntries,
-};
+export {DOCUMENT_SET_SCHEMA_VERSION, DOCUMENT_SET_MAX, DOCUMENT_SET_ENTRY_MAX, DOCUMENT_SET_VERSION_MAX, DOCUMENT_SET_RESTORE_REPORT_VERSION, DOCUMENT_SET_RESTORE_STATUS, normalizeDocumentSets, createDocumentSet, upsertDocumentSet, removeDocumentSet, rollbackDocumentSet, mergeDocumentSets, planDocumentSetRestore, summarizeDocumentSetRestore, runDocumentSetRestore, buildDocumentSetRestoreReport, documentSetRestoreReportToMarkdown, diffDocumentSetVersion, pickNextDocumentSet, orderDocumentSetRestoreEntries};
 
 // T-6921（工作区恢复 2.0 第一批）：布局维度恢复回放——带 active 标记的条目
 // 稳定排到最后（宿主对其豁免 keepCursor，恢复完成时聚焦该文档）；无标记或

@@ -16,7 +16,7 @@ function probeWorkspaceCapabilityHost(host) {
         : {ok: false, reason: "unavailable"};
 }
 
-function buildWorkspaceCapabilityProbeSnapshot(host, outcome) {
+function buildWorkspaceCapabilityProbeSnapshot(host, outcome: any = undefined) {
     const result = outcome === undefined ? probeWorkspaceCapabilityHost(host) : normalizeWorkspaceCapabilityProbeOutcome(outcome);
     return Object.freeze({available: result.ok, reason: PROBE_REASONS.includes(result.reason) ? result.reason : "failed"});
 }

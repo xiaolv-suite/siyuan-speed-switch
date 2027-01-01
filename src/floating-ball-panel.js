@@ -6,8 +6,8 @@ const {isImeComposing} = require("./libs/core/lv-ime.ts");
 // small first-layer/more-actions DOM subtree.  Keeping the two boundaries
 // independent makes the panel usable by desktop, sidebar and mobile hosts.
 const {FLOATING_BALL_MORE_ACTION_ID, FLOATING_BALL_FIRST_LAYER_LIMIT,
-    normalizeFloatingBallDigitSlots} = require("./floating-ball-model.js");
-const {getBuiltinQuickActions, createQuickActionRegistry} = require("./quick-actions.js");
+    normalizeFloatingBallDigitSlots} = require("./floating-ball-model");
+const {getBuiltinQuickActions, createQuickActionRegistry} = require("./quick-actions");
 const {
     normalizeFloatingBallConfig,
     resolveFloatingActionAvailability,
@@ -15,7 +15,7 @@ const {
     makeFloatingBallMoreAction,
     makeFloatingBallSwitcherAction,
     applyFloatingBallActionPresentation,
-} = require("./floating-ball-model.js");
+} = require("./floating-ball-model");
 const {normalizeCustomIcon, isImageIconReference} = require("./util.js");
 
 const DEFAULT_LABELS = Object.freeze({

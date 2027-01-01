@@ -11,7 +11,7 @@ import {MESSAGE_DEFAULT_MS, TAB_SETTLE_MS, TAB_VERIFY_TIMEOUT_MS, THUMB_BATCH, G
 import {getSiyuan, IProtyleTabModel} from "../types";
 import {type ITabGroupRenderCtx, type Tab, type IDocSearchFilters, type SortBy, type IOverlayClose, type ISwSettings, type IGroupedTab, type ISpeedSwitchHost} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
-import {resolveCardDirectAction} from "../action-palette-model.js";
+import {resolveCardDirectAction} from "../action-palette-model";
 
 export interface SwitcherCardsRuntime extends Omit<ISpeedSwitchHost, "getActiveTab" | "filterCards" | "sortItems" | "renderList" | "updateDigitBadges" | "sortGroupItems" | "renderTabGroup" | "renderGroupedList" | "renderNamedTabGroup" | "acquireGroupCard" | "buildTabGroupGrid" | "syncCardState" | "buildEmptyState" | "handleTogglePin" | "handleToggleFav" | "closeActiveTabForAction" | "closeTabQuietly" | "waitForTabStates" | "sleep" | "handleCloseTab" | "createCard" | "buildCardThumb" | "buildCardMeta" | "refreshCardUpdatedBadges" | "buildCardIcon" | "buildCardActions" | "bindCardLongPress" | "titleOf" | "rootIdOf" | "pinKeyOf" | "escapeAttr" | "currentTabs"> {}
 export class SwitcherCardsRuntime {

@@ -64,7 +64,7 @@ function collectScrollCandidates(documentRef, surface, sidebarElement, preferred
     return result;
 }
 
-function scrollSurfaceTo(documentRef, surface, sidebarElement, edge, options = {}) {
+function scrollSurfaceTo(documentRef, surface, sidebarElement, edge, options: any = {}) {
     const candidates = collectScrollCandidates(documentRef, surface, sidebarElement, options.preferredElements);
     const target = candidates.find(isScrollable) || candidates[0];
     if (target) return scrollElementTo(target, edge, options.behavior || "smooth");
@@ -77,4 +77,4 @@ function scrollSurfaceTo(documentRef, surface, sidebarElement, edge, options = {
     return {ok: false, reason: "no-scroll-target"};
 }
 
-module.exports = {selectAdjacentTab, scrollElementTo, collectScrollCandidates, scrollSurfaceTo};
+export {selectAdjacentTab, scrollElementTo, collectScrollCandidates, scrollSurfaceTo};

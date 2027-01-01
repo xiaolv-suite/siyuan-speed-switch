@@ -1,6 +1,6 @@
 "use strict";
 
-const {graphemeSliceByCodePoints} = require("./util.js");
+import {graphemeSliceByCodePoints} from "./util";
 
 // Agent-facing helpers stay independent from the SiYuan DOM.  The host owns
 // capability policy and lifecycle; this module only bounds input/output and
@@ -101,7 +101,7 @@ function normalizeAgentWidgetConfigFields(value) {
         const key = asText(raw.key, 32);
         const type = HOME_CONFIG_FIELD_TYPES.includes(raw.type) ? raw.type : "";
         if (!/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(key) || !type) return null;
-        const field = {key, label: asText(raw.label, 32) || key, type};
+        const field: any = {key, label: asText(raw.label, 32) || key, type};
         if (type === "number") {
             const min = Number.isFinite(raw.min) ? Math.min(1000000, Math.max(-1000000, Math.trunc(raw.min))) : 0;
             const max = Number.isFinite(raw.max) ? Math.min(1000000, Math.max(-1000000, Math.trunc(raw.max))) : 100;
@@ -146,7 +146,7 @@ function normalizeAgentDatabaseColumns(value, maxLength = 512) {
 
 function normalizeAgentWidgetConfig(value, schema) {
     const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
-    const result = {};
+    const result: any = {};
     normalizeAgentWidgetConfigFields(schema).forEach((field) => {
         if (!Object.prototype.hasOwnProperty.call(source, field.key)) return;
         if (field.type === "number") {
@@ -175,7 +175,7 @@ function normalizeAgentWidgetConfig(value, schema) {
     return result;
 }
 
-function buildAgentWidgetSnapshot(moduleId, title, value, options = {}) {
+function buildAgentWidgetSnapshot(moduleId, title, value, options: any = {}) {
     const source = value && typeof value === "object" ? value : {};
     const snapshot = source.snapshot && typeof source.snapshot === "object" ? source.snapshot : {};
     const settings = options && typeof options === "object" ? options : {};
@@ -186,7 +186,7 @@ function buildAgentWidgetSnapshot(moduleId, title, value, options = {}) {
         if (!item || typeof item !== "object") return null;
         const label = asText(item.label, 256);
         if (!label) return null;
-        const entry = {label, value: asText(item.value, 256)};
+        const entry: any = {label, value: asText(item.value, 256)};
         if (item.secondary !== undefined) entry.secondary = asText(item.secondary, 32);
         if (Number.isFinite(item.count) && item.count >= 0) entry.count = Math.min(9999, Math.trunc(item.count));
         if (typeof item.done === "boolean") entry.done = item.done;
@@ -205,7 +205,7 @@ function buildAgentWidgetSnapshot(moduleId, title, value, options = {}) {
         else if (Number.isFinite(value)) appliedConfig[key] = Math.min(1000000, Math.max(-1000000, Math.trunc(value)));
     });
     const status = source.ok ? "ok" : asText(source.reason, 32) || "unavailable";
-    const content = {
+    const content: any = {
         moduleId: asText(moduleId, 64),
         title: asText(title, 64),
         status,
@@ -235,7 +235,7 @@ function buildAgentWidgetSnapshot(moduleId, title, value, options = {}) {
     return content;
 }
 
-function buildAgentWidgetCatalog(items, options = {}) {
+function buildAgentWidgetCatalog(items, options: any = {}) {
     const source = options && typeof options === "object" ? options : {};
     const device = HOME_DIAGNOSTIC_DEVICES.includes(source.device) ? source.device : "desktop";
     const readOnly = typeof source.readOnly === "boolean" ? source.readOnly : null;
@@ -261,7 +261,7 @@ function buildAgentWidgetCatalog(items, options = {}) {
         if (!supportedDevices.includes(device)
             || (readOnly !== null && itemReadOnly !== readOnly)
             || (requestedSource !== null && itemSource !== requestedSource)) return;
-        const widget = {
+        const widget: any = {
             moduleId,
             title: asText(item.title, 64) || moduleId,
             description: asText(item.description, 256),
@@ -369,7 +369,7 @@ function normalizeAgentRootId(value) {
 
 function normalizeAgentItem(item) {
     const source = item && typeof item === "object" ? item : {};
-    const result = {};
+    const result: any = {};
     ["id", "rootId", "title", "path", "notebookId", "group", "source", "active", "ts"].forEach((key) => {
         if (source[key] === undefined || source[key] === null) return;
         if (key === "active") {
@@ -431,7 +431,7 @@ function excludeAgentItems(items, excluded) {
     });
 }
 
-function buildAgentNavigationResult(input = {}) {
+function buildAgentNavigationResult(input: any = {}) {
     const source = input && typeof input === "object" ? input : {};
     const limit = normalizeAgentLimit(source.limit, 12);
     const tabs = limitAgentItems(source.tabs, limit);
@@ -476,7 +476,7 @@ function buildAgentStorageHealth(report) {
 
 // 工作区上下文（ROADMAP 第三层）：把设备端、活动文档、页签、文档集、
 // 快捷入口与今日日记状态收敛为有界的只读快照。未知字段一律降级为空值。
-function buildAgentWorkspaceContext(input = {}) {
+function buildAgentWorkspaceContext(input: any = {}) {
     const source = input && typeof input === "object" ? input : {};
     const limit = normalizeAgentLimit(source.limit, 12);
     const active = source.activeDocument && typeof source.activeDocument === "object" ? source.activeDocument : {};
@@ -510,7 +510,7 @@ function buildAgentWorkspaceContext(input = {}) {
     };
 }
 
-function buildAgentSearchResult(query, items, extra = {}) {
+function buildAgentSearchResult(query, items, extra: any = {}) {
     const normalizedQuery = normalizeAgentQuery(query);
     const source = extra && typeof extra === "object" ? extra : {};
     const limit = normalizeAgentLimit(source.limit, 12);
@@ -566,14 +566,14 @@ const AGENT_ITEMS_SCHEMA = Object.freeze({
     items: AGENT_ITEM_SCHEMA,
 });
 
-const objSchema = (properties, required, frozen = true) => {
+const objSchema = (properties, required = undefined, frozen = true) => {
     const s = {type: "object", properties, ...(required ? {required} : {}), additionalProperties: false};
     return frozen ? Object.freeze(s) : s;
 };
-const strProp = (maxLength, extra) => ({type: "string", ...(maxLength !== undefined ? {maxLength} : {}), ...extra});
-const intProp = (minimum, maximum) => ({type: "integer", ...(minimum !== undefined ? {minimum} : {}), ...(maximum !== undefined ? {maximum} : {})});
+const strProp = (maxLength, extra = {}) => ({type: "string", ...(maxLength !== undefined ? {maxLength} : {}), ...extra});
+const intProp = (minimum = undefined, maximum = undefined) => ({type: "integer", ...(minimum !== undefined ? {minimum} : {}), ...(maximum !== undefined ? {maximum} : {})});
 const boolProp = () => ({type: "boolean"});
-const idField = (extra) => strProp(64, {minLength: 1, pattern: AGENT_BLOCK_ID_PATTERN, ...extra});
+const idField = (extra = {}) => strProp(64, {minLength: 1, pattern: AGENT_BLOCK_ID_PATTERN, ...extra});
 
 const AGENT_CAPABILITY_SPECS = Object.freeze({
     appendToJournal: Object.freeze({
@@ -986,46 +986,4 @@ function flattenOutline(nodes, limit = MAX_OUTLINE_ITEMS, depth = 0, out = []) {
     return out;
 }
 
-module.exports = {
-    MAX_QUERY_LENGTH,
-    MAX_NOTEBOOK_LENGTH,
-    MAX_ITEMS,
-    MAX_SEARCH_ITEMS,
-    AGENT_ITEM_SCHEMA,
-    READ_ONLY_EFFECTS,
-    normalizeAgentQuery,
-    normalizeAgentFailureReason,
-    buildAgentHomeDiagnostics,
-    buildAgentWidgetCatalog,
-    normalizeAgentWidgetConfigFields,
-    normalizeAgentWidgetConfig,
-    buildAgentWidgetSnapshot,
-    normalizeAgentNotebook,
-    normalizeAgentSearchPaths,
-    normalizeAgentLimit,
-    normalizeAgentTimestamp,
-    normalizeAgentJournalStatus,
-    AGENT_JOURNAL_STATUSES,
-    normalizeAgentSearchOffset,
-    normalizeAgentSearchMethod,
-    normalizeAgentSearchOrder,
-    normalizeAgentSearchType,
-    normalizeAgentSearchSubType,
-    normalizeAgentRootId,
-    normalizeAgentNotebookId,
-    buildNotebookBoxScope,
-    sanitizeJournalAppend,
-    flipTaskMarkdown,
-    flattenOutline,
-    normalizeAgentDocumentId,
-    normalizeAgentDocumentIds,
-    registerAgentActionCapability,
-    limitAgentItems,
-    buildAgentNavigationResult,
-    buildAgentWorkspaceContext,
-    buildAgentStorageHealth,
-    AGENT_STORAGE_TOTAL_KEYS,
-    buildAgentSearchResult,
-    AGENT_CAPABILITY_SPECS,
-    registerReadOnlyAgentCapabilities,
-};
+export {MAX_QUERY_LENGTH, MAX_NOTEBOOK_LENGTH, MAX_ITEMS, MAX_SEARCH_ITEMS, AGENT_ITEM_SCHEMA, READ_ONLY_EFFECTS, normalizeAgentQuery, normalizeAgentFailureReason, buildAgentHomeDiagnostics, buildAgentWidgetCatalog, normalizeAgentWidgetConfigFields, normalizeAgentWidgetConfig, buildAgentWidgetSnapshot, normalizeAgentNotebook, normalizeAgentSearchPaths, normalizeAgentLimit, normalizeAgentTimestamp, normalizeAgentJournalStatus, AGENT_JOURNAL_STATUSES, normalizeAgentSearchOffset, normalizeAgentSearchMethod, normalizeAgentSearchOrder, normalizeAgentSearchType, normalizeAgentSearchSubType, normalizeAgentRootId, normalizeAgentNotebookId, buildNotebookBoxScope, sanitizeJournalAppend, flipTaskMarkdown, flattenOutline, normalizeAgentDocumentId, normalizeAgentDocumentIds, registerAgentActionCapability, limitAgentItems, buildAgentNavigationResult, buildAgentWorkspaceContext, buildAgentStorageHealth, AGENT_STORAGE_TOTAL_KEYS, buildAgentSearchResult, AGENT_CAPABILITY_SPECS, registerReadOnlyAgentCapabilities};

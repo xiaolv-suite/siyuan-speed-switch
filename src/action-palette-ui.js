@@ -12,15 +12,15 @@ const {isImeComposing} = require("./libs/core/lv-ime.ts");
 const {
     buildActionPalettePanelModel,
     assertActionPalettePanelContract,
-} = require("./action-palette-panel.js");
-const {formatShortcutForPlatform} = require("./action-palette-model.js");
+} = require("./action-palette-panel");
+const {formatShortcutForPlatform} = require("./action-palette-model");
 const {
     createPaletteNavigationState,
     updatePaletteQuery,
     movePaletteSelection,
     dispatchPaletteKey,
     PALETTE_KEY_ACTIONS,
-} = require("./action-palette-navigation.js");
+} = require("./action-palette-navigation");
 
 /**
  * 将 Action Palette 装配为实际的 DOM 结构并绑定键盘/输入/点击事件。

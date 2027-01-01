@@ -15,12 +15,12 @@ const ROOT = path.resolve(__dirname, "..");
 
 const DELIVERED_MODULES = [
     "src/path-acronym-model.ts",
-    "src/action-palette-model.js",
+    "src/action-palette-model.ts",
     "src/penetration-search-model.js",
-    "src/action-palette-navigation.js",
-    "src/action-palette-panel.js",
+    "src/action-palette-navigation.ts",
+    "src/action-palette-panel.ts",
     "src/action-palette-ui.js",
-    "src/penetration-search-orchestration.js",
+    "src/penetration-search-orchestration.ts",
 ];
 
 const DELIVERED_TESTS = [

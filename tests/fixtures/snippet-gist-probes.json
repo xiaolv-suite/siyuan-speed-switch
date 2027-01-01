@@ -1,20 +1,20 @@
 [
   {
-    "target": "src/snippet-gist.js",
+    "target": "src/snippet-gist.ts",
     "find": "if (token) headers.Authorization = \"Bearer \" + token;",
     "replace": "if (token) headers.Authorization = \"Basic \" + token;",
     "test": "tests/snippet-gist.test.cjs",
     "expected": "gist request confines token to Authorization and disables credentials, redirects and referrers"
   },
   {
-    "target": "src/snippet-gist.js",
+    "target": "src/snippet-gist.ts",
     "find": "return {name: file.name, type: file.type, content: file.content, enabled: false,",
     "replace": "return {name: file.name, type: file.type, content: file.content, enabled: true,",
     "test": "tests/snippet-gist.test.cjs",
     "expected": "gist preview imports a new disabled draft even when the remote ID is local and enabled"
   },
   {
-    "target": "src/snippet-gist.js",
+    "target": "src/snippet-gist.ts",
     "find": "if (received > GIST_REMOTE_RESPONSE_MAX_BYTES) {",
     "replace": "if (received > GIST_REMOTE_RESPONSE_MAX_BYTES * 2) {",
     "test": "tests/snippet-gist.test.cjs",

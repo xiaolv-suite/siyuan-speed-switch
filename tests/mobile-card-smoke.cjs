@@ -8,9 +8,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
+require('./ts-register.cjs');
 const {readCompiledCssContracts} = require('./compiled-css-contracts.cjs');
-const { isDocumentOpenSuccess, openDocumentOnMobile, openDocumentOnDesktop } = require('../src/document-actions.js');
-const { ensureTodayJournal } = require('../src/journal-actions.js');
+const { isDocumentOpenSuccess, openDocumentOnMobile, openDocumentOnDesktop } = require('../src/document-actions.ts');
+const { ensureTodayJournal } = require('../src/journal-actions.ts');
 
 const REPO = path.resolve(__dirname, '..');
 const distCss = process.env.SWSS_SMOKE_CSS_PATH || path.join(REPO, 'dist', 'index.css');
@@ -161,9 +162,9 @@ const mobileJournalPathOk = mobileSwitcherSource.includes('querySelector(".sw__j
     && mobileSwitcherSource.includes('this.openJournal();');
 console.log(`${mobileJournalPathOk ? 'PASS' : 'FAIL'} mobile journal entry has a live handler path`);
 if (!mobileJournalPathOk) allPassed = false;
-const documentActionsSource = readSource('document-actions.js');
-const agentSource = readSource('agent-capabilities.js');
-const documentSetSource = readSource('document-sets.js');
+const documentActionsSource = readSource('document-actions.ts');
+const agentSource = readSource('agent-capabilities.ts');
+const documentSetSource = readSource('document-sets.ts');
 // R4 重构（D-376）：设置页“文档集/快捷动作”分节的 UI 构建在 settings-sections.ts。
 const sectionsSource = readSource('settings-sections.ts');
 // R5b 重构（D-383）：文档搜索方法群（筛选菜单/取数/渲染）外迁至 doc-search-ui.ts。
@@ -488,12 +489,12 @@ console.log(`${animationFrameHelperOk ? 'PASS' : 'FAIL'} mobile transient animat
 if (!animationFrameHelperOk) allPassed = false;
 const documentActionsContractOk = source.includes('openDocumentOnMobile({')
     && source.includes('openDocumentOnDesktop({')
-    && fs.existsSync(path.join(REPO, 'src', 'document-actions.js'));
+    && fs.existsSync(path.join(REPO, 'src', 'document-actions.ts'));
 console.log(`${documentActionsContractOk ? 'PASS' : 'FAIL'} shared document-open command adapter`);
 if (!documentActionsContractOk) allPassed = false;
 const journalActionContractOk = source.includes('ensureTodayJournalOutcomeAction({')
     && documentActionsSource.includes('openDocumentOnDesktop')
-    && fs.existsSync(path.join(REPO, 'src', 'journal-actions.js'));
+    && fs.existsSync(path.join(REPO, 'src', 'journal-actions.ts'));
 console.log(`${journalActionContractOk ? 'PASS' : 'FAIL'} shared journal creation command adapter`);
 if (!journalActionContractOk) allPassed = false;
 const portalUnloadCleanupOk = source.includes('document.querySelectorAll<HTMLElement>(".sw__mobile-sort-overlay, .sw__mobile-sheet-overlay, .sw-quick-icon-picker-overlay")')

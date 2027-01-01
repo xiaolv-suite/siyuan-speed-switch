@@ -929,10 +929,10 @@
         "docs/product-review-2026-10-06.md",
         "docs/storage-compatibility-matrix.md",
         "src/config-pack-model.js",
-        "src/snippet-gist.js",
+        "src/snippet-gist.ts",
         "docs/data-scope-2026-10-06.md",
         "src/constants.ts",
-        "src/storage-migration.js"
+        "src/storage-migration.ts"
       ],
       "next": "T-7148"
     },
@@ -951,7 +951,7 @@
         "docs/product-review-2026-10-06.md",
         "docs/storage-compatibility-matrix.md",
         "src/config-pack-model.js",
-        "src/snippet-gist.js",
+        "src/snippet-gist.ts",
         "docs/data-scope-2026-10-06.md",
         "docs/backup-recovery-playbook-2026-10-06.md",
         "tests/config-pack.test.cjs",
@@ -998,7 +998,7 @@
         "docs/product-review-2026-10-06.md",
         "docs/storage-compatibility-matrix.md",
         "src/config-pack-model.js",
-        "src/snippet-gist.js",
+        "src/snippet-gist.ts",
         "docs/data-flow-inventory-2026-10-06.md"
       ],
       "next": "T-7147"
@@ -2430,7 +2430,7 @@
       ],
       "evidence": [
         "src/settings-sections.ts",
-        "src/floating-ball-model.js",
+        "src/floating-ball-model.ts",
         "src/floating-ball-ui.ts",
         "src/index.ts",
         "src/i18n/zh-CN.json",
@@ -2963,8 +2963,8 @@
         "T-7262"
       ],
       "evidence": [
-        "src/journal-actions.js",
-        "src/snippet-gist.js",
+        "src/journal-actions.ts",
+        "src/snippet-gist.ts",
         "src/index.ts",
         "tests/journal-actions.test.cjs",
         "tests/snippet-gist.test.cjs",
@@ -3130,7 +3130,7 @@
       "evidence": [
         "docs/dev-plan-2026-10-06.md",
         "docs/adr/0194-t7269-host-outline-and-e2e-isolation.md",
-        "src/agent-capabilities.js",
+        "src/agent-capabilities.ts",
         "tests/agent-outline.test.cjs",
         "tests/e2e/t7144-widgets.spec.mjs",
         "tests/e2e-port-guard.test.cjs",
@@ -3523,7 +3523,7 @@
       ],
       "evidence": [
         "src/index.ts",
-        "src/agent-capabilities.js",
+        "src/agent-capabilities.ts",
         "tests/agent-outline.test.cjs",
         "tests/wave2-workbench-removal-and-polish.test.cjs",
         "docs/adr/0211-t7286-outline-legacy-envelope-boundary.md",
@@ -3727,7 +3727,7 @@
         "docs/dev-plan-2026-10-06.md",
         "docs/adr/0221-t7295-controlled-agent-safety-and-execution-receipt-contract.md",
         "tests/controlled-agent-safety-contract.test.cjs",
-        "src/agent-capabilities.js"
+        "src/agent-capabilities.ts"
       ],
       "next": "T-7296"
     },
@@ -3764,9 +3764,9 @@
         "docs/dev-plan-2026-10-06.md",
         "docs/adr/0223-t7297-document-set-restore-and-batch-open-safety-contract.md",
         "tests/document-set-restore-agent-contract.test.cjs",
-        "src/agent-document-set-actions.js",
-        "src/agent-workspace-actions.js",
-        "src/agent-capabilities.js"
+        "src/agent-document-set-actions.ts",
+        "src/agent-workspace-actions.ts",
+        "src/agent-capabilities.ts"
       ],
       "next": "T-7144"
     },
@@ -3957,7 +3957,7 @@
       "evidence": [
         "docs/dev-plan-2026-10-06.md",
         "docs/adr/0227-t7335-action-palette-model.md",
-        "src/action-palette-model.js",
+        "src/action-palette-model.ts",
         "src/search-model.js",
         "src/api/external-bridge.ts",
         "scripts/release-readiness-metrics.cjs",
@@ -4038,7 +4038,7 @@
       "evidence": [
         "docs/dev-plan-2026-10-06.md",
         "docs/adr/0231-t7339-action-palette-navigation.md",
-        "src/action-palette-navigation.js",
+        "src/action-palette-navigation.ts",
         "src/search-model.js",
         "tests/action-palette-navigation.test.cjs",
         "tests/production-graph-isolation.test.cjs"
@@ -4058,7 +4058,7 @@
       "evidence": [
         "docs/dev-plan-2026-10-06.md",
         "docs/adr/0232-t7340-action-palette-panel.md",
-        "src/action-palette-panel.js",
+        "src/action-palette-panel.ts",
         "src/search-model.js",
         "scripts/release-readiness-metrics.cjs",
         "tests/action-palette-panel.test.cjs",
@@ -4103,7 +4103,7 @@
       "evidence": [
         "docs/dev-plan-2026-10-06.md",
         "docs/adr/0234-t7342-penetration-search-orchestration.md",
-        "src/penetration-search-orchestration.js",
+        "src/penetration-search-orchestration.ts",
         "src/search-model.js",
         "tests/penetration-search-orchestration.test.cjs",
         "tests/production-graph-isolation.test.cjs"
@@ -4285,7 +4285,7 @@
         "docs/dev-plan-2026-10-06.md",
         "docs/adr/0244-t7351-penetration-symbol-multimodal-routing.md",
         "src/penetration-search-model.js",
-        "src/penetration-search-orchestration.js",
+        "src/penetration-search-orchestration.ts",
         "src/search-model.js",
         "tests/penetration-symbol-multimodal.test.cjs"
       ],
@@ -4396,7 +4396,7 @@
       "evidence": [
         "docs/dev-plan-2026-10-06.md",
         "docs/adr/0249-t7356-undo-close-docset-and-ecosystem-linkage.md",
-        "src/action-palette-model.js",
+        "src/action-palette-model.ts",
         "src/index.ts",
         "tests/undo-closed-docset-and-ecosystem-contract.test.cjs"
       ],

@@ -1,6 +1,6 @@
 'use strict';
 
-const {isImeComposing} = require("./libs/core/lv-ime.ts");
+import {isImeComposing} from "./libs/core/lv-ime";
 // ==================== T-7339 Action Palette 键盘导航状态机 ====================
 // 目标：为次级动作画板提供纯函数式键盘交互状态机（Tab/⌘K 唤出、上下导航、Enter 执行与 Escape 退出）。
 // 借鉴 Raycast / Alfred：
@@ -9,7 +9,7 @@ const {isImeComposing} = require("./libs/core/lv-ime.ts");
 //   - 状态机输出确定的动作意图（"noop" | "execute" | "close" | "toggle" | "query" | "navigate"）；
 //   - 选择光标始终处于安全边界 [0, filteredActions.length - 1] 内，支持循环循环滚动（wrap）。
 
-const {filterPaletteActions, resolvePaletteDirectAction} = require("./action-palette-model.js");
+import {filterPaletteActions, resolvePaletteDirectAction} from "./action-palette-model";
 
 const PALETTE_KEY_ACTIONS = Object.freeze({
     NOOP: "noop",
@@ -28,7 +28,7 @@ const PALETTE_KEY_ACTIONS = Object.freeze({
  * @param {object} [options] 包含 targetContext, initialQuery 等
  * @returns {object} 初始导航状态对象
  */
-function createPaletteNavigationState(actions = [], options = {}) {
+function createPaletteNavigationState(actions = [], options: any = {}) {
     const safeActions = Array.isArray(actions) ? actions : [];
     const query = typeof options.query === "string" ? options.query.trim() : "";
     const recentActionIds = Array.isArray(options.recentActionIds) ? options.recentActionIds : [];
@@ -246,10 +246,4 @@ function dispatchPaletteKey(state, event) {
     return {state, intent: PALETTE_KEY_ACTIONS.NOOP};
 }
 
-module.exports = {
-    PALETTE_KEY_ACTIONS,
-    createPaletteNavigationState,
-    updatePaletteQuery,
-    movePaletteSelection,
-    dispatchPaletteKey,
-};
+export {PALETTE_KEY_ACTIONS, createPaletteNavigationState, updatePaletteQuery, movePaletteSelection, dispatchPaletteKey};

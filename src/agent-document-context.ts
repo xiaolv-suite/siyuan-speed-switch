@@ -2,8 +2,8 @@
 
 // v0.17 Agent groundwork.  Kept as a standalone contract until the host-side
 // capability is wired after a real desktop cancellation/permission audit.
-const {flattenOutline, normalizeAgentDocumentId, normalizeAgentNotebookId} = require("./agent-capabilities.js");
-const {analyzeSelectionContext} = require("./selection-context-model");
+import {flattenOutline, normalizeAgentDocumentId, normalizeAgentNotebookId} from "./agent-capabilities";
+import {analyzeSelectionContext} from "./selection-context-model";
 
 const MAX_HEADINGS = 24;
 const MAX_PATH_LENGTH = 256;
@@ -28,8 +28,8 @@ function deriveDocumentContextMetadataStatus(id, title, notebookId) {
 
 function deriveDocumentContextMissingFields(id, title, notebookId) {
     return [id, title, notebookId].map((value, index) => ({value, field: DOCUMENT_CONTEXT_METADATA_FIELDS[index]}))
-        .filter(({value}) => typeof value !== "string" || value.length === 0)
-        .map(({field}) => field);
+        .filter(({value}: any) => typeof value !== "string" || value.length === 0)
+        .map(({field}: any) => field);
 }
 
 function deriveDocumentContextPathSource(value, pathAvailable, contextSource) {
@@ -54,7 +54,7 @@ function deriveDocumentContextOutlineStatus(value, outlineAvailable, headings) {
     return Array.isArray(headings) && headings.length ? "available" : "empty";
 }
 
-function normalizeDocumentContextRequest(input = {}) {
+function normalizeDocumentContextRequest(input: any = {}) {
     const source = input && typeof input === "object" ? input : {};
     const id = normalizeAgentDocumentId(source.id);
     const rawLimit = Number(source.limit);
@@ -122,7 +122,7 @@ const DOCUMENT_CONTEXT_SPEC = Object.freeze({
     }),
 });
 
-function buildDocumentContext(value, options = {}) {
+function buildDocumentContext(value, options: any = {}) {
     const source = extractDocumentContextRecord(value);
     const limit = normalizeDocumentContextRequest(options).limit;
     const active = value?.active === true;
@@ -166,28 +166,4 @@ function cleanText(value, max) {
     return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
 }
 
-module.exports = {
-    MAX_HEADINGS,
-    MAX_PATH_LENGTH,
-    MAX_TITLE_LENGTH,
-    DOCUMENT_CONTEXT_SOURCES,
-    DOCUMENT_CONTEXT_METADATA_STATES,
-    DOCUMENT_CONTEXT_PATH_SOURCES,
-    DOCUMENT_CONTEXT_OUTLINE_STATES,
-    DOCUMENT_CONTEXT_METADATA_FIELDS,
-    DOCUMENT_CONTEXT_PATH_REASONS,
-    DOCUMENT_CONTEXT_NOTEBOOK_NAME_SOURCES,
-    normalizeDocumentContextSource,
-    deriveDocumentContextMetadataStatus,
-    deriveDocumentContextMissingFields,
-    deriveDocumentContextPathSource,
-    deriveDocumentContextPathReason,
-    deriveDocumentContextNotebookNameSource,
-    deriveDocumentContextOutlineStatus,
-    DOCUMENT_CONTEXT_SPEC,
-    normalizeDocumentContextRequest,
-    normalizeDocumentContextPath,
-    extractDocumentContextRecord,
-    buildDocumentContext,
-    analyzeSelectionContext,
-};
+export {MAX_HEADINGS, MAX_PATH_LENGTH, MAX_TITLE_LENGTH, DOCUMENT_CONTEXT_SOURCES, DOCUMENT_CONTEXT_METADATA_STATES, DOCUMENT_CONTEXT_PATH_SOURCES, DOCUMENT_CONTEXT_OUTLINE_STATES, DOCUMENT_CONTEXT_METADATA_FIELDS, DOCUMENT_CONTEXT_PATH_REASONS, DOCUMENT_CONTEXT_NOTEBOOK_NAME_SOURCES, normalizeDocumentContextSource, deriveDocumentContextMetadataStatus, deriveDocumentContextMissingFields, deriveDocumentContextPathSource, deriveDocumentContextPathReason, deriveDocumentContextNotebookNameSource, deriveDocumentContextOutlineStatus, DOCUMENT_CONTEXT_SPEC, normalizeDocumentContextRequest, normalizeDocumentContextPath, extractDocumentContextRecord, buildDocumentContext, analyzeSelectionContext};
