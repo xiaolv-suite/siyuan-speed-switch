@@ -2,7 +2,7 @@ import * as siyuan from "siyuan";
 import {Dialog, getFrontend, getActiveTab, openTab, fetchSyncPost} from "siyuan";
 import {type DisposerRegistry} from "../core/disposer/disposer-registry";
 import {runPluginCommand} from "../api/plugin-command";
-import {createExternalCommandReceiver, mountExternalCommandTransport, publishExternalReceipt, isExternalNavigationCommand, type ExternalCommandPolicy} from "../api/external-command-receiver";
+import {createExternalCommandReceiver, mountExternalCommandTransport, publishExternalReceipt, isExternalNavigationCommand, trimExternalCommandJournal, type ExternalCommandPolicy} from "../api/external-command-receiver";
 import {installLvNoticeRuntime, lvNotify, lvBackup, lvSnapshotVault, lvLaunchpad, lvOmnisearch, lvTicker, ensureXiaolvDiaryZone, buildXiaolvLifeLogAttrs, sanitizeFileNameSegment} from "../libs/lv-notice-kit";
 import {loadChunkWithRetry} from "../core/chunk-loader";
 import {installLvUiPrefsRuntime} from "../libs/lv-ui-prefs";
@@ -1167,9 +1167,9 @@ export class LifecycleCommandsRuntime {
             policy: () => this.externalCommandPolicy,
             load: async () => {
                 const disk = await this.externalJsonIO.read("/data/storage/petal/siyuan-speed-switch/external-command-journal.json");
-                return disk.kind === "missing" ? null : disk.value;
+                return disk.kind === "missing" ? null : trimExternalCommandJournal(disk.value, Date.now());
             },
-            save: (entries) => this.externalJsonIO.write("/data/storage/petal/siyuan-speed-switch/external-command-journal.json", entries),
+            save: (entries) => this.externalJsonIO.write("/data/storage/petal/siyuan-speed-switch/external-command-journal.json", trimExternalCommandJournal(entries, Date.now())),
             publish: publishExternalReceipt,
             execute: async (op, args) => {
                 const api = (window as any).siyuanSpeedSwitch;

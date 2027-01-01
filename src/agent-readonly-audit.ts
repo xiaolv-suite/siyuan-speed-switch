@@ -1,4 +1,5 @@
 "use strict";
+import {trimBoundedLogEntries} from "./libs/core/lv-bounded-log";
 const DEVICES = Object.freeze(["desktop", "sidebar", "mobile"]);
 const STATUS = Object.freeze(["ready", "unavailable", "failed", "cancelled", "timeout"]);
 const REASONS = Object.freeze(["cancelled", "timeout", "permission_denied", "unavailable", "failed"]);
@@ -88,8 +89,8 @@ function createAgentReadOnlyAuditHistory(limit = 8) {
     const capacity = normalizeAgentAuditHistoryLimit(limit);
     let disposed = false;
     let sequence = 0;
-    const entries = [];
-    const events = [];
+    let entries = [];
+    let events = [];
     return {
         record(snapshot) {
             if (disposed) return {accepted: false, sequence};
@@ -98,8 +99,8 @@ function createAgentReadOnlyAuditHistory(limit = 8) {
             const entry = Object.freeze({sequence: ++sequence, snapshot: normalized});
             entries.push(entry);
             events.push(Object.freeze(buildAgentAuditHistoryEvent(previous, normalized, entry.sequence)));
-            while (entries.length > capacity) entries.shift();
-            while (events.length > Math.min(capacity, MAX_HISTORY_EVENTS)) events.shift();
+            entries = trimBoundedLogEntries(entries, {maxEntries: capacity, timestampKeys: ["sequence"]});
+            events = trimBoundedLogEntries(events, {maxEntries: Math.min(capacity, MAX_HISTORY_EVENTS), timestampKeys: ["sequence"]});
             return {accepted: true, sequence: entry.sequence};
         },
         list() {

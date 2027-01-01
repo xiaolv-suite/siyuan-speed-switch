@@ -1,6 +1,7 @@
 "use strict";
 
 import {graphemeSliceByCodePoints} from "./util";
+import {trimBoundedLogEntries} from "./libs/core/lv-bounded-log";
 
 // Agent-facing helpers stay independent from the SiYuan DOM.  The host owns
 // capability policy and lifecycle; this module only bounds input/output and
@@ -61,9 +62,18 @@ function buildAgentHomeDiagnostics(items, limit = 16, windowMinutes = 60, now = 
     const normalizedLimit = normalizeAgentLimit(limit, 16);
     const minutes = Math.min(1440, Math.max(1, Number.parseInt(String(windowMinutes), 10) || 60));
     const currentTime = Number.isFinite(now) && now > 0 ? Math.floor(now) : Date.now();
-    const since = Math.max(1, currentTime - minutes * 60000);
+    const windowMs = minutes * 60000;
+    const since = Math.max(1, currentTime - windowMs);
     const diagnostics = [];
-    const source = Array.isArray(items) ? items.slice(-MAX_DIAGNOSTICS * 2) : [];
+    const boundedOptions = {
+        maxAgeMs: windowMs,
+        now: currentTime,
+        timestampKeys: ["at"] as const,
+        missingTimestampPolicy: "drop" as const,
+    };
+    const source = Array.isArray(items)
+        ? trimBoundedLogEntries(items, {...boundedOptions, maxEntries: MAX_DIAGNOSTICS * 2})
+        : [];
     source.forEach((item) => {
         if (!item || typeof item !== "object") return;
         const moduleId = asText(item.moduleId, 64);
@@ -88,8 +98,9 @@ function buildAgentHomeDiagnostics(items, limit = 16, windowMinutes = 60, now = 
     });
     const completed = byType.cache + byType.empty;
     const failures = diagnostics.length - completed;
+    const boundedDiagnostics = trimBoundedLogEntries(diagnostics, {...boundedOptions, maxEntries: normalizedLimit});
     return {
-        diagnostics: diagnostics.slice(-normalizedLimit),
+        diagnostics: boundedDiagnostics,
         summary: {total: diagnostics.length, windowMinutes: minutes, byType, byDevice, cacheHits: byType.cache, completed, failures},
     };
 }
