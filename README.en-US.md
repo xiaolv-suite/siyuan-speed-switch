@@ -8,9 +8,9 @@
 
 3-Layer Penetration Switcher · 102-Snippet Lab (76 Official + 26 Community) & Style Settings · Intelligent Floating Action Button
 
-[![Version](https://img.shields.io/badge/version-2026.12.75-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
+[![Version](https://img.shields.io/badge/version-2027.1.0-blue)](./plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) [![SiYuan](https://img.shields.io/badge/SiYuan-%3E%3D%203.8.4-brightgreen)](https://b3log.org/siyuan) [![Docs](https://img.shields.io/badge/Docs-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 
-> **Latest stable release: v2026.12.75 (2027-01-01)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
+> **Latest stable release: v2027.1.0 (2027-01-01)** · [📖 Official Docs](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) · [中文文档](./README.md) · [Changelog](./CHANGELOG.md)<br>
 > Minimum Supported Host Version: **SiYuan Note v3.8.4+** (Desktop, Sidebar Dock & Mobile)
 
 <br/>
@@ -21,18 +21,21 @@
 
 ---
 
-## What's New In v2026.12.75 (2027-01-01)
+## What's New In v2027.1.0 (2027-01-01)
 
-> Follows the previous release. This release ships the 12.75 fixes: B7 icon attribute injection (icon IDs converged through a whitelist and emitted via DOM `setAttribute`) and B4 concurrent Gist secret writes (migrated to `lv-secret-host` with in-lock `getConf` read-merge and post-write verification), together with the 12.75 Stage B lv-kit projection (`lv-sync-safe-persist` safe unload flush and watchdog, `lv-batch-write` i18n labels and pre-execute undo validation, `lv-http` error-body timeout handling). Application semantics, user Markdown and data, managed lv-kit files themselves, pins, budget thresholds and existing English key semantics are unchanged; the tracked `package.zip.sha256` keeps the v2026.12.74 official sidecar.
+> Follows the previous release. This 2027.1.0 release for Lv Speed Switch lands the four-primitives hardening and B8 bridge fail-closed projection, guards `gist-secrets` and external command writes with `isHostReadOnly`, wires bounded-log trimming into diagnostics, history, sessions and the external command journal, completes the 70/70 JS-to-TypeScript migration, and integrates the T-W4-07 PR4 shared kernel endpoint contract. The 2027.1.0 `!important` baseline (6,697/138) is synced. Application semantics, user Markdown and data, managed lv-kit files themselves, pins, budget thresholds and existing English key semantics are unchanged; the tracked `package.zip.sha256` keeps the v2026.12.75 official sidecar and release artifacts follow the actual `v2027.1.0` tag CI Release.
 
-- **B7 icon attribute injection fix (PR #129)**: tightens `resolveIconFallback` to the `/^icon[A-Za-z0-9_-]+$/` whitelist; `switcher-cards` / `action-palette-ui` / `mobile-switcher-ui` / `platform-dom` / `protyle-sidebar-host` converge icon IDs and emit via DOM `setAttribute` or whitelisted concatenation, with injection regression tests.
-- **B4 concurrent secret-write fix (PR #129)**: `gist-secrets` migrates to `lv-secret-host` with in-lock `/api/system/getConf` fresh read-merge and post-write verification, preserving `postKernel` / `fetchImpl` adapters and local cache updates, plus a concurrent double-writer regression.
-- **12.75 Stage B lv-kit projection**: `lv-sync-safe-persist` adds the `maxSyncingMs` watchdog (60s default) and `dispose({flush:true})` / `disposeAsync()` unload flush; `lv-batch-write` supports caller i18n labels and pre-execute undo validation; `lv-http` races error-body reads against the same timeout/abort signal; `.lv-kit.lock.json` synced.
-- **Measured sizes (full build, UTC)**: `dist/index.js` about 1,204,xxx B raw / 351,xxx B gzip (within budget); `package.zip` about 1.38 MB (within archive budget 1,392,640 B; exact snapshot in `docs/release-readiness.md`); budget thresholds, pins, release manifest, lv-kit managed files and sidecar unchanged.
-- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.75`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines` and UI regression results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2026.12.75` tag CI Release.
+- **First-batch four primitives (PR #139)**: `isHostReadOnly` guards cover `gist-secrets` and the external command `checkin.record` (rejected as `host-readonly` when read-only); bounded-log `trimBoundedLogEntries` is wired into `agent-capabilities` diagnostics, `agent-readonly-audit` history, and `agent-workspace-runtime` queues/events/sessions; a new `trimExternalCommandJournal` (max 512 entries, 24h TTL, preserving unconfirmed `status=unknown` reservations) is wired into `external-command-receiver` and `lifecycle-commands` load/save trimming, with new `tests/four-primitives-integration.test.cjs`.
+- **2027.1.0 kit projections (PR #134 / #137)**: kit #99/#100 syncs T-W3-13 four-primitives hardening and B8 bridge fail-closed; kit #102 syncs the host-readonly projection (including `lv-secret-host` / `lv-ai-router`), with `.lv-kit.lock.json` hashes synced (managed files not hand-edited).
+- **JS-to-TS 70/70 (PR #133 / #135 / #136 / #138 / #140)**: batches 1-4 plus `snippet-studio-model` / `snippet-studio-ui` are migrated to TypeScript, closing the 70/70 target with matching type and test updates.
+- **T-W4-07 PR4 shared kernel endpoint contract (PR #141)**: integrates the shared kernel endpoint contract tests, 4.0 schema field-level diff and `scripts/kernel-contract-probe.cjs` probe; `tests/kernel-endpoint-contract.test.cjs` is extended while keeping existing fixtures.
+- **Redline baseline**: `scripts/important-baseline.json` syncs the 2027.1.0 `!important` baseline 6,697/138 (root PR #98 basis).
+- **Measured sizes (full build, UTC)**: `dist/index.js` about 1.20 MB raw / ~352 KB gzip (within budget); `package.zip` about 1.38 MB (within archive budget 1,392,640 B; exact snapshot in `docs/release-readiness.md`); budget thresholds, pins, release manifest, lv-kit managed files and sidecar unchanged.
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2027.1.0`; `pnpm check`, `pnpm test`, `pnpm build`, `check:bundle`, `release:check`, `check:i18n`, `repro:audit`, `current-status:audit`, `release:audit`, `check-redlines` and UI regression results are recorded in `docs/CURRENT-STATUS.md`; release artifacts follow the actual `v2027.1.0` tag CI Release.
 <details>
 <summary>View Previous Release Highlights · 📜 Historical Release Notes Summary (click to expand / collapse)</summary>
 
+- **v2026.12.75 (2027-01-01)**: 12.75 fixes release (B7 icon attribute injection and B4 concurrent Gist secret writes) plus the 12.75 Stage B lv-kit projection (safe unload flush, batch-write i18n/undo validation and error-body timeout handling).
 - **v2026.12.74 (2027-01-01)**: WP2 Stage B shared kit sync (lv-ui light muted contrast deepened to `#26262eb0`; lv-notice-kit small notice typography unified to 12px; `wp2-whitelist` cleared to the remaining 4 approved exceptions).
 - **v2026.12.73 (2027-01-01)**: re-release fixing the Release archive layout check (disables `verify-archive-layout`, same stance as home; v2026.12.72 tag kept and not reused).
 - **v2026.12.72 (2027-01-01)**: unified 12.72 release (T-W2-16 fetch timeouts and lv-http/lv-ial, T-W2-17 wave2 thin adapters, T-W4-02 5 shared test shards, WP2 cleanup, readiness/sidecar separation); tag kept and not reused, Release failed the archive layout gate and is re-shipped in 12.73.
@@ -242,10 +245,10 @@ The project enforces strict local-first verification and a comprehensive Release
 - Desktop/mobile compatibility follows evidence tiers (browser emulation is a structural smoke test, not Android acceptance);
 - Formal published release candidates must satisfy all offline gates and retain the previous rollback archive before sealing.
 
-> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2026.12.75`.
+> Architecture: [System Architecture](docs/architecture.svg) and [Interface Map](docs/interface-map.svg). The current version is `v2027.1.0`.
 
 ---
 
 ## 📄 License
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2026.12.75`.
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · The current version is `v2027.1.0`.

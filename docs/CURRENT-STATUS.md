@@ -1,5 +1,12 @@
 # 当前状态与开放待办指针
 
+## v2027.1.0 发版准备记录（未发布）
+
+- 源码版本：`2027.1.0`（发版准备中，未发布）。
+- 变更范围：PR #139 四原语首批接入（`gist-secrets` 与外部命令 `checkin.record` 接入 `isHostReadOnly` 只读守卫；`agent-capabilities` 诊断、`agent-readonly-audit` 历史、`agent-workspace-runtime` 队列/事件/会话接入 bounded-log `trimBoundedLogEntries`；新增 `trimExternalCommandJournal`（上限 512 条 / 24h TTL，保留未确认 `status=unknown` 预约）并接入 `external-command-receiver` / `lifecycle-commands`）；kit #99/#100（T-W3-13 四原语加固 + B8 bridge fail-closed）与 kit #102 host-readonly 投影；JS→TS 70/70 迁移（PR #133 / #135 / #136 / #138 / #140）；T-W4-07 PR4 共享内核端点契约与 4.0 schema 字段级 diff（PR #141）；`!important` 基线同步 6,697/138（根仓 PR #98 口径）。本升版 PR 仅同步版本与发布文档，不改业务逻辑、用户 Markdown/数据、lv-kit 托管文件本身、pins、预算阈值与 tracked `package.zip.sha256`（保持 `v2026.12.75` 官方 sidecar 不回写）。
+- 本地构建快照（2027-01-01，Windows TZ=UTC）：`dist/index.js` 1,192,026 B（gzip 349,301 B）、`dist/index.css` 545,524 B、`plugin.json` 2,565 B（version `2027.1.0`）、`package.zip` 1,374,020 B / SHA-256 `9aa9a2fc73edf8a05b66a3d17f7c4eb3d0f5900658c1ac1ea481436148936c9f`；tracked `package.zip.sha256` 保持 `v2026.12.75` 官方 sidecar 不回写
+- 验证口径：`pnpm check`、`pnpm build`（UTC）、完整 `pnpm test`、`pnpm check:bundle`、`pnpm check:i18n`、`pnpm repro:audit`、`pnpm run release:check`、`pnpm run current-status:audit`、`pnpm run release:audit`、`pnpm run quality:audit`、`node scripts/check-redlines.mjs`、`compatibility:probe`、`desktop:acceptance`、`integration:audit` 与 UI 回归以实际执行日志为准；最终发行资产以 `v2027.1.0` tag CI Release 为准。
+
 ## v2026.12.75 发布记录（已发布）
 
 - 源码版本：`2026.12.75`（已发布 GitHub Release id `506320805`）。

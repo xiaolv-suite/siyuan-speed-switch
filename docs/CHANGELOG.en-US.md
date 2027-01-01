@@ -5,6 +5,17 @@
 
 ## Changelog (full history)
 
+### v2027.1.0 (2027-01-01)
+
+> Follows the previous release. This 2027.1.0 release for Lv Speed Switch lands the four-primitives hardening and B8 bridge fail-closed projection (kit #99/#100, kit #102), guards `gist-secrets` and external command writes with `isHostReadOnly`, wires bounded-log trimming into diagnostics, history, sessions and the external command journal, completes the 70/70 JS-to-TypeScript migration, and integrates the T-W4-07 PR4 shared kernel endpoint contract. The 2027.1.0 `!important` baseline (6,697/138) is synced. Application semantics, user Markdown and data, managed lv-kit files themselves, pins, budget thresholds and existing English key semantics are unchanged; the tracked `package.zip.sha256` keeps the v2026.12.75 official sidecar and release artifacts follow the actual `v2027.1.0` tag CI Release.
+
+- **First-batch four primitives (PR #139)**: `isHostReadOnly` guards cover `gist-secrets` and the external command `checkin.record` (rejected as `host-readonly` when read-only); bounded-log `trimBoundedLogEntries` is wired into `agent-capabilities` diagnostics, `agent-readonly-audit` history, and `agent-workspace-runtime` queues/events/sessions; a new `trimExternalCommandJournal` (max 512 entries, 24h TTL, preserving unconfirmed `status=unknown` reservations) is wired into `external-command-receiver` and `lifecycle-commands` load/save trimming, with new `tests/four-primitives-integration.test.cjs`.
+- **2027.1.0 kit projections (PR #134 / #137)**: kit #99/#100 syncs T-W3-13 four-primitives hardening and B8 bridge fail-closed; kit #102 syncs the host-readonly projection (including `lv-secret-host` / `lv-ai-router`), with `.lv-kit.lock.json` hashes synced (managed files not hand-edited).
+- **JS-to-TS 70/70 (PR #133 / #135 / #136 / #138 / #140)**: batches 1-4 plus `snippet-studio-model` / `snippet-studio-ui` are migrated to TypeScript, closing the 70/70 target.
+- **T-W4-07 PR4 shared kernel endpoint contract (PR #141)**: integrates the shared kernel endpoint contract tests, 4.0 schema field-level diff and `scripts/kernel-contract-probe.cjs` probe; `tests/kernel-endpoint-contract.test.cjs` is extended while keeping existing fixtures.
+- **Redline baseline**: `scripts/important-baseline.json` syncs the 2027.1.0 `!important` baseline 6,697/138 (root PR #98 basis).
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2027.1.0`; new `docs/releases/release-notes-2027.1.0.md` and `docs/v2027.1.0-change-log.md`; local UTC build snapshot in `docs/release-readiness.md`, final artifacts follow the actual `v2027.1.0` tag CI Release.
+
 ### v2026.12.75 (2027-01-01)
 
 > Follows the previous release. This release ships the 12.75 fixes (PR #129): B7 icon attribute injection (icon IDs converged through a whitelist and emitted via DOM `setAttribute`) and B4 concurrent Gist secret writes (migrated to `lv-secret-host` with in-lock `getConf` read-merge and post-write verification), together with the 12.75 Stage B lv-kit projection (`lv-sync-safe-persist` safe unload flush and watchdog, `lv-batch-write` i18n labels and pre-execute undo validation, `lv-http` error-body timeout handling). application logic, user Markdown and data, managed lv-kit files themselves, pins, budget thresholds and existing English key semantics are unchanged; the tracked `package.zip.sha256` and `docs/release-readiness.md` are aligned exactly to the v2026.12.75 Release assets.
