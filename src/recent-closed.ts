@@ -104,7 +104,7 @@ async function runRecoveryPlan(entries, openRoot) {
     };
 }
 
-async function runRecoveryPlanBounded(entries, openRoot, options = {}) {
+async function runRecoveryPlanBounded(entries, openRoot, options: any = {}) {
     const limit = Number.isFinite(options.max) && options.max > 0 ? Math.floor(options.max) : 50;
     const signal = options.signal;
     const source = Array.isArray(entries) ? entries.slice(0, limit) : [];
@@ -264,4 +264,4 @@ function planScrollRestore(metrics, ratio) {
     return {top: Math.min(max, Math.max(0, Math.round(Math.min(1, Math.max(0, bounded)) * max)))};
 }
 
-module.exports = {normalizeClosedEntries, planClosedRecovery, mergeRecentDocumentRecords, buildRecentHistorySections, runRecoveryPlan, runRecoveryPlanBounded, applyRecentEvent, buildRecentRefreshNotice, normalizeOfficialRecentHistory, removeRecentEntry, recordRecentOpen, formatChangedWindowStart, updatedChangedWithin, entryChangedWithin, computeScrollRatio, planScrollRestore};
+export {normalizeClosedEntries, planClosedRecovery, mergeRecentDocumentRecords, buildRecentHistorySections, runRecoveryPlan, runRecoveryPlanBounded, applyRecentEvent, buildRecentRefreshNotice, normalizeOfficialRecentHistory, removeRecentEntry, recordRecentOpen, formatChangedWindowStart, updatedChangedWithin, entryChangedWithin, computeScrollRatio, planScrollRestore};

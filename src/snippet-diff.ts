@@ -111,4 +111,4 @@ function applyDiffHunks(diff, accepted) {
     return out.join("\n");
 }
 
-module.exports = {buildSnippetDiff, summarizeDiff, applyDiffHunks, DIFF_MAX_LINES, DIFF_CONTEXT};
+export {buildSnippetDiff, summarizeDiff, applyDiffHunks, DIFF_MAX_LINES, DIFF_CONTEXT};

@@ -48,4 +48,4 @@ function analyzeEditorBrackets(content) {
     return {balanced: result.issues.length === 0 && !result.truncated, issues: result.issues, truncated: result.truncated};
 }
 
-module.exports = {EDITOR_LINE_NUMBER_MAX, EDITOR_BRACKET_SCAN_MAX_CHARS, buildEditorLineNumbers, analyzeEditorBrackets};
+export {EDITOR_LINE_NUMBER_MAX, EDITOR_BRACKET_SCAN_MAX_CHARS, buildEditorLineNumbers, analyzeEditorBrackets};

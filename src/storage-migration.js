@@ -17,12 +17,12 @@
 //    （读取侧归一化与宿主 setThumbCache 镜像），因为它是三者中唯一存在真实
 //    数据完整性缺口的 key——超限/损坏条目原本永远不会被清理。
 const {capMru, sanitizeStringList, sanitizeFavorites, sanitizeOpenHistory, normalizeThumbCache} = require("./util.js");
-const {normalizeClosedEntries} = require("./recent-closed.js");
+const {normalizeClosedEntries} = require("./recent-closed");
 const {normalizeRecycleStore} = require("./snippet-recycle");
 const {normalizeSnippetGroupStore} = require("./snippet-groups");
 const {sanitizeQuickActions, migrateQuickActionDefaults, QUICK_ACTION_DEFAULTS_VERSION} = require("./quick-actions.js");
 const {normalizeDocumentSets} = require("./document-sets.js");
-const {normalizeRelatedSwrStore} = require("./related-content-model.js");
+const {normalizeRelatedSwrStore} = require("./related-content-model");
 
 // 与 constants.ts 的上限保持一致（一致性由 storage-migration 契约测试锁定）。
 const DEFAULT_LIMITS = Object.freeze({

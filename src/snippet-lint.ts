@@ -55,4 +55,4 @@ function lintSnippet(type, content) {
     return {rulesVersion: LINT_RULES_VERSION, findings};
 }
 
-module.exports = {lintSnippet, LINT_RULES_VERSION, LINT_FINDINGS_MAX};
+export {lintSnippet, LINT_RULES_VERSION, LINT_FINDINGS_MAX};

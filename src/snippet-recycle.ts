@@ -35,7 +35,7 @@ function cleanRecycleText(value, max) {
 }
 
 /** 构建回收站条目：origin 白名单、名称/id/类型清洗有界、内容必须是字符串、时间戳由调用方注入。 */
-function buildRecycleEntry({origin, snippetId, name, type, content}, now) {
+function buildRecycleEntry({origin, snippetId, name, type, content}: any, now) {
     if (!RECYCLE_ORIGINS.includes(origin)) return null;
     if (typeof content !== "string" || content.length === 0) return null;
     const stamp = Number(now);
@@ -73,7 +73,7 @@ function normalizeRecycleEntry(raw) {
 }
 
 /** 三限淘汰：年龄 → 数量 → 字节总量，全部从最旧端丢弃；返回 {entries, evicted}。 */
-function evictRecycleEntries(entries, {now, maxEntries = SNIPPET_RECYCLE_MAX_ENTRIES, maxAgeMs = SNIPPET_RECYCLE_MAX_AGE_MS, maxBytes = SNIPPET_RECYCLE_MAX_BYTES} = {}) {
+function evictRecycleEntries(entries, {now, maxEntries = SNIPPET_RECYCLE_MAX_ENTRIES, maxAgeMs = SNIPPET_RECYCLE_MAX_AGE_MS, maxBytes = SNIPPET_RECYCLE_MAX_BYTES}: any = {}) {
     const stamp = Number(now) || Date.now();
     let list = entries.filter((entry) => stamp - entry.createdAt <= maxAgeMs);
     let evicted = entries.length - list.length;
@@ -134,7 +134,7 @@ function normalizeRestoreUndoStack(rawList) {
 }
 
 /** 归一存储载荷：畸形条目丢弃、非法版本整体重置；重排最旧→最新并再次三限兜底。 */
-function normalizeRecycleStore(value, now = Date.now()) {
+function normalizeRecycleStore(value, now = Date.now()): any {
     const fresh = {version: RECYCLE_STORE_VERSION, entries: []};
     if (!value || typeof value !== "object" || Array.isArray(value)) return Object.freeze(fresh);
     // 兼容防混淆：若传入的是 appendRecycleEntry 的包装对象 { store, added, evicted }，自动解包其 store 载荷
@@ -221,7 +221,7 @@ function popRestoreUndoEntry(store, now = Date.now()) {
     };
 }
 
-module.exports = {
+export {
     RECYCLE_STORE_VERSION,
     SNIPPET_RECYCLE_MAX_ENTRIES,
     SNIPPET_RECYCLE_MAX_AGE_MS,

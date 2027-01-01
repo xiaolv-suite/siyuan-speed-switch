@@ -13,4 +13,4 @@ function getSnippetAIPolicy(type) {
     return SNIPPET_AI_POLICIES[type] || "";
 }
 
-module.exports = {SNIPPET_AI_POLICY_VERSION, SNIPPET_AI_POLICIES, getSnippetAIPolicy};
+export {SNIPPET_AI_POLICY_VERSION, SNIPPET_AI_POLICIES, getSnippetAIPolicy};

@@ -192,7 +192,7 @@ function classifySelectionContext(rawText) {
  * @param {boolean} [options.injectMissing] 若列表中无该动作是否强制前置注入（默认 true）
  * @returns {Array<object>} 智能排序后的动作数组
  */
-function rankActionsWithSelectionPromotion(actions, selection, options = {}) {
+function rankActionsWithSelectionPromotion(actions, selection, options: any = {}) {
     const list = Array.isArray(actions) ? actions.slice() : [];
     const classification = typeof selection === "object" && selection !== null && typeof selection.kind === "string"
         ? selection
@@ -249,7 +249,7 @@ function rankActionsWithSelectionPromotion(actions, selection, options = {}) {
     return list;
 }
 
-module.exports = {
+export {
     ACTION_ALIASES,
     CONTEXT_ACTIONS,
     classifySelectionContext,

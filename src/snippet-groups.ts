@@ -29,7 +29,7 @@ function emptySnippetGroupStore() {
     });
 }
 
-function normalizeSnippetGroupStore(value) {
+function normalizeSnippetGroupStore(value): any {
     if (!isRecord(value) || value.version !== SNIPPET_GROUPS_SCHEMA_VERSION) return emptySnippetGroupStore();
     const groups = [];
     const groupIds = new Set();
@@ -100,7 +100,7 @@ function snippetMetadataSignature(value) {
 }
 
 function projectSnippetMetadata(store, snippets) {
-    const entries = new Map((normalizeSnippetGroupStore(store).metadata?.entries || []).map((entry) => [entry.snippetId, entry]));
+    const entries = new Map<any, any>((normalizeSnippetGroupStore(store).metadata?.entries || []).map((entry) => [entry.snippetId, entry]));
     return snippets.map((snippet) => ({...snippet, ...entries.get(snippet.id)}));
 }
 
@@ -110,7 +110,7 @@ function createSnippetGroupId(now = Date.now(), suffix = 0) {
     return `g-${stamp}-${tail}`.slice(0, SNIPPET_GROUP_ID_MAX);
 }
 
-function addSnippetGroup(store, name, options = {}) {
+function addSnippetGroup(store, name, options: any = {}) {
     const current = normalizeSnippetGroupStore(store);
     const cleanName = cleanText(name, SNIPPET_GROUP_NAME_MAX);
     if (!cleanName || current.groups.length >= SNIPPET_GROUPS_MAX) return {store: current, changed: false};
@@ -209,7 +209,7 @@ function reconcileSnippetGroups(store, snippets) {
     return {store: next, groups, ungrouped, orphaned: [...new Set(orphaned)].slice(0, SNIPPET_GROUP_ASSIGNMENTS_MAX), changed: next !== current};
 }
 
-module.exports = {
+export {
     SNIPPET_GROUPS_SCHEMA_VERSION,
     SNIPPET_GROUPS_MAX,
     SNIPPET_GROUP_ASSIGNMENTS_MAX,

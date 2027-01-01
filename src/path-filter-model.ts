@@ -20,7 +20,7 @@ function normalizeTreePath(value) {
     return `/${parts.join("/")}`;
 }
 
-function buildPathFilterListRequest(input = {}) {
+function buildPathFilterListRequest(input: any = {}) {
     const notebook = safeText(input.notebook, 64);
     const path = normalizeTreePath(input.path);
     if (!NOTEBOOK_ID_RE.test(notebook) || !path) return null;
@@ -32,7 +32,7 @@ function buildPathFilterListRequest(input = {}) {
     };
 }
 
-function normalizePathFilterListResponse(payload, input = {}) {
+function normalizePathFilterListResponse(payload, input: any = {}) {
     const request = buildPathFilterListRequest(input);
     if (!request) return {ok: false, reason: "invalid", items: [], truncated: false};
     if (payload && typeof payload === "object" && Object.prototype.hasOwnProperty.call(payload, "code")
@@ -71,7 +71,7 @@ function normalizePathFilterListResponse(payload, input = {}) {
     return {ok: true, reason: "ready", items, truncated};
 }
 
-function normalizePathFilterProbeOutcome(outcome = {}, input = {}) {
+function normalizePathFilterProbeOutcome(outcome: any = {}, input: any = {}) {
     if (!buildPathFilterListRequest(input)) return {ok: false, reason: "invalid", items: [], truncated: false};
     switch (outcome && outcome.kind) {
         case "response":
@@ -91,4 +91,4 @@ function normalizePathFilterProbeOutcome(outcome = {}, input = {}) {
     }
 }
 
-module.exports = {MAX_PATH_ITEMS, buildPathFilterListRequest, normalizePathFilterListResponse, normalizePathFilterProbeOutcome};
+export {MAX_PATH_ITEMS, buildPathFilterListRequest, normalizePathFilterListResponse, normalizePathFilterProbeOutcome};

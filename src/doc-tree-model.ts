@@ -245,7 +245,7 @@ function isDocTreeOpenIntent(modifiers) {
  */
 function mergeDocTreeExpansion(manualExpanded, autoExpanded, nextAutoKeys) {
     const manual = manualExpanded instanceof Set ? new Set(manualExpanded) : new Set();
-    const nextAuto = new Set();
+    const nextAuto = new Set<string>();
     for (const key of Array.isArray(nextAutoKeys) ? nextAutoKeys : []) {
         if (typeof key !== "string" || !key) continue;
         if (!manual.has(key)) nextAuto.add(key);
@@ -280,7 +280,7 @@ function setDocTreeManualExpansion(manualExpanded, autoExpanded, key, expand) {
     };
 }
 
-module.exports = {
+export {
     SIDE_MODES,
     DOC_TREE_FILTER_MAX,
     normalizeDocTreeText,

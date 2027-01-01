@@ -181,7 +181,7 @@ function isHierarchyInvalidationWsCmd(cmd) {
 /**
  * 创建 30 秒 TTL 目录级缓存，支持按 `notebookId + listPath` 或 `ws-main` 事件精准失效。
  */
-function createHierarchyDirCache(options = {}) {
+function createHierarchyDirCache(options: any = {}) {
     const ttlMs = Number.isFinite(options.ttlMs) && options.ttlMs > 0 ? options.ttlMs : HIERARCHY_CACHE_TTL_MS;
     const maxEntries = Number.isFinite(options.maxEntries) && options.maxEntries > 0 ? Math.trunc(options.maxEntries) : HIERARCHY_CACHE_MAX;
     const now = typeof options.now === "function" ? options.now : () => Date.now();
@@ -221,7 +221,7 @@ function createHierarchyDirCache(options = {}) {
             }
             return true;
         },
-        invalidate(scope = {}) {
+        invalidate(scope: any = {}) {
             const box = safeHierarchyText(scope.notebookId || "", 64);
             const paths = Array.isArray(scope.paths) ? scope.paths.map((p) => normalizeHierarchyTreePath(p)).filter(Boolean) : [];
             if (!box && paths.length === 0) {
@@ -260,7 +260,7 @@ function createHierarchyDirCache(options = {}) {
 /**
  * 基于已排序的同级目录与子目录列表，投影完整层级导航快照（面包屑、父级、上下篇、子文档、边界标记）。
  */
-function resolveHierarchySnapshot(input = {}) {
+function resolveHierarchySnapshot(input: any = {}) {
     const parsed = parseHierarchyDocPath(input.path, input.notebookId, input.docId || input.rootId);
     const siblings = Array.isArray(input.siblings) ? input.siblings.map((item) => ({...item})) : [];
     const children = Array.isArray(input.children) ? input.children.map((item) => ({...item})) : [];
@@ -346,7 +346,7 @@ function resolveHierarchySnapshot(input = {}) {
  * 规划子文档渲染批次：折叠态只取预览上限；展开态按固定批大小分次返回，
  * 供 UI 用同步首帧 + 异步小批次追加，避免千篇大目录切换时一次性阻塞主线程。
  */
-function planHierarchyChildrenRender(children, options = {}) {
+function planHierarchyChildrenRender(children, options: any = {}) {
     const list = Array.isArray(children) ? children : [];
     const previewLimitRaw = Number(options.previewLimit);
     const previewLimit = Number.isFinite(previewLimitRaw) && previewLimitRaw >= 0
@@ -412,7 +412,7 @@ function filterHierarchyEntries(entries, needle) {
     });
 }
 
-module.exports = {
+export {
     BLOCK_ID_RE,
     NOTEBOOK_ID_RE,
     HIERARCHY_CACHE_TTL_MS,

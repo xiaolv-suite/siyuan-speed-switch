@@ -110,4 +110,4 @@ function clampScrollTop(value, maxScrollTop) {
     return Math.min(Math.max(target, 0), max);
 }
 
-module.exports = {HIT_CLASS, applyPreviewFind, clearPreviewFind, nextHitIndex, clampScrollTop};
+export {HIT_CLASS, applyPreviewFind, clearPreviewFind, nextHitIndex, clampScrollTop};

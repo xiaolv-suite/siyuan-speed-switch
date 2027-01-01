@@ -7,7 +7,7 @@ const {
     isAcronymQuery: isPathAcronymQuery,
     scorePathAcronym,
     rankByPathAcronym: rankDocsByPathAcronym,
-} = require("./path-acronym-model.js");
+} = require("./path-acronym-model");
 // T-7335：次级动作画板模型（纯模型，条目上下文/可用动作/过滤与回执）。
 const {
     ACTION_SECTIONS,

@@ -1,7 +1,7 @@
 "use strict";
 
 // 宿主 3.8.5 的编辑 AI 只返回内容，不启动 Agent 工具会话或自动应用片段。
-const {SNIPPET_AI_POLICY_VERSION, getSnippetAIPolicy} = require("./snippet-ai-policy.js");
+const {SNIPPET_AI_POLICY_VERSION, getSnippetAIPolicy} = require("./snippet-ai-policy");
 const SNIPPET_AI_MAX_BYTES = 64 * 1024;
 // 空闲/首包超时：30s 没有收到任何事件就收口为 timeout。收到事件会重置该计时，
 // 因此正常的长时间流式生成不会被误杀，而挂死的连接最多等 30s 就会退出等待态。

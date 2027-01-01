@@ -117,7 +117,7 @@ function gridTargets(count, box, anchor, direction, spacing) {
  * an impossibly small host reduces their number rather than shrinking hit areas.
  * If reduced, the last index is retained so the fixed More action stays reachable.
  */
-function layoutFloatingBallActions(options = {}) {
+function layoutFloatingBallActions(options: any = {}) {
     const {bounds = {}, anchor: rawAnchor = {}, surface} = options;
     const count = Math.floor(clamp(finite(options.count, 0), 0, MAX_TARGETS));
     const size = clamp(finite(options.size, 44), 44, 64);
@@ -172,4 +172,4 @@ function hitTestFloatingBallActions(targets, x, y, slop = 8) {
     return selected;
 }
 
-module.exports = {layoutFloatingBallActions, hitTestFloatingBallActions};
+export {layoutFloatingBallActions, hitTestFloatingBallActions};

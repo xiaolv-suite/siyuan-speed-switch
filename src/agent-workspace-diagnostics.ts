@@ -6,7 +6,7 @@
 // session 生命周期后，同一能力将自动反映真实会话计数，生产注册面不变。
 // 仅依赖 agent-workspace-runtime.js（38 KiB 搬移簇），不拖入未启用的
 // plan/execute definitions 矩阵（仍留在 capability-definitions.js 供测试）。
-const {
+import {
     WORKSPACE_RUNTIME_REGISTRY_DIAGNOSTICS_SPEC,
     WORKSPACE_RUNTIME_REGISTRY_DIAGNOSTICS_EFFECTS,
     createWorkspaceCapabilityRuntimeSessionRegistry,
@@ -14,7 +14,7 @@ const {
     createWorkspaceCapabilityRuntimeSessionRegistryDiffRecoveryCoordinator,
     createWorkspaceCapabilityRuntimeSessionRegistryDiagnosticsHandler,
     validateWorkspaceRuntimeDiagnosticsDefinition,
-} = require("./agent-workspace-runtime.js");
+} from "./agent-workspace-runtime";
 
 function createWorkspaceRuntimeDiagnostics() {
     const registry = createWorkspaceCapabilityRuntimeSessionRegistry();
@@ -40,4 +40,4 @@ function createWorkspaceRuntimeDiagnostics() {
     });
 }
 
-module.exports = {createWorkspaceRuntimeDiagnostics};
+export {createWorkspaceRuntimeDiagnostics};

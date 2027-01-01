@@ -1,7 +1,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
+require("../tests/ts-register.cjs");
 const {normalizeTitleSearchDocuments} = require("../src/search-model.js");
-const {normalizePathFilterListResponse} = require("../src/path-filter-model.js");
+const {normalizePathFilterListResponse} = require("../src/path-filter-model.ts");
 
 const ROOT = path.resolve(__dirname, "..");
 const FIXTURE_PATH = path.join(ROOT, "tests", "fixtures", "siyuan-compatibility-probes.json");

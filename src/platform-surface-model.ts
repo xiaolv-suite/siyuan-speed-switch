@@ -103,7 +103,7 @@ function resolveSurfaceFocusRestoreTarget(root, encoded) {
 }
 
 /** ContextBar 文案投影：对象位恒为表面名；提示位有查询现场时显示查询，否则用表面固定提示。 */
-function buildSurfaceContextCaption({surface, context, labels} = {}) {
+function buildSurfaceContextCaption({surface, context, labels}: any = {}) {
     const safeSurface = normalizeSurfaceId(surface);
     const safeLabels = labels && typeof labels === "object" ? labels : {};
     const surfaceLabels = safeLabels.surfaces && typeof safeLabels.surfaces === "object" ? safeLabels.surfaces : {};
@@ -153,7 +153,7 @@ function filterSnippetObjects(items, query, limit = 6) {
  * 只保留 id/name/type 合法且非空的条目（type 仅 css|js）；code !== 0 或载荷畸形
  * 返回 []——调用方按"无对象"处理，不抛错。
  */
-function projectSnippetObjects(response, options = {}) {
+function projectSnippetObjects(response, options: any = {}) {
     const limit = Number.isFinite(options.limit) && options.limit > 0
         ? Math.min(Math.floor(options.limit), SNIPPET_OBJECT_MAX)
         : 6;
@@ -194,7 +194,7 @@ const MODULE_TOGGLE_KEYS = Object.freeze(["studio", "floatingBall"]);
 /** 归一模块可见性对象：非对象/缺字段/非法值逐键回落 true（缺省全开，旧配置零迁移）。 */
 function normalizeModuleVisibility(value) {
     const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
-    const out = {};
+    const out: Record<string, boolean> = {};
     for (const key of MODULE_TOGGLE_KEYS) {
         out[key] = source[key] !== false;
     }
@@ -213,7 +213,7 @@ function filterSurfacesByVisibility(surfaces, visibility) {
     return (Array.isArray(surfaces) ? surfaces : []).filter((surface) => isSurfaceModuleEnabled(surface, visibility));
 }
 
-function createPlatformSurfaceAdapter(handlers = {}) {
+function createPlatformSurfaceAdapter(handlers: any = {}) {
     const routes = Object.freeze({
         switcher: typeof handlers.switcher === "function" ? handlers.switcher : null,
         workbench: typeof handlers.workbench === "function" ? handlers.workbench : null,
@@ -227,7 +227,7 @@ function createPlatformSurfaceAdapter(handlers = {}) {
     };
 }
 
-module.exports = {
+export {
     MODULE_TOGGLE_KEYS,
     normalizeModuleVisibility,
     isSurfaceModuleEnabled,

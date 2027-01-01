@@ -5,7 +5,7 @@
     "kernelVersion": "3.9.0",
     "retrievedAt": "2026-12-19",
     "note": "上游契约快照的有端子集；由 scripts/gen-api-contract.cjs 生成，勿手改。运行时真值以 docs/kernel-api-smoke-*.md 实测为准。",
-    "subsetSha256": "b022f6171f4b67cb0440d1e5a64f7b05912bb1c697b320d222cbd2e6910fd285"
+    "subsetSha256": "76346846eb3189a0fdc3831837639b7d3c1a367488eedcd5fa1b70fde9f04c13"
   },
   "nonKernel": [
     {
@@ -1982,8 +1982,8 @@
       "path": "/api/filetree/listDocsByPath",
       "usedBy": [
         "src/doc-search-ui.ts:210",
-        "src/hierarchy-nav-model.js:123",
-        "src/path-filter-model.js:29",
+        "src/hierarchy-nav-model.ts:124",
+        "src/path-filter-model.ts:29",
         "src/runtime/kernel-host.ts:26",
         "src/runtime/kernel-host.ts:60",
         "src/runtime/kernel-host.ts:187",

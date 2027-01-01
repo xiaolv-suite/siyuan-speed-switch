@@ -138,7 +138,7 @@ function resolveActionIdentifier(action) {
  * 按选区上下文的建议匹配度推荐动作，并优先排序（保持其它动作原有顺序）。
  * 当选区 kind === "none" 时原样返回，不做任何副作用。
  */
-function rankActionsBySelectionContext(actions, selectionInput, options = {}) {
+function rankActionsBySelectionContext(actions, selectionInput, options: any = {}) {
     if (!Array.isArray(actions)) return [];
     const context = isRecord(selectionInput) && SELECTION_KINDS.includes(selectionInput.kind)
         ? selectionInput
@@ -185,7 +185,7 @@ function rankActionsBySelectionContext(actions, selectionInput, options = {}) {
     return [...promoted.map((entry) => entry.item), ...rest];
 }
 
-module.exports = {
+export {
     SELECTION_KINDS,
     SELECTION_LONG_PARAGRAPH_THRESHOLD,
     SELECTION_TEXT_MAX,
