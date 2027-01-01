@@ -301,12 +301,12 @@ function scanBundleEntriesForHas(entries) {
     return violations;
 }
 
-test("perf gate 4: src/snippet-studio-model.js, recursive dist/**/*.{js,css}, and all package.zip .js/.css entries contain ZERO :has(", () => {
-    const studioModelSrc = readSourceText(path.join(ROOT, "src", "snippet-studio-model.js"));
+test("perf gate 4: src/snippet-studio-model.ts, recursive dist/**/*.{js,css}, and all package.zip .js/.css entries contain ZERO :has(", () => {
+    const studioModelSrc = readSourceText(path.join(ROOT, "src", "snippet-studio-model.ts"));
     assert.deepEqual(
         findHasOccurrences(studioModelSrc),
         [],
-        "src/snippet-studio-model.js must contain 0 :has() selectors",
+        "src/snippet-studio-model.ts must contain 0 :has() selectors",
     );
 
     const distDir = path.join(ROOT, "dist");

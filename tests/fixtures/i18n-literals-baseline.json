@@ -8,7 +8,7 @@
       "src/libs/",
       "src/vendor/",
       "src/api/ecosystem-bridge-kit.ts",
-      "src/snippet-studio-model.js",
+      "src/snippet-studio-model.ts",
       "src/snippet-studio-preview.ts"
     ],
     "excludedLiterals": [

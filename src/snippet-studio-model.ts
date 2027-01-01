@@ -2,7 +2,7 @@
 
 // Experimental snippet studio: pure data operations. Native snippets remain
 // authoritative; previews and AI drafts must not enter the native list implicitly.
-const {
+import {
     isRecord,
     cloneJson,
     assertNativeSnippet,
@@ -11,7 +11,7 @@ const {
     cloneNativeList,
     normalizeSnippetSettings,
     readNativeSnippetResponse,
-} = require("./snippet-kernel-core");
+} from "./snippet-kernel-core";
 
 const SNIPPET_CODE_MAX = 65536;
 const NEW_SNIPPET_ID = /^\d{14}-[a-z0-9]{7}$/;
@@ -21,7 +21,7 @@ const SNIPPET_BACKUP_MAX_BYTES = 2 * 1024 * 1024;
 const encoder = new TextEncoder();
 
 function fail(code) {
-    const error = new Error(code);
+    const error: any = new Error(code);
     error.code = code;
     throw error;
 }
@@ -39,7 +39,7 @@ function snippetSnapshotSignature(value) {
     return JSON.stringify(normalizeSnippetSnapshot(value));
 }
 
-function buildSnippetBackup(snapshot, options = {}) {
+function buildSnippetBackup(snapshot, options: any = {}) {
     const normalized = normalizeSnippetSnapshot(snapshot);
     const createdAt = Number(options.now) > 0 ? Math.round(Number(options.now)) : Date.now();
     const backup = {
@@ -122,7 +122,7 @@ function diffSnippetBackup(current, backup) {
     };
 }
 
-function buildSnippetRestorePlan(current, backup, options = {}) {
+function buildSnippetRestorePlan(current, backup, options: any = {}) {
     const diff = diffSnippetBackup(current, backup);
     const ids = options.ids instanceof Set
         ? new Set(options.ids)
@@ -188,7 +188,7 @@ const USERCSS_HEADER_RE = /\/\* ==UserStyle==[\s\S]*?==\/UserStyle== \*\//;
  * T-6912（R8-A4）：usercss 生态互通头。只有展示用元数据（名称/命名空间/版本），
  * 不替用户声明许可证或作者；仅 CSS 导出加头，导入侧无条件去头防累积。
  */
-function buildUsercssHeader(name, options = {}) {
+function buildUsercssHeader(name, options: any = {}) {
     const opts = isRecord(options) ? options : {};
     const safe = String(name || "").replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 120) || "snippet";
     const ns = typeof opts.namespace === "string" && /^[a-z0-9_.-]+$/i.test(opts.namespace.trim())
@@ -2198,7 +2198,7 @@ const BUILTIN_SNIPPETS = Object.freeze([
 ].map((entry) => Object.freeze(entry)));
 
 /** Caller may attach localized name/description and its own native entries. */
-function filterSnippetCatalog(catalog, filters = {}) {
+function filterSnippetCatalog(catalog, filters: any = {}) {
     if (!Array.isArray(catalog)) return [];
     const options = isRecord(filters) ? filters : {};
     const query = typeof options.query === "string" ? options.query.trim().toLocaleLowerCase() : "";
@@ -2422,7 +2422,7 @@ function calculateSnippetStats(snippets) {
     return { total, enabled, cssCount, jsCount };
 }
 
-function buildSnippetMetricPills(stats = {}, labels = {}) {
+function buildSnippetMetricPills(stats: any = {}, labels: any = {}) {
     const total = Number(stats.total) || 0;
     const enabled = Number(stats.enabled) || 0;
     const cssCount = Number(stats.cssCount) || 0;
@@ -2459,7 +2459,7 @@ function buildSnippetMetricPills(stats = {}, labels = {}) {
     ];
 }
 
-module.exports = {
+export {
     SNIPPET_CODE_MAX,
     SNIPPET_BACKUP_SCHEMA_VERSION,
     SNIPPET_BACKUP_MAX_SNIPPETS,

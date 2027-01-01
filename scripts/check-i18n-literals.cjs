@@ -33,7 +33,7 @@ const EXCLUDED_PATHS = [
     // 共享 kit 副本（留在共享 kit 源治理，不计入本仓自有 UI 字面量）
     "src/api/ecosystem-bridge-kit.ts",
     // 既有审计豁免：片段内容/预览演示文件（内含 Html/CSS 演示内容与内置片段数据）
-    "src/snippet-studio-model.js",
+    "src/snippet-studio-model.ts",
     "src/snippet-studio-preview.ts",
 ];
 

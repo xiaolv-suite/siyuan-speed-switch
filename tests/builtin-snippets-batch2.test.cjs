@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {readSourceFile} = require("./source-scan.cjs");
 
-const modelSource = readSourceFile("src/snippet-studio-model.js");
+const modelSource = readSourceFile("src/snippet-studio-model.ts");
 
 test("builtin snippets batch 2: six new snippets exist", () => {
     for (const id of ["swss-builtin-eyecare", "swss-builtin-lineheight", "swss-builtin-hicon",

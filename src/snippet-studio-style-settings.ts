@@ -6,7 +6,7 @@ import {
     findUsercssPlaceholders,
     normalizePickerHexColor,
     parseStyleSettingsSchema,
-} from "./snippet-studio-model.js";
+} from "./snippet-studio-model";
 
 export interface SnippetStyleSettingsHost {
     node(tag: string, className?: string, text?: string): any;
