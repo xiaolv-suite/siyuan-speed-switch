@@ -11,7 +11,7 @@ const path = require("node:path");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const paletteUiJs = readSourceText(path.join(root, "src", "action-palette-ui.js"));
+const paletteUiJs = readSourceText(path.join(root, "src", "action-palette-ui.ts"));
 const indexTs = readSourceText(path.join(root, "src", "index.ts"));
 
 test("T-7381: action-palette-ui closePalette 包含 returnFocusElement 焦点恢复逻辑", () => {

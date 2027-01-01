@@ -24,61 +24,6 @@ import type {IProtyleTabModel, ISiyuanLayoutDock} from "../types";
 import type {createHierarchyDirCache} from "../hierarchy-nav-model";
 import type {HierarchySnapshot} from "./hierarchy-nav-host";
 
-declare module "../util" {
-    // 使 TS 仍能从 ./util.js 拿到函数签名；运行时 import.js 走 Node CJS
-    export function isDeviceLocalKey(key: string): boolean;
-    export function isIndexedDbCacheKey(key: string): boolean;
-    export function hasDeviceLocalStorage(): boolean;
-    export function hasIndexedDbCache(): boolean;
-    export function readIndexedDbCache(key: string): Promise<{found: boolean; value: any}>;
-    export function writeIndexedDbCache(key: string, value: any): Promise<boolean>;
-    export function removeIndexedDbCache(key: string): Promise<boolean>;
-    export function loadWithDeviceLocal(key: string, hooks: {legacyLoad: (key: string) => Promise<any>; legacyRemove?: (key: string) => Promise<any>}): Promise<any>;
-    export function saveWithDeviceLocal(key: string, data: any, hooks: {legacySave: (key: string, data: any) => Promise<any>}): Promise<any>;
-    export function escapeBlockRefAnchor(title: unknown): string;
-    export function clampNum(value: unknown, min: number, max: number, fallback: number): number;
-    export function stableSortBy<T>(arr: T[], keyFn: (item: T) => string | number): T[];
-    export function normalizeSortBy(value: unknown, allowed: readonly string[], fallback: string): string;
-    export function sortItems<T>(items: T[], sortBy: string, mru?: string[], options?: {
-        titleOf?: (item: T) => string;
-        rootIdOf?: (item: T) => string;
-        pinKeyOf?: (item: T) => string;
-        updatedMap?: {[rootId: string]: string};
-    }): T[];
-    export function sortGroupItems<T>(group: T[], sortBy: string, mru?: string[], pinned?: Set<string> | Iterable<string>, updatedMap?: {[rootId: string]: string}, callbacks?: {
-        titleOf?: (item: T) => string;
-        rootIdOf?: (item: T) => string;
-        pinKeyOf?: (item: T) => string;
-    }): T[];
-    export function resolveQuickActionSurfaceState(surface: string, settings?: Record<string, unknown>, selector?: string): {
-        surface: "desktop" | "sidebar" | "mobile";
-        display: "full" | "icons" | "hidden";
-        isRightRail: boolean;
-        collapsed: boolean;
-    };
-    export function groupFavoritesByGroup<T extends {group?: string}>(favorites: T[], groupNames: string[]): Map<string, T[]>;
-    export function resolveIconFallback(raw: string): {type: "svg", value: string} | {type: "emoji", value: string};
-    export function normalizeCustomIcon(value: unknown): string | undefined;
-    export function isImageIconReference(value: unknown): boolean;
-    export function resolveIconReference(raw: unknown, availableSymbols: Iterable<string> | null | undefined, fallback?: string | string[]): {type: "svg", value: string} | {type: "emoji", value: string} | {type: "image", value: string};
-    export function normalizeQuickActionText(value: unknown, max?: number): string;
-    export function buildTabGroupsByParent<T extends {parent?: {element?: HTMLElement, headersElement?: HTMLElement}}>(
-        tabs: T[], fallbackKey: HTMLElement,
-    ): Map<HTMLElement, Array<{tab: T}>>;
-    export function resolveTabRootId(tab: {model?: IProtyleTabModel, headElement?: HTMLElement}): string | null;
-    export function planGroupOpenFavorites<T extends {key: string}>(
-        favorites: T[], openedKeys: Set<string>, resolveRootId: (favorite: T) => string,
-    ): {targets: Array<{favorite: T, rootId: string}>, invalid: number};
-    export function sanitizeFavorites(values: unknown, max?: number): {items: IFavoriteItem[], changed: boolean};
-    export function sanitizeOpenHistory(values: unknown, max?: number): {items: IOpenHistoryEntry[], changed: boolean};
-    export function sanitizeStringList(values: unknown, max?: number): {items: string[], changed: boolean};
-    export function isSuccessfulMobileTabsResult(result: unknown): boolean;
-    export function sanitizeQuickActions(values: unknown, max?: number): {items: IQuickAction[], changed: boolean};
-    export function getDefaultQuickActions(): IQuickAction[];
-    export function getBuiltinQuickActions(): IQuickAction[];
-    export function normalizeThumbCache(values: unknown, options?: {max?: number, htmlMax?: number}):
-        {cache: IThumbCache, kept: number, removed: number, changed: boolean};
-}
 
 declare module "../quick-actions" {
     // T-6856：目录原始条目形状（JS 侧字面量推断为宽化的 string，与
@@ -142,10 +87,6 @@ declare module "../favorite-actions" {
     export function removeFavoriteEntry<T extends {key?: string}>(entries: T[], key: string): {items: T[]; changed: boolean};
     export function setFavoriteEntryGroup<T extends {key?: string; group?: string}>(entries: T[], key: string, group: string): {items: T[]; changed: boolean};
     export function migrateFavoriteEntry<T extends {key?: string; rootId?: string}>(entries: T[], legacyKey: string, rootId: string): {items: T[]; changed: boolean; migrated: boolean; duplicate?: boolean};
-}
-declare module "../settings-model" {
-    export function normalizeSettings(saved: unknown, options?: Record<string, unknown>): any;
-    export function resolvePanelSize(settings: {panelSizeMode?: string; panelScale?: number; dialogWidth?: number; dialogHeight?: number} | null | undefined, viewport: {width: number; height: number; minWidth?: number; minHeight?: number}): {width: number; height: number};
 }
 declare module "../document-sets" {
     export function normalizeDocumentSets(value: unknown, max?: number): {schemaVersion: number; sets: unknown[]; changed: boolean; truncated?: boolean; droppedEntries?: number; droppedSets?: number};
@@ -299,91 +240,6 @@ declare module "../search-session" {
     export function disposeSearchSession<T>(session: ISearchSession<T>): void;
 }
 
-declare module "../search-model" {
-    export function aggregateSearchResults(results: unknown[], options?: {
-        documents?: number;
-        snippets?: number;
-        blockIds?: number;
-        source?: string;
-    }): {cards: Array<{
-         rootId: string;
-         title: string;
-         path: string;
-         notebookId?: string;
-         blockIds?: string[];
-        snippets: Array<{text: string; blockId?: string | null}>;
-    }>};
-    export function buildFullTextSearchRequest(input?: Record<string, unknown>): {
-        endpoint: string;
-        body: Record<string, unknown>;
-    } | null;
-    export function buildNativeSearchTabConfig(input?: Record<string, unknown>): {instance: string; config: Record<string, unknown>} | null;
-    export function buildSearchCacheKey(input?: Record<string, unknown>): string;
-    export function canUseTitleSearch(filters?: Record<string, unknown>): boolean;
-    export function extractSearchRecords(payload: unknown): unknown[];
-    export function normalizeSearchResult(value: unknown, source?: string): {
-        rootId: string;
-        blockId?: string;
-        title?: string;
-        path?: string;
-        notebookId?: string;
-    } | null;
-    export function buildSearchScoreBreakdown(value: unknown, options?: Record<string, unknown>): {
-        source: string;
-        sourceWeight: number;
-        titleScore: number;
-        total: number;
-        kernelScore: number | null;
-        titleMatch: boolean;
-        pathMatch: boolean;
-        pinyinMatch: boolean;
-        filterMatch: boolean;
-        lastPicked: boolean;
-        updated: string;
-        matchedFields: string[];
-    };
-    export function buildSearchHealthSnapshot(options?: Record<string, unknown>): {
-        query: string;
-        state: string;
-        remote: boolean;
-        cacheHit: boolean;
-        fallbackUsed: boolean;
-        fallbackReason: string;
-        counts: Record<string, number>;
-        sources: Array<{key: string; status: string; count: number; latencyMs: number}>;
-        totalLatencyMs: number;
-        slowThresholdMs: number;
-        slow: boolean;
-        truncated: boolean;
-        degraded: boolean;
-        reasons: string[];
-    };
-    export function pickDocViewportAnchor(entries: Array<{key: string; top: number}>, viewportHeight: number): {key: string; offset: number} | null;
-    export function planDocViewportRestore(anchor: {key: string; offset: number} | null, entries: Array<{key: string; top: number}>, scrollTop: number): number | null;
-    export function filterSearchDocuments(value: unknown[], filters?: Record<string, unknown>): unknown[];
-    export function matchesSearchDocumentFilters(value: unknown, filters?: {
-        notebook?: string;
-        paths?: string[];
-    }): boolean;
-    export function normalizeSearchDocumentFilters(filters?: Record<string, unknown>): {
-        notebook: string;
-        paths: string[];
-    };
-    export function buildSearchDocumentFilterMatcher(filters?: Record<string, unknown>): (value: unknown) => boolean;
-    export function normalizeTitleSearchDocuments(value: unknown[]): unknown[];
-    export function resolveSearchNotebookId(value: unknown, current?: unknown, model?: unknown, initData?: unknown): string;
-    export function buildOpenedDocumentScope(value: unknown): {rootId: string; notebook: string; path: string} | null;
-    export function buildOpenedDocumentPathSummary(value: unknown, notebookName?: string, fallbackTitle?: string): string;
-    export function buildOpenedDocumentSearchRequests(tabs: unknown[], query: string, options?: Record<string, unknown>): Array<{
-        endpoint: string;
-        body: Record<string, unknown>;
-        scope: {rootId: string; notebook: string; path: string};
-    }>;
-    export function isSemanticEmbeddingConfigured(config: unknown): boolean;
-    // T-7334 路径首字母缩写：只重排既有结果，不改变集合内容与长度。
-    export function scorePathAcronym(path: unknown, query: string): number;
-    export function rankDocumentsByPathAcronym<T>(documents: T[], query: string, options?: Record<string, unknown>): T[];
-}
 
 // T-6867/T-6868: keep the shared surface chrome in the main entry. The lazy
 // snippet chunk receives this adapter as a callback, so it does not create a

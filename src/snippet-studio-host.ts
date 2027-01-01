@@ -1,11 +1,11 @@
-const {
+import {
     readNativeSnippetResponse,
     projectSnippetListForWire,
     isSnippetSyncLockError,
     createSnippetFlagsShadow,
-} = require("./snippet-kernel-core.js");
-const {buildSnippetMutation, normalizeSnippetSnapshot, snippetSnapshotSignature} = require("./snippet-studio-model.js");
-const {createLinkedTimeoutSignal} = require("./libs/core/lv-http.ts");
+} from "./snippet-kernel-core";
+import {buildSnippetMutation, normalizeSnippetSnapshot, snippetSnapshotSignature} from "./snippet-studio-model";
+import {createLinkedTimeoutSignal} from "./libs/core/lv-http";
 
 const SNIPPET_ENDPOINTS = new Set([
     "/api/snippet/getSnippet",
@@ -18,13 +18,13 @@ const SNIPPET_ENDPOINTS = new Set([
 // before mutation and compare the selected row; never claim cross-plugin atomicity.
 function createSnippetStore({fetchImpl = fetch, timeoutMs = 10000, retryDelayMs = 120,
     getSnippetSettings = () => globalThis.window?.siyuan?.config?.snippet,
-    getWindow = () => globalThis.window} = {}) {
+    getWindow = () => globalThis.window}: any = {}) {
     let disposed = false;
-    let tail = Promise.resolve();
+    let tail: any = Promise.resolve();
     // 桌面与手机端共用轻量阴影层：防止内核尚未广播刷新前后续写入用旧总开关回滚。
     const settingsShadow = createSnippetFlagsShadow({getSnippetSettings, allowDefaultFlags: false});
-    const controllers = new Set();
-    const subscriptions = new Set();
+    const controllers = new Set<AbortController>();
+    const subscriptions = new Set<() => void>();
     async function requestOnce(path, body) {
         if (disposed) throw new Error("disposed");
         if (!SNIPPET_ENDPOINTS.has(path)) throw new Error("unsupported");
@@ -174,7 +174,7 @@ function createSnippetStore({fetchImpl = fetch, timeoutMs = 10000, retryDelayMs 
                     settingsShadow.commitFlags(normalized.settings);
                     const confirmed = await readSnapshot();
                     if (snippetSnapshotSignature(confirmed) !== snippetSnapshotSignature(normalized)) {
-                        const error = new Error("snippet-restore-unverified");
+                        const error: any = new Error("snippet-restore-unverified");
                         error.writeLanded = true;
                         throw error;
                     }
@@ -235,4 +235,4 @@ function syncNativeSnippetCss(document, snippets, enabledCSS) {
     });
 }
 
-module.exports = {createSnippetStore, applyNativeSnippetCss, syncNativeSnippetCss};
+export {createSnippetStore, applyNativeSnippetCss, syncNativeSnippetCss};

@@ -2,7 +2,7 @@
 // 绝不引入桌面端重型代码编辑器、预览 iframe 或 diff/lint 依赖。
 import {isLvSyncLockError, lvSurfaceStack, lvWithSyncRetry} from "./libs/lv-notice-kit";
 import {applyDynamicOverlayLayer} from "./platform-dom";
-import {createSnippetFlagsShadow, projectSnippetListForWire, readNativeSnippetResponse} from "./snippet-kernel-core.js";
+import {createSnippetFlagsShadow, projectSnippetListForWire, readNativeSnippetResponse} from "./snippet-kernel-core";
 import {fetchWithTimeout} from "./libs/core/lv-http";
 
 export interface MobileSnippetRow {

@@ -134,7 +134,7 @@ addElement({
 });
 addElement({
     domain: '第一面板',
-    location: 'src/action-palette-ui.js:1-120',
+    location: 'src/action-palette-ui.ts:1-120',
     selector: '.sw-action-palette-drawer',
     type: '弹窗与抽屉',
     name: '次级动作画板抽屉 (Action Palette Drawer)',

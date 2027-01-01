@@ -6,7 +6,7 @@
 // 单独批次执行；本模块先作为离线演练与契约测试的事实来源。
 //
 // 原则：
-// 1) 复用既有清洗：per-key 处理器全部委托 sanitize 家族（util.js /
+// 1) 复用既有清洗：per-key 处理器全部委托 sanitize 家族（util.ts /
 //    recent-closed.js / quick-actions.js / document-sets.js），本模块只做
 //    编排、分类与报告，不复制清洗规则——演练结果与宿主 sanitizePersistentData
 //    天然同源，由契约测试锁定这一关系。

@@ -111,7 +111,7 @@ test("SS-UX-10: 确认框/平台兜底不再硬编码中文默认文案，调用
     assert.doesNotMatch(confirm, /options\.title\s*\|\|\s*"确认操作"/);
     assert.doesNotMatch(confirm, /options\.cancelText\s*\|\|\s*"取消"/);
     assert.doesNotMatch(confirm, /options\.confirmText\s*\|\|\s*"确定"/);
-    const platformDom = readSrc("src/platform-dom.js");
+    const platformDom = readSrc("src/platform-dom.ts");
     assert.doesNotMatch(platformDom, /options\.title\s*\|\|\s*"确认操作"/);
     assert.doesNotMatch(platformDom, /options\.cancelText\s*\|\|\s*"取消"/);
     assert.doesNotMatch(platformDom, /options\.confirmText\s*\|\|\s*"确定"/);

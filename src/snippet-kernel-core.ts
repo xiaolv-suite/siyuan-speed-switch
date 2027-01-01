@@ -4,7 +4,7 @@
 // 严禁引入编辑器、iframe 预览、diff/lint 或内置样式库等重型依赖。
 
 function failKernel(code) {
-    const error = new Error(code);
+    const error: any = new Error(code);
     error.code = code;
     throw error;
 }
@@ -98,7 +98,7 @@ function isSnippetSyncLockError(err) {
 function createSnippetFlagsShadow({
     getSnippetSettings = () => globalThis.window?.siyuan?.config?.snippet,
     allowDefaultFlags = false,
-} = {}) {
+}: any = {}) {
     let shadow = null;
 
     function readFlags() {
@@ -147,7 +147,7 @@ function createSnippetFlagsShadow({
     };
 }
 
-module.exports = {
+export {
     isRecord,
     cloneJson,
     assertNativeSnippet,

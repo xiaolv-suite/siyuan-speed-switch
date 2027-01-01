@@ -1,6 +1,6 @@
 "use strict";
 
-const {isImeComposing} = require("./libs/core/lv-ime.ts");
+import {isImeComposing} from "./libs/core/lv-ime";
 // T-6871 平台 UI 原语 DOM 构造助手（RZ-1，ADR 0079）。
 // 只产出 sw-platform-* class 的元素（样式见 _platform-shell.scss），不持有业务状态；
 // document 由调用方注入（缺省取全局 document），便于 jsdom 单测与宿主装配模块复用。
@@ -11,7 +11,7 @@ function normalizePlatformStatusState(value) {
     return PLATFORM_STATUS_STATES.includes(value) ? value : "";
 }
 
-function createPlatformElement(doc, tag, className, text) {
+function createPlatformElement(doc, tag, className, text = undefined) {
     const element = (doc || document).createElement(tag);
     if (className) element.className = className;
     if (text !== undefined && text !== null) element.textContent = text;
@@ -40,7 +40,7 @@ function createPlatformKbd(doc, text) {
  * active 命中才高亮（非法 active 无高亮项，不猜默认值）。点击切换高亮并回调
  * onChange(value)；同值重复点击不重复回调。aria=radiogroup/radio/aria-checked。
  */
-function createPlatformSegmented(doc, options = {}) {
+function createPlatformSegmented(doc, options: any = {}) {
     const seg = createPlatformElement(doc, "div", "sw-platform-seg");
     seg.setAttribute("role", "radiogroup");
     if (options.ariaLabel) seg.setAttribute("aria-label", String(options.ariaLabel));
@@ -96,7 +96,7 @@ function createPlatformSegmented(doc, options = {}) {
  * 胶囊动作按钮：soft=true 为次级（主色软底），默认主色实底；
  * onClick 缺省时仍产出可用按钮（调用方自行绑定）。
  */
-function createPlatformPillAction(doc, options = {}) {
+function createPlatformPillAction(doc, options: any = {}) {
     const button = createPlatformElement(doc, "button", "sw-platform-action sw-platform-action--pill", options.label === undefined || options.label === null ? "" : String(options.label));
     button.type = "button";
     if (options.soft) button.classList.add("sw-platform-action--soft");
@@ -142,7 +142,7 @@ function markSwMobileCloseContainers(root, header) {
     if (container && container.classList) container.classList.add("sw-dialog--has-mobile-close");
 }
 
-function mountPlatformDialogCloseHint(dialogElement, label = "to close", doc) {
+function mountPlatformDialogCloseHint(dialogElement, label = "to close", doc = undefined) {
     const root = dialogElement && typeof dialogElement.querySelector === "function" ? dialogElement : null;
     if (!root) return null;
     markSwDialogHostElement(root);
@@ -212,8 +212,8 @@ function trapDialogFocus(dialogElement) {
             const innerDialog = target.closest(".sw-platform-dialog");
             if (innerDialog && innerDialog !== root && root.contains(innerDialog)) return;
         }
-        const focusables = Array.from(root.querySelectorAll(focusableSelector))
-            .filter((el) => {
+        const focusables: any[] = Array.from(root.querySelectorAll(focusableSelector))
+            .filter((el: any) => {
                 if (typeof el.closest === "function") {
                     if (el.closest(".fn__none") || el.closest("[inert]")) return false;
                     const scopeDialog = el.closest(".sw-platform-dialog");
@@ -307,7 +307,7 @@ function resolveDynamicOverlayZIndex(hostWin) {
     return next;
 }
 
-function applyDynamicOverlayLayer(el, hostWin) {
+function applyDynamicOverlayLayer(el, hostWin = undefined) {
     if (!el || !el.style) return 0;
     const z = resolveDynamicOverlayZIndex(hostWin);
     try { el.style.zIndex = String(z); } catch (_) {}
@@ -330,7 +330,7 @@ function checkIsMobileFrontend(doc) {
 /**
  * 显式装配弹窗移动端关闭按钮（直连 dialog.destroy()），确保移动端 100% 具备可触控关闭出口。
  */
-function mountPlatformDialogMobileClose(dialogElement, onClose, doc) {
+function mountPlatformDialogMobileClose(dialogElement, onClose, doc = undefined) {
     const root = dialogElement && typeof dialogElement.querySelector === "function" ? dialogElement : null;
     if (!root) return null;
     markSwDialogHostElement(root);
@@ -361,7 +361,7 @@ function mountPlatformDialogMobileClose(dialogElement, onClose, doc) {
  * 给思源原生 Dialog 标题栏装配统一的品牌标题栏规范（.lv-dialog-title-wrap）。
  * 包含 22×22 紫底白标 + 标题 + 版本胶囊，重复调用保持幂等。
  */
-function mountPlatformDialogTitleWrap(dialogElement, titleText, badgeText, iconName = "iconLvSpeedSwitch", doc) {
+function mountPlatformDialogTitleWrap(dialogElement, titleText, badgeText, iconName = "iconLvSpeedSwitch", doc = undefined) {
     const root = dialogElement && typeof dialogElement.querySelector === "function" ? dialogElement : null;
     if (!root) return null;
     markSwDialogHostElement(root);
@@ -396,7 +396,7 @@ function mountPlatformDialogTitleWrap(dialogElement, titleText, badgeText, iconN
         wrap.appendChild(badgeSpan);
     }
     if (titleEl === header) {
-        Array.from(header.childNodes).forEach((node) => {
+        Array.from(header.childNodes as any).forEach((node: any) => {
             if (node.nodeType === 3 || (node.classList && !node.classList.contains("b3-dialog__close") && !node.classList.contains("sw-platform-dialog__close-hint"))) {
                 node.remove();
             }
@@ -475,9 +475,9 @@ function isFramelessWindowHost() {
 
 // R-01：不依赖 siyuan.Dialog 的自建 DOM 确认框兜底。
 // 无原生 confirm/prompt/alert、不阻塞 Electron；alertdialog + 默认焦点落在取消 + Tab 闭环 + Esc/遮罩取消。
-function openDomConfirmDialog(message, options = {}, opener = null, doc = null) {
+function openDomConfirmDialog(message, options: any = {}, opener = null, doc = null) {
     const d = doc || (typeof document !== "undefined" ? document : null);
-    return new Promise((resolve) => {
+    return new Promise<boolean>((resolve) => {
         let settled = false;
         const finish = (accepted) => {
             if (settled) return;
@@ -571,7 +571,7 @@ function openDomConfirmDialog(message, options = {}, opener = null, doc = null) 
     });
 }
 
-module.exports = {
+export {
     PLATFORM_STATUS_STATES,
     normalizePlatformStatusState,
     createPlatformStatus,

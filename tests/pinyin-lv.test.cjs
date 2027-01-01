@@ -162,7 +162,7 @@ test("T-W2-17 加载：非 2xx 失败静默降级并允许后续重试；超时 
 
 test("T-W2-17 迁移守卫：vendor tiny-pinyin 已删除、公共资产 byte-equal lock、构建/声明接线完整", () => {
     assert.equal(fs.existsSync(path.join(root, "src/vendor/tiny-pinyin")), false, "src/vendor/tiny-pinyin 必须删除");
-    for (const rel of ["src/search-model.js", "src/path-acronym-model.ts", "src/floating-ball-panel.js"]) {
+    for (const rel of ["src/search-model.ts", "src/path-acronym-model.ts", "src/floating-ball-panel.js"]) {
         const source = fs.readFileSync(path.join(root, rel), "utf8");
         assert.doesNotMatch(source, /vendor\/tiny-pinyin|convertToPinyin/, `${rel} 不得残留 tiny-pinyin 引用`);
         assert.match(source, /pinyin-engine(?:\.ts)?/, `${rel} 必须经共享适配层访问拼音引擎`);

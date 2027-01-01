@@ -196,7 +196,7 @@ test("Wave1A-P1-8: 大纲穿透补齐 preview:true、node.blocks 遍历与 : 前
 test("Wave1A-P1-9: 动作画板 ⌘P 不被 ⌃P 拦截、⌘K 二次关闭且 ⌥C/⌥M/⌥S 零冲突", () => {
     const nav = require("../src/action-palette-navigation.js");
     const model = require("../src/action-palette-model.js");
-    const uiSrc = readSourceFile("src/action-palette-ui.js");
+    const uiSrc = readSourceFile("src/action-palette-ui.ts");
     const cardsSrc = readSourceFile("src/runtime/switcher-cards.ts");
 
     const actions = model.getBuiltinActionDefinitions({});

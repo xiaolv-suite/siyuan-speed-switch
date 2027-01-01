@@ -284,13 +284,13 @@ export const REDLINE_BASELINE = {
             "src/runtime/palette-host.ts": 1
         },
         "naked-innerhtml": {
-            "src/action-palette-ui.js": 1,
+            "src/action-palette-ui.ts": 1,
             "src/doc-search-preview-pane.ts": 5,
             "src/doc-search-ui.ts": 2,
             "src/floating-ball-ui.ts": 1,
             "src/mobile-snippet-toggles.ts": 1,
             "src/mobile-switcher-ui.ts": 14,
-            "src/platform-dom.js": 3,
+            "src/platform-dom.ts": 3,
             "src/runtime/capture-journal-host.ts": 1,
             "src/runtime/doc-search-host.ts": 4,
             "src/runtime/doc-tree-host.ts": 8,

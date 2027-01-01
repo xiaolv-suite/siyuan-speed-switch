@@ -10,7 +10,7 @@ const {readSourceFile} = require('./source-scan.cjs');
 
 const settingsSections = readSourceFile('src/settings-sections.ts');
 const indexSource = readSourceFile('src/index.ts');
-const settingsModel = readSourceFile('src/settings-model.js');
+const settingsModel = readSourceFile('src/settings-model.ts');
 
 // 按构建函数切片：相邻两个 builder 之间的源码段（剥注释后仍按函数名锚定）。
 function builderSlice(source, startMarker, endMarker) {

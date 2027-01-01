@@ -19,7 +19,7 @@ const DELIVERED_MODULES = [
     "src/penetration-search-model.js",
     "src/action-palette-navigation.ts",
     "src/action-palette-panel.ts",
-    "src/action-palette-ui.js",
+    "src/action-palette-ui.ts",
     "src/penetration-search-orchestration.ts",
 ];
 

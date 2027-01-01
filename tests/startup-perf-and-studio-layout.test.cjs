@@ -13,7 +13,7 @@ const fs = require("node:fs");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const utilJs = readSourceText(path.join(root, "src", "util.js"));
+const utilJs = readSourceText(path.join(root, "src", "util.ts"));
 const studioScss = readSourceText(path.join(root, "src", "styles", "_snippet-studio.scss"));
 const indexTs = readSourceText(path.join(root, "src", "index.ts"));
 const {resolveTabRootId} = require("../src/util.js");

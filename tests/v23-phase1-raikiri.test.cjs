@@ -291,13 +291,13 @@ test("R-03: 焦点陷阱清理挂接销毁（DOM 摘除）后移除监听并归�
     assert.equal(host.dataset.swFocusTrapAttached, undefined, "显式释放路径同样清理登记");
     dom.window.close();
 
-    const platformDom = readCode(path.join(SRC, "platform-dom.js"));
+    const platformDom = readCode(path.join(SRC, "platform-dom.ts"));
     assert.match(platformDom, /root\.isConnected === false\) cleanup\(\)/, "销毁兜底必须在节点脱离文档时触发 cleanup");
     assert.match(platformDom, /observer\.disconnect\(\)/, "清理必须断开 MutationObserver");
 });
 
 test("R-03 门禁负向验证: 移除销毁清理接线时断言必定精准红", () => {
-    const source = readCode(path.join(SRC, "platform-dom.js"));
+    const source = readCode(path.join(SRC, "platform-dom.ts"));
     const mutated = source.replace("if (root.isConnected === false) cleanup();", "/* cleanup removed */");
     assert.throws(() => {
         assert.match(mutated, /root\.isConnected === false\) cleanup\(\)/);

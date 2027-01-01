@@ -9,7 +9,7 @@
       "src/vendor/",
       "src/api/ecosystem-bridge-kit.ts",
       "src/snippet-studio-model.js",
-      "src/snippet-studio-preview.js"
+      "src/snippet-studio-preview.ts"
     ],
     "excludedLiterals": [
       "comments via AST",
@@ -24,7 +24,7 @@
   "files": {
     "src/action-palette-model.ts": 10,
     "src/action-palette-panel.ts": 12,
-    "src/action-palette-ui.js": 5,
+    "src/action-palette-ui.ts": 5,
     "src/agent-capabilities.ts": 22,
     "src/agent-document-context.ts": 2,
     "src/agent-workspace-plan.ts": 4,
@@ -63,6 +63,6 @@
     "src/settings-sections.ts": 5,
     "src/snippet-studio-ui.js": 58,
     "src/surfaces/switcher/switcher-surface.ts": 8,
-    "src/util.js": 33
+    "src/util.ts": 33
   }
 }

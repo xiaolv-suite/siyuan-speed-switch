@@ -35,7 +35,7 @@ test("T-7833: 第一面板根容器防御、满高拉伸与片段专属聚焦预
     const indexTs = readSourceText(path.join(ROOT, "src", "index.ts"));
     const docSearchTs = readSourceText(path.join(ROOT, "src", "doc-search-ui.ts"));
     const polishScss = readSourceText(path.join(ROOT, "src", "styles", "_11-ui-polish.scss"));
-    const previewJs = readSourceText(path.join(ROOT, "src", "snippet-studio-preview.js"));
+    const previewJs = readSourceText(path.join(ROOT, "src", "snippet-studio-preview.ts"));
 
     validatePreviewEnhancementContracts({indexTs, docSearchTs, polishScss, previewJs});
 });
@@ -113,7 +113,7 @@ test("T-7833 门禁负向验证：若丢失根滚动容器规整、缺失 rootId
         indexTs: readSourceText(path.join(ROOT, "src", "index.ts")),
         docSearchTs: readSourceText(path.join(ROOT, "src", "doc-search-ui.ts")),
         polishScss: readSourceText(path.join(ROOT, "src", "styles", "_11-ui-polish.scss")),
-        previewJs: readSourceText(path.join(ROOT, "src", "snippet-studio-preview.js")),
+        previewJs: readSourceText(path.join(ROOT, "src", "snippet-studio-preview.ts")),
     };
 
     assert.throws(

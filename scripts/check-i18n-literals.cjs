@@ -34,7 +34,7 @@ const EXCLUDED_PATHS = [
     "src/api/ecosystem-bridge-kit.ts",
     // 既有审计豁免：片段内容/预览演示文件（内含 Html/CSS 演示内容与内置片段数据）
     "src/snippet-studio-model.js",
-    "src/snippet-studio-preview.js",
+    "src/snippet-studio-preview.ts",
 ];
 
 const CJK_RE = /[\u3400-\u9fff]/;

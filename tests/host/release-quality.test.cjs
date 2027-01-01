@@ -201,7 +201,7 @@ test('production bundle remains within the mobile performance budget when built'
 });
 
 test('home card palette stays on the fixed preset allowlist', () => {
-    const source = readSourceText(path.join(root, 'src', 'settings-model.js'));
+    const source = readSourceText(path.join(root, 'src', 'settings-model.ts'));
     assert.match(source, /homePalette === "auto"/);
     assert.match(source, /homePalette === "soft"/);
     assert.match(source, /homePalette === "mono"/);
@@ -331,7 +331,7 @@ test('production sources hoist Intl.Segmenter instead of building one per call',
     }
     assert.deepEqual(offenders, [], `per-call Intl.Segmenter construction: ${offenders.join(', ')}`);
     assert.equal(total, 1, `Intl.Segmenter must be held exactly once across src (found ${total})`);
-    assert.equal(holder, 'util.js', `the single Intl.Segmenter holder must be util.js (found ${holder})`);
+    assert.equal(holder, 'util.ts', `the single Intl.Segmenter holder must be util.ts (found ${holder})`);
 });
 
 

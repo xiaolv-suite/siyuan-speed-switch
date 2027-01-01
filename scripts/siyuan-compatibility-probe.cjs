@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 require("../tests/ts-register.cjs");
-const {normalizeTitleSearchDocuments} = require("../src/search-model.js");
+const {normalizeTitleSearchDocuments} = require("../src/search-model.ts");
 const {normalizePathFilterListResponse} = require("../src/path-filter-model.ts");
 
 const ROOT = path.resolve(__dirname, "..");

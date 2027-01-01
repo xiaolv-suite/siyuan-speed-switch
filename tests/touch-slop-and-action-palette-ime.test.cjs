@@ -14,7 +14,7 @@ const {readSourceText} = require("./source-scan.cjs");
 const root = path.resolve(__dirname, "..");
 const indexTs = readSourceText(path.join(root, "src", "index.ts"));
 const paletteNav = require("../src/action-palette-navigation.js");
-const paletteUi = readSourceText(path.join(root, "src", "action-palette-ui.js"));
+const paletteUi = readSourceText(path.join(root, "src", "action-palette-ui.ts"));
 
 test("T-7371: dispatchPaletteKey 在拼音输入法候选期间 (isComposing) 不拦截回车与按键", () => {
     const state = paletteNav.createPaletteNavigationState([

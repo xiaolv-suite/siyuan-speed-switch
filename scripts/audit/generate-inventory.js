@@ -32,7 +32,7 @@ reg('设置中心', 'src/index.ts:3573-3630, src/settings-sections.ts', '.sw-set
 reg('宿主全局与外壳', 'src/index.ts:3062-3075', '.sw-platform-guide', '弹窗与抽屉', '平台快速开始指南弹窗 (Platform Guide Dialog)', '展示离线功能指引与操作帮助，点击关闭或 Esc 退出', '初次使用可随时点击唤醒', 'L');
 reg('第一面板', 'src/index.ts:11935-11980', '.sw-group-dialog', '弹窗与抽屉', '页签分组管理弹窗 (Tab Group Dialog)', '编辑当前页签分组名称、关联颜色、移动分组', '显示当前页签所在分组', 'M');
 reg('第一面板', 'src/index.ts:11992-12050', '.sw-favorite-group-dialog', '弹窗与抽屉', '收藏分组管理弹窗 (Favorite Group Dialog)', '管理收藏项所属分组、修改分组标签、新建分组', '展示所有可用收藏分组', 'M');
-reg('第一面板', 'src/action-palette-ui.js:1-120', '.sw-action-palette-drawer', '弹窗与抽屉', '次级动作画板抽屉 (Action Palette Drawer)', '按 Tab 或悬停呼出，提供 23 项深度操作动作', '隐藏，触发时弹出', 'M');
+reg('第一面板', 'src/action-palette-ui.ts:1-120', '.sw-action-palette-drawer', '弹窗与抽屉', '次级动作画板抽屉 (Action Palette Drawer)', '按 Tab 或悬停呼出，提供 23 项深度操作动作', '隐藏，触发时弹出', 'M');
 reg('第一面板', 'src/index.ts:7479-7510', '.sw-host-list-dialog', '弹窗与抽屉', '文档集合项列表弹窗 (Document Set Host List Dialog)', '查看特定标签或文档集下的所有条目并支持单项打开', '列表渲染', 'M');
 reg('第二面板', 'src/home-store-ui.ts:1-250', '.sw-home-store-dialog', '弹窗与抽屉', '小组件商店弹窗 (Workbench Widget Store Modal)', '浏览、筛选、搜索、批量添加/移除 58+ 款组件，支持内联预览', '全部组件网格', 'H');
 reg('第二面板', 'src/home-store-ui.ts:1500-1650', '.sw-home-store-preview-dialog', '弹窗与抽屉', '小组件独立全尺寸预览弹窗 (Widget Standalone Preview Dialog)', '以大窗口真实渲染特定小组件，实时观察不同尺寸效果', '默认尺寸渲染', 'M');

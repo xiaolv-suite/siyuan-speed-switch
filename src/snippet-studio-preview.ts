@@ -42,7 +42,7 @@ function normalizePreviewTheme(theme) {
     return SNIPPET_PREVIEW_THEMES.includes(theme) ? theme : "light";
 }
 
-function resolvePreviewCapability({type = "css", scene = "reading", width = "auto", dark = false, baseline = false, probeHits = [], containerWidth = 0} = {}) {
+function resolvePreviewCapability({type = "css", scene = "reading", width = "auto", dark = false, baseline = false, probeHits = [], containerWidth = 0}: any = {}) {
     const normalizedScene = normalizePreviewScene(scene);
     const theme = baseline ? "baseline" : normalizePreviewTheme(dark ? "dark" : "light");
     const tier = SNIPPET_PREVIEW_WIDTHS.find((item) => item.id === width) || null;
@@ -70,7 +70,7 @@ function resolvePreviewCapability({type = "css", scene = "reading", width = "aut
 
 // 能力回执的人读格式：names = {scene, width, theme}（调用方从选择器选项文本取，
 // 天然跟随 i18n）；boundary = 固定边界文案（探针/脚本/网络/语义/单视图回退）。
-function formatPreviewCapability(capability, names = {}, boundary = {}) {
+function formatPreviewCapability(capability, names: any = {}, boundary: any = {}) {
     const text = (key, fallback) => String(boundary[key] || fallback);
     const widthLabel = capability.viewport.appliedWidth > 0
         ? `${names.width || capability.viewport.id} · ${capability.viewport.appliedWidth}px`
@@ -298,7 +298,7 @@ function probeNodeId(index) {
 // 容器同时挂 protyle-wysiwyg 与 b3-typography 两个类：社区片段对阅读区
 // （.protyle-wysiwyg [data-node-id].h1）与导出/闪卡视图（.b3-typography h1）
 // 两种惯用写法都必须命中——沙箱内合并是务实的近似，忠实性让位于可用性。
-function buildSceneBody(scene, text, features = [], category = "", targetOnly = false) {
+function buildSceneBody(scene, text, features: any = [], category = "", targetOnly = false) {
     const nid = (i) => ` data-node-id="${probeNodeId(i)}"`;
     const heading = `<div class="h1"${nid(0)} data-type="NodeHeading" data-subtype="h1"><div contenteditable="true">${text("title", "让灵感有自己的样子")}</div></div>`;
     const paragraph = `<div class="p"${nid(1)} data-type="NodeParagraph"><div contenteditable="true">${text("paragraph", "中文与 English 混排，1234567890。预览标题、正文与代码，观察你的样式如何改变阅读体验。")}</div></div>`;
@@ -531,7 +531,7 @@ function renderThemeTokens(profile) {
     return Object.entries(profile.tokens).map(([key, value]) => `${key}:${value}`).join(";");
 }
 
-function buildSnippetPreviewDocument({type = "css", content = "", dark = false, baseline = false, token = "", labels = {}, scene = "reading", category = "", targetOnly = false} = {}) {
+function buildSnippetPreviewDocument({type = "css", content = "", dark = false, baseline = false, token = "", labels = {}, scene = "reading", category = "", targetOnly = false}: any = {}) {
     const text = (key, fallback) => escapeHtml(labels[key] || fallback);
     // T-6990：主题 token 只读快照（baseline 沿用亮色）；不接受外部 token 注入。
     const themeProfile = resolveThemeProfile(baseline ? "light" : (dark ? "dark" : "light"));
@@ -550,7 +550,7 @@ function buildSnippetPreviewDocument({type = "css", content = "", dark = false, 
 </style>${css}</head><body>${demoBar}<div class="protyle"><div class="protyle-wysiwyg b3-typography protyle-wysiwyg--attr" spellcheck="false">${buildSceneBody(normalizePreviewScene(scene), text, features, category, targetOnly)}</div></div></body></html>`;
 }
 
-function createSnippetPreview(container, {title, labels, onError = () => {}, onReady = () => {}} = {}) {
+function createSnippetPreview(container, {title, labels, onError = () => {}, onReady = () => {}}: any = {}) {
     const doc = container.ownerDocument;
     const win = doc.defaultView;
     let frame = null;
@@ -596,4 +596,4 @@ function createSnippetPreview(container, {title, labels, onError = () => {}, onR
     };
 }
 
-module.exports = {SNIPPET_PREVIEW_SCENES, SNIPPET_PREVIEW_WIDTHS, SNIPPET_PREVIEW_THEMES, SNIPPET_PREVIEW_THEME_PROFILES, CSS_PROBE_PATTERNS, normalizePreviewScene, normalizePreviewTheme, resolvePreviewWidth, resolvePreviewCapability, formatPreviewCapability, resolveThemeProfile, renderThemeTokens, analyzeCssCoverage, analyzeSelectorDiagnostics, SELECTOR_DIAGNOSTICS_LIMITS, stripCssNoise, buildSnippetPreviewDocument, createSnippetPreview};
+export {SNIPPET_PREVIEW_SCENES, SNIPPET_PREVIEW_WIDTHS, SNIPPET_PREVIEW_THEMES, SNIPPET_PREVIEW_THEME_PROFILES, CSS_PROBE_PATTERNS, normalizePreviewScene, normalizePreviewTheme, resolvePreviewWidth, resolvePreviewCapability, formatPreviewCapability, resolveThemeProfile, renderThemeTokens, analyzeCssCoverage, analyzeSelectorDiagnostics, SELECTOR_DIAGNOSTICS_LIMITS, stripCssNoise, buildSnippetPreviewDocument, createSnippetPreview};

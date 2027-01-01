@@ -1,15 +1,15 @@
 // @ts-check
 "use strict";
 
-const {graphemeSlice} = require("./util.js");
+import {graphemeSlice} from "./util";
 // T-7334：路径首字母缩写打分（纯模型，供统一索引与文档结果排序复用）。
-const {
-    isAcronymQuery: isPathAcronymQuery,
+import {
+    isAcronymQuery as isPathAcronymQuery,
     scorePathAcronym,
-    rankByPathAcronym: rankDocsByPathAcronym,
-} = require("./path-acronym-model");
+    rankByPathAcronym as rankDocsByPathAcronym,
+} from "./path-acronym-model";
 // T-7335：次级动作画板模型（纯模型，条目上下文/可用动作/过滤与回执）。
-const {
+import {
     ACTION_SECTIONS,
     extractActionContext,
     getBuiltinActionDefinitions,
@@ -17,9 +17,9 @@ const {
     sortPaletteActionsByMru,
     filterPaletteActions,
     createActionExecutionReceipt,
-} = require("./action-palette-model");
+} from "./action-palette-model";
 // T-7338：Obsidian 风格深入穿透检索模型（: 大纲穿透 / ^ 块检索语法与过滤）。
-const {
+import {
     SEARCH_MODES,
     MODE_BADGES,
     parsePenetrationQuery,
@@ -30,25 +30,25 @@ const {
     normalizePenetrationBlockResult,
     decodeSiYuanEntities,
     stripSiYuanInlineMarkup,
-} = require("./penetration-search-model.js");
+} from "./penetration-search-model";
 // T-7339：次级动作画板键盘导航状态机（Tab/⌘K 唤出与上下/回车键盘交互）。
-const {
+import {
     PALETTE_KEY_ACTIONS,
     createPaletteNavigationState,
     updatePaletteQuery,
     movePaletteSelection,
     dispatchPaletteKey,
-} = require("./action-palette-navigation");
+} from "./action-palette-navigation";
 // T-7340：次级动作画板面板 DOM 模型层（声明式结构 + a11y 契约 + 跨端 className 字典）。
-const {
+import {
     PANEL_SECTION_ORDER,
     PANEL_CLASSNAMES,
     PANEL_LABELS,
     buildActionPalettePanelModel,
     assertActionPalettePanelContract,
-} = require("./action-palette-panel");
+} from "./action-palette-panel";
 // T-7342：深入穿透检索运行时编排模型（端点规划、防注入 SQL 生成与大纲/块响应聚合）。
-const {
+import {
     MAX_SQL_NEEDLE_LENGTH,
     DEFAULT_BLOCK_LIMIT,
     MAX_BLOCK_LIMIT,
@@ -58,7 +58,7 @@ const {
     planPenetrationSearchRequest,
     flattenOutlineTree,
     aggregatePenetrationResults,
-} = require("./penetration-search-orchestration");
+} from "./penetration-search-orchestration";
 
 // Pure search-domain helpers. This module intentionally has no DOM or SiYuan
 // API dependency so the eventual desktop/sidebar/mobile adapters can share
@@ -163,7 +163,7 @@ function normalizeNavigationUnifiedGroup(sections, limits) {
  * surfaces. Later providers can join through a group without changing the
  * renderer or execution registry.
  */
-function buildNavigationResultModel(options = {}) {
+function buildNavigationResultModel(options: any = {}) {
     const limits = {
         maxItemsPerGroup: normalizeNavigationLimit(options.maxItemsPerGroup, DEFAULT_NAVIGATION_LIMITS.maxItemsPerGroup),
         maxTotalItems: normalizeNavigationLimit(options.maxTotalItems, DEFAULT_NAVIGATION_LIMITS.maxTotalItems),
@@ -180,7 +180,7 @@ function buildNavigationResultModel(options = {}) {
     let total = 0;
     let availableTotal = 0;
     for (const key of NAVIGATION_GROUP_ORDER) {
-        const group = candidates.get(key);
+        const group: any = candidates.get(key);
         if (!group) continue;
         availableTotal += group.available;
         const remaining = Math.max(0, limits.maxTotalItems - total);
@@ -347,7 +347,7 @@ function normalizeSearchScope(value) {
  * The lightweight document-title endpoint can only preserve notebook and
  * path scopes. Other filters require native block search.
  */
-function canUseTitleSearch(filters = {}) {
+function canUseTitleSearch(filters: any = {}) {
     const source = normalizeSearchFilters(filters);
     return !Object.entries(source).some(([key, value]) => {
         if (key === "notebook" || key === "paths") return false;
@@ -585,7 +585,7 @@ function normalizeHealthQuery(value) {
  * changing the existing ordering. Consumers can show the explanation or use
  * it while tuning a future ranking pass; the search pipeline remains stable.
  */
-function buildSearchScoreBreakdown(item, options = {}) {
+function buildSearchScoreBreakdown(item, options: any = {}) {
     const source = normalizeSource(item?.source || options.source || "global");
     const query = normalizeSearchQuery(options.query).toLowerCase();
     const parsed = parseSearchQuery(query);
@@ -631,7 +631,7 @@ function buildSearchScoreBreakdown(item, options = {}) {
  * the snapshot is safe to expose through a DOM data attribute or telemetry
  * adapter. It is observability only and never decides whether a request runs.
  */
-function buildSearchHealthSnapshot(options = {}) {
+function buildSearchHealthSnapshot(options: any = {}) {
     options = options && typeof options === "object" ? options : {};
     const query = normalizeHealthQuery(options.query);
     const layers = options.layers && typeof options.layers === "object" ? options.layers : {};
@@ -740,7 +740,7 @@ function finalizeSearchCard(card) {
  * aggregate metadata lets the layer merger fill slots after de-duplication
  * and accurately report whether more results exist.
  */
-function aggregateSearchResults(results, options = {}) {
+function aggregateSearchResults(results, options: any = {}) {
     const limits = normalizeSearchLimits(options);
     const defaultSource = normalizeSource(options.source || "global");
     const excludedRoots = toRootSet(options.excludedRootIds);
@@ -793,7 +793,7 @@ function aggregateSearchResults(results, options = {}) {
  * Group block-level hits into bounded document cards while preserving API
  * order. De-duplication happens before the document limit is applied.
  */
-function groupSearchResults(results, options = {}) {
+function groupSearchResults(results, options: any = {}) {
     const limits = normalizeSearchLimits(options);
     const aggregate = aggregateSearchResults(results, options);
     return limits.documents > 0 ? aggregate.cards.slice(0, limits.documents) : [];
@@ -895,7 +895,7 @@ function parseSearchTerms(query, maxTerms = 16) {
 // 形态；多音短语由 kit 词组表优先。表单缓存有界（4000 条，超限整体清空——
 // 标题重复转换成本仅几十 ms/万篇，正确性优先于缓存粘性）。
 
-const {pinyinReady: pinyinDictReady, ensurePinyinDict, toPinyinForms} = require("./pinyin-engine.js");
+import {pinyinReady as pinyinDictReady, ensurePinyinDict, toPinyinForms} from "./pinyin-engine";
 
 const PINYIN_FORMS_CACHE = new Map();
 const PINYIN_FORMS_CACHE_MAX = 4000;
@@ -951,7 +951,7 @@ function pinyinTitleHit(title, needle) {
     return false;
 }
 
-function filterOpenTabs(tabs, query, filters = {}, options = {}) {
+function filterOpenTabs(tabs, query, filters: any = {}, options: any = {}) {
     const terms = parseSearchTerms(query);
     const matchesScope = buildSearchDocumentFilterMatcher(filters);
     if (!Array.isArray(tabs)) return [];
@@ -1018,7 +1018,7 @@ function firstArray(...values) {
  * document hits follow; global cards fill the remaining document slots. A
  * root shown in an earlier layer is removed from later layers.
  */
-function mergeSearchLayers(input = {}) {
+function mergeSearchLayers(input: any = {}) {
     const query = normalizeSearchQuery(input.query);
     const limits = normalizeSearchLimits(input.limits || input);
     const tabs = Array.isArray(input.tabs) ? input.tabs : (Array.isArray(input.openTabs) ? input.openTabs : []);
@@ -1156,7 +1156,7 @@ function isSemanticEmbeddingConfigured(config) {
 /**
  * @param {Record<string, any>} [input]
  */
-function buildFullTextSearchRequest(input = {}) {
+function buildFullTextSearchRequest(input: any = {}) {
     const source = input && typeof input === "object" ? input : {};
     const filters = source.filters && typeof source.filters === "object" ? source.filters : {};
     const get = (key, fallback) => source[key] === undefined ? filters[key] ?? fallback : source[key];
@@ -1177,7 +1177,7 @@ function buildFullTextSearchRequest(input = {}) {
     const subTypes = normalizeSearchBooleanMap(get("subTypes", get("subtypes", {})));
     // 3.8.x 内核把空 types 视为"不搜任何类型"（真机实证）：未指定类型筛选时
     // 显式声明插件语义中的默认全类型，否则全文回退永远返回 0
-    const body = {
+    const body: any = {
         query,
         method,
         types: Object.keys(types).length > 0 ? types : {document: true, heading: true, paragraph: true, codeBlock: true},
@@ -1199,7 +1199,7 @@ function buildFullTextSearchRequest(input = {}) {
 }
 
 /** Translate bounded plugin filters into SiYuan's native Search tab config. */
-function buildNativeSearchTabConfig(input = {}) {
+function buildNativeSearchTabConfig(input: any = {}) {
     const request = buildFullTextSearchRequest({...input, groupBy: input.groupBy ?? "document"});
     if (!request) return null;
     const filters = input.filters && typeof input.filters === "object" ? input.filters : {};
@@ -1291,7 +1291,7 @@ function buildOpenedDocumentScope(tab) {
     return {rootId, notebook, path: `${notebook}/${docPath}`};
 }
 
-function normalizeReadableDocumentPath(value, options = {}) {
+function normalizeReadableDocumentPath(value, options: any = {}) {
     const raw = normalizeText(value, MAX_PATH_LENGTH).replace(/\\/g, "/");
     if (!raw) return "";
     const stripAsyncIds = options.stripAsyncIds !== false;
@@ -1364,7 +1364,7 @@ function buildOpenedDocumentPathSummary(tab, notebookName = "", fallbackTitle = 
 /**
  * @param {Record<string, any>} [input]
  */
-function buildOpenedDocumentSearchRequest(input = {}) {
+function buildOpenedDocumentSearchRequest(input: any = {}) {
     const source = input && typeof input === "object" ? input : {};
     // Callers that already resolved the scope (multi-tab fan-out) pass it in
     // so the grapheme-heavy resolution does not run twice per tab.
@@ -1393,7 +1393,7 @@ function buildOpenedDocumentSearchRequest(input = {}) {
     return {...request, scope};
 }
 
-function resolveSearchNotebookId(tab, currentOverride, modelOverride, initDataOverride) {
+function resolveSearchNotebookId(tab, currentOverride = undefined, modelOverride = undefined, initDataOverride = undefined) {
     const source = tab && typeof tab === "object" ? tab : {};
     const current = currentOverride || (source.current && typeof source.current === "object" ? source.current : {});
     const model = modelOverride || (source.model && typeof source.model === "object" ? source.model : {});
@@ -1455,7 +1455,7 @@ function normalizeTitleSearchDocuments(documents) {
  * may use a notebookId alias. When a notebook is requested, records without
  * an explicit notebook signal are rejected instead of broadening the search.
  */
-function filterSearchDocuments(documents, filters = {}) {
+function filterSearchDocuments(documents, filters: any = {}) {
     const normalized = normalizeSearchDocumentFilters(filters);
     if (!normalized.notebook && normalized.paths.length === 0) return Array.isArray(documents) ? documents : [];
     const matchesScope = buildSearchDocumentFilterMatcher(normalized);
@@ -1466,7 +1466,7 @@ function filterSearchDocuments(documents, filters = {}) {
 // 文档结果来自内核标题/全文搜索，只有这些记录携带 notebook+目录+文档名的完整
 // 路径，因此缩写加速只作用于这一层：把 `syk` 命中 `思源库/研发/小驴雷切` 的
 // 结果提到前面。只重排、不新增、不删减，未命中项保持内核原始顺序稳定后置。
-function rankDocumentsByPathAcronym(documents, query, options = {}) {
+function rankDocumentsByPathAcronym(documents, query, options: any = {}) {
     const safeOptions = options && typeof options === "object" ? options : {};
     if (!Array.isArray(documents) || !isPathAcronymQuery(query)) {
         return Array.isArray(documents) ? documents.slice() : [];
@@ -1482,7 +1482,7 @@ function rankDocumentsByPathAcronym(documents, query, options = {}) {
 /**
  * @param {Record<string, any>} [filters]
  */
-function normalizeSearchDocumentFilters(filters = {}) {
+function normalizeSearchDocumentFilters(filters: any = {}) {
     const source = filters && typeof filters === "object" ? filters : {};
     return {
         notebook: normalizeText(source.notebook, 64),
@@ -1504,7 +1504,7 @@ function searchDocumentPath(document) {
     ).replace(/\\/g, "/").replace(/^\/+/, "");
 }
 
-function buildSearchDocumentFilterMatcher(filters = {}) {
+function buildSearchDocumentFilterMatcher(filters: any = {}) {
     const normalized = normalizeSearchDocumentFilters(filters);
     const pathPrefixes = normalized.paths.map((path) => `${path}/`);
     return (document) => {
@@ -1525,7 +1525,7 @@ function buildSearchDocumentFilterMatcher(filters = {}) {
     };
 }
 
-function matchesSearchDocumentFilters(document, normalized = {}) {
+function matchesSearchDocumentFilters(document, normalized: any = {}) {
     return buildSearchDocumentFilterMatcher(normalized)(document);
 }
 
@@ -1534,7 +1534,7 @@ function matchesSearchDocumentFilters(document, normalized = {}) {
  * planning layer: callers decide whether and when to issue the requests.
  * Duplicate roots and malformed/stale tabs are skipped before the cap.
  */
-function buildOpenedDocumentSearchRequests(tabs, query, options = {}) {
+function buildOpenedDocumentSearchRequests(tabs, query, options: any = {}) {
     const maxDocuments = Math.max(1, Math.min(12, Number(options.maxDocuments) || 6));
     const seen = new Set();
     const requests = [];
@@ -1550,11 +1550,11 @@ function buildOpenedDocumentSearchRequests(tabs, query, options = {}) {
         // Without this early gate, a narrow path search would still issue
         // requests for every open tab and only hide those cards afterwards.
         if ((scopeFilters.notebook || scopeFilters.paths.length > 0)
-            && !(/** @type {(doc: any, filters?: any) => boolean} */ (matchesScope))({
+            && !matchesScope({
                 path: scope.path,
                 hPath: scope.path,
                 notebookId: scope.notebook,
-            }, scopeFilters)) {
+            })) {
             continue;
         }
         const request = buildOpenedDocumentSearchRequest({
@@ -1662,7 +1662,7 @@ function rankUnifiedMatches(entries, query, titleOf, limit, scoreFn) {
 // 输入：归一化后的各数据集 + 已打开 rootId 排除集；输出：非空分区数组。
 // 每个分区条目自带 kind，激活语义由宿主分发（favorite→jumpToFavorite，
 // closed→按 rootId 打开，doc-set→恢复预检链路）。
-function buildUnifiedSections(options = {}) {
+function buildUnifiedSections(options: any = {}) {
     const query = normalizeUnifiedQuery(options.query);
     if (!query) return [];
     // T-6802：运算符语义——精确短语必须命中、排除项命中即剔除；
@@ -2061,7 +2061,7 @@ function updateSavedSearchEntry(list, id, patch) {
 // T-7162：保存搜索回放范围——保存项只承诺查询词与笔记本，回放筛选即这两字段，
 // 不继承回放现场的路径/类型/子类型/方法/排序；同一保存项从任何现场回放得到同一条件。
 function buildSavedSearchReplayFilters(saved) {
-    const filters = {};
+    const filters: any = {};
     const notebook = saved && typeof saved.notebook === "string" ? saved.notebook.trim() : "";
     if (notebook) filters.notebook = notebook.slice(0, SAVED_SEARCH_NOTEBOOK_MAX);
     return filters;
@@ -2116,7 +2116,7 @@ function rankNavigationItemsByFrecency(items, now = Date.now()) {
     return scored.map((s) => s.item);
 }
 
-module.exports = {
+export {
     computeFrecencyScore,
     rankNavigationItemsByFrecency,
     buildSavedSearchReplayFilters,

@@ -1,6 +1,6 @@
 'use strict';
 
-const {isImeComposing} = require("./libs/core/lv-ime.ts");
+import {isImeComposing} from "./libs/core/lv-ime";
 // ==================== T-7341 Action Palette 真实 DOM 装配层 ====================
 // 目标：基于 T-7335 / T-7339 / T-7340 纯领域模型，将声明式面板结构装配为原生 HTMLElement。
 // 契约与特性：
@@ -9,18 +9,18 @@ const {isImeComposing} = require("./libs/core/lv-ime.ts");
 //   - 键盘/点击事件经由 dispatchPaletteKey 状态机调度，执行动作后触发回调；
 //   - 支持 jsdom / 真实浏览器环境下的无缝运行与测试。
 
-const {
+import {
     buildActionPalettePanelModel,
     assertActionPalettePanelContract,
-} = require("./action-palette-panel");
-const {formatShortcutForPlatform} = require("./action-palette-model");
-const {
+} from "./action-palette-panel";
+import {formatShortcutForPlatform} from "./action-palette-model";
+import {
     createPaletteNavigationState,
     updatePaletteQuery,
     movePaletteSelection,
     dispatchPaletteKey,
     PALETTE_KEY_ACTIONS,
-} = require("./action-palette-navigation");
+} from "./action-palette-navigation";
 
 /**
  * 将 Action Palette 装配为实际的 DOM 结构并绑定键盘/输入/点击事件。
@@ -30,7 +30,7 @@ const {
  * @param {object} [options] 装配选项与生命周期回调
  * @returns {object} 包含控制方法与一键销毁的 handle 对象
  */
-function mountActionPalette(container, actions = [], options = {}) {
+function mountActionPalette(container, actions: any = [], options: any = {}) {
     if (!container || typeof container.appendChild !== "function") {
         throw new TypeError("mountActionPalette: container 必须为有效的 HTMLElement");
     }
@@ -435,6 +435,6 @@ function applyAttrs(el, attrs) {
     });
 }
 
-module.exports = {
+export {
     mountActionPalette,
 };

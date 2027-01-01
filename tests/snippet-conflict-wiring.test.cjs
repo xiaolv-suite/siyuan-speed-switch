@@ -6,7 +6,7 @@ const {readSourceFile} = require('./source-scan.cjs');
 
 const uiSource = readSourceFile('src/snippet-studio-ui.js');
 const model = readSourceFile('src/snippet-studio-model.js');
-const hostSource = readSourceFile('src/snippet-studio-host.js');
+const hostSource = readSourceFile('src/snippet-studio-host.ts');
 
 test('conflict wiring: save conflicts open the decidable conflict dialog', () => {
     // T-7045 演进：冲突分支先落错误回执再打开可决策界面（此前为单行 void 调用，
