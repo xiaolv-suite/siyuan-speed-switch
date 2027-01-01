@@ -6,6 +6,13 @@
 
 ---
 
+### v2026.12.74（2027-01-01）
+
+> 承接 `v2026.12.73`。WP2 Stage B 共享底座同步：lv-ui 浅色 muted 文本对比度加深 `#26262ea3` → `#26262eb0`，lv-notice-kit 通知小字号统一 12px（更多胶囊、来源徽标、重复计数、通知/静音/胶囊按钮及入口月亮角标）；根仓 `wp2-whitelist` 清零至剩余 4 条已批准例外。无用户功能行为变更，不改业务逻辑、用户 Markdown 与数据、lv-kit 托管文件本身、pins、预算阈值与 tracked sidecar。完整历史见 [docs/CHANGELOG.md](docs/CHANGELOG.md)。
+
+- **共享底座（PR #126）**：同步 `src/libs/ui/lv-ui.css` / `src/libs/ui/lv-ui.ts` 浅色 muted 对比度与 `src/libs/lv-notice-kit.ts` 12px 小字号；`.lv-kit.lock.json` 同步三文件哈希（不手改托管文件）。
+- **版本与文档**：`package.json` / `plugin.json` / `src/constants.ts`、双语 README、ROADMAP、双语 CHANGELOG、`docs/CURRENT-STATUS.md`、`docs/release-readiness.md` 同步 `2026.12.74`；新增 `docs/releases/release-notes-2026.12.74.md` 与 `docs/v2026.12.74-change-log.md`。
+
 ### v2026.12.28（2026-12-18）
 
 > 承接 `v2026.12.22`（八仓统一 `2026.12.28`）。本版不新增功能：同步共享 lv-kit 本轮 K-01（通知套件零行为瘦身）与 K-02（罗盘拆出 `lv-kit-capture.js` 懒分包，备份/恢复族并入 `lv-kit-vault.js`），并同步灾备/发布契约夹具与 readiness 快照；不改用户 Markdown，阶段 1 项按 cut line 顺延。

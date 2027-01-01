@@ -5,6 +5,14 @@
 
 ## Changelog (full history)
 
+### v2026.12.74 (2027-01-01)
+
+> Follows the previous release. This release syncs the root repo's WP2 Stage B shared lv-kit update: light-theme muted text contrast is deepened from `#26262ea3` to `#26262eb0`, and small notice typography is unified to 12px (more pill, source badge, repeat count, notice/mute/capsule buttons and entry moon badge); on the same basis the root `wp2-whitelist` is cleared down to the remaining 4 approved exceptions. No user-facing behavior changes; application logic, user Markdown and data, managed lv-kit files themselves, pins, budget thresholds and existing English key semantics are unchanged; the tracked `package.zip.sha256` keeps the v2026.12.73 official sidecar.
+
+- **WP2 Stage B shared kit sync (PR #126)**: `src/libs/ui/lv-ui.css` / `src/libs/ui/lv-ui.ts` deepen light `--lvx-text-muted` from `#26262ea3` to `#26262eb0`; `src/libs/lv-notice-kit.ts` unifies small notice font sizes to 12px; `.lv-kit.lock.json` synced with the three file hashes (managed files not hand-edited).
+- **WP2 whitelist**: the root `wp2-whitelist` is cleared to the remaining 4 approved exceptions with no new entries.
+- **Release & verification**: `package.json` / `plugin.json` / `src/constants.ts`, bilingual README, ROADMAP, CHANGELOG, readiness and CURRENT-STATUS move to `2026.12.74`; new `docs/releases/release-notes-2026.12.74.md` and `docs/v2026.12.74-change-log.md`; local UTC build snapshot in `docs/release-readiness.md`, final artifacts follow the actual `v2026.12.74` tag CI Release.
+
 ### v2026.12.73 (2027-01-01)
 
 > Follows the previous release. This v2026.12.73 re-release fix keeps the v2026.12.72 tag and does not reuse it: the v2026.12.72 Release failed the template's `reject-^asset/` archive layout check because this package ships the runtime asset `asset/pinyin-dict.json`. This release disables `verify-archive-layout` in `.github/workflows/release.yml` (same stance as home) and updates the matching contract tests; preflight still enforces required root files and rejects dot-prefixed entries. No user-facing behavior changes; lv-kit managed files, pins, budget thresholds and existing English key semantics are unchanged; the tracked `package.zip.sha256` and `docs/release-readiness.md` are aligned exactly to the v2026.12.73 Release assets.

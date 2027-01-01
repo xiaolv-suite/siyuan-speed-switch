@@ -1,5 +1,12 @@
 # 当前状态与开放待办指针
 
+## v2026.12.74 发版准备口径（未发布）
+
+- 源码版本：`2026.12.74`（发布候选，tag/Release 未创建，STOP-BEFORE-MERGE）。
+- 变更范围：同步根仓 WP2 Stage B 共享 lv-kit 更新（PR #126：`src/libs/ui/lv-ui.css` / `src/libs/ui/lv-ui.ts` 浅色 `--lvx-text-muted` 由 `#26262ea3` 加深为 `#26262eb0`，`src/libs/lv-notice-kit.ts` 通知小字号统一 12px，`.lv-kit.lock.json` 同步三文件哈希）；根仓 `wp2-whitelist` 清零至剩余 4 条已批准例外；仅版本号与发布文档同步，不改业务逻辑、用户 Markdown/数据、lv-kit 托管文件本身、pins、预算阈值与 tracked `package.zip.sha256`（保持 v2026.12.73 官方 sidecar `e5eea25ab5ac7796849047fa2c6ccde2cc03493b1fe8f457cfc0cab7af71dea8`）。
+- 本地验证（2027-01-01）：`pnpm check`、`pnpm build`（UTC）、完整 `pnpm test`（4506 通过 / 0 失败 / 1 跳过）、`pnpm check:bundle`（351348 B gzip，预算内）、`pnpm check:i18n`、`pnpm repro:audit`（3/3 一致）、`pnpm run release:check`、`pnpm run current-status:audit`（197 tasks valid）、`pnpm run release:audit`（49/49）、`pnpm run quality:audit`（50/50）、`node scripts/check-redlines.mjs`（0 新增违规/无失败）、`compatibility:probe`、`desktop:acceptance`、`integration:audit`（50/50）与 UI 回归（`test:smoke`、`test:smoke:layout`、`test:smoke:browser` axe-core critical/serious=0、`test:smoke:floating-ball` 25 场景、`test:smoke:surface-switch`）全部通过；本地 UTC 快照：`dist/index.js` 1203366 B（gzip 351348 B）/ `dist/index.css` 545524 B / `package.zip` 1376452 B / SHA-256 `9b6da7e03262766a0c840b2baaeeee3f663d45f407e5d932730f3998911562a1`；最终发行资产以 `v2026.12.74` tag CI Release 为准。
+- 发布前状态：PR 仅准备版本与发布文档，不合并、不打 tag、不回写 sidecar；待负责人验收后按两阶段流程发布。
+
 ## v2026.12.73 发布记录（已发布）
 
 - 源码版本：`2026.12.73`（已发布 GitHub Release id `505983076`）。
@@ -98,7 +105,7 @@
 - Release 实际构建（2026-12-22，v2026.12.36 tag CI Linux，release id 493106368）：`package.zip` 1271316 B / SHA-256 `eb96287c5655ce01bd345620e7064ca59a8660d5277c7b753ef22b00c1031e22`；`package.zip.sha256` 已按 Release 实际资产回写，发行校验以 GitHub Release 实际资产为准（本地 Windows 快照 1271316 B 字节相同、SHA `3efc2dcf7e82ecd367d0e3fda86ad7969949d6da4ccae17bccd26afd844a22c0` 不同；Release 资产含 `package.zip`、`package.zip.sha256`）。
 - Release 实际构建（2026-12-21，v2026.12.34 tag CI Linux，release id 491282005）：`package.zip` 1283977 B / SHA-256 `cece6a999502527f22a88809fffb0a227f835a718ce797a635668fc2a247e15d`；`package.zip.sha256` 已按 Release 实际资产回写，发行校验以 GitHub Release 实际资产为准（本地 Windows 快照 1283977 B 字节相同、SHA `429830e652886a354014228f13bf9054e155252b3f2052e5f8d730100564586e` 不同；Release 资产含 `package.zip`、`package.zip.sha256`）。
 
-> **发布状态口径（2027-01-01）**：最新已发布的是 `v2026.12.73`（GitHub Release，release id 505983076，published 2027-01-01T00:43:21Z；tag CI Linux 实测资产与 sidecar 已回写）。tag `v2026.12.73` 已发布、未同步 live；`package.json` / `plugin.json` 与代码常量、README/ROADMAP/CHANGELOG、readiness 版本元数据均为 `2026.12.73`；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 快照均已对齐 `v2026.12.73` Release（`e5eea25ab5ac7796849047fa2c6ccde2cc03493b1fe8f457cfc0cab7af71dea8`）。下文归档条目与更早记录描述已发布基线与历史。
+> **发布状态口径（2027-01-01）**：最新已发布的是 `v2026.12.73`（GitHub Release，release id 505983076，published 2027-01-01T00:43:21Z；tag CI Linux 实测资产与 sidecar 已回写）。tag `v2026.12.73` 已发布、未同步 live；当前工作树处于 `v2026.12.74` 发版准备阶段（`package.json` / `plugin.json` 与代码常量、README/ROADMAP/CHANGELOG、readiness 版本元数据均为 `2026.12.74`，待打 tag 发布）；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 的 tracked sidecar 口径仍对齐 `v2026.12.73` Release（`e5eea25ab5ac7796849047fa2c6ccde2cc03493b1fe8f457cfc0cab7af71dea8`），待 `v2026.12.74` Release 产出后回写。下文归档条目与更早记录描述已发布基线与历史。
 
 ## v2026.12.60 发布记录（已发布，live 待同步）
 

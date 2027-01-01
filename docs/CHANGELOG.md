@@ -4,6 +4,14 @@
 
 ## 更新日志（完整历史）
 
+### v2026.12.74（2027-01-01）
+
+> 承接上一版。本版同步根仓 WP2 Stage B 共享 lv-kit 更新：lv-ui 浅色 muted 文本对比度由 `#26262ea3` 加深为 `#26262eb0`；lv-notice-kit 通知小字号统一为 12px（更多胶囊、来源徽标、重复计数、通知/静音/胶囊按钮及入口月亮角标）；同口径下根仓 `wp2-whitelist` 清零至剩余 4 条已批准例外。无用户功能行为变更，不改业务逻辑、用户 Markdown 与数据、lv-kit 托管文件本身、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.73 官方 sidecar 不回写。
+
+- **WP2 Stage B 共享底座同步（PR #126）**：`src/libs/ui/lv-ui.css` / `src/libs/ui/lv-ui.ts` 浅色 `--lvx-text-muted` 由 `#26262ea3` 加深为 `#26262eb0`；`src/libs/lv-notice-kit.ts` 通知小字号统一 12px；`.lv-kit.lock.json` 同步三文件哈希（不手改托管文件）。
+- **WP2 白名单**：根仓 `wp2-whitelist` 清零至剩余 4 条已批准例外，无新增条目。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2026.12.74`；新增 `docs/releases/release-notes-2026.12.74.md` 与 `docs/v2026.12.74-change-log.md`；本地 UTC 构建快照见 `docs/release-readiness.md`，最终发行资产以 `v2026.12.74` tag CI Release 为准。
+
 ### v2026.12.73（2027-01-01）
 
 > 承接上一版。本版为 v2026.12.73 补发修复：v2026.12.72 tag 保留不复用，Release 因模板 `reject-^asset/` 归档布局检查与本仓运行时资产 `asset/pinyin-dict.json` 冲突而失败；本版关闭 `.github/workflows/release.yml` 的 `verify-archive-layout`（与 home 同口径）并更新对应契约测试，preflight 仍做包根必要文件与 dot 检查。无用户功能行为变更，不改 lv-kit 托管文件、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已按 v2026.12.73 Release 实际资产回写。
