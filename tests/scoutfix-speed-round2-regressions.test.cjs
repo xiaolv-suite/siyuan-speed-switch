@@ -229,8 +229,8 @@ test("R2-P1-2: openPicker + openRecycleViewer and openSubmitGuide use LIFO Esc d
     const dom = installDomGlobals(t, '<!doctype html><body><div id="root"></div></body>');
     dom.window.siyuan = {zIndex: 210};
     loadRealSpeedSwitchPlugin(t);
-    delete require.cache[require.resolve("../src/snippet-studio-ui.js")];
-    const {mountSnippetStudio} = require("../src/snippet-studio-ui.js");
+    delete require.cache[require.resolve("../src/snippet-studio-ui.ts")];
+    const {mountSnippetStudio} = require("../src/snippet-studio-ui.ts");
     const i18n = require("../src/i18n/zh-CN.json");
 
     const controller = mountSnippetStudio(dom.window.document.getElementById("root"), {
@@ -275,7 +275,7 @@ test("R2-P1-2: openPicker + openRecycleViewer and openSubmitGuide use LIFO Esc d
 test("R2-P2-2: snippet studio overlay uses host z-index stack, no fixed 10001", () => {
     const studioCss = readSourceText(path.join(ROOT, "src", "styles", "_snippet-studio.scss"));
     assert.doesNotMatch(studioCss, /z-index:\s*10001\b/, "片段工坊浮层不得再写死 z-index: 10001");
-    const studioUi = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.js"));
+    const studioUi = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.ts"));
     assert.match(studioUi, /nextOverlayZIndex/, "片段工坊浮层必须使用宿主 zIndex 分配器");
     assert.match(studioUi, /win\?\.siyuan/, "分配器必须读取 window.siyuan");
     assert.match(studioUi, /host\?\.zIndex/, "分配器必须读取宿主 zIndex");

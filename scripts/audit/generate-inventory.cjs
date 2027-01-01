@@ -72,7 +72,7 @@ addElement({
 });
 addElement({
     domain: '第三面板',
-    location: 'src/snippet-studio-ui.js:1-600, src/index.ts:4449',
+    location: 'src/snippet-studio-ui.ts:1-600, src/index.ts:4449',
     selector: '.sw-snippet-studio, .sw-studio',
     type: '页面与面板',
     name: '代码片段实验室 (Snippet Studio)',
@@ -214,7 +214,7 @@ addElement({
 });
 addElement({
     domain: '第三面板',
-    location: 'src/snippet-studio-ui.js:1800-1920',
+    location: 'src/snippet-studio-ui.ts:1800-1920',
     selector: '.sw-snippet-import-dialog',
     type: '弹窗与抽屉',
     name: '片段导入选择弹窗 (Snippet Import Modal)',
@@ -224,7 +224,7 @@ addElement({
 });
 addElement({
     domain: '第三面板',
-    location: 'src/snippet-studio-ui.js:1450-1520',
+    location: 'src/snippet-studio-ui.ts:1450-1520',
     selector: '.sw-snippet-conflict-dialog',
     type: '弹窗与抽屉',
     name: '片段重名/保存冲突解决弹窗 (Snippet Conflict Dialog)',
@@ -234,7 +234,7 @@ addElement({
 });
 addElement({
     domain: '第三面板',
-    location: 'src/snippet-studio-ui.js:2000-2080',
+    location: 'src/snippet-studio-ui.ts:2000-2080',
     selector: '.sw-snippet-gist-recovery',
     type: '弹窗与抽屉',
     name: 'Gist 备份与版本恢复弹窗 (Snippet Gist Recovery Dialog)',
@@ -244,7 +244,7 @@ addElement({
 });
 addElement({
     domain: '第三面板',
-    location: 'src/snippet-studio-ui.js:2100-2160',
+    location: 'src/snippet-studio-ui.ts:2100-2160',
     selector: '.sw-snippet-leave-dialog',
     type: '弹窗与抽屉',
     name: '片段未保存离开提示弹窗 (Snippet Unsaved Leave Dialog)',

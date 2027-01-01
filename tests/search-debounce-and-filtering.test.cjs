@@ -2,7 +2,7 @@
 // 门禁自查（docs/gate-audit-checklist.md）：
 //   1. 验证 doc-search-ui.ts 与 doc-search-ui.js 为文档查找框输入实现防抖；
 //   2. 验证 home-store-ui.ts 与 home-store-ui.js 为组件商店输入过滤实现防抖；
-//   3. 验证 snippet-studio-ui.js 为代码片段库与目录搜索实现防抖；
+//   3. 验证 snippet-studio-ui.ts 为代码片段库与目录搜索实现防抖；
 //   4. 负向验证在文件末尾独立执行。
 
 const test = require("node:test");
@@ -14,7 +14,7 @@ const {readSourceText} = require("./source-scan.cjs");
 const root = path.resolve(__dirname, "..");
 const docSearchTs = readSourceText(path.join(root, "src", "doc-search-ui.ts"));
 const docSearchJs = readSourceText(path.join(root, "src", "doc-search-ui.js"));
-const studioUiJs = readSourceText(path.join(root, "src", "snippet-studio-ui.js"));
+const studioUiJs = readSourceText(path.join(root, "src", "snippet-studio-ui.ts"));
 
 test("T-7571: doc-search-ui 实现文档预览查找输入防抖", () => {
     assert.match(

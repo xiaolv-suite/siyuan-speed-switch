@@ -1,7 +1,7 @@
 // tests/snippet-studio-metrics-and-filter-contract.test.cjs
 // 契约测试：代码片段实验室微胶囊指标条与双向过滤联动（T-7698~T-7701）
 // 1. 验证 calculateSnippetStats 与 buildSnippetMetricPills 纯函数模型；
-// 2. 验证 snippet-studio-ui.js 顶栏挂载 sw-studio__metrics-pills 与双向联动；
+// 2. 验证 snippet-studio-ui.ts 顶栏挂载 sw-studio__metrics-pills 与双向联动；
 // 3. 验证 _snippet-studio.scss 声明等宽数字、数据语义色与 640px 响应式折叠；
 // 4. 负向验证探针：若破坏青绿数据语义色或丢失等宽数字约束，必精准报错拦截。
 
@@ -12,7 +12,7 @@ const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
 const studioModel = require(path.join(ROOT, "src/snippet-studio-model.js"));
-const studioUiJs = fs.readFileSync(path.join(ROOT, "src/snippet-studio-ui.js"), "utf8");
+const studioUiJs = fs.readFileSync(path.join(ROOT, "src/snippet-studio-ui.ts"), "utf8");
 const studioScss = fs.readFileSync(path.join(ROOT, "src/styles/_snippet-studio.scss"), "utf8");
 
 test("T-7698: 代码片段统计纯函数模型准确性与结构契约", () => {
@@ -53,7 +53,7 @@ test("T-7698: 代码片段统计纯函数模型准确性与结构契约", () => 
     assert.equal(pills[3].count, 2);
 });
 
-test("T-7699: snippet-studio-ui.js 顶栏挂载 sw-studio__metrics-pills 与双向联动", () => {
+test("T-7699: snippet-studio-ui.ts 顶栏挂载 sw-studio__metrics-pills 与双向联动", () => {
     // 验证 UI 中创建并挂载 metricsBar
     assert.match(studioUiJs, /node\("div",\s*"sw-studio__metrics-pills"\)/, "必须创建 sw-studio__metrics-pills 胶囊容器");
     assert.match(studioUiJs, /titleLine\.append\(metricsBar\)/, "titleLine 必须追加 metricsBar");

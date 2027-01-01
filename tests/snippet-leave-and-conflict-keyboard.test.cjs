@@ -1,8 +1,8 @@
 // T-7419 片段实验室离开与冲突确认弹窗 Escape 兜底与全键盘导航契约测试
 // 门禁自查（docs/gate-audit-checklist.md）：
-//   1. 验证 snippet-studio-ui.js 在 openLeaveDialog 中声明 ArrowLeft/ArrowRight 循环导航；
-//   2. 验证 snippet-studio-ui.js 在 openConflictDialog 中声明 Escape 兜底取消；
-//   3. 验证 snippet-studio-ui.js 在 openConflictDialog 中声明 ArrowLeft/ArrowRight 循环导航；
+//   1. 验证 snippet-studio-ui.ts 在 openLeaveDialog 中声明 ArrowLeft/ArrowRight 循环导航；
+//   2. 验证 snippet-studio-ui.ts 在 openConflictDialog 中声明 Escape 兜底取消；
+//   3. 验证 snippet-studio-ui.ts 在 openConflictDialog 中声明 ArrowLeft/ArrowRight 循环导航；
 //   4. 负向验证在文件末尾独立执行。
 
 const test = require("node:test");
@@ -12,9 +12,9 @@ const fs = require("node:fs");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const studioJs = readSourceText(path.join(root, "src", "snippet-studio-ui.js"));
+const studioJs = readSourceText(path.join(root, "src", "snippet-studio-ui.ts"));
 
-test("T-7419: snippet-studio-ui.js 在 openLeaveDialog 声明左右方向键按钮循环", () => {
+test("T-7419: snippet-studio-ui.ts 在 openLeaveDialog 声明左右方向键按钮循环", () => {
     assert.match(
         studioJs,
         /if\s*\(\["ArrowLeft",\s*"ArrowRight"\]\.includes\(event\.key\)\)\s*\{[\s\S]*?const choiceBtns = \[saveChoice,\s*discardChoice,\s*cancelChoice\][\s\S]*?choiceBtns\[nextIdx\]\?\.focus/,
@@ -22,7 +22,7 @@ test("T-7419: snippet-studio-ui.js 在 openLeaveDialog 声明左右方向键按�
     );
 });
 
-test("T-7419: snippet-studio-ui.js 在 openConflictDialog 声明 Escape 兜底与左右按钮循环", () => {
+test("T-7419: snippet-studio-ui.ts 在 openConflictDialog 声明 Escape 兜底与左右按钮循环", () => {
     assert.match(
         studioJs,
         /dialog\.element\.addEventListener\("keydown",\s*\(event\)\s*=>\s*\{[\s\S]*?if \(event\.key === "Escape"\) \{[\s\S]*?cancelButton\.click\(\);/,

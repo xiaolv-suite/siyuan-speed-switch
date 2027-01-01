@@ -6,10 +6,10 @@ const path = require("node:path");
 const {readSourceText} = require("./source-scan.cjs");
 
 const ROOT = path.join(__dirname, "..");
-const studioJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.js"));
+const studioJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.ts"));
 const scss = readSourceText(path.join(ROOT, "src", "styles", "_snippet-studio.scss"));
 
-test("T-7487: snippet-studio-ui.js 为预览窗格声明 tabIndex 与 region 无障碍语义", () => {
+test("T-7487: snippet-studio-ui.ts 为预览窗格声明 tabIndex 与 region 无障碍语义", () => {
     assert.match(
         studioJs,
         /savedPane\.tabIndex\s*=\s*0;[\s\S]*?savedPane\.setAttribute\("role",\s*"region"\);/,

@@ -33,7 +33,7 @@ test("Q-01 雷切 FAB/片段工坊动态层使用具名上限 959/1349，不残�
     assert.doesNotMatch(fabUi, /Math\.min\(999, hostLayer - 1\)\) : 999/);
     assert.ok(959 < 960, "FAB 回退层必须低于共享浮层梯子 --lv-z-float(960)");
 
-    const studio = readSourceText(path.join(root, "src/snippet-studio-ui.js"));
+    const studio = readSourceText(path.join(root, "src/snippet-studio-ui.ts"));
     assert.match(studio, /const OVERLAY_Z_MAX = 1349;/);
     assert.match(studio, /const OVERLAY_Z_FALLBACK_BASE = 900;/);
     assert.match(studio, /Math\.min\(OVERLAY_Z_MAX, OVERLAY_Z_FALLBACK_BASE \+ overlayZCounter\)/);

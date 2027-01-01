@@ -118,7 +118,7 @@ test("T-7834: 片段商店挂载『💎 精选精品』置顶胶囊，点击即�
         Module._load = originalLoad;
         window.close();
     });
-    const {mountSnippetStudio} = require("../src/snippet-studio-ui.js");
+    const {mountSnippetStudio} = require("../src/snippet-studio-ui.ts");
     const i18n = require("../src/i18n/zh-CN.json");
 
     const root = document.getElementById("root");

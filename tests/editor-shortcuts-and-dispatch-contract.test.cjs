@@ -1,6 +1,6 @@
 // T-7601~T-7604: 编辑器 Ctrl+Y 重做、index.js 同构与画板空防呆契约测试
 // 门禁自查（docs/gate-audit-checklist.md）：
-//   1. 验证 snippet-studio-ui.js 支持 Ctrl+Y 重做快捷键；
+//   1. 验证 snippet-studio-ui.ts 支持 Ctrl+Y 重做快捷键；
 //   2. 验证 index.js 声明 setupSearchModeChips 与 TS 保持一致；
 //   3. 验证 dispatchPaletteKey 在无可用动作时按 Enter 严格返回 NOOP；
 //   4. 负向验证探针独立执行。
@@ -12,11 +12,11 @@ const fs = require("node:fs");
 const {readSourceText} = require("./source-scan.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
-const studioUiJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.js"));
+const studioUiJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.ts"));
 const indexJs = readSourceText(path.join(ROOT, "src", "index.js"));
 const {dispatchPaletteKey, PALETTE_KEY_ACTIONS, createPaletteNavigationState} = require("../src/action-palette-navigation.js");
 
-test("T-7601: snippet-studio-ui.js 支持 Ctrl+Y 作为重做快捷键", () => {
+test("T-7601: snippet-studio-ui.ts 支持 Ctrl+Y 作为重做快捷键", () => {
     assert.match(
         studioUiJs,
         /String\(event\.key\)\.toLowerCase\(\)\s*===\s*"y"\s*&&\s*!event\.shiftKey/,

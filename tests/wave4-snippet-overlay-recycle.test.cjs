@@ -95,8 +95,8 @@ test("T-W4-03 mounted studio recycles picker/recycle/guide overlays and document
         delete global.requestAnimationFrame;
         dom.window.close();
     });
-    delete require.cache[require.resolve("../src/snippet-studio-ui.js")];
-    const {mountSnippetStudio} = require("../src/snippet-studio-ui.js");
+    delete require.cache[require.resolve("../src/snippet-studio-ui.ts")];
+    const {mountSnippetStudio} = require("../src/snippet-studio-ui.ts");
     const i18n = require("../src/i18n/zh-CN.json");
     const controller = mountSnippetStudio(doc.getElementById("root"), {
         i18n,

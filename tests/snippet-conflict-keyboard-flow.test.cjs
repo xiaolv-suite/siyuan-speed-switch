@@ -6,10 +6,10 @@ const path = require("node:path");
 const {readSourceText} = require("./source-scan.cjs");
 
 const ROOT = path.join(__dirname, "..");
-const studioJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.js"));
+const studioJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.ts"));
 const scss = readSourceText(path.join(ROOT, "src", "styles", "_snippet-studio.scss"));
 
-test("T-7503: snippet-studio-ui.js 为冲突差异容器声明 tabIndex 与 region 无障碍语义", () => {
+test("T-7503: snippet-studio-ui.ts 为冲突差异容器声明 tabIndex 与 region 无障碍语义", () => {
     assert.match(
         studioJs,
         /diffBox\.tabIndex\s*=\s*0;[\s\S]*?diffBox\.setAttribute\("role",\s*"region"\);/,

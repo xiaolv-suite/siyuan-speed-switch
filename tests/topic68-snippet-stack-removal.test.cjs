@@ -8,7 +8,7 @@ const {JSDOM} = require("jsdom");
 const {readSourceFile} = require("./source-scan.cjs");
 
 test("片段实验室源码：不再引用连续切片暂存栈入口", () => {
-    const source = readSourceFile("src/snippet-studio-ui.js");
+    const source = readSourceFile("src/snippet-studio-ui.ts");
     assert.doesNotMatch(source, /snippetStack|snippet-stack|stackTabBtn|stackContainer|initStackView/);
     assert.doesNotMatch(source, /mountSnippetStackView|pushSnippetStackItem|assembleSnippetStackMarkdown/);
 });
@@ -42,8 +42,8 @@ test("片段实验室挂载：只保留 AI 单标题，不再渲染暂存栈页�
         delete global.requestAnimationFrame;
         dom.window.close();
     });
-    delete require.cache[require.resolve("../src/snippet-studio-ui.js")];
-    const {mountSnippetStudio} = require("../src/snippet-studio-ui.js");
+    delete require.cache[require.resolve("../src/snippet-studio-ui.ts")];
+    const {mountSnippetStudio} = require("../src/snippet-studio-ui.ts");
     const i18n = require("../src/i18n/zh-CN.json");
     const controller = mountSnippetStudio(dom.window.document.getElementById("root"), {
         i18n,

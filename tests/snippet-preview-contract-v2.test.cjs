@@ -15,7 +15,7 @@ const {
 const {readSourceFile} = require('./source-scan.cjs');
 const {declaresIn} = require('./css-block-scan.cjs');
 
-const uiSource = readSourceFile('src/snippet-studio-ui.js');
+const uiSource = readSourceFile('src/snippet-studio-ui.ts');
 const previewSource = readSourceFile('src/snippet-studio-preview.ts');
 const css = readSourceFile('src/index.scss');
 const base = {topLevel: true};

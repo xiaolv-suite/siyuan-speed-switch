@@ -133,8 +133,8 @@ test("P1-5: 片段实验室区分 ai_unavailable 与端点缺失、优化模式�
         dom.window.close();
     });
 
-    delete require.cache[require.resolve("../src/snippet-studio-ui.js")];
-    const {mountSnippetStudio} = require("../src/snippet-studio-ui.js");
+    delete require.cache[require.resolve("../src/snippet-studio-ui.ts")];
+    const {mountSnippetStudio} = require("../src/snippet-studio-ui.ts");
     const i18n = require("../src/i18n/zh-CN.json");
 
     const ai = {
@@ -448,7 +448,7 @@ test("PR-AUDIT-SPEED-1: 穿透搜索结果页(.sw__doc-results.sw--with-preview)
     const mobileScss = readSourceFile("src/styles/_03-switcher-mobile.scss");
     const adapterScss = readSourceFile("src/styles/_12-r54-surface-adapter.scss");
     const studioScss = readSourceFile("src/styles/_snippet-studio.scss");
-    const studioJs = readSourceFile("src/snippet-studio-ui.js");
+    const studioJs = readSourceFile("src/snippet-studio-ui.ts");
 
     assert.match(mobileScss, /&\.sw--with-preview\s*\{[\s\S]*?\.sw__window-label\s*\{\s*grid-column:\s*1;\s*grid-row:\s*1;\s*\}/);
     assert.match(mobileScss, /&\.sw--with-preview\s*\{[\s\S]*?\.sw__doc-grid\s*\{\s*grid-column:\s*1;/);

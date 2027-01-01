@@ -1,4 +1,4 @@
-// 小驴雷切 —— 片段工作室 Style Settings 可视化调参面板（从 snippet-studio-ui.js 按功能拆出）
+// 小驴雷切 —— 片段工作室 Style Settings 可视化调参面板（从 snippet-studio-ui.ts 按功能拆出）
 // 复用 UserStyle @var/@advanced 解析能力；无 @var 时自动隐藏。宿主通过 host 注入 DOM/状态能力。
 import {
     applyStyleSettingsOverrides,

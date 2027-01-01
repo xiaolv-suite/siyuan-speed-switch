@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {readSourceFile} = require('./source-scan.cjs');
 
-const uiSource = readSourceFile('src/snippet-studio-ui.js');
+const uiSource = readSourceFile('src/snippet-studio-ui.ts');
 
 test('import generation: importFile starts a generation and captures the draft revision', () => {
     assert.match(uiSource, /const generation = \+\+importGeneration;\s*\n\s*const startedRevision = revision;/,

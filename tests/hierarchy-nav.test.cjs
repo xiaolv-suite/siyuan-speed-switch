@@ -351,7 +351,7 @@ test("A+: 切换器 ~ 层级脉络模式与 4 项悬浮球/全局动作覆盖", 
 });
 
 test("doc#68 全部 7 项缺陷回归守卫（2 P0 + 3 P1 + 2 P2）", () => {
-    const studioSrc = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.js"));
+    const studioSrc = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.ts"));
     const settingsHostSrc = readSourceText(path.join(ROOT, "src", "runtime", "settings-host.ts"));
     const switcherDialogSrc = readSourceText(path.join(ROOT, "src", "runtime", "switcher-dialog.ts"));
     const lifecycleSrc = readSourceText(path.join(ROOT, "src", "runtime", "lifecycle-commands.ts"));

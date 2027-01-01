@@ -7,7 +7,7 @@ const {readSourceFile} = require("./source-scan.cjs");
 
 const indexSource = readSourceFile("src/index.ts");
 const mobileSource = readSourceFile("src/mobile-switcher-ui.ts");
-const studioSource = readSourceFile("src/snippet-studio-ui.js");
+const studioSource = readSourceFile("src/snippet-studio-ui.ts");
 
 function mustInclude(source, fragment, message) {
     assert.ok(source.includes(fragment), message);

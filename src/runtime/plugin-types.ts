@@ -266,48 +266,6 @@ export interface PlatformSurfaceChromeOptions {
     closeLabel?: string;
 }
 
-declare module "../snippet-studio-ui" {
-    export function mountSnippetStudio(root: HTMLElement, options?: {
-        i18n?: Record<string, string>;
-        getConfig?: () => unknown;
-        store?: {read: () => Promise<unknown>; readSettings?: () => unknown; setMaster?: (type: "css" | "js", enabled: boolean) => Promise<unknown>; mutate: (baseline: unknown, action: string, draft?: unknown) => Promise<unknown>; dispose: () => void};
-        groups?: {load: () => unknown; save: (value: unknown) => void};
-        gist?: {load: () => unknown; save: (value: unknown) => void};
-        ai?: {generate: (options?: Record<string, unknown>) => Promise<unknown>; cancel: () => void; dispose: () => void};
-        session?: {draft: Record<string, unknown> | null; baseline: Record<string, unknown> | null; recentIds?: string[]};
-        objectId?: string;
-        onBack?: (guarded?: boolean) => void;
-        platform?: {
-            labels: PlatformSurfaceLabels;
-            available?: readonly PlatformSurface[];
-            context?: PlatformSurfaceContext | null;
-            status?: {state?: string; label: string};
-            mount: (root: HTMLElement, options: {
-                surface: PlatformSurface;
-                labels: PlatformSurfaceLabels;
-                available?: readonly PlatformSurface[];
-                context?: PlatformSurfaceContext | null;
-                status?: {state?: string; label: string};
-                onNavigate?: (surface: PlatformSurface) => void;
-                onHelp?: () => void;
-                onSettings?: () => void;
-                onClose?: (guarded?: boolean) => void;
-                settingsLabel?: string;
-                helpLabel?: string;
-                closeHint?: string;
-                closeLabel?: string;
-            }) => HTMLElement;
-            onNavigate?: (surface: PlatformSurface) => void;
-            onHelp?: () => void;
-            onSettings?: () => void;
-            settingsLabel?: string;
-            helpLabel?: string;
-            closeHint?: string;
-            onClose?: (guarded?: boolean) => void;
-        };
-    }): {ready: Promise<unknown>; canClose: () => boolean; dispose: () => void};
-}
-
 export type SnippetStudioController = {ready: Promise<unknown>; canClose: () => boolean; dispose: () => void};
 
 export type DocSearchRenderState = "results" | "loading" | "error";

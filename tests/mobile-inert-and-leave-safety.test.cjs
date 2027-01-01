@@ -2,7 +2,7 @@
 // 门禁自查（docs/gate-audit-checklist.md）：
 //   1. 验证 mobile-switcher-ui.ts 在创建 Dialog 立即将 releaseFab 赋予 switcherRelease.fn 杜绝提早销毁时 FAB 泄漏；
 //   2. 验证 index.ts 与 index.js onunload 清理浮层时恢复 document.body 兄弟节点的 inert 与 aria-hidden；
-//   3. 验证 snippet-studio-ui.js openLeaveDialog 在 destroyCallback 中安全触发 leave.cancel() 消除挂起状态泄漏；
+//   3. 验证 snippet-studio-ui.ts openLeaveDialog 在 destroyCallback 中安全触发 leave.cancel() 消除挂起状态泄漏；
 //   4. 负向验证在文件末尾独立执行。
 
 const test = require("node:test");
@@ -15,7 +15,7 @@ const root = path.resolve(__dirname, "..");
 const mobileSwitcherTs = readSourceText(path.join(root, "src", "mobile-switcher-ui.ts"));
 const indexTs = readSourceText(path.join(root, "src", "index.ts"));
 const indexJs = readSourceText(path.join(root, "src", "index.js"));
-const studioUiJs = readSourceText(path.join(root, "src", "snippet-studio-ui.js"));
+const studioUiJs = readSourceText(path.join(root, "src", "snippet-studio-ui.ts"));
 
 test("T-7568: mobile-switcher-ui.ts 早期立即绑定 releaseFab 防御 FAB 泄漏", () => {
     assert.match(
@@ -41,7 +41,7 @@ test("T-7568: index.ts 与 index.js 在 onunload 时恢复所有被标记为 ine
     );
 });
 
-test("T-7568: snippet-studio-ui.js openLeaveDialog 声明 destroyCallback 取消挂起意图", () => {
+test("T-7568: snippet-studio-ui.ts openLeaveDialog 声明 destroyCallback 取消挂起意图", () => {
     assert.match(
         studioUiJs,
         /function openLeaveDialog\(\)\s*\{[\s\S]*?destroyCallback:\s*\(\)\s*=>\s*\{[\s\S]*?if \(!handled\)\s*\{[\s\S]*?leave\.cancel\(\);/,

@@ -295,11 +295,11 @@ test("P1-R9-SPEED-1c: AGENT_CAPABILITY_SPECS.updateTask SQL 兼容思源任务�
 test("P1-R9-SPEED-2a: zh-CN.json / en.json 与 snippet-studio-ui 补齐 4 个缺失片段键", () => {
     const zh = require("../src/i18n/zh-CN.json");
     const en = require("../src/i18n/en.json");
-    const studioSrc = readSourceFile("src/snippet-studio-ui.js");
+    const studioSrc = readSourceFile("src/snippet-studio-ui.ts");
     for (const key of ["snippetStatsTitle", "snippetAlreadySaved", "snippetRestoreUndone", "snippetLoadFailed"]) {
         assert.ok(typeof zh[key] === "string" && zh[key].trim().length > 0, `zh-CN 缺失 ${key}`);
         assert.ok(typeof en[key] === "string" && en[key].trim().length > 0, `en 缺失 ${key}`);
-        assert.ok(studioSrc.includes(`t("${key}")`), `snippet-studio-ui.js 必须消费 ${key}`);
+        assert.ok(studioSrc.includes(`t("${key}")`), `snippet-studio-ui.ts 必须消费 ${key}`);
     }
 });
 

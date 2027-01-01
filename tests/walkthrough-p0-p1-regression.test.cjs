@@ -142,8 +142,8 @@ test("WALKTHROUGH-P0-1: 全仓零 window.prompt/win.prompt 调用，片段分组
 
     const dom = installDomGlobals(t, '<!doctype html><body><div id="root"></div></body>');
     loadRealSpeedSwitchPlugin(t);
-    delete require.cache[require.resolve("../src/snippet-studio-ui.js")];
-    const {mountSnippetStudio} = require("../src/snippet-studio-ui.js");
+    delete require.cache[require.resolve("../src/snippet-studio-ui.ts")];
+    const {mountSnippetStudio} = require("../src/snippet-studio-ui.ts");
     const i18n = require("../src/i18n/zh-CN.json");
 
     let groupState = null;

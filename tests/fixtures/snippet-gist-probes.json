@@ -21,7 +21,7 @@
     "expected": "declared and streamed response limits cancel the body before importing"
   },
   {
-    "target": "src/snippet-studio-ui.js",
+    "target": "src/snippet-studio-ui.ts",
     "find": "if (revision !== startedRevision) { gistPreviewBox.replaceChildren(); setStatus(t(\"snippetGistStale\"), \"warn\"); return; }",
     "replace": "",
     "test": "tests/snippet-gist-ui.test.cjs",

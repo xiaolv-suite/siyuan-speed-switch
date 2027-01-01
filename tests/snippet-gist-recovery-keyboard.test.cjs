@@ -1,7 +1,7 @@
 // T-7430 片段实验室 Gist 状态恢复弹窗 Escape 兜底与按钮导航契约测试
 // 门禁自查（docs/gate-audit-checklist.md）：
-//   1. 验证 snippet-studio-ui.js 在 openGistRecoveryDialog 声明 Escape 监听与 destroy；
-//   2. 验证 snippet-studio-ui.js 声明 ArrowLeft/ArrowRight 循环导航；
+//   1. 验证 snippet-studio-ui.ts 在 openGistRecoveryDialog 声明 Escape 监听与 destroy；
+//   2. 验证 snippet-studio-ui.ts 声明 ArrowLeft/ArrowRight 循环导航；
 //   3. 负向验证在文件末尾独立执行。
 
 const test = require("node:test");
@@ -11,9 +11,9 @@ const fs = require("node:fs");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const studioJs = readSourceText(path.join(root, "src", "snippet-studio-ui.js"));
+const studioJs = readSourceText(path.join(root, "src", "snippet-studio-ui.ts"));
 
-test("T-7430: snippet-studio-ui.js 在 openGistRecoveryDialog 声明 Escape 监听与左右方向键流", () => {
+test("T-7430: snippet-studio-ui.ts 在 openGistRecoveryDialog 声明 Escape 监听与左右方向键流", () => {
     assert.match(
         studioJs,
         /dialog\.element\.addEventListener\("keydown",\s*\(event\)\s*=>\s*\{[\s\S]*?if \(event\.key === "Escape"\) \{[\s\S]*?dialog\.destroy\(\);[\s\S]*?if \(\["ArrowLeft",\s*"ArrowRight"\]\.includes\(event\.key\)\)[\s\S]*?buttons\[nextIdx\]\?\.focus\(/,

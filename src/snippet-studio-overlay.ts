@@ -1,4 +1,4 @@
-// 小驴雷切 —— 片段工作室浮层层级与全局监听回收控制器（从 snippet-studio-ui.js 按功能拆出）
+// 小驴雷切 —— 片段工作室浮层层级与全局监听回收控制器（从 snippet-studio-ui.ts 按功能拆出）
 // Q-01：浮层统一上界 1349（低于确认框 1350）；优先占用宿主 zIndex 栈，无宿主时从 901 起单调递增。
 const OVERLAY_Z_MAX = 1349;
 const OVERLAY_Z_FALLBACK_BASE = 900;

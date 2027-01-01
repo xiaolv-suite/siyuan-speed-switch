@@ -14,7 +14,7 @@ test('T-6979 favorite overlay toolbar stacks above the thumbnail scroller', () =
 });
 
 test('T-6979 recent native snippets live inside the studio selector', () => {
-    const ui = readSourceText(path.join(root, 'src', 'snippet-studio-ui.js'));
+    const ui = readSourceText(path.join(root, 'src', 'snippet-studio-ui.ts'));
     assert.match(ui, /session\.recentIds = rememberRecentSnippet\(session\.recentIds, native\.id\)/);
     assert.match(ui, /recentItems = \(session\.recentIds \|\| \[\]\)\.map/);
     assert.match(ui, /guardLeave\(\(\) => \{ choose\(item, item\); closePicker\(\); \}\)/);

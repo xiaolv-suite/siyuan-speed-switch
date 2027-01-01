@@ -1,6 +1,6 @@
 // T-7478 代码片段实验室编辑器 ⌘S 快捷保存、⌘⇧C 快速复制与 ⌘Enter 格式化流契约测试
 // 门禁自查（docs/gate-audit-checklist.md）：
-//   1. 验证 snippet-studio-ui.js 中 editor 监听 Ctrl/Cmd+Shift+C 触发全文复制；
+//   1. 验证 snippet-studio-ui.ts 中 editor 监听 Ctrl/Cmd+Shift+C 触发全文复制；
 //   2. 验证 editor 监听 Ctrl/Cmd+Enter 触发代码格式化；
 //   3. 验证 editor 监听 Ctrl/Cmd+F 触发查找替换面板展开；
 //   4. 负向验证在文件末尾独立执行。
@@ -12,7 +12,7 @@ const fs = require("node:fs");
 const {readSourceText} = require("./source-scan.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
-const studioUiJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.js"));
+const studioUiJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.ts"));
 
 test("T-7478: editor 编辑器支持 Ctrl/Cmd+Shift+C 全文快速复制代码", () => {
     assert.match(

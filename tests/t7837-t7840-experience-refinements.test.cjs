@@ -14,7 +14,7 @@ const {readSourceText} = require("./source-scan.cjs");
 const root = path.resolve(__dirname, "..");
 const indexTs = readSourceText(path.join(root, "src", "index.ts"));
 const fabTs = readSourceText(path.join(root, "src", "floating-ball-ui.ts"));
-const studioJs = readSourceText(path.join(root, "src", "snippet-studio-ui.js"));
+const studioJs = readSourceText(path.join(root, "src", "snippet-studio-ui.ts"));
 
 test("T-7837: 搜索框与药丸按钮具备完整的 Tab / Shift+Tab 循环导航与 Enter 激活", () => {
     assert.match(

@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const Module = require("node:module");
 const {JSDOM} = require("jsdom");
-// 自装 TypeScript 直装器：src/snippet-studio-ui.js 运行期 require("./libs/lv-notice-kit")
+// 自装 TypeScript 直装器：src/snippet-studio-ui.ts 运行期 require("./libs/lv-notice-kit")
 // 指向 .ts，没有该 hook 时 `node --test tests/ai-wait-ui-regression.test.cjs` 会在加载阶段
 // MODULE_NOT_FOUND。与 tests/run-tests.cjs 的 --require 同一实现，直接跑与本仓门禁等价。
 require("./ts-register.cjs");
@@ -64,8 +64,8 @@ function setupDomEnv(t) {
 
 test("AIWAIT-SPEED-001: Snippet Studio AI 在首包到达前挂载 .lv-ai-thinking，首包到达后切为流式 textarea", async (t) => {
     const {dom, document} = setupDomEnv(t);
-    delete require.cache[require.resolve("../src/snippet-studio-ui.js")];
-    const {mountSnippetStudio} = require("../src/snippet-studio-ui.js");
+    delete require.cache[require.resolve("../src/snippet-studio-ui.ts")];
+    const {mountSnippetStudio} = require("../src/snippet-studio-ui.ts");
     const i18n = require("../src/i18n/zh-CN.json");
 
     let capturedOpts = null;
@@ -116,8 +116,8 @@ test("AIWAIT-SPEED-001: Snippet Studio AI 在首包到达前挂载 .lv-ai-thinki
 
 test("AIWAIT-SPEED-003: 思源未配置 AI（数据层 ai_unavailable）时结束等待态、显示可读错误并给出重试入口", async (t) => {
     const {dom, document} = setupDomEnv(t);
-    delete require.cache[require.resolve("../src/snippet-studio-ui.js")];
-    const {mountSnippetStudio} = require("../src/snippet-studio-ui.js");
+    delete require.cache[require.resolve("../src/snippet-studio-ui.ts")];
+    const {mountSnippetStudio} = require("../src/snippet-studio-ui.ts");
     const i18n = require("../src/i18n/zh-CN.json");
 
     const ai = {
@@ -160,8 +160,8 @@ test("AIWAIT-SPEED-003: 思源未配置 AI（数据层 ai_unavailable）时结�
 
 test("AIWAIT-SPEED-004: 只填指令未勾 AI 同意时，禁用的发送按钮旁边给出可见原因", async (t) => {
     const {dom, document} = setupDomEnv(t);
-    delete require.cache[require.resolve("../src/snippet-studio-ui.js")];
-    const {mountSnippetStudio} = require("../src/snippet-studio-ui.js");
+    delete require.cache[require.resolve("../src/snippet-studio-ui.ts")];
+    const {mountSnippetStudio} = require("../src/snippet-studio-ui.ts");
     const i18n = require("../src/i18n/zh-CN.json");
 
     const controller = mountSnippetStudio(document.getElementById("root"), {
@@ -191,8 +191,8 @@ test("AIWAIT-SPEED-004: 只填指令未勾 AI 同意时，禁用的发送按钮�
 
 test("AIWAIT-SPEED-002: Snippet Studio AI 思考卡取消按钮联动 cancelAIButton 与 AbortSignal", async (t) => {
     const {dom, document} = setupDomEnv(t);
-    delete require.cache[require.resolve("../src/snippet-studio-ui.js")];
-    const {mountSnippetStudio} = require("../src/snippet-studio-ui.js");
+    delete require.cache[require.resolve("../src/snippet-studio-ui.ts")];
+    const {mountSnippetStudio} = require("../src/snippet-studio-ui.ts");
     const i18n = require("../src/i18n/zh-CN.json");
 
     let cancelCalled = 0;

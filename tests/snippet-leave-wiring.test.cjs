@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {readSourceFile} = require('./source-scan.cjs');
 
-const uiSource = readSourceFile('src/snippet-studio-ui.js');
+const uiSource = readSourceFile('src/snippet-studio-ui.ts');
 const model = readSourceFile('src/snippet-studio-model.ts');
 
 test('leave intent wiring: canClose stays synchronous and blocks dirty drafts', () => {

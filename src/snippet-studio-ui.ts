@@ -1,23 +1,23 @@
-const {isImeComposing} = require("./libs/core/lv-ime.ts");
-const {Dialog} = require("siyuan");
-const {mountPlatformDialogTitleWrap, mountPlatformDialogCloseHint} = require("./platform-dom");
-const {buildEditorLineNumbers, analyzeEditorBrackets} = require("./snippet-editor-model");
-const {BUILTIN_SNIPPETS, COMMUNITY_SNIPPETS, SNIPPET_CODE_MAX, SNIPPET_BACKUP_MAX_BYTES, parseSnippetImport, filterSnippetCatalog, buildUsercssHeader, hasUsercssHeader, normalizePickerHexColor, parseStyleSettingsSchema, applyStyleSettingsOverrides, renderStyleSettingsPreviewCss, findUsercssPlaceholders, convertUsercssPlaceholdersToCssVars, createLeaveIntentCoordinator, createDraftHistory, pushDraftHistory, undoDraftHistory, redoDraftHistory, canUndoDraftHistory, canRedoDraftHistory, findDraftMatches, replaceDraftMatches, nextConflictCopyName, buildConflictCopyEntry, rememberRecentSnippet, buildSnippetBackup, normalizeSnippetBackup, diffSnippetBackup, buildSnippetRestorePlan, snippetSnapshotSignature, calculateSnippetStats, buildSnippetMetricPills} = require("./snippet-studio-model");
-const {buildSnippetDiff, summarizeDiff, applyDiffHunks} = require("./snippet-diff");
-const {lintSnippet} = require("./snippet-lint");
-const {createSnippetStore} = require("./snippet-studio-host");
-const {buildRecycleEntry, appendRecycleEntry, purgeRecycleEntry, normalizeRecycleStore, clearRecycleStore} = require("./snippet-recycle");
-const {normalizeSnippetGroupStore, addSnippetGroup, createSnippetGroupId, renameSnippetGroup, setSnippetGroupCollapsed, removeSnippetGroup, moveSnippetToGroup, setSnippetGroupView, reconcileSnippetGroups, setSnippetMetadata, snippetMetadataSignature, projectSnippetMetadata} = require("./snippet-groups");
-const {createSnippetPreview, resolvePreviewCapability, formatPreviewCapability, analyzeSelectorDiagnostics, analyzeCssCoverage} = require("./snippet-studio-preview");
-const {createSnippetAIClient, selectSnippetAIContext} = require("./snippet-studio-ai");
-const {normalizeGistSettings, maskGistToken, rememberGistLink, buildGistImportDraft, fetchGistPreview, publishGist} = require("./snippet-gist");
-const {formatWithCursor} = require("./snippet-formatter");
-const {planSnippetImport} = require("./snippet-import-plan");
-const {mountLvAiThinkingCard} = require("./libs/lv-notice-kit");
-const {copyTextToClipboard, resolveClipboardFailureMessage} = require("./libs/clipboard");
-const {createSnippetStyleSettingsPanel} = require("./snippet-studio-style-settings.ts");
-const {createSnippetOverlayController} = require("./snippet-studio-overlay.ts");
-const {createSnippetDialogs} = require("./snippet-studio-dialogs.ts");
+import {isImeComposing} from "./libs/core/lv-ime";
+import {Dialog} from "siyuan";
+import {mountPlatformDialogTitleWrap, mountPlatformDialogCloseHint} from "./platform-dom";
+import {buildEditorLineNumbers, analyzeEditorBrackets} from "./snippet-editor-model";
+import {BUILTIN_SNIPPETS, COMMUNITY_SNIPPETS, SNIPPET_CODE_MAX, SNIPPET_BACKUP_MAX_BYTES, parseSnippetImport, filterSnippetCatalog, buildUsercssHeader, hasUsercssHeader, normalizePickerHexColor, parseStyleSettingsSchema, applyStyleSettingsOverrides, renderStyleSettingsPreviewCss, findUsercssPlaceholders, convertUsercssPlaceholdersToCssVars, createLeaveIntentCoordinator, createDraftHistory, pushDraftHistory, undoDraftHistory, redoDraftHistory, canUndoDraftHistory, canRedoDraftHistory, findDraftMatches, replaceDraftMatches, nextConflictCopyName, buildConflictCopyEntry, rememberRecentSnippet, buildSnippetBackup, normalizeSnippetBackup, diffSnippetBackup, buildSnippetRestorePlan, snippetSnapshotSignature, calculateSnippetStats, buildSnippetMetricPills} from "./snippet-studio-model";
+import {buildSnippetDiff, summarizeDiff, applyDiffHunks} from "./snippet-diff";
+import {lintSnippet} from "./snippet-lint";
+import {createSnippetStore} from "./snippet-studio-host";
+import {buildRecycleEntry, appendRecycleEntry, purgeRecycleEntry, normalizeRecycleStore, clearRecycleStore} from "./snippet-recycle";
+import {normalizeSnippetGroupStore, addSnippetGroup, createSnippetGroupId, renameSnippetGroup, setSnippetGroupCollapsed, removeSnippetGroup, moveSnippetToGroup, setSnippetGroupView, reconcileSnippetGroups, setSnippetMetadata, snippetMetadataSignature, projectSnippetMetadata} from "./snippet-groups";
+import {createSnippetPreview, resolvePreviewCapability, formatPreviewCapability, analyzeSelectorDiagnostics, analyzeCssCoverage} from "./snippet-studio-preview";
+import {createSnippetAIClient, selectSnippetAIContext} from "./snippet-studio-ai";
+import {normalizeGistSettings, maskGistToken, rememberGistLink, buildGistImportDraft, fetchGistPreview, publishGist} from "./snippet-gist";
+import {formatWithCursor} from "./snippet-formatter";
+import {planSnippetImport} from "./snippet-import-plan";
+import {mountLvAiThinkingCard} from "./libs/lv-notice-kit";
+import {copyTextToClipboard, resolveClipboardFailureMessage} from "./libs/clipboard";
+import {createSnippetStyleSettingsPanel} from "./snippet-studio-style-settings";
+import {createSnippetOverlayController} from "./snippet-studio-overlay";
+import {createSnippetDialogs} from "./snippet-studio-dialogs";
 
 // T-6978：预览样例与探针文案共用一份构造——主编辑器实时预览与商店预览同源，
 // 新增样例/探针文案只改这里（labels 缺键回落到 preview 模块的中文兜底）。
@@ -48,7 +48,7 @@ function previewLabels(t) {
 }
 
 /** Experimental singleton view; native snippets remain the only saved copy. */
-function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = createSnippetStore({getSnippetSettings: () => getConfig()?.snippet}), ai = createSnippetAIClient(), session = {draft: null, baseline: null}, platform = null, onBack = () => {}, objectId = "", recycle = null, undoHistory = null, groups = null, gist = null} = {}) {
+function mountSnippetStudio(root: any, {i18n = {}, getConfig = () => ({}), store = createSnippetStore({getSnippetSettings: () => getConfig()?.snippet}), ai = createSnippetAIClient(), session = {draft: null, baseline: null}, platform = null, onBack = () => {}, objectId = "", recycle = null, undoHistory = null, groups = null, gist = null}: any = {}) {
     const doc = root.ownerDocument;
     const win = doc.defaultView;
     // Keep the locale surface statically discoverable by the repository i18n
@@ -151,7 +151,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         getGroupNameDialog: () => groupNameDialog,
         setGroupNameDialog: (dialog) => { groupNameDialog = dialog; },
     });
-    let gistSettings = (() => {
+    let gistSettings: any = (() => {
         try { return normalizeGistSettings(gist?.load?.()); } catch (_) { return normalizeGistSettings(null); }
     })();
     let gistPreview = null;
@@ -191,7 +191,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
     });
     root.classList.add("sw-studio", "sw-platform-surface", "sw-platform-surface--studio");
     root.dataset.swSurface = "studio";
-    const node = (tag, className = "", text = "") => {
+    const node = (tag, className = "", text = ""): any => {
         const element = doc.createElement(tag);
         element.className = className;
         if (text) element.textContent = text;
@@ -502,7 +502,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
     const masterTitle = node("strong", "sw-studio__master-title", t("snippetMasterTitle"));
     const masterHint = node("p", "sw-studio__hint", t("snippetCascadeHint"));
     const masterControls = node("div", "sw-studio__master-controls");
-    const masterButtons = {};
+    const masterButtons: any = {};
     for (const [type, labelKey] of [["css", "snippetMasterCSS"], ["js", "snippetMasterJS"]]) {
         const button = node("button", "sw-studio__master-toggle");
         button.type = "button";
@@ -604,7 +604,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
     details.appendChild(styleSettingsPanel.section);
     const metadataDetails = node("details", "sw-studio__metadata");
     metadataDetails.appendChild(node("summary", "", t("snippetMetadata")));
-    const metadataInputs = {};
+    const metadataInputs: any = {};
     for (const [key, label, max] of [["alias", "snippetAlias", 64], ["tags", "snippetTags", 263], ["summary", "snippetSummary", 256]]) {
         const field = node("label", "sw-studio__ai-field", t(label));
         const input = node("input", "sw-studio__input");
@@ -643,7 +643,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
             return true;
         } catch (error) { setStatus(errorText(error), "error"); return false; }
     }
-    for (const input of Object.values(metadataInputs)) {
+    for (const input of Object.values(metadataInputs) as any[]) {
         input.addEventListener("input", () => {
             session.metadata = readMetadataFields();
             syncFields(true);
@@ -864,7 +864,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
     const aiNote = node("p", "sw-studio__hint", t("snippetAIHint"));
     const aiProviderInfo = node("p", "sw-studio__hint", t("snippetAIProviderInfo"));
     const contextOptions = node("div", "sw-studio__ai-context-options");
-    const contextInputs = {};
+    const contextInputs: any = {};
     for (const [key, label] of [["code", "snippetAIIncludeCode"], ["history", "snippetAIIncludeHistory"]]) {
         const field = node("label", "sw-studio__consent", t(label));
         const input = node("input");
@@ -959,7 +959,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
             if (editor?.isConnected) editor.focus();
             return;
         }
-        const hunkButtons = Array.from(aiDiffScroll.querySelectorAll(".sw-studio__diff-hunk-head"));
+        const hunkButtons = Array.from<any>(aiDiffScroll.querySelectorAll(".sw-studio__diff-hunk-head"));
         if (hunkButtons.length === 0) return;
         const currentIdx = hunkButtons.indexOf(document.activeElement);
         if (event.key === "Home") {
@@ -1190,7 +1190,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         updateAIMode();
         updateAIActions();
     });
-    Object.values(contextInputs).forEach((input) => input.addEventListener("change", updateAIActions));
+    (Object.values(contextInputs) as any[]).forEach((input) => input.addEventListener("change", updateAIActions));
     aiConsentInput.addEventListener("change", updateAIActions);
     prompt.addEventListener("input", updateAIActions);
     aside.append(aiHeader, aiNote, aiProviderInfo, modeField, modeHint, contextOptions, contextSummary, aiContextGuide, prompt, aiConsent, aiActions, aiGuardHint, aiStatus, aiResultPanel, candidateStale, candidateActions, acceptButton);
@@ -1517,7 +1517,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
     const sourceLabel = () => t(selectedSource === "native" ? "snippetMine" : selectedSource === "builtin" ? "snippetBuiltins" : "snippetDraft");
     const masterKey = (type) => type === "css" ? "enabledCSS" : "enabledJS";
     function syncMasterControls() {
-        for (const [type, entry] of Object.entries(masterButtons)) {
+        for (const [type, entry] of Object.entries(masterButtons) as [string, any][]) {
             const value = masterFlags[masterKey(type)];
             const stateLabel = value === true ? t("snippetMasterEnabled") : value === false ? t("snippetMasterDisabled") : t("snippetMasterUnavailable");
             entry.button.textContent = `${t(entry.labelKey)} · ${stateLabel}`;
@@ -1571,7 +1571,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         session.draft = {...draft};
         session.baseline = baseline ? {...baseline} : null;
         if (!preserveMetadataInput) syncMetadataFields();
-        for (const input of Object.values(metadataInputs)) input.disabled = busy || loading || !groups;
+        for (const input of Object.values(metadataInputs) as any[]) input.disabled = busy || loading || !groups;
         session.gistSourceUrl = gistSourceUrl;
         const bytes = byteLength(draft.content);
         const lines = lineLength(draft.content);
@@ -2126,7 +2126,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
     // T-6957：统一草稿历史（名称/类型/正文事务）——50 步 + 512 KiB 字节预算；
     // 切片（choose 身份变化）重置、保存（同 id choose）保留；IME 组合期内不落账；
     // 撤销/重做把状态写回真实控件后经 changed() 同步，dirty 相对新 baseline 重算。
-    let draftHistory = createDraftHistory({name: "", type: "css", content: "", disabledInPublish: false});
+    let draftHistory = createDraftHistory({name: "", type: "css", content: "", disabledInPublish: false}, {});
     let draftHistorySignature = "";
     let historyTimer = 0;
     let composing = false;
@@ -2147,7 +2147,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         if (historyTimer) { win.clearTimeout(historyTimer); historyTimer = 0; }
         composing = false;
         draftHistorySignature = signature;
-        draftHistory = createDraftHistory(historyState());
+        draftHistory = createDraftHistory(historyState(), {});
     };
     const undoDraft = () => {
         if (composing) return;
@@ -2596,7 +2596,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         const close = () => { dialog.destroy(); restoreDialog = null; };
         cancelButton.addEventListener("click", close);
         confirmButton.addEventListener("click", () => {
-            const ids = new Set(Array.from(list.querySelectorAll("input[data-snippet-id]:checked")).map((input) => input.dataset.snippetId));
+            const ids = new Set(Array.from<any>(list.querySelectorAll("input[data-snippet-id]:checked")).map((input) => input.dataset.snippetId));
             const restoreSettings = settingsInput ? settingsInput.checked : false;
             if (ids.size === 0 && !restoreSettings) {
                 setStatus(t("snippetRestoreNoSelection"), "blocked");
@@ -2623,7 +2623,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
             if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === "a" && !isImeComposing(event)) {
                 event.preventDefault();
                 event.stopPropagation();
-                const checkboxes = Array.from(list.querySelectorAll('input[type="checkbox"]'));
+                const checkboxes = Array.from<any>(list.querySelectorAll('input[type="checkbox"]'));
                 if (checkboxes.length > 0) {
                     const allChecked = checkboxes.every((cb) => cb.checked);
                     checkboxes.forEach((cb) => { cb.checked = !allChecked; });
@@ -2640,7 +2640,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
                 }
             }
             if (["ArrowUp", "ArrowDown"].includes(event.key)) {
-                const checkboxes = Array.from(list.querySelectorAll('input[type="checkbox"]'));
+                const checkboxes = Array.from<any>(list.querySelectorAll('input[type="checkbox"]'));
                 const idx = checkboxes.indexOf(doc.activeElement);
                 if (idx >= 0) {
                     event.preventDefault();
@@ -2651,7 +2651,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
                 }
             }
             if (event.key === "Home" || event.key === "End") {
-                const checkboxes = Array.from(list.querySelectorAll('input[type="checkbox"]'));
+                const checkboxes = Array.from<any>(list.querySelectorAll('input[type="checkbox"]'));
                 const idx = checkboxes.indexOf(doc.activeElement);
                 if (idx >= 0 && checkboxes.length > 0) {
                     event.preventDefault();
@@ -2908,7 +2908,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         return new Promise((resolve) => {
             let dialog;
             let closed = false;
-            let keydown = () => {};
+            let keydown: any = () => {};
             const cleanup = () => {
                 doc.removeEventListener("keydown", keydown, true);
                 if (importPlanDialog === dialog) {
@@ -3249,7 +3249,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         const sheet = node("section", "sw-studio__picker-sheet");
         const head = node("div", "sw-studio__section-bar");
         const list = node("div", "sw-studio__catalog");
-        const focusables = () => Array.from(overlay.querySelectorAll("button")).filter((el) => !el.disabled);
+        const focusables = () => Array.from<any>(overlay.querySelectorAll("button")).filter((el) => !el.disabled);
         let closed = false;
         let releaseRecycle = () => {};
         const close = () => {
@@ -3377,7 +3377,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
             }
             // T-7418 / T-7482 回收站列表项上下方向键与 Home/End 全键盘流式焦点移动
             if (["ArrowDown", "ArrowUp"].includes(event.key) && list.contains(doc.activeElement)) {
-                const listButtons = Array.from(list.querySelectorAll(".sw-studio__recycle-item, button:not(:disabled)"));
+                const listButtons = Array.from<any>(list.querySelectorAll(".sw-studio__recycle-item, button:not(:disabled)"));
                 const idx = listButtons.indexOf(doc.activeElement);
                 if (idx >= 0) {
                     event.preventDefault();
@@ -3388,7 +3388,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
                 }
             }
             if (["Home", "End"].includes(event.key) && list.contains(doc.activeElement)) {
-                const listButtons = Array.from(list.querySelectorAll(".sw-studio__recycle-item, button:not(:disabled)"));
+                const listButtons = Array.from<any>(list.querySelectorAll(".sw-studio__recycle-item, button:not(:disabled)"));
                 if (listButtons.length > 0) {
                     event.preventDefault();
                     const target = event.key === "Home" ? listButtons[0] : listButtons[listButtons.length - 1];
@@ -3720,7 +3720,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
         const source = select("snippetSource", [["", "snippetAllSources"], ["builtin", "snippetBuiltins"], ["native", "snippetMine"]]);
         const language = select("snippetType", [["", "snippetAllTypes"], ["css", "snippetCSS"], ["js", "snippetJS"]]);
         const category = select("snippetCategory", [["", "snippetAllCategories"], ["community", "snippetCategoryCommunity"], ["featured", "snippetCategoryFeatured"], ["typography", "snippetCategoryTypography"], ["table", "snippetCategoryTable"], ["focus", "snippetCategoryFocus"], ["code", "snippetCategoryCode"], ["font", "snippetCategoryFont"], ["quote", "snippetCategoryQuote"], ["image", "snippetCategoryImage"], ["heading", "snippetCategoryHeading"], ["list", "snippetCategoryList"], ["divider", "snippetCategoryDivider"], ["tag", "snippetCategoryTag"], ["theme", "snippetCategoryTheme"], ["layout", "snippetCategoryLayout"], ["custom", "snippetCategoryCustom"]]);
-        const categoryLabelMap = new Map(Array.from(category.options).map((opt) => [opt.value, opt.textContent]));
+        const categoryLabelMap = new Map(Array.from<any>(category.options).map((opt) => [opt.value, opt.textContent]));
         const catalogSort = select("snippetCatalogSort", [["native", "snippetCatalogNativeOrder"], ["name", "snippetName"], ["modified", "snippetCatalogModified"]]);
         filters.append(query, source, language, category, catalogSort);
         if (browse) {
@@ -4032,7 +4032,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
                     const flat = [];
                     groupEntries.forEach(({group, entries}) => entries.forEach((item) => flat.push({item, group})));
                     ungrouped.forEach((item) => flat.push({item, group: null}));
-                    const rank = new Map(found.map((item, index) => [item, index]));
+                    const rank = new Map<any, number>(found.map((item, index): [any, number] => [item, index]));
                     flat.sort((first, second) => rank.get(first.item) - rank.get(second.item));
                     for (const entry of flat.slice(0, limit)) list.appendChild(renderCatalogItem(entry.item, entry.group?.id || "", entry.group?.name || ""));
                 }
@@ -4176,7 +4176,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
                 }
             }
             if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key) && doc.activeElement?.classList.contains("sw-studio__catalog-item")) {
-                const controls = Array.from(list.querySelectorAll(".sw-studio__catalog-item"));
+                const controls = Array.from<any>(list.querySelectorAll(".sw-studio__catalog-item"));
                 const index = controls.indexOf(doc.activeElement);
                 if (index >= 0) {
                     if (event.key === "ArrowUp" && index === 0) {
@@ -4190,7 +4190,7 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
                 }
             }
             if (event.key === "Tab") {
-                const controls = Array.from(sheet.querySelectorAll("button, input, select")).filter((el) => !el.hidden && !el.disabled);
+                const controls = Array.from<any>(sheet.querySelectorAll("button, input, select")).filter((el) => !el.hidden && !el.disabled);
                 const first = controls[0]; const last = controls[controls.length - 1];
                 if (event.shiftKey && doc.activeElement === first) { event.preventDefault(); last?.focus(); }
                 else if (!event.shiftKey && doc.activeElement === last) { event.preventDefault(); first?.focus(); }
@@ -4313,4 +4313,4 @@ function mountSnippetStudio(root, {i18n = {}, getConfig = () => ({}), store = cr
     };
 }
 
-module.exports = {mountSnippetStudio};
+export {mountSnippetStudio};

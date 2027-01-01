@@ -435,7 +435,7 @@
         "src/settings-sections.ts",
         "src/doc-search-ui.ts",
         "src/snippet-studio-preview.ts",
-        "src/snippet-studio-ui.js",
+        "src/snippet-studio-ui.ts",
         "tests/doc-preview-behavior.test.cjs",
         "tests/snippet-studio-mount.test.cjs",
         "tests/fixtures/local-find-ime-probes.json"
@@ -783,7 +783,7 @@
         "docs/adr/0173-t7141-focus-live-feedback.md",
         ".artifacts/t7141-a11y-audit.txt",
         "src/index.ts",
-        "src/snippet-studio-ui.js",
+        "src/snippet-studio-ui.ts",
         "src/doc-search-ui.ts",
         "tests/wave2-workbench-removal-and-polish.test.cjs",
         "tests/doc-preview-behavior.test.cjs",
@@ -835,7 +835,7 @@
         "docs/dev-plan-2026-10-06.md",
         "docs/product-review-2026-10-06.md",
         "src/index.ts",
-        "src/snippet-studio-ui.js",
+        "src/snippet-studio-ui.ts",
         "docs/widget-protocol.md",
         "docs/component-readiness-map-2026-10-06.md",
         "tests/wave2-workbench-removal-and-polish.test.cjs"
@@ -857,7 +857,7 @@
         "docs/product-review-2026-10-06.md",
         "docs/component-availability-audit.md",
         "src/index.ts",
-        "src/snippet-studio-ui.js",
+        "src/snippet-studio-ui.ts",
         "docs/widget-protocol.md",
         "tests/wave2-workbench-removal-and-polish.test.cjs",
         "docs/adr/0219-core-widgets-content-first-glance-decoupling.md",
@@ -886,7 +886,7 @@
         "docs/dev-plan-2026-10-06.md",
         "docs/product-review-2026-10-06.md",
         "src/index.ts",
-        "src/snippet-studio-ui.js",
+        "src/snippet-studio-ui.ts",
         "docs/widget-protocol.md",
         "docs/snippet-user-path-audit-2026-10-06.md",
         "tests/doc-preview-behavior.test.cjs",
@@ -909,7 +909,7 @@
         "docs/dev-plan-2026-10-06.md",
         "docs/product-review-2026-10-06.md",
         "src/index.ts",
-        "src/snippet-studio-ui.js",
+        "src/snippet-studio-ui.ts",
         "docs/widget-protocol.md",
         "docs/provider-integration-guide-2026-10-06.md",
         "docs/adr/0175-provider-docs-and-family-entry-boundary.md"
@@ -1525,7 +1525,7 @@
         "docs/ui-r4-added-capability-audit-2026-10-06.md",
         "docs/design/platform-ui-redesign-r4-2026-10-03.html",
         "docs/ui-redesign-r4-2026-10-03.md",
-        "src/snippet-studio-ui.js",
+        "src/snippet-studio-ui.ts",
         "src/index.ts",
         "src/styles/_11-ui-polish.scss",
         "tests/snippet-studio-mount.test.cjs",
@@ -1549,7 +1549,7 @@
       ],
       "evidence": [
         "docs/dev-plan-2026-10-06.md",
-        "src/snippet-studio-ui.js",
+        "src/snippet-studio-ui.ts",
         "src/styles/_snippet-studio.scss",
         "src/styles/_11-ui-polish.scss",
         "tests/snippet-studio-mount.test.cjs",
@@ -1577,7 +1577,7 @@
         "docs/dev-plan-2026-10-06.md",
         "src/index.ts",
         "src/mobile-switcher-ui.ts",
-        "src/snippet-studio-ui.js",
+        "src/snippet-studio-ui.ts",
         "src/styles/_platform-shell.scss",
         "src/styles/_11-ui-polish.scss",
         "src/i18n/zh-CN.json",
@@ -1626,7 +1626,7 @@
         "docs/dev-plan-2026-10-06.md",
         "src/index.ts",
         "src/mobile-switcher-ui.ts",
-        "src/snippet-studio-ui.js",
+        "src/snippet-studio-ui.ts",
         "src/settings-sections.ts",
         "src/styles/_platform-shell.scss",
         "src/styles/_02-settings.scss",
@@ -1680,7 +1680,7 @@
       ],
       "evidence": [
         "docs/dev-plan-2026-10-06.md",
-        "src/snippet-studio-ui.js",
+        "src/snippet-studio-ui.ts",
         "src/settings-sections.ts",
         "tests/module-visibility.test.cjs",
         "tests/surface-close-contract.test.cjs",
@@ -2307,7 +2307,7 @@
         "T-7228"
       ],
       "evidence": [
-        "src/snippet-studio-ui.js",
+        "src/snippet-studio-ui.ts",
         "src/styles/_snippet-studio.scss",
         "tests/snippet-studio-mount.test.cjs",
         "tests/snippet-catalog-quick-toggle.test.cjs",
@@ -2389,7 +2389,7 @@
       "evidence": [
         "src/index.ts",
         "src/mobile-switcher-ui.ts",
-        "src/snippet-studio-ui.js",
+        "src/snippet-studio-ui.ts",
         "src/styles/_platform-shell.scss",
         "src/i18n/zh-CN.json",
         "src/i18n/en.json",
@@ -3832,7 +3832,7 @@
         "tests/snippet-formatter-and-import-plan.test.cjs",
         "src/snippet-formatter.ts",
         "src/snippet-import-plan.ts",
-        "src/snippet-studio-ui.js"
+        "src/snippet-studio-ui.ts"
       ],
       "next": "T-7144"
     },
@@ -3893,7 +3893,7 @@
         "tests/agent-workspace-plan-host.test.cjs",
         "tests/wave2-workbench-removal-and-polish.test.cjs",
         "tests/snippet-formatter-and-import-plan.test.cjs",
-        "src/snippet-studio-ui.js",
+        "src/snippet-studio-ui.ts",
         "pnpm-lock.yaml",
         ".artifacts/ui-audit-json-import/results.json",
         "tests/third-party-lifecycle-browser-smoke.cjs"

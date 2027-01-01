@@ -21,7 +21,7 @@ const filesToCheck = [
     path.join(ROOT, "src", "index.ts"),
     path.join(ROOT, "src", "doc-search-ui.ts"),
     path.join(ROOT, "src", "settings-sections.ts"),
-    path.join(ROOT, "src", "snippet-studio-ui.js"),
+    path.join(ROOT, "src", "snippet-studio-ui.ts"),
 ];
 
 test("T-7813: 代码版本常量 PLUGIN_VERSION 与 package.json、plugin.json 精确对齐", () => {

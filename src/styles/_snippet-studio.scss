@@ -1790,7 +1790,7 @@
 }
 
 // Gist/store preview cards -------------------------------------------------
-// These nodes are mounted by snippet-studio-ui.js in the picker and Gist
+// These nodes are mounted by snippet-studio-ui.ts in the picker and Gist
 // details flows.  Keep an explicit canvas height so the preview iframe has a
 // real layout box (height:100% alone collapses when its parent is auto-sized).
 .sw-studio__gist {

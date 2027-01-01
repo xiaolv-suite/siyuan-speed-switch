@@ -3,10 +3,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const studioSrc = fs.readFileSync(path.join(__dirname, '../src/snippet-studio-ui.js'), 'utf8');
+const studioSrc = fs.readFileSync(path.join(__dirname, '../src/snippet-studio-ui.ts'), 'utf8');
 const polishScss = fs.readFileSync(path.join(__dirname, '../src/styles/_11-ui-polish.scss'), 'utf8');
 
-test('T-7573: snippet-studio-ui.js 为 editorFrame 注入 tabindex 允许键盘受焦', () => {
+test('T-7573: snippet-studio-ui.ts 为 editorFrame 注入 tabindex 允许键盘受焦', () => {
     assert.match(
         studioSrc,
         /editorFrame\.setAttribute\(\s*["']tabindex["']\s*,\s*["']-1["']\s*\)/,

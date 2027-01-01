@@ -32,7 +32,7 @@ const INDEX_MANIFEST_ABS = path.resolve(__dirname, "..", INDEX_MANIFEST);
 const RUNTIME_DIR_ABS = path.resolve(__dirname, "..", "src/runtime");
 const DOC_SEARCH_UI_ABS = path.resolve(__dirname, "..", "src/doc-search-ui.ts");
 const DOC_SEARCH_UI_SPLITS = ["src/doc-search-preview-pane.ts"];
-const SNIPPET_STUDIO_UI_ABS = path.resolve(__dirname, "..", "src/snippet-studio-ui.js");
+const SNIPPET_STUDIO_UI_ABS = path.resolve(__dirname, "..", "src/snippet-studio-ui.ts");
 const SNIPPET_STUDIO_UI_SPLITS = ["src/snippet-studio-style-settings.ts", "src/snippet-studio-overlay.ts", "src/snippet-studio-dialogs.ts"];
 
 function readCompositeSource(mainAbs, splitRels) {

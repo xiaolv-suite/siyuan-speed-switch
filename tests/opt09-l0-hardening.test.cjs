@@ -4,7 +4,7 @@
  * A. 生产模块图 ≤157，且领域重导出垫片（8 个 index 桶 + 3 个只被桶暴露的死文件）已下线。
  *    2026-12-20 经批准 145→146：KIT-07/08 阶段1 新增共享 src/libs/lv-secret-host.ts 静态入图。
  *    2026-12-20 经孙堃批准 146→148：KIT-10 显式 install 在 src/runtime/lifecycle-commands.ts 新增静态引入 src/libs/lv-ai-gate.ts、src/libs/lv-ai-router.ts 两个共享模块，无自建新模块。
- *    2026-12-30 T-W4-03 经 lead 派单 149→153：doc-search-ui.ts 拆出 doc-search-preview-pane.ts；snippet-studio-ui.js 拆出 snippet-studio-style-settings.ts / snippet-studio-overlay.ts / snippet-studio-dialogs.ts 四个功能模块（非桶垫片，全部静态入图）。
+ *    2026-12-30 T-W4-03 经 lead 派单 149→153：doc-search-ui.ts 拆出 doc-search-preview-pane.ts；snippet-studio-ui.ts 拆出 snippet-studio-style-settings.ts / snippet-studio-overlay.ts / snippet-studio-dialogs.ts 四个功能模块（非桶垫片，全部静态入图）。
  *    2026-12-30 W5-B1 经 lead 派单 153→155：接入根仓微核金丝雀 vendored 封装 src/libs/lv-kit-shim.ts + src/libs/wave4-canary-shim.ts 两个共享模块（T-W4-01 全生态 6 仓扩面统一口径；非桶垫片，全部静态入图）。
  *    2026-12-31 W5-B3 Stage B 经 lead 派单 155→157：sync-kit generated=44 新增共享 core/lv-shared-slots.ts 与 core/lv-runtime-v2.ts 两个投影模块静态入图（非桶垫片，全部静态入图）。
  * B. 旧版持久化的 secondPanel:"⌥⇧P" 在 fixLegacyHotkey() 加载时被清空，热键位归还

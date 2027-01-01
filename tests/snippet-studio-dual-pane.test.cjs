@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {readSourceFile} = require('./source-scan.cjs');
 
-const uiSource = readSourceFile('src/snippet-studio-ui.js');
+const uiSource = readSourceFile('src/snippet-studio-ui.ts');
 const previewSource = readSourceFile('src/snippet-studio-preview.ts');
 const scss = readSourceFile('src/styles/_snippet-studio.scss');
 const zh = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'i18n', 'zh-CN.json'), 'utf8'));

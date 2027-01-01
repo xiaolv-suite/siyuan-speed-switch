@@ -13,7 +13,7 @@ const path = require("node:path");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const studioUiJs = readSourceText(path.join(root, "src", "snippet-studio-ui.js"));
+const studioUiJs = readSourceText(path.join(root, "src", "snippet-studio-ui.ts"));
 
 test("T-7378: openGistRecoveryDialog 装配 mountPlatformDialogTitleWrap 品牌标题栏", () => {
     assert.match(
