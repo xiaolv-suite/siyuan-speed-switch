@@ -330,8 +330,8 @@ test("6. 思源版 Style Settings 面板 UI 交互、持久化和样式零 :has(
         assert.doesNotMatch(scss, /:has\(/, "_snippet-studio.scss must stay free of :has(");
         assert.match(scss, /\.sw-studio__style-settings/, "_snippet-studio.scss must style .sw-studio__style-settings");
 
-        delete require.cache[require.resolve("../src/snippet-studio-ui.js")];
-        const {mountSnippetStudio} = require("../src/snippet-studio-ui.js");
+        delete require.cache[require.resolve("../src/snippet-studio-ui.ts")];
+        const {mountSnippetStudio} = require("../src/snippet-studio-ui.ts");
         const styledContent = [
             "/* ==UserStyle==",
             "@name Card Polish",

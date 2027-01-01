@@ -39,8 +39,8 @@ function createHarness(t) {
         dom.window.close();
     });
     // 每次挂载用独立 require 缓存，避免跨用例的模块状态
-    delete require.cache[require.resolve('../src/snippet-studio-ui.js')];
-    const {mountSnippetStudio} = require('../src/snippet-studio-ui.js');
+    delete require.cache[require.resolve('../src/snippet-studio-ui.ts')];
+    const {mountSnippetStudio} = require('../src/snippet-studio-ui.ts');
     const i18n = require('../src/i18n/zh-CN.json');
     const fakeStore = {
         list: async () => ({snippets: [], css: [], js: []}),

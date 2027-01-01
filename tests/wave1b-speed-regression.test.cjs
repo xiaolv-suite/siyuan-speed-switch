@@ -112,8 +112,8 @@ test("Wave1B-Speed-3a: Style Settings /*[[var]]*/ 一键安全原位转写 var(-
         dom.window.close();
     });
 
-    delete require.cache[require.resolve("../src/snippet-studio-ui.js")];
-    const {mountSnippetStudio} = require("../src/snippet-studio-ui.js");
+    delete require.cache[require.resolve("../src/snippet-studio-ui.ts")];
+    const {mountSnippetStudio} = require("../src/snippet-studio-ui.ts");
     const i18n = require("../src/i18n/zh-CN.json");
     const initialSnippet = {
         id: "s-usercss",

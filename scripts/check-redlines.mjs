@@ -305,7 +305,7 @@ export const REDLINE_BASELINE = {
             "src/settings-sections.ts": 8
         },
         "empty-catch-risky": {
-            "src/snippet-studio-ui.js": 3
+            "src/snippet-studio-ui.ts": 3
         }
     }
 };

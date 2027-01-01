@@ -1,6 +1,6 @@
 // T-7474 代码片段实验室版本差异对比浮层全键盘流与 Escape 安全回退契约测试
 // 门禁自查（docs/gate-audit-checklist.md）：
-//   1. 验证 snippet-studio-ui.js 中 aiDiffPanel 挂载 Escape 退出并回焦编辑器；
+//   1. 验证 snippet-studio-ui.ts 中 aiDiffPanel 挂载 Escape 退出并回焦编辑器；
 //   2. 验证 aiDiffPanel 包含 Home/End 与 ArrowDown/j/ArrowUp/k 差异块跳转导航；
 //   3. 验证 各 hunk 具备 sw-studio__diff-hunk-head 焦点目标；
 //   4. 负向验证在文件末尾独立执行。
@@ -12,7 +12,7 @@ const fs = require("node:fs");
 const {readSourceText} = require("./source-scan.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
-const studioUiJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.js"));
+const studioUiJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.ts"));
 
 test("T-7474: aiDiffPanel 具备 Escape 退出并回焦编辑器逻辑", () => {
     assert.match(

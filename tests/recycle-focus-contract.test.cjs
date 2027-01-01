@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {readSourceFile} = require('./source-scan.cjs');
 
-const ui = readSourceFile('src/snippet-studio-ui.js');
+const ui = readSourceFile('src/snippet-studio-ui.ts');
 
 test('openRecycleViewer captures the opener and registers capture-phase Esc/Tab (T-7177)', () => {
     const fnStart = ui.indexOf('function openRecycleViewer');
@@ -30,7 +30,7 @@ test('all close paths route through close() which restores focus (T-7177)', () =
 test('Tab cycles within the overlay and focus enters on open (T-7177)', () => {
     const fnStart = ui.indexOf('function openRecycleViewer');
     const body = ui.slice(fnStart, ui.indexOf('function openPicker', fnStart));
-    assert.match(body, /const focusables = \(\) => Array\.from\(overlay\.querySelectorAll\("button"\)\)\.filter\(\(el\) => !el\.disabled\);/, '必须枚举可用控件');
+    assert.match(body, /const focusables = \(\) => Array\.from(?:<any>)?\(overlay\.querySelectorAll\("button"\)\)\.filter\(\(el\) => !el\.disabled\);/, '必须枚举可用控件');
     assert.match(body, /doc\.activeElement === firstEl && event\.shiftKey/, 'Shift+Tab 首元素回绕');
     assert.match(body, /doc\.activeElement === lastEl && !event\.shiftKey/, 'Tab 末元素回绕');
     assert.match(body, /!overlay\.contains\(doc\.activeElement\)/, '焦点逃逸必须拉回');

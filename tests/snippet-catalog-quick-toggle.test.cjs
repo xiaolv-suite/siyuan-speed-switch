@@ -3,7 +3,7 @@ const test = require("node:test");
 const path = require("node:path");
 const {readSourceText} = require("./source-scan.cjs");
 
-const studio = readSourceText(path.join(__dirname, "..", "src", "snippet-studio-ui.js"));
+const studio = readSourceText(path.join(__dirname, "..", "src", "snippet-studio-ui.ts"));
 const styles = readSourceText(path.join(__dirname, "..", "src", "styles", "_snippet-studio.scss"));
 
 function assertQuickToggleContract(source) {

@@ -6,7 +6,7 @@ const path = require("node:path");
 const {readSourceText} = require("./source-scan.cjs");
 
 const ROOT = path.join(__dirname, "..");
-const studioJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.js"));
+const studioJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.ts"));
 
 test("T-7495: editor 支持多行选区 Tab 批量缩进与 Shift+Tab 批量反向退格", () => {
     assert.match(

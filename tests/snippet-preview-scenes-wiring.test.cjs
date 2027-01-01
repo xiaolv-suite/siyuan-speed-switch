@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {readSourceFile} = require('./source-scan.cjs');
 
-const uiSource = readSourceFile('src/snippet-studio-ui.js');
+const uiSource = readSourceFile('src/snippet-studio-ui.ts');
 const previewSource = readSourceFile('src/snippet-studio-preview.ts');
 
 test('preview scenes wiring: toolbar exposes whitelisted scene and width selects', () => {

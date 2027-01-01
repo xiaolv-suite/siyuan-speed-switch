@@ -1,6 +1,6 @@
 // T-7462 片段实验室过滤选择器全键盘流与 Escape 阶梯清空契约测试
 // 门禁自查（docs/gate-audit-checklist.md）：
-//   1. 验证 snippet-studio-ui.js 搜索框 query 包含 Escape 阶梯退出（有词清空、无词 closePicker）；
+//   1. 验证 snippet-studio-ui.ts 搜索框 query 包含 Escape 阶梯退出（有词清空、无词 closePicker）；
 //   2. 验证 query 搜索框包含 ArrowDown / Enter 直达列表首张卡片；
 //   3. 验证 过滤选择框组支持 Home/End 按键快速跳选首项与末项；
 //   4. 负向验证在文件末尾独立执行。
@@ -12,7 +12,7 @@ const fs = require("node:fs");
 const {readSourceText} = require("./source-scan.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
-const studioUiJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.js"));
+const studioUiJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.ts"));
 
 test("T-7462: query 搜索框具备阶梯 Escape 退出与获焦自动全选", () => {
     assert.match(

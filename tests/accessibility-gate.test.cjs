@@ -47,14 +47,14 @@ test('interactive controls keep visible keyboard focus styles', () => {
 
 test('async status regions keep aria-live semantics in search and studio', () => {
     const docSearch = read('src/doc-search-ui.ts');
-    const studio = read('src/snippet-studio-ui.js');
+    const studio = read('src/snippet-studio-ui.ts');
     assert.ok(studio.includes('aria-live'), 'studio status region must keep aria-live');
     assert.ok(docSearch.includes('"assertive"') || docSearch.includes("'assertive'"), 'search error status must stay assertive');
 });
 
 test('async flows surface aria-busy while work is in flight', () => {
     const docSearch = read('src/doc-search-ui.ts');
-    const studio = read('src/snippet-studio-ui.js');
+    const studio = read('src/snippet-studio-ui.ts');
     assert.ok(docSearch.includes('aria-busy'), 'search/loading flows must keep aria-busy');
     assert.ok(studio.includes('aria-busy'), 'studio loading flow must keep aria-busy');
 });

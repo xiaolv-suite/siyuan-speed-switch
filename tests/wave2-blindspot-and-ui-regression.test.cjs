@@ -106,8 +106,8 @@ function loadRealSpeedSwitchPlugin(t) {
 test("WAVE2-A1: dispose() cleans up recycle capture keydown listener and submitGuide body overlay", async (t) => {
     const dom = installDomGlobals(t, '<!doctype html><body><div id="root"></div></body>');
     loadRealSpeedSwitchPlugin(t);
-    delete require.cache[require.resolve("../src/snippet-studio-ui.js")];
-    const {mountSnippetStudio} = require("../src/snippet-studio-ui.js");
+    delete require.cache[require.resolve("../src/snippet-studio-ui.ts")];
+    const {mountSnippetStudio} = require("../src/snippet-studio-ui.ts");
     const i18n = require("../src/i18n/zh-CN.json");
 
     const controller = mountSnippetStudio(dom.window.document.getElementById("root"), {
@@ -213,7 +213,7 @@ test("WAVE2-B1/B2/B3: UI polish, token scoping, dark contrast, and confirm Dialo
     const polishScss = readSourceText(path.join(ROOT, "src", "styles", "_11-ui-polish.scss"));
     const r54Scss = readSourceText(path.join(ROOT, "src", "styles", "_12-r54-surface-adapter.scss"));
     const studioScss = readSourceText(path.join(ROOT, "src", "styles", "_snippet-studio.scss"));
-    const studioJs = readSourceFile("src/snippet-studio-ui.js");
+    const studioJs = readSourceFile("src/snippet-studio-ui.ts");
 
     // B1: mobile resets margin-right: 0 and desktop 140px is scoped to frameless avoidance
     assert.match(shellScss, /@media\s*\(max-width:\s*560px\)[\s\S]*?\.sw-platform-header__actions\s*\{\s*margin-right:\s*0;\s*\}/);

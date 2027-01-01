@@ -7,12 +7,12 @@ const fs = require("node:fs");
 const {readSourceText} = require("./source-scan.cjs");
 
 const ROOT = path.join(__dirname, "..");
-const studioJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.js"));
+const studioJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.ts"));
 const scss = readSourceText(path.join(ROOT, "src", "styles", "_snippet-studio.scss"));
 const zh = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "i18n", "zh-CN.json"), "utf8"));
 const en = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "i18n", "en.json"), "utf8"));
 
-test("T-7491: snippet-studio-ui.js 在 Gist 发布失败时装配 .sw-studio__gist-error 状态卡片", () => {
+test("T-7491: snippet-studio-ui.ts 在 Gist 发布失败时装配 .sw-studio__gist-error 状态卡片", () => {
     assert.match(
         studioJs,
         /const errCard = node\("div",\s*"sw-studio__gist-error"\);[\s\S]*?errCard\.setAttribute\("role",\s*"alert"\);/,

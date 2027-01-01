@@ -174,7 +174,7 @@ test("复制回执：切换器卡片复制按钮只在确认写入成功后提�
 });
 
 test("片段实验室：四个复制入口只在确认写入成功后给成功回执（源码契约）", () => {
-    const source = readSourceText(path.join(__dirname, "..", "src", "snippet-studio-ui.js"));
+    const source = readSourceText(path.join(__dirname, "..", "src", "snippet-studio-ui.ts"));
     assert.match(
         source,
         /async function copyText\(text\) \{[\s\S]*?await copyTextToClipboard\(text\);[\s\S]*?return false;[\s\S]*?return true;/,

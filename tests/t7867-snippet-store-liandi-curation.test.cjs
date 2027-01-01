@@ -9,16 +9,16 @@ const ROOT = path.resolve(__dirname, "..");
 
 function validateSnippetStoreContracts({studioUiJs, studioScss, zhJson, enJson}) {
     if (!/isCommunity:\s*true/.test(studioUiJs)) {
-        throw new Error("snippet-studio-ui.js must tag COMMUNITY_SNIPPETS with isCommunity: true");
+        throw new Error("snippet-studio-ui.ts must tag COMMUNITY_SNIPPETS with isCommunity: true");
     }
     if (!/rankA\s*=\s*a\.isCommunity\s*\?\s*0/.test(studioUiJs)) {
-        throw new Error("snippet-studio-ui.js browse mode must prioritize LianDi community snippets as tier 0");
+        throw new Error("snippet-studio-ui.ts browse mode must prioritize LianDi community snippets as tier 0");
     }
     if (!/["']🔥 链滴社区["']/.test(studioUiJs)) {
-        throw new Error("snippet-studio-ui.js must render '🔥 链滴社区' category pill and source info");
+        throw new Error("snippet-studio-ui.ts must render '🔥 链滴社区' category pill and source info");
     }
     if (!/item\.source\s*===\s*["']native["']\s*\?\s*["']["']\s*:\s*t\(["']snippetDescription["']\)/.test(studioUiJs)) {
-        throw new Error("snippet-studio-ui.js renderCatalogItem must not pollute native snippets with verbose snippetDescription fallback");
+        throw new Error("snippet-studio-ui.ts renderCatalogItem must not pollute native snippets with verbose snippetDescription fallback");
     }
     if (!declaresIn(studioScss, ".sw-studio__picker-sheet--store .sw-studio__group-toolbar", /display:\s*none/)) {
         throw new Error("_snippet-studio.scss must hide .sw-studio__group-toolbar in .sw-studio__picker-sheet--store");
@@ -29,7 +29,7 @@ function validateSnippetStoreContracts({studioUiJs, studioScss, zhJson, enJson})
 }
 
 test("T-7867: 片段商店链滴社区精选置顶、专属分类胶囊与原帖直达契约", () => {
-    const studioUiJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.js"));
+    const studioUiJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.ts"));
     const studioScss = readSourceText(path.join(ROOT, "src", "styles", "_snippet-studio.scss"));
     const zhJson = JSON.parse(readSourceText(path.join(ROOT, "src", "i18n", "zh-CN.json")));
     const enJson = JSON.parse(readSourceText(path.join(ROOT, "src", "i18n", "en.json")));
@@ -56,7 +56,7 @@ test("T-7867: 运行时模拟多原生片段环境下，片段商店首屏必置
         Module._load = originalLoad;
         window.close();
     });
-    const {mountSnippetStudio} = require("../src/snippet-studio-ui.js");
+    const {mountSnippetStudio} = require("../src/snippet-studio-ui.ts");
     const i18n = require("../src/i18n/zh-CN.json");
 
     // 模拟真实用户拥有 11 个原生片段（标题颜色、lifelog 标签、媒体播放器等）
@@ -131,7 +131,7 @@ test("T-7867: 运行时模拟多原生片段环境下，片段商店首屏必置
 
 test("T-7867 门禁负向验证：若回退为原生片段霸榜、丢失链滴专属胶囊或泄漏冗余废话描述必须精准报错", () => {
     const base = {
-        studioUiJs: readSourceText(path.join(ROOT, "src", "snippet-studio-ui.js")),
+        studioUiJs: readSourceText(path.join(ROOT, "src", "snippet-studio-ui.ts")),
         studioScss: readSourceText(path.join(ROOT, "src", "styles", "_snippet-studio.scss")),
         zhJson: JSON.parse(readSourceText(path.join(ROOT, "src", "i18n", "zh-CN.json"))),
         enJson: JSON.parse(readSourceText(path.join(ROOT, "src", "i18n", "en.json"))),

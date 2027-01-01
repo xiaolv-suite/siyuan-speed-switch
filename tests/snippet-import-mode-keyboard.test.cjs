@@ -1,7 +1,7 @@
 // T-7452 代码片段包导入策略弹窗安全首焦与 ⌘Enter 快捷导入契约测试
 // 门禁自查（docs/gate-audit-checklist.md）：
-//   1. 验证 snippet-studio-ui.js 在 chooseImportMode 声明 cancel.focus() 安全首焦；
-//   2. 验证 snippet-studio-ui.js 在 keydown 声明 ⌘Enter 快捷确认与左右方向键流；
+//   1. 验证 snippet-studio-ui.ts 在 chooseImportMode 声明 cancel.focus() 安全首焦；
+//   2. 验证 snippet-studio-ui.ts 在 keydown 声明 ⌘Enter 快捷确认与左右方向键流；
 //   3. 负向验证在文件末尾独立执行。
 
 const test = require("node:test");
@@ -11,9 +11,9 @@ const fs = require("node:fs");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const studioJs = readSourceText(path.join(root, "src", "snippet-studio-ui.js"));
+const studioJs = readSourceText(path.join(root, "src", "snippet-studio-ui.ts"));
 
-test("T-7452: snippet-studio-ui.js 在 chooseImportMode 声明安全首焦与 ⌘Enter 导入", () => {
+test("T-7452: snippet-studio-ui.ts 在 chooseImportMode 声明安全首焦与 ⌘Enter 导入", () => {
     assert.match(
         studioJs,
         /if \(\(event\.ctrlKey \|\| event\.metaKey\) && event\.key === "Enter"\) \{[\s\S]*?close\(selectMode\.value\);[\s\S]*?if \(\["ArrowLeft",\s*"ArrowRight"\]\.includes\(event\.key\)\)/,

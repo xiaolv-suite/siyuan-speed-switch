@@ -11,7 +11,7 @@ const {
 } = require('../src/snippet-recycle.js');
 
 const indexSource = readSourceFile('src/index.ts');
-const uiSource = readSourceFile('src/snippet-studio-ui.js');
+const uiSource = readSourceFile('src/snippet-studio-ui.ts');
 
 test('recycle model: origin whitelist, bounded entry build and store normalization', () => {
     assert.equal(buildRecycleEntry({origin: "bogus", snippetId: "a", name: "n", type: "css", content: "x"}, 1000), null, 'origin 必须白名单');

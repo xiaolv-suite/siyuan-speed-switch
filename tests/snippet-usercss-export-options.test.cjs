@@ -13,7 +13,7 @@ const {buildUsercssHeader} = require("../src/snippet-studio-model.js");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const studioUiJs = readSourceText(path.join(root, "src", "snippet-studio-ui.js"));
+const studioUiJs = readSourceText(path.join(root, "src", "snippet-studio-ui.ts"));
 const zh = JSON.parse(fs.readFileSync(path.join(root, "src", "i18n", "zh-CN.json"), "utf8"));
 const en = JSON.parse(fs.readFileSync(path.join(root, "src", "i18n", "en.json"), "utf8"));
 
@@ -298,7 +298,7 @@ test("T-7511: buildUsercssHeader 对非法参数执行静默安全回退", () =>
     assert.match(badNsHeader, /@version 1\.0\.0/, "非法版本号必须安全回退至 1.0.0");
 });
 
-test("T-7511: snippet-studio-ui.js 在导出动作后触发 setStatus 状态通知", () => {
+test("T-7511: snippet-studio-ui.ts 在导出动作后触发 setStatus 状态通知", () => {
     assert.match(
         studioUiJs,
         /download\(`\$\{draft\.name \|\| "snippet"\}\.\$\{draft\.type\}`,\s*payload,\s*"text\/plain"\);[\s\S]*?setStatus\(\(t\("snippetExportDone"\) \|\| [^)]+\)\.replace\("\{name\}",\s*draft\.name \|\| "snippet"\),\s*"ready"\);/,

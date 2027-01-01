@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {readSourceFile} = require('./source-scan.cjs');
 
-const uiSource = readSourceFile('src/snippet-studio-ui.js');
+const uiSource = readSourceFile('src/snippet-studio-ui.ts');
 const model = readSourceFile('src/snippet-studio-model.ts');
 
 test('find-replace wiring: toggle expands the find bar inside the editor section', () => {

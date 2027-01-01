@@ -11,20 +11,20 @@ const path = require("node:path");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const studioJs = readSourceText(path.join(root, "src", "snippet-studio-ui.js"));
+const studioJs = readSourceText(path.join(root, "src", "snippet-studio-ui.ts"));
 
-test("T-7507: snippet-studio-ui.js 在 openRestorePreview 声明 Ctrl/Cmd+A 全选/反选切换", () => {
+test("T-7507: snippet-studio-ui.ts 在 openRestorePreview 声明 Ctrl/Cmd+A 全选/反选切换", () => {
     assert.match(
         studioJs,
-        /if \(\(event\.ctrlKey \|\| event\.metaKey\) && String\(event\.key\)\.toLowerCase\(\) === "a" && !isImeComposing\(event\)\) \{[\s\S]*?const checkboxes = Array\.from\(list\.querySelectorAll\('input\[type="checkbox"\]'\)\);[\s\S]*?const allChecked = checkboxes\.every\(\(cb\) => cb\.checked\);[\s\S]*?checkboxes\.forEach\(\(cb\) => \{ cb\.checked = !allChecked; \}\);/,
+        /if \(\(event\.ctrlKey \|\| event\.metaKey\) && String\(event\.key\)\.toLowerCase\(\) === "a" && !isImeComposing\(event\)\) \{[\s\S]*?const checkboxes = Array\.from(?:<any>)?\(list\.querySelectorAll\('input\[type="checkbox"\]'\)\);[\s\S]*?const allChecked = checkboxes\.every\(\(cb\) => cb\.checked\);[\s\S]*?checkboxes\.forEach\(\(cb\) => \{ cb\.checked = !allChecked; \}\);/,
         "必须声明 Ctrl/Cmd+A 批量切换复选框勾选状态",
     );
 });
 
-test("T-7507: snippet-studio-ui.js 在 openRestorePreview 声明 ArrowUp/Down 与 Home/End 导航", () => {
+test("T-7507: snippet-studio-ui.ts 在 openRestorePreview 声明 ArrowUp/Down 与 Home/End 导航", () => {
     assert.match(
         studioJs,
-        /if \(\["ArrowUp",\s*"ArrowDown"\]\.includes\(event\.key\)\) \{[\s\S]*?const checkboxes = Array\.from\(list\.querySelectorAll\('input\[type="checkbox"\]'\)\);[\s\S]*?const nextIdx = \(idx \+ \(event\.key === "ArrowDown" \? 1 : -1\) \+ checkboxes\.length\) % checkboxes\.length;[\s\S]*?checkboxes\[nextIdx\]\?\.focus\(\{preventScroll: true\}\);/,
+        /if \(\["ArrowUp",\s*"ArrowDown"\]\.includes\(event\.key\)\) \{[\s\S]*?const checkboxes = Array\.from(?:<any>)?\(list\.querySelectorAll\('input\[type="checkbox"\]'\)\);[\s\S]*?const nextIdx = \(idx \+ \(event\.key === "ArrowDown" \? 1 : -1\) \+ checkboxes\.length\) % checkboxes\.length;[\s\S]*?checkboxes\[nextIdx\]\?\.focus\(\{preventScroll: true\}\);/,
         "必须声明复选框上下方向键循环聚焦",
     );
     assert.match(

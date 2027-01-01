@@ -86,7 +86,7 @@ test("Wave1A-P1-3: 手机端片段开关 flagsShadow 防总开关回滚 + 异常
 
 test("Wave1A-P1-4: snippet-studio-host 列表写直接失败不打 writeLanded，UI 核对 type/enabled/disabledInPublish", async () => {
     const {createSnippetStore} = require("../src/snippet-studio-host.js");
-    const uiSrc = readSourceFile("src/snippet-studio-ui.js");
+    const uiSrc = readSourceFile("src/snippet-studio-ui.ts");
 
     // 1. 直接 HTTP 500 报错不得标 writeLanded
     const baseline = {id: "s1", name: "Demo", type: "css", enabled: false, content: "a{}", disabledInPublish: false};
@@ -253,7 +253,7 @@ test("Wave1A-P1-10 & P2-16: 解除药丸末项 Tab 焦点陷阱、手机命令�
 
 test("Wave1A-P2-12..17: 工作室基线/缩放、JSON去重、折叠控件、悬浮球返回值/计时器、390px宽与midnight令牌", async () => {
     // P2-12
-    const studioUiSrc = readSourceFile("src/snippet-studio-ui.js");
+    const studioUiSrc = readSourceFile("src/snippet-studio-ui.ts");
     assert.match(studioUiSrc, /let original = baseline \? baseline\.content : draft\.content;/);
     assert.match(studioUiSrc, /preview\.render\([^)]+\);\s*\n\s*applyPreviewZoom\(previewZoomLevel\);/);
 

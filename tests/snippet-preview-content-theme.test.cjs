@@ -17,7 +17,7 @@ const {
 } = require('../src/snippet-studio-preview.js');
 const {readSourceFile} = require('./source-scan.cjs');
 
-const uiSource = readSourceFile('src/snippet-studio-ui.js');
+const uiSource = readSourceFile('src/snippet-studio-ui.ts');
 
 const EXTENSION_SELECTORS = {
     callouts: '.b3-callout',

@@ -7,7 +7,7 @@ const {clearRecycleStore, buildRecycleEntry, appendRecycleEntry} = require("../s
 const {readSourceText} = require("./source-scan.cjs");
 
 const ROOT = path.join(__dirname, "..");
-const uiSource = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.js"));
+const uiSource = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.ts"));
 
 test("T-7482: clearRecycleStore 纯模型安全清空并返回合规空 store", () => {
     const store = clearRecycleStore();

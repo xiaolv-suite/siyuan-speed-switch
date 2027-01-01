@@ -73,7 +73,7 @@ test("T-7360: snippet-studio 支持 AI 伴侣栏折叠以最大化中间预览�
         /&__layout\[data-ai-collapsed="true"\]\s*\{[^}]*grid-template-columns:[^;]*48px/,
         "支持 data-ai-collapsed 属性将 AI 伴侣栏收起为 48px 极窄竖条",
     );
-    const studioUiJs = readSourceText(path.join(root, "src", "snippet-studio-ui.js"));
+    const studioUiJs = readSourceText(path.join(root, "src", "snippet-studio-ui.ts"));
     assert.match(
         studioUiJs,
         /sw-studio__ai-collapse-toggle/,

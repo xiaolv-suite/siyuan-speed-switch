@@ -32,7 +32,7 @@ test("snippet batch 3: ships inline-code, link, task and zebra examples with the
 
 test("snippet batch 3: every builtin category is offered by the picker category filter (anti-drift, T-7065)", () => {
     const fs = require("node:fs");
-    const ui = fs.readFileSync(require("node:path").join(__dirname, "../src/snippet-studio-ui.js"), "utf8");
+    const ui = fs.readFileSync(require("node:path").join(__dirname, "../src/snippet-studio-ui.ts"), "utf8");
     const selectLine = ui.split("\n").find((line) => line.includes('select("snippetCategory"'));
     assert.ok(selectLine, "类别筛选下拉必须存在");
     const categories = [...new Set(BUILTIN_SNIPPETS.map((entry) => entry.category))];

@@ -37,8 +37,8 @@ function createHarness(t, fetchImpl) {
         delete global.requestAnimationFrame;
         dom.window.close();
     });
-    delete require.cache[require.resolve("../src/snippet-studio-ui.js")];
-    return {dom, document: dom.window.document, mountSnippetStudio: require("../src/snippet-studio-ui.js").mountSnippetStudio,
+    delete require.cache[require.resolve("../src/snippet-studio-ui.ts")];
+    return {dom, document: dom.window.document, mountSnippetStudio: require("../src/snippet-studio-ui.ts").mountSnippetStudio,
         i18n: require("../src/i18n/zh-CN.json"), getDialog: () => lastDialog};
 }
 

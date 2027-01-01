@@ -35,8 +35,8 @@ function createHarness(t) {
         delete global.requestAnimationFrame;
         dom.window.close();
     });
-    delete require.cache[require.resolve("../src/snippet-studio-ui.js")];
-    const {mountSnippetStudio} = require("../src/snippet-studio-ui.js");
+    delete require.cache[require.resolve("../src/snippet-studio-ui.ts")];
+    const {mountSnippetStudio} = require("../src/snippet-studio-ui.ts");
     return {dom, document: dom.window.document, mountSnippetStudio, i18n: require("../src/i18n/zh-CN.json")};
 }
 

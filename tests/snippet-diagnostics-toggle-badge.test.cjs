@@ -6,10 +6,10 @@ const path = require("node:path");
 const {readSourceText} = require("./source-scan.cjs");
 
 const ROOT = path.join(__dirname, "..");
-const studioJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.js"));
+const studioJs = readSourceText(path.join(ROOT, "src", "snippet-studio-ui.ts"));
 const scss = readSourceText(path.join(ROOT, "src", "styles", "_snippet-studio.scss"));
 
-test("T-7499: snippet-studio-ui.js 为样式诊断摘要声明 data-findings 计数属性", () => {
+test("T-7499: snippet-studio-ui.ts 为样式诊断摘要声明 data-findings 计数属性", () => {
     assert.match(
         studioJs,
         /const totalFindings = counts\.hit \+ counts\.miss \+ counts\.unknown \+ diagnostics\.errors\.length;/,

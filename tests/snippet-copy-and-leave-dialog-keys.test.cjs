@@ -11,13 +11,13 @@ const path = require("node:path");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const studioUiJs = readSourceText(path.join(root, "src", "snippet-studio-ui.js"));
+const studioUiJs = readSourceText(path.join(root, "src", "snippet-studio-ui.ts"));
 
 test("T-7387: renderLibrary 为每个代码片段列表项挂载 sw-studio__library-copy 复制按钮", () => {
     assert.match(
         studioUiJs,
         /const copyBtn = node\("button",\s*"sw-studio__library-copy b3-tooltips b3-tooltips__s",\s*"📋"\);/s,
-        "snippet-studio-ui.js 必须挂载 sw-studio__library-copy 复制按钮",
+        "snippet-studio-ui.ts 必须挂载 sw-studio__library-copy 复制按钮",
     );
     assert.match(
         studioUiJs,

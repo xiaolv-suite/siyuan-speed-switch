@@ -10,7 +10,7 @@ const path = require("node:path");
 const {readSourceText} = require("./source-scan.cjs");
 
 const root = path.resolve(__dirname, "..");
-const studioJs = readSourceText(path.join(root, "src", "snippet-studio-ui.js"));
+const studioJs = readSourceText(path.join(root, "src", "snippet-studio-ui.ts"));
 
 test("T-7846: 片段实验室代码树具备最近更新过滤胶囊与修改时间逆序排序", () => {
     assert.match(

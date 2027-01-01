@@ -61,7 +61,7 @@
     "src/runtime/switcher-dialog.ts": 2,
     "src/selection-context-classifier.ts": 16,
     "src/settings-sections.ts": 5,
-    "src/snippet-studio-ui.js": 58,
+    "src/snippet-studio-ui.ts": 58,
     "src/surfaces/switcher/switcher-surface.ts": 8,
     "src/util.ts": 33
   }
