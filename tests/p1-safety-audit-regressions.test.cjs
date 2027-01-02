@@ -175,6 +175,7 @@ test("P1-4: lifecycle-commands create-document 经 sanitizeFileNameSegment 清�
 
     const {AGENT_CAPABILITY_SPECS, normalizeAgentNotebookId, registerAgentActionCapability} = require("../src/agent-capabilities.js");
     const {sanitizeFileNameSegment} = require("../src/libs/lv-notice-kit.ts");
+    const {sanitizeImportedMarkdown} = require("../src/util.ts");
     const sourceFile = ts.createSourceFile("lifecycle-commands.ts", lifecycleSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     const runtimeClass = sourceFile.statements.find((n) => ts.isClassDeclaration(n) && n.name?.text === "LifecycleCommandsRuntime");
     const onLayout = runtimeClass.members.find((n) => ts.isMethodDeclaration(n) && n.name?.getText(sourceFile) === "runPluginOnload");
@@ -208,10 +209,10 @@ test("P1-4: lifecycle-commands create-document 经 sanitizeFileNameSegment 清�
         },
     };
     const mountFn = new Function(
-        "registerAgentActionCapability", "AGENT_CAPABILITY_SPECS", "normalizeAgentNotebookId", "sanitizeFileNameSegment", "logger",
+        "registerAgentActionCapability", "AGENT_CAPABILITY_SPECS", "normalizeAgentNotebookId", "sanitizeFileNameSegment", "sanitizeImportedMarkdown", "logger",
         "assertNotebookWritableForHost",
         compiled,
-    )(registerAgentActionCapability, AGENT_CAPABILITY_SPECS, normalizeAgentNotebookId, sanitizeFileNameSegment, {warn() {}},
+    )(registerAgentActionCapability, AGENT_CAPABILITY_SPECS, normalizeAgentNotebookId, sanitizeFileNameSegment, sanitizeImportedMarkdown, {warn() {}},
         async () => ({ok: true, message: ""}));
     mountFn.call(host, host);
 

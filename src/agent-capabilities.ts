@@ -2,6 +2,7 @@
 
 import {graphemeSliceByCodePoints} from "./util";
 import {trimBoundedLogEntries} from "./libs/core/lv-bounded-log";
+import {sanitizeImportedText} from "./util";
 
 // Agent-facing helpers stay independent from the SiYuan DOM.  The host owns
 // capability policy and lifecycle; this module only bounds input/output and
@@ -966,7 +967,8 @@ function normalizeAgentDocumentIds(value, limit = 5) {
 function sanitizeJournalAppend(value) {
     const raw = typeof value === "string" ? value : "";
     const cleaned = raw.replace(/[\r\n\t\u0000-\u001f]+/g, " ").replace(/\s{2,}/g, " ").trim();
-    return cleaned.slice(0, 512);
+    // T-P0-12：外部/Agent 文本落库前中和 JS 查询嵌入、内联 HTML 与 callout 头。
+    return sanitizeImportedText(cleaned).slice(0, 512);
 }
 
 function decodeOutlineTitle(value) {
