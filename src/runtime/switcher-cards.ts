@@ -14,6 +14,7 @@ import {showMessage} from "./runtime-notice";
 import {resolveCardDirectAction} from "../action-palette-model";
 
 export interface SwitcherCardsRuntime extends Omit<ISpeedSwitchHost, "getActiveTab" | "filterCards" | "sortItems" | "renderList" | "updateDigitBadges" | "sortGroupItems" | "renderTabGroup" | "renderGroupedList" | "renderNamedTabGroup" | "acquireGroupCard" | "buildTabGroupGrid" | "syncCardState" | "buildEmptyState" | "handleTogglePin" | "handleToggleFav" | "closeActiveTabForAction" | "closeTabQuietly" | "waitForTabStates" | "sleep" | "handleCloseTab" | "createCard" | "buildCardThumb" | "buildCardMeta" | "refreshCardUpdatedBadges" | "buildCardIcon" | "buildCardActions" | "bindCardLongPress" | "titleOf" | "rootIdOf" | "pinKeyOf" | "escapeAttr" | "currentTabs"> {}
+
 export class SwitcherCardsRuntime {
     // 获取当前活动页签（可能为 undefined）
     private getActiveTab(): Tab | undefined {
@@ -168,6 +169,7 @@ export class SwitcherCardsRuntime {
                     .find((card) => card.dataset.tabId === sceneFocusTabId);
                 restored?.focus({preventScroll: true});
             }
+            this.updateDigitBadges(scrollElement);
         };
         const reusable = new Map<string, HTMLElement>();
         scrollElement.querySelectorAll<HTMLElement>(".sw__card").forEach((card) => {
@@ -260,21 +262,23 @@ export class SwitcherCardsRuntime {
         restoreListScene();
     }
 
-    // T-6820 数字直达可发现性：为前 9 个可见卡片写入 1-9 角标（CSS ::after 渲染），
-    // 与 bindKeydown 的数字直达一一对应；第 9 个之后的卡片与隐藏/折叠分组卡片移除标记。
-    // SS-P0-1：同一时刻只允许一套 1-9 角标。有可见页签卡时移除文档结果的 data-sw-digit；
-    // 无可见页签卡时由文档结果独占编号（与 renderDocResults 同一判定）。
+    // T-6820 / R-雷切-06：为视口内前 9 张可见卡片写入 1-9 角标（与 bindKeydown 数字直达对应）；视口外/隐藏/折叠移除标记。
+    // SS-P0-1：同一时刻只允许一套 1-9 角标：有可见页签卡时移除文档结果 data-sw-digit，无可见页签卡时由文档结果独占编号。
     private updateDigitBadges(scrollElement: HTMLElement) {
         scrollElement.querySelectorAll<HTMLElement>(".sw__card[data-sw-digit]").forEach((card) => delete card.dataset.swDigit);
-        const visibleCards = getVisibleSwitcherCards(scrollElement) as HTMLElement[];
+        let visibleCards = getVisibleSwitcherCards(scrollElement) as HTMLElement[];
+        if (visibleCards[9]) {
+            const viewport = scrollElement.getBoundingClientRect();
+            const hits = visibleCards.filter((card) =>
+                card.getBoundingClientRect().bottom > viewport.top && card.getBoundingClientRect().top < viewport.bottom);
+            visibleCards = hits.length ? hits : visibleCards;
+        }
         visibleCards.forEach((card, index) => {
             const digit = index < 9 ? String(index + 1) : "";
             if (digit) card.dataset.swDigit = digit;
-            else delete card.dataset.swDigit;
         });
-        const docItems = Array.from(scrollElement.querySelectorAll<HTMLElement>(".sw__doc-results .sw__doc-grid > .sw__doc-item"));
-        docItems.forEach((item, index) => {
-            if (visibleCards.length === 0 && index < 9) item.dataset.swDigit = String(index + 1);
+        scrollElement.querySelectorAll<HTMLElement>(".sw__doc-results .sw__doc-grid > .sw__doc-item").forEach((item, index) => {
+            if (!visibleCards.length && index < 9) item.dataset.swDigit = String(index + 1);
             else delete item.dataset.swDigit;
         });
     }

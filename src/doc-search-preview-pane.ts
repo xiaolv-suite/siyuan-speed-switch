@@ -369,9 +369,12 @@ function focusDocPreviewHit(body: HTMLElement, index: number, markCurrent: boole
         if (markCurrent) marks.forEach((mark, i) => mark.classList.toggle("is-current", matchIndexOf(mark, i) === index));
         const el = marks.find((mark, i) => matchIndexOf(mark, i) === index);
         if (!el) return;
+        // 以命中元素在滚动内容坐标系中的位置居中；优先用 body.clientHeight（不含边框/横向滚动条），
+        // 无布局信息时退回 getBoundingClientRect 高度（jsdom 下两者均为 0，钳制为 0）。
         const bodyRect = body.getBoundingClientRect();
         const markRect = el.getBoundingClientRect();
-        const target = body.scrollTop + (markRect.top - bodyRect.top) - bodyRect.height / 2 + markRect.height / 2;
+        const target = body.scrollTop + markRect.top - bodyRect.top
+            + (markRect.height - (body.clientHeight || bodyRect.height)) / 2;
         body.scrollTop = clampScrollTop(target, body.scrollHeight - body.clientHeight);
     }
 
@@ -1202,6 +1205,9 @@ function renderPreviewHierarchyIntoBody(
                 body.appendChild(childSection);
             }
         }
+        // 异步插入的层级条/子文档区会改变正文纵向偏移，若查找命中处于激活态则重新居中
+        const findState = docPreviewFindStates.get(pane);
+        findState?.open && focusDocPreviewHit(body, findState.current, false);
     }
 
 function hydratePreviewHierarchy(
@@ -1437,6 +1443,8 @@ const docPreviewRenderContent = function(this: DocSearchUiHost, pane: HTMLElemen
         }
         // 内容渲染完成：若查找条展开且带查询，对新内容重跑（T-6950 目标切换约定）
         resetDocPreviewFind.call(this, pane, true);
+        // 软过渡淡入：避免旧正文/骨架切到新正文时生硬跳变
+        body.animate?.([{opacity: 0.35}, {}], 180);
     };
 
 async function loadDocPreview(this: DocSearchUiHost, scrollElement: HTMLElement, rootId: string, generation: number, title: string): Promise<void> {
@@ -1452,9 +1460,9 @@ async function loadDocPreview(this: DocSearchUiHost, scrollElement: HTMLElement,
             return;
         }
 
-        // 2. 未命中缓存：骨架屏 + 提示过渡
+        // 2. 未命中缓存：首次加载/空窗格展示骨架屏；已有旧正文时保留旧内容防闪烁（仅标记 loading）
         setDocPreviewStatus(pane, "loading", this.i18n.docSearchPreviewStatusLoading);
-        docPreviewRenderSkeleton.call(this, pane, title);
+        pane.dataset.rootId || docPreviewRenderSkeleton.call(this, pane, title);
 
         // 3. 两个白名单端点并行取数；fetchKernelJson 自带超时与非 2xx → null。
         // T-7165：携带取消 signal——换目标/收起/关闭窗格时 abort 在途请求。

@@ -452,6 +452,8 @@ export class SwitcherDialogRuntime {
             rafId = window.requestAnimationFrame(() => {
                 rafId = 0;
                 backTopBtn.classList.toggle("sw__show", scrollElement.scrollTop >= BACK_TOP_THRESHOLD_PX);
+                // T-P1-06a / R-雷切-06：滚动后按新视口重排 1-9 角标（复用现有 rAF 节流监听）
+                this.updateDigitBadges(scrollElement);
             });
         };
         const onClick = () => {

@@ -770,3 +770,30 @@ test("quickbar switcher wording is unified with the surface name (M1)", () => {
     assert.match(catalog, /\{id: "switcher", label: "切换器",/, "内建目录回退 label 同步统一");
 });
 
+test("T-P1-06a: floating ball gesture guide renders inline SVG illustrations and bilingual structured copy", (t) => {
+    const ui = mount(t);
+    const guide = ui.root.querySelector(".sw-floating-ball-settings__gesture-grid");
+    assert.ok(guide, "gesture guide block is mounted in the floating-ball settings");
+    const svgs = guide.querySelectorAll("svg");
+    assert.ok(svgs.length >= 4, "one inline SVG illustration per gesture item");
+    svgs.forEach((svg) => {
+        assert.equal(svg.namespaceURI, "http://www.w3.org/2000/svg");
+        assert.equal(svg.getAttribute("aria-hidden"), "true");
+    });
+    const titles = [...guide.querySelectorAll(".sw-floating-ball-settings__gesture-row strong")].map((el) => el.textContent);
+    assert.deepEqual(titles, [
+        i18n.floatingBallGestureTap,
+        i18n.floatingBallGestureDrag,
+        i18n.floatingBallGestureDouble,
+        i18n.floatingBallGestureLong,
+    ]);
+    assert.ok(guide.querySelectorAll(".sw-floating-ball-settings__gesture-row").length === 4, "each gesture is a structured row");
+    assert.match(i18n.floatingBallGestureTip, /拖动/, "gesture help copy explains tap and drag alongside double/long");
+    const en = require("../src/i18n/en.json");
+    for (const key of ["floatingBallGestureTap", "floatingBallGestureDrag"]) {
+        assert.equal(typeof i18n[key], "string", `zh-CN must define ${key}`);
+        assert.equal(typeof en[key], "string", `en must define ${key}`);
+    }
+    assert.match(en.floatingBallGestureTip, /drag/i, "English gesture help copy stays in sync");
+});
+

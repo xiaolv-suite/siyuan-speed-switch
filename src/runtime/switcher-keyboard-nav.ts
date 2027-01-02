@@ -273,12 +273,14 @@ export class SwitcherKeyboardNavRuntime {
                 }
                 return;
             } else if (/^[1-9]$/.test(key) && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
-                // T-6820 数字直达：1-9 打开第 n 个可见卡片（与 R3 面板数字快选同构；
+                // T-6820 数字直达：1-9 打开视口内对应角标的可见卡片（R-雷切-06：角标随视口动态编号；
                 // 输入框在滚动容器外，输入数字不会误触此分支）
                 event.preventDefault();
                 // T-6837：查询词非空且结果行可见时优先直达文档结果（搜索态心智）
                 if (!this.activateDocItemByDigit(scrollElement, key, closeOverlay)) {
-                    this.activateCardByElement(cards[Number(key) - 1], closeOverlay);
+                    // 按键瞬间按当前视口刷新角标，确保滚动后按下的数字指向眼前卡片
+                    this.updateDigitBadges?.(scrollElement);
+                    this.activateCardByElement(cards.find((card) => card.dataset.swDigit === key), closeOverlay);
                 }
                 return;
             } else if (key === "ContextMenu" || (key === "F10" && event.shiftKey)) {
