@@ -149,7 +149,7 @@ test("T-P0-09: selection-actions TaskHorizon cb-get-scroll 命中已开页签时
 });
 
 test("T-P0-09: tab-close-guard 精准区分脏表单插件页签与普通/干净页签", () => {
-    const {isDirtyPluginTab, partitionTabsForBatchClose} = require(path.join(ROOT, "src/tab-close-guard.ts"));
+    const {isDirtyPluginTab, partitionTabsForBatchClose} = require(path.join(ROOT, "src/runtime/palette-host.ts"));
     const doc = mountDom("");
 
     // 1) 普通干净文档页签：放行
