@@ -21,6 +21,7 @@ let guards;
 let agentCapabilities;
 let lvKit;
 let journalActions;
+let sanitizeImportedMarkdown;
 try {
     Module._load = function (request, parent, isMain) {
         if (request === "siyuan") {
@@ -42,6 +43,7 @@ try {
     agentCapabilities = require("../src/agent-capabilities.js");
     lvKit = require("../src/libs/lv-notice-kit.ts");
     journalActions = require("../src/journal-actions.js");
+    sanitizeImportedMarkdown = require("../src/core/import-sanitize.ts").sanitizeImportedMarkdown;
 } finally {
     Module._load = originalLoad;
 }
@@ -162,7 +164,7 @@ function agentMountSource() {
 const mountAgentWrites = new Function(
     "registerAgentActionCapability", "AGENT_CAPABILITY_SPECS",
     "normalizeAgentDocumentId", "normalizeAgentNotebookId", "flipTaskMarkdown",
-    "sanitizeJournalAppend", "sanitizeFileNameSegment",
+    "sanitizeJournalAppend", "sanitizeFileNameSegment", "sanitizeImportedMarkdown",
     "assertBlocksWritableForHost", "assertNotebookWritableForHost",
     "ensureXiaolvDiaryZone", "buildXiaolvLifeLogAttrs", "attachXiaolvLifeLogIal",
     "logger",
@@ -175,6 +177,7 @@ const mountAgentWrites = new Function(
     agentCapabilities.flipTaskMarkdown,
     agentCapabilities.sanitizeJournalAppend,
     lvKit.sanitizeFileNameSegment,
+    sanitizeImportedMarkdown,
     guards.assertBlocksWritableForHost,
     guards.assertNotebookWritableForHost,
     async () => ({
