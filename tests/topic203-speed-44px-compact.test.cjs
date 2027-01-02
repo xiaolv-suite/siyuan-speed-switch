@@ -40,6 +40,6 @@ test("topic#203 speed: 模式胶囊/空态与最近查询胶囊紧凑化且保�
     const adapter = readSourceFile("src/styles/_12-r54-surface-adapter.scss");
     assert.match(adapter, /\.sw__mode-chip \{[\s\S]*?min-width: 36px;[\s\S]*?min-height: 30px !important;[\s\S]*?height: 30px;/);
     assert.match(adapter, /\.sw__mode-chip::after \{[\s\S]*?content: "";[\s\S]*?inset: -8px -4px;/);
-    assert.match(adapter, /\.sw__empty-syntax-chip,[\s\S]*?\.sw__recent-query-clear \{[\s\S]*?min-height: 30px;[\s\S]*?height: 30px;/);
+    assert.match(adapter, /\.sw__empty-syntax-chip,[\s\S]*?\.sw__recent-query-clear \{[\s\S]*?min-height: 44px;[\s\S]*?height: 44px;/);
     assert.match(adapter, /\.sw__empty-syntax-chip::after,[\s\S]*?\.sw__recent-query-clear::after \{[\s\S]*?content: "";[\s\S]*?inset: -8px -6px;/);
 });

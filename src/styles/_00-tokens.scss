@@ -69,13 +69,16 @@ $sw-space-2xl: 24px;
 .sw__palette-backdrop,
 .sw-home__size-menu,
 .b3-menu.sw-home__presets-menu {
-    --sw-font-2xs: 10px;  // 徽标/角标下限（topic#140 登记豁免：角标/徽标保留 10px；10px 以下仅限登记豁免）
-    --sw-font-xs: 12px;   // 元信息/时间戳/识别行（topic#140：原 11px 抬至 12px 可读下限）
-    --sw-font-sm: 12px;   // 辅助说明/状态行
-    --sw-font-md: 13px;   // 正文/列表行/表单
-    --sw-font-lg: 15px;   // 小标题
-    --sw-font-xl: 17px;   // 标题
-    --sw-font-2xl: 20px;  // 大数字/英雄位
+    --sfs: var(--b3-font-size, 16px);
+    font-family: var(--b3-font-family, sans-serif);
+    // T-P1-12：字号按宿主 --b3-font-size 缩放（16px 时等于刻度原值）
+    --sw-font-2xs: calc(var(--sfs) * .625);  // 徽标/角标下限（topic#140 登记豁免：角标/徽标保留 10px；10px 以下仅限登记豁免）
+    --sw-font-xs: calc(var(--sfs) * .75);   // 元信息/时间戳/识别行（topic#140：原 11px 抬至 12px 可读下限）
+    --sw-font-sm: calc(var(--sfs) * .75);   // 辅助说明/状态行
+    --sw-font-md: calc(var(--sfs) * .8125);   // 正文/列表行/表单
+    --sw-font-lg: calc(var(--sfs) * .9375);   // 小标题
+    --sw-font-xl: calc(var(--sfs) * 1.0625);   // 标题
+    --sw-font-2xl: calc(var(--sfs) * 1.25);  // 大数字/英雄位
 
     // topic#75：接入全生态手机尺度同名 token；只声明、不改现有 --sw-* 数值，
     // 防止后续统一放大时把已达标的最紧凑移动端一并抬高。
@@ -169,7 +172,7 @@ $sw-space-2xl: 24px;
     --sw-focus-glow: 0 0 0 1px var(--b3-theme-background), 0 0 0 3px color-mix(in srgb, var(--b3-theme-primary) 35%, transparent);
 
     // 精密等宽字体与触控命中区基线
-    --sw-font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    --sw-font-mono: var(--b3-font-family-code, ui-monospace, monospace);
     --sw-touch-target: 44px;
 
     // ------------------------------------------------------------
@@ -247,7 +250,7 @@ $sw-space-2xl: 24px;
     --sw-shadow-bento-hover: 0 2px 8px rgb(15 23 42 / 6%), 0 8px 20px rgb(15 23 42 / 6%);
 
     // 5. 4倍大落差英雄位主数据字号
-    --sw-font-stat-hero: 36px;
+    --sw-font-stat-hero: calc(var(--sfs) * 2.25);
 }
 
 // ------------------------------------------------------------
