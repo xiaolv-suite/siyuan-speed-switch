@@ -43,7 +43,7 @@ try {
     agentCapabilities = require("../src/agent-capabilities.js");
     lvKit = require("../src/libs/lv-notice-kit.ts");
     journalActions = require("../src/journal-actions.js");
-    sanitizeImportedMarkdown = require("../src/core/import-sanitize.ts").sanitizeImportedMarkdown;
+    sanitizeImportedMarkdown = require("../src/util.ts").sanitizeImportedMarkdown;
 } finally {
     Module._load = originalLoad;
 }

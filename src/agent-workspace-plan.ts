@@ -3,7 +3,7 @@
 // Fixed workspace plans are proposed read-only, then executed after the host's
 // whole-plan confirmation. Local callers can additionally supply an AbortSignal.
 import {normalizeAgentDocumentId, normalizeAgentDocumentIds, normalizeAgentNotebookId, sanitizeJournalAppend} from "./agent-capabilities";
-import {sanitizeImportedMarkdown} from "./core/import-sanitize";
+import {sanitizeImportedMarkdown} from "./util";
 
 const MAX_PLAN_STEPS = 8;
 const MAX_PLAN_TTL_MS = 10 * 60 * 1000;

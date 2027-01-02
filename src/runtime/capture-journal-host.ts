@@ -10,7 +10,7 @@ import {MESSAGE_DEFAULT_MS, BLOCK_ID_RE} from "../constants";
 import {type JournalActionOutcome, type ISpeedSwitchHost} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
 import {openAsyncConfirmDialog} from "./confirm-dialog";
-import {sanitizeImportedMarkdown} from "../core/import-sanitize";
+import {sanitizeImportedMarkdown} from "../util";
 
 // OPT-09：SQL 字面量统一转义——单引号按 SQLite 规则翻倍，并丢弃 \u0000；
 // 目标 id / 标题都可能来自外部输入，任何一处漏转义都能被用来截断语句。

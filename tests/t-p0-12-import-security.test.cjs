@@ -14,7 +14,7 @@ const {
     neutralizeSuperblockFences,
     sanitizeImportedMarkdown,
     sanitizeImportedText,
-} = require("../src/core/import-sanitize.ts");
+} = require("../src/util.ts");
 const {sanitizeJournalAppend} = require("../src/agent-capabilities.ts");
 const {buildWorkspacePlan} = require("../src/agent-workspace-plan.ts");
 

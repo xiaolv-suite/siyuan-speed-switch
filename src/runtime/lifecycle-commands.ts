@@ -27,7 +27,7 @@ import {assertBlocksWritableForHost, assertNotebookWritableForHost} from "./capt
 import {rejectRetiredHomeModule} from "../home-module-surface";
 import {resetPlatformSurfaceDialogHold} from "./platform-chrome";
 import {registerDoctorChecks} from "../libs/lv-en-wire";
-import {sanitizeImportedMarkdown} from "../core/import-sanitize";
+import {sanitizeImportedMarkdown} from "../util";
 
 declare let __webpack_public_path__: string;
 

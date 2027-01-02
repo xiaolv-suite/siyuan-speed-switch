@@ -11,7 +11,7 @@ import {normalizeRecycleStore} from "../snippet-recycle";
 import {normalizeSnippetGistSettings} from "../settings-model";
 import {readGistSecretFromHost, saveGistSecretToHost} from "../gist-secrets";
 import {buildConfigPack, normalizeConfigPackImport} from "../config-pack-model";
-import {exceedsJsonValueNestingDepth} from "../core/import-sanitize";
+import {exceedsJsonValueNestingDepth} from "../util";
 import {SAVE_DEBOUNCE_MS, MESSAGE_DEFAULT_MS, THUMB_CACHE_MAX, THUMB_HTML_MAX, THUMB_CACHE_MAX_MOBILE, THUMB_HTML_MAX_MOBILE, HISTORY_MAX, FAVORITES_MAX, PINNED_MAX, FAVORITE_GROUPS_MAX, HISTORY_KEY, CLOSED_HISTORY_KEY, PINNED_KEY, FAV_KEY, FAV_GROUPS_KEY, FAV_COLLAPSED_KEY, SETTINGS_KEY, THUMB_CACHE_KEY, RELATED_SWR_KEY, SNIPPET_GROUPS_KEY, SNIPPET_RECYCLE_KEY, QUICK_ACTIONS_KEY, QUICK_ACTIONS_DEFAULTS_KEY, HOME_STATE_KEY, DOCUMENT_SETS_KEY, QUICK_ACTIONS_MAX, PERSISTENT_KEYS, PERSISTENT_TIER1_KEYS, PERSISTENT_TIER2_KEYS, SCHEMA_VERSION_KEY} from "../constants";
 
 // T-W1-12 勘误（msg#22771）：FAV_COLLAPSED_KEY 属本机折叠态小状态，已迁 localStorage，

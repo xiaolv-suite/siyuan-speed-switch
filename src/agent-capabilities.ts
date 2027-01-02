@@ -2,7 +2,7 @@
 
 import {graphemeSliceByCodePoints} from "./util";
 import {trimBoundedLogEntries} from "./libs/core/lv-bounded-log";
-import {sanitizeImportedText} from "./core/import-sanitize";
+import {sanitizeImportedText} from "./util";
 
 // Agent-facing helpers stay independent from the SiYuan DOM.  The host owns
 // capability policy and lifecycle; this module only bounds input/output and
