@@ -11,6 +11,7 @@ import {normalizeRecycleStore} from "../snippet-recycle";
 import {normalizeSnippetGistSettings} from "../settings-model";
 import {readGistSecretFromHost, saveGistSecretToHost} from "../gist-secrets";
 import {buildConfigPack, normalizeConfigPackImport} from "../config-pack-model";
+import {exceedsJsonValueNestingDepth} from "../core/import-sanitize";
 import {SAVE_DEBOUNCE_MS, MESSAGE_DEFAULT_MS, THUMB_CACHE_MAX, THUMB_HTML_MAX, THUMB_CACHE_MAX_MOBILE, THUMB_HTML_MAX_MOBILE, HISTORY_MAX, FAVORITES_MAX, PINNED_MAX, FAVORITE_GROUPS_MAX, HISTORY_KEY, CLOSED_HISTORY_KEY, PINNED_KEY, FAV_KEY, FAV_GROUPS_KEY, FAV_COLLAPSED_KEY, SETTINGS_KEY, THUMB_CACHE_KEY, RELATED_SWR_KEY, SNIPPET_GROUPS_KEY, SNIPPET_RECYCLE_KEY, QUICK_ACTIONS_KEY, QUICK_ACTIONS_DEFAULTS_KEY, HOME_STATE_KEY, DOCUMENT_SETS_KEY, QUICK_ACTIONS_MAX, PERSISTENT_KEYS, PERSISTENT_TIER1_KEYS, PERSISTENT_TIER2_KEYS, SCHEMA_VERSION_KEY} from "../constants";
 
 // T-W1-12 勘误（msg#22771）：FAV_COLLAPSED_KEY 属本机折叠态小状态，已迁 localStorage，
@@ -543,6 +544,8 @@ export class StorageSyncRuntime {
 
     public async restoreData(data: Record<string, unknown>): Promise<boolean> {
         if (!data || typeof data !== "object") return false;
+        // T-P0-12：快照/灾备恢复入口拒绝超深嵌套 JSON 对象。
+        if (exceedsJsonValueNestingDepth(data)) return false;
         if (typeof this.ensureTier2Loaded === "function") await this.ensureTier2Loaded();
         try {
             if (data.settings && typeof data.settings === "object") {
@@ -639,6 +642,7 @@ export class StorageSyncRuntime {
 
     public async importSnapshotMerge(incoming: Record<string, unknown>): Promise<boolean> {
         if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) return false;
+        if (exceedsJsonValueNestingDepth(incoming)) return false;
         if (typeof this.ensureTier2Loaded === "function") await this.ensureTier2Loaded();
         this.vaultSuppressAutoBackup = true;
         try {
@@ -772,6 +776,9 @@ export class StorageSyncRuntime {
      * documentSets 深校验走既有 normalizeDocumentSets 迁移门禁。
      */
     public importConfigPack(payload: unknown, options?: {groups?: string[]}): {ok: boolean; reason?: string; applied?: string[]; dropped?: number} {
+        if (payload && typeof payload === "object" && exceedsJsonValueNestingDepth(payload)) {
+            return {ok: false, reason: "invalid"};
+        }
         const result = normalizeConfigPackImport(payload);
         if (!result.ok) return {ok: false, reason: result.reason};
         const requested = Array.isArray(options?.groups) && options.groups.length > 0

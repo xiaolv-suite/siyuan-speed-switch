@@ -10,6 +10,7 @@ import {MESSAGE_DEFAULT_MS, BLOCK_ID_RE} from "../constants";
 import {type JournalActionOutcome, type ISpeedSwitchHost} from "./plugin-types";
 import {showMessage} from "./runtime-notice";
 import {openAsyncConfirmDialog} from "./confirm-dialog";
+import {sanitizeImportedMarkdown} from "../core/import-sanitize";
 
 // OPT-09：SQL 字面量统一转义——单引号按 SQLite 规则翻倍，并丢弃 \u0000；
 // 目标 id / 标题都可能来自外部输入，任何一处漏转义都能被用来截断语句。
@@ -818,6 +819,7 @@ export function createWorkspacePlanWriteHandlers(host: WorkspacePlanWriteHost, d
         createDocument: async (payload: {notebook: string; title: string; markdown: string}) => {
             const cleanTitle = deps.sanitizeFileNameSegment(String(payload.title || ""), "", 128).replace(/^\.+/, "").trim();
             if (!cleanTitle) return {docId: ""};
+            const safeMarkdown = sanitizeImportedMarkdown(String(payload.markdown || "")).slice(0, 4096);
             const notebooks = await host.loadNotebooks();
             const target = normalizeAgentNotebookId(payload.notebook)
                 ? notebooks.find((nb) => nb.id === payload.notebook)
@@ -826,7 +828,7 @@ export function createWorkspacePlanWriteHandlers(host: WorkspacePlanWriteHost, d
             const guard = await assertNotebookWritableForHost(host, target.id, "在工作区计划中创建文档");
             if (!guard.ok) rejectEncryptedWorkspaceWrite(guard);
             const created = await host.fetchKernelJson("/api/filetree/createDocWithMd", {
-                notebook: target.id, path: `/${cleanTitle}`, markdown: payload.markdown,
+                notebook: target.id, path: `/${cleanTitle}`, markdown: safeMarkdown,
             });
             if (!created || created.code !== 0) return {docId: ""};
             if (typeof created.data === "string" && deps.BLOCK_ID_RE.test(created.data)) return {docId: created.data};
@@ -839,11 +841,12 @@ export function createWorkspacePlanWriteHandlers(host: WorkspacePlanWriteHost, d
         appendBlock: async (docId: string, content: string) => {
             const guard = await assertBlocksWritableForHost(host, [docId], "在工作区计划中追加日记内容");
             if (!guard.ok) rejectEncryptedWorkspaceWrite(guard);
+            const safeContent = sanitizeImportedMarkdown(String(content || "")).slice(0, 512);
             const zone = await deps.ensureXiaolvDiaryZone(docId);
-            const attrs = deps.buildXiaolvLifeLogAttrs({type: "工作区计划", source: "雷切", module: "workspace-plan", body: content});
+            const attrs = deps.buildXiaolvLifeLogAttrs({type: "工作区计划", source: "雷切", module: "workspace-plan", body: safeContent});
             const json = await host.fetchKernelJson("/api/block/insertBlock", {
                 previousID: zone.anchorBlockId, parentID: docId, dataType: "markdown",
-                data: deps.attachXiaolvLifeLogIal(content, attrs),
+                data: deps.attachXiaolvLifeLogIal(safeContent, attrs),
             });
             return !!json && json.code === 0;
         },

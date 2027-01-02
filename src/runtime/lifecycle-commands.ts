@@ -27,6 +27,7 @@ import {assertBlocksWritableForHost, assertNotebookWritableForHost} from "./capt
 import {rejectRetiredHomeModule} from "../home-module-surface";
 import {resetPlatformSurfaceDialogHold} from "./platform-chrome";
 import {registerDoctorChecks} from "../libs/lv-en-wire";
+import {sanitizeImportedMarkdown} from "../core/import-sanitize";
 
 declare let __webpack_public_path__: string;
 
@@ -549,7 +550,7 @@ export class LifecycleCommandsRuntime {
             handler: async (args: Record<string, unknown>) => {
                 const rawNotebook = String(args?.notebook || "").trim();
                 const title = sanitizeFileNameSegment(String(args?.title || ""), "", 128).replace(/^\.+/, "").trim();
-                const markdown = String(args?.markdown || "").slice(0, 4096);
+                const markdown = sanitizeImportedMarkdown(String(args?.markdown || "")).slice(0, 4096);
                 if (!rawNotebook || !title) return {error: "notebook and title are required"};
                 const notebooks = await this.loadNotebooks();
                 const target = normalizeAgentNotebookId(rawNotebook)

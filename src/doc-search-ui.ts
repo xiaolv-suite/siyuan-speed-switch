@@ -342,7 +342,7 @@ export function bindDocSearchFilter(this: DocSearchUiHost,
                     });
                     if (item.hasChildren) {
                         items.push({
-                            label: item.title,
+                            label: this.escapeAttr(String(item.title ?? "")),
                             icon: "iconFolder",
                             submenu: [
                                 {label: this.i18n.searchPathHere, icon: "iconFilter", click: pick},
@@ -351,7 +351,7 @@ export function bindDocSearchFilter(this: DocSearchUiHost,
                             ],
                         });
                     } else {
-                        items.push({label: item.title, icon: "iconFiles", click: pick});
+                        items.push({label: this.escapeAttr(String(item.title ?? "")), icon: "iconFiles", click: pick});
                     }
                 });
                 if (result.truncated) items.push({label: this.i18n.searchPathTruncated, disabled: true});
@@ -522,7 +522,7 @@ export function bindDocSearchFilter(this: DocSearchUiHost,
                 currentPaths.forEach((value) => {
                     const fallback = safeDocTitleFromHPath(value, value);
                     pathSub.push({
-                        label: (pathTitles?.get(value) || fallback).slice(0, 40),
+                        label: this.escapeAttr((pathTitles?.get(value) || fallback).slice(0, 40)),
                         icon: "iconTrashcan",
                         click: () => commitFilters((next) => {
                             const rest = (next.paths || []).filter((entry) => entry !== value);
@@ -604,7 +604,7 @@ export function bindDocSearchFilter(this: DocSearchUiHost,
                     label: this.i18n.workbenchSaved,
                     icon: "iconBookmark",
                     submenu: savedList.map((saved) => ({
-                        label: saved.name,
+                        label: this.escapeAttr(String(saved.name ?? "")),
                         icon: "iconSearch",
                         submenu: [
                             {
