@@ -8,14 +8,15 @@
 
 ### v2027.1.1（2027-01-02）
 
-> 承接 `v2027.1.0`。本版为 2027.1.1 收尾版之雷切仓：接入 `lv-boundary-schema` 兼容读门禁与真历史快照（PR #146），同步 kit #109 T-W3-13 PR2 投影（host-readonly + bounded-log，PR #145），包体预算按实测只降收紧（PR #144），并回写 v2027.1.0 Release sidecar 与 readiness 文档（PR #143）；本升版 PR 仅同步版本与发布文档。不改用户功能语义、用户 Markdown 与数据、lv-kit 托管文件本身、pins、预算阈值；tracked `package.zip.sha256` 保持 v2027.1.0 官方 Release sidecar 不回写。完整历史见 [docs/CHANGELOG.md](docs/CHANGELOG.md)。
+> 承接 `v2027.1.0`。本版为 2027.1.1 收尾版之雷切仓：接入 `lv-boundary-schema` 兼容读门禁与真历史快照（PR #146），同步 kit #109 T-W3-13 PR2 投影（host-readonly + bounded-log，PR #145），包体预算按实测只降收紧（PR #144），并回写 v2027.1.0 Release sidecar 与 readiness 文档（PR #143）；本升版 PR 仅同步版本与发布文档。不改用户功能语义、用户 Markdown 与数据、lv-kit 托管文件本身、pins、预算阈值；tracked `package.zip.sha256` 已按 v2027.1.1 Release 实际资产回写。完整历史见 [docs/CHANGELOG.md](docs/CHANGELOG.md)。
 
 - **兼容读门禁与真历史快照（PR #146）**：新增 `src/compat-read-gate.ts`，悬浮球设置 v0 / 文档集 v0 兼容迁移、config pack 仅 v1，未知/未来/非法版本经 kit #99 fail-closed 并透传原文隔离回调；接入 `floating-ball-settings-model` / `document-sets` / `config-pack-model` / `storage-sync` / `storage-migration` / `settings-sections` 加载与导入路径；新增 7 份真历史快照夹具与 `tests/compat-read-gate.test.cjs` 14 项门禁测试。
 - **2027.1.1 kit 投影（PR #145）**：kit #109 同步根仓 T-W3-13 PR2 投影（host-readonly + bounded-log），`.lv-kit.lock.json` 同步哈希（不手改托管文件）。
 - **包体预算收紧（PR #144 / #146）**：gzip ratchet 基准 388,340→349,301 B（新 ratchet 356,287 B），归档预算按实测定为 1,382,400 B（1,350 KiB），仍低于 v2027.1.0 发版基线；本升版 PR 不改预算阈值。
 - **发布文档回写（PR #143）**：tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已按 v2027.1.0 Release 实际资产（release id 506662724）回写，本轮保持该官方 sidecar。
 - **版本与文档**：`package.json` / `plugin.json` / `src/constants.ts`、双语 README、ROADMAP、双语 CHANGELOG、`CHANGELOG.md`、`docs/CURRENT-STATUS.md`、`docs/release-readiness.md` 同步 `2027.1.1`；新增 `docs/releases/release-notes-2027.1.1.md` 与 `docs/v2027.1.1-change-log.md`。
-- **本地构建快照（2027-01-02，Windows TZ=UTC）**：`dist/index.js` 1,205,324 B（gzip 353,263 B）、`dist/index.css` 545,524 B、`plugin.json` 2,565 B（version `2027.1.1`）、`package.zip` 1,377,852 B / SHA-256 `e6b33b8f9bdb393bcc0b80006555101a94f39dd7f99438ce348f3306e49bd214`；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 的 Release 回写保持 v2027.1.0 官方资产（STOP-BEFORE-MERGE，未发布）
+- **本地构建快照（2027-01-02，Windows TZ=UTC）**：`dist/index.js` 1,205,324 B（gzip 353,263 B）、`dist/index.css` 545,524 B、`plugin.json` 2,565 B（version `2027.1.1`）、`package.zip` 1,377,852 B / SHA-256 `e6b33b8f9bdb393bcc0b80006555101a94f39dd7f99438ce348f3306e49bd214`；`package.zip.sha256` 与 `docs/release-readiness.md` 已按 Release 实际资产回写
+- **发布回执**：v2027.1.1 已由 tag CI 发布 GitHub Release（release id 507096774，published 2027-01-02T01:08:53Z）；Linux CI 构建 `dist/index.js` 1,205,325 B、`dist/index.css` 545,524 B、`package.zip` 1,377,846 B / SHA-256 `b91f48086e1d8c54854830a21aee39f11bfb8f2dbe50256de671524fa2767f75`；Release 资产含 `package.zip`、`package.zip.sha256`（78 B `<hex>  package.zip` / asset digest `9687863fffbcdf62ca9e0d50e963141c6e357e736cb04e9430a2a4bffa5ebc19`）与 `release-provenance.json` 8,360 B / SHA-256 `d5043b79851149d7aea9a5ee073b51f372dc9c289231b9201dab9cf68c56af89`；另附 `index.css` 545,524 B / digest `909a423b9e970c5265dbf09536bcf04bb025f280a62d1052103306e7288316c9`、`index.js` 1,205,325 B / digest `fe658358c77c462f297838b0add74abb97037593e4f8db3d9597b78d6d6b0cfe`、`plugin.json` 2,565 B / digest `93bb6783fa14111bd199c07e3e0e1ce3a2a9a725fa9e017afeaa1a47cb5d2cd2`；本地 Windows 快照与 Release 字节数差 6 B、散列不同，以 Release 为准；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已精确对齐本 Release。
 
 ### v2027.1.0（2027-01-01）
 
