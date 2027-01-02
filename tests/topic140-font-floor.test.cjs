@@ -18,7 +18,9 @@ const docTree = readSourceFile("src/styles/_13-doc-tree.scss");
 const composite = readSourceFile("src/index.scss");
 
 function checkTokens(css) {
-    return /--sw-font-xs:\s*12px;/.test(css) && /--sw-font-2xs:\s*10px;/.test(css);
+    // T-P1-12：字号随宿主 --b3-font-size 缩放；16px 时 0.75×=12px、0.625×=10px，旧字面刻度值仍兼容。
+    return /--sw-font-xs:\s*(?:12px|calc\(var\(--sfs\)\s*\*\s*\.75\));/.test(css)
+        && /--sw-font-2xs:\s*(?:10px|calc\(var\(--sfs\)\s*\*\s*\.625\));/.test(css);
 }
 
 function checkEmptySyntaxChip(css) {
@@ -36,8 +38,8 @@ function checkNoElevenFontFloor(css) {
 
 test("topic#140: --sw-font-xs 抬到 12px，--sw-font-2xs 保持 10px 角标下限", () => {
     assert.equal(checkTokens(tokens), true, "--sw-font-xs 必须为 12px 且 --sw-font-2xs 必须保持 10px");
-    assert.match(tokens, /--sw-font-xs:\s*12px;/);
-    assert.match(tokens, /--sw-font-2xs:\s*10px;/);
+    assert.match(tokens, /--sw-font-xs:\s*(?:12px|calc\(var\(--sfs\) \* \.75\));/);
+    assert.match(tokens, /--sw-font-2xs:\s*(?:10px|calc\(var\(--sfs\) \* \.625\));/);
 });
 
 test("topic#140: 雷切空态药丸 6 处 11px 来源随 --sw-font-xs 落到 12px，且全样式无 11px 字号残留", () => {
@@ -145,7 +147,7 @@ test("topic#149 雷切 P3：自有样式与 TS/JS 内联模板无 <12px 字面�
     assert.equal(literalSub12FontHits(".ok { font-size: var(--sw-font-xs, 12px); }").length, 0, "token 12px 不得误报");
     assert.equal(literalSub12FontHits(".ok { /* font-size: 10px; */ }").length, 0, "注释中的字号不得误报");
     // 现有豁免 JSON 中 token 仍是 10px（角标/徽标登记豁免），而文档树两处字面 10px 已清零。
-    assert.match(readSourceFile("src/styles/_00-tokens.scss"), /--sw-font-2xs:\s*10px;/);
+    assert.match(readSourceFile("src/styles/_00-tokens.scss"), /--sw-font-2xs:\s*(?:10px|calc\(var\(--sfs\) \* \.625\));/);
 });
 
 test("topic#149 真机扫描 10px 选择器抬到 12px：平台副标题/kbd/文档速览状态/片段工坊分类", () => {
@@ -202,7 +204,7 @@ test("topic#149 真机扫描 10px 选择器抬到 12px：平台副标题/kbd/文
 
 test("topic#140 负向验证探针: token/空态药丸/非角标回退或注入 11px 字号必须精准失败", () => {
     assert.throws(() => {
-        const broken = tokens.replace("--sw-font-xs: 12px;", "--sw-font-xs: 11px;");
+        const broken = tokens.replace("--sw-font-xs: calc(var(--sfs) * .75);", "--sw-font-xs: calc(var(--sfs) * .6875);");
         assert.notEqual(broken, tokens, "token 回退探针必须命中当前 token");
         if (!checkTokens(broken)) throw new Error("PROBE_DETECTED_FONT_TOKEN_REGRESSION: --sw-font-xs 回退到 11px");
     }, /PROBE_DETECTED_FONT_TOKEN_REGRESSION/);

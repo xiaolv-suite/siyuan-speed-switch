@@ -183,7 +183,7 @@ test("snippet catalog: combines localized keyword, source, type and category fil
     assert.equal(filterSnippetCatalog(catalog).length, 77);
     assert.deepEqual(filterSnippetCatalog(catalog, {source: "native", type: "js", category: "font", query: "custom 字体"}).map((item) => item.id), ["local-one"]);
     assert.deepEqual(filterSnippetCatalog(catalog, {source: "builtin", type: "css", category: "font"}).map((item) => item.id), ["swss-builtin-font"]);
-    assert.equal(filterSnippetCatalog(catalog, {query: " GEORGIA ", source: "builtin"}).length, 4);
+    assert.equal(filterSnippetCatalog(catalog, {query: " VAR(--B3-FONT-FAMILY) ", source: "builtin"}).length, 5);
     assert.equal(filterSnippetCatalog(catalog, {query: "unfindable"}).length, 0);
     assert.equal(filterSnippetCatalog(catalog, {source: "all", type: "all", category: "all"}).length, 77);
     assert.deepEqual(filterSnippetCatalog(null), []);

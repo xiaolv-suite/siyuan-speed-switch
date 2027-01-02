@@ -31,6 +31,7 @@ test("topic#75：雷切只接入同名移动 token，不改现有 36/44 与字�
     // topic#158：全仓 0 引用的死 token --lv-m-text-caption（11.5px）已删除，不得重新声明。
     assert.doesNotMatch(tokens, /--lv-m-text-caption(?:-line)?\s*:/, "未使用 caption token 不得残留");
     // 现有移动端最紧凑字号/控件值不得被抬高。
-    assert.match(tokens, /--sw-font-md: 13px;/);
-    assert.match(tokens, /--sw-font-lg: 15px;/);
+    // T-P1-12：字号刻度随宿主 --b3-font-size 缩放，16px 时 0.8125×=13px、0.9375×=15px。
+    assert.match(tokens, /--sw-font-md:\s*(?:13px|calc\(var\(--sfs\) \* \.8125\));/);
+    assert.match(tokens, /--sw-font-lg:\s*(?:15px|calc\(var\(--sfs\) \* \.9375\));/);
 });

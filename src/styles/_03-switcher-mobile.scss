@@ -316,7 +316,7 @@
                         border-radius: 999px;
                         background: var(--sw-color-accent, var(--sw-color-accent));
                         color: var(--sw-color-on-accent, #ffffff);
-                        font-family: var(--sw-font-mono, monospace);
+                        font-family: var(--sw-font-mono);
                         font-size: var(--sw-font-2xs, 10px);
                         font-weight: var(--sw-weight-semibold, 600);
                         font-variant-numeric: tabular-nums;
@@ -3985,7 +3985,7 @@
         background: var(--sw-color-accent-soft, color-mix(in srgb, var(--sw-color-accent) 12%, transparent));
         color: var(--sw-color-accent, var(--sw-color-accent));
         border: 1px solid color-mix(in srgb, var(--sw-color-accent, var(--sw-color-accent)) 28%, transparent);
-        font-family: var(--sw-font-mono, monospace);
+        font-family: var(--sw-font-mono);
         font-size: var(--sw-font-2xs, 10px);
         font-weight: var(--sw-weight-semibold, 600);
         font-variant-numeric: tabular-nums;

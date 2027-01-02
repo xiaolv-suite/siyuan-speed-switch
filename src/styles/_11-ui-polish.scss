@@ -2134,7 +2134,7 @@
         background: linear-gradient(180deg, color-mix(in srgb, var(--sw-color-surface) 96%, #fff 4%), color-mix(in srgb, var(--sw-color-surface) 88%, var(--sw-color-bg) 12%));
         box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.15);
         color: var(--sw-color-text-muted, rgba(128, 128, 128, 0.9));
-        font-family: var(--sw-font-mono, monospace);
+        font-family: var(--sw-font-mono);
         font-size: var(--sw-font-xs, 12px);
         font-weight: 600;
         font-variant-numeric: tabular-nums;
@@ -2857,7 +2857,7 @@ mark.sw__search-mark,
 .sw-activity-stream-list { display: flex; flex-direction: column; gap: var(--sw-space-md, 8px); }
 .sw-activity-stream-empty { text-align: center; color: var(--sw-color-text-muted); padding: var(--sw-space-2xl, 24px) 0; }
 .sw-activity-stream-item { display: flex; align-items: baseline; gap: var(--sw-space-md, 8px); font-size: var(--sw-font-md, 13px); padding: var(--sw-space-md, 8px) 10px; border-radius: $sw-radius-md; background: var(--sw-color-surface-muted, rgba(0, 0, 0, 0.03)); }
-.sw-activity-stream-time { font-size: 12px; font-weight: 600; color: var(--sw-color-accent); font-family: monospace; }
+.sw-activity-stream-time { font-size: 12px; font-weight: 600; color: var(--sw-color-accent); font-family: var(--sw-font-mono); }
 .sw-activity-stream-source { font-size: 12px; padding: 1px var(--sw-space-sm, 6px); border-radius: $sw-radius-sm; background: var(--sw-color-bg-soft, rgba(0, 0, 0, 0.06)); font-weight: 500; }
 .sw-activity-stream-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sw-activity-stream-link { font-size: 12px; }

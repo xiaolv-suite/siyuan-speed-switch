@@ -94,7 +94,8 @@ async function run() {
             assert.equal(s.controlH, base.controlH, `${vp.name}: --sw-control-h 不得漂移`);
             assert.equal(s.overlayScrim, base.overlayScrim, `${vp.name}: 遮罩色不随主题档位漂移`);
         }
-        assert.equal(base.fontMd, '13px');
+        // T-P1-12：字号刻度随宿主 --b3-font-size 缩放，16px 时等价 13px。
+        assert.match(base.fontMd, /^(?:13px|calc\(16px \* \.8125\))$/, `--sw-font-md 基准刻度应为 13px（16px 基准），实际：${base.fontMd}`);
         assert.equal(base.radiusMd, '8px');
         assert.equal(base.spaceSm, '6px');
         assert.equal(base.controlH, '34px');
