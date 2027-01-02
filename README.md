@@ -8,9 +8,9 @@
 
 全能切换器 · 代码片段实验室 · 全局智能悬浮球
 
-**当前版本：v2027.1.0** ｜ 最近正式版：v2027.1.0（2027-01-01） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
+**当前版本：v2027.1.1** ｜ 最近正式版：v2027.1.1（2027-01-02） ｜ [📖 官网文档](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇) ｜ [English Documentation](./README.en-US.md) ｜ [更新日志](./CHANGELOG.md)
 
-[![Version](https://img.shields.io/badge/version-2027.1.0-blue)](./plugin.json)
+[![Version](https://img.shields.io/badge/version-2027.1.1-blue)](./plugin.json)
 [![思源笔记](https://img.shields.io/badge/思源笔记-%3E%3D%203.8.4-brightgreen.svg)](https://b3log.org/siyuan)
 [![Docs](https://img.shields.io/badge/官网文档-docs.68298100.xyz-5e59cb)](https://docs.68298100.xyz/10-雷切/10.1-雷切-介绍篇)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -25,20 +25,20 @@
 
 ---
 
-## 本次更新（v2027.1.0 · 2027-01-01）
+## 本次更新（v2027.1.1 · 2027-01-02）
 
-> 承接上一版。本版为 2027.1.0 统一发版之雷切仓：四原语加固与 B8 bridge fail-closed 投影落地，`gist-secrets` / 外部命令写入接入 `isHostReadOnly` 只读守卫，诊断/历史/会话/外部命令日志接入 bounded-log 有界裁剪；完成 JS→TS 70/70 迁移与 T-W4-07 PR4 共享内核端点契约接入；同步 2027.1.0 `!important` 基线（6,697/138）。不改用户功能语义、用户 Markdown 与数据、lv-kit 托管文件本身、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 保持 v2026.12.75 官方 sidecar 不回写，发行资产以 `v2027.1.0` tag CI Release 为准。
+> 承接上一版。本版为 2027.1.1 收尾版之雷切仓：接入 `lv-boundary-schema` 兼容读门禁与真历史快照（PR #146），同步 kit #109 T-W3-13 PR2 投影（host-readonly + bounded-log，PR #145），包体预算按实测只降收紧（PR #144），并回写 v2027.1.0 Release sidecar 与 readiness 文档（PR #143）。不改用户功能语义、用户 Markdown 与数据、lv-kit 托管文件本身、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 保持 v2027.1.0 官方 sidecar 不回写，发行资产以 `v2027.1.1` tag CI Release 为准。
 
-- **四原语首批接入（PR #139）**：`isHostReadOnly` 守卫覆盖 `gist-secrets` 与外部命令 `checkin.record`（只读时以 `host-readonly` 拒绝）；bounded-log `trimBoundedLogEntries` 接入 `agent-capabilities` 诊断、`agent-readonly-audit` 历史、`agent-workspace-runtime` 队列/事件/会话；新增外部命令日志 `trimExternalCommandJournal`（上限 512 条 / 24h TTL，保留未确认 `status=unknown` 预约）并接入 `external-command-receiver` 与 `lifecycle-commands` 存取裁剪，新增 `tests/four-primitives-integration.test.cjs`。
-- **2027.1.0 kit 投影（PR #134 / #137）**：kit #99/#100 同步 T-W3-13 四原语加固与 B8 bridge fail-closed；kit #102 同步 host-readonly 投影（含 `lv-secret-host` / `lv-ai-router`），`.lv-kit.lock.json` 同步哈希（不手改托管文件）。
-- **JS→TS 70/70（PR #133 / #135 / #136 / #138 / #140）**：batch1–batch4 与 `snippet-studio-model` / `snippet-studio-ui` 全部迁移为 TypeScript，70/70 目标收口，并同步相关类型与测试断言。
-- **T-W4-07 PR4 共享内核端点契约（PR #141）**：接入共享内核端点契约测试、4.0 schema 字段级 diff 与 `scripts/kernel-contract-probe.cjs` 探针，`tests/kernel-endpoint-contract.test.cjs` 扩展并保留既有夹具。
-- **红线基线**：`scripts/important-baseline.json` 同步 2027.1.0 `!important` 基线 6,697/138（跟根仓 PR #98）。
-- **实测体积（全量 build，UTC）**：`dist/index.js` 约 1.20 MB raw / 约 352 KB gzip（预算内）；`package.zip` 约 1.38 MB（归档预算 1,392,640 B 内，精确快照见 `docs/release-readiness.md`）；未改预算阈值/pins/release-manifest/lv-kit 托管文件/sidecar。
-- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2027.1.0`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines` 与 UI 回归结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2027.1.0` tag CI Release 为准。
+- **兼容读门禁与真历史快照（PR #146）**：新增 `src/compat-read-gate.ts`，为悬浮球设置 v0、文档集 v0 提供兼容迁移，config pack 仅接受 v1，未知/未来/非法版本经 kit #99 fail-closed 并透传原文隔离回调；接入 `floating-ball-settings-model` / `document-sets` / `config-pack-model` / `storage-sync` / `storage-migration` / `settings-sections` 加载与导入路径；新增 7 份真历史快照夹具与 `tests/compat-read-gate.test.cjs` 14 项门禁测试。
+- **2027.1.1 kit 投影（PR #145）**：kit #109 同步根仓 T-W3-13 PR2 投影（host-readonly + bounded-log），`.lv-kit.lock.json` 同步哈希（不手改托管文件）。
+- **包体预算收紧（PR #144）**：gzip ratchet 基准 388,340→349,301 B（新 ratchet 356,287 B），归档预算按实测定为 1,382,400 B（1,350 KiB），仍严格低于 v2027.1.0 发版基线；本升版 PR 不再改动预算阈值。
+- **发布文档回写（PR #143）**：tracked `package.zip.sha256` 与 `docs/release-readiness.md` 按 v2027.1.0 Release 实际资产回写（release id 506662724），本轮保持该官方 sidecar 不回写。
+- **实测体积（全量 build，UTC）**：`dist/index.js` 约 1.21 MB raw（1,205,324 B）/ 约 353 KB gzip（353,263 B，预算内）；`package.zip` 约 1.38 MB（归档预算 1,382,400 B 内，精确快照见 `docs/release-readiness.md`）；未改预算阈值/pins/release-manifest/lv-kit 托管文件/sidecar。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2027.1.1`；`pnpm check`、`pnpm test`、`pnpm build`、`check:bundle`、`release:check`、`check:i18n`、`repro:audit`、`current-status:audit`、`release:audit`、`check-redlines` 与 UI 回归结果见 `docs/CURRENT-STATUS.md`；最终发行资产以 `v2027.1.1` tag CI Release 为准。
 <details>
 <summary>展开查看历史版本更新摘要 · 📜 历史版本更新日志摘要（点击展开 / 收起）</summary>
 
+- **v2027.1.0（2027-01-01）**：2027.1.0 统一发版之雷切仓——四原语首批接入与 B8 bridge fail-closed 投影、kit #99/#100/#102 投影、JS→TS 70/70 迁移、T-W4-07 PR4 共享内核端点契约与 `!important` 基线 6,697/138 同步。
 - **v2026.12.75（2027-01-01）**：12.75 修复发版（B7 图标属性注入修复与 B4 Gist 密钥并发写入修复）并同步 12.75 Stage B lv-kit 投影（安全卸载冲刷、批写 i18n/撤销前置校验与错误体超时收口）。
 - **v2026.12.74（2027-01-01）**：WP2 Stage B 共享底座同步（lv-ui 浅色 muted 对比度加深为 `#26262eb0`；lv-notice-kit 通知小字号统一 12px；`wp2-whitelist` 清零至剩余 4 条已批准例外）。
 - **v2026.12.73（2027-01-01）**：补发修复 Release 归档布局检查（关闭 `verify-archive-layout`，与 home 同口径；v2026.12.72 tag 保留不复用）。
@@ -253,10 +253,10 @@
 - 桌面端与移动端兼容性验证遵循证据分级原则（浏览器模拟仅作结构冒烟，不冒充 Android 真机验收）；
 - 本地正式发布候选版本（published release candidate）须通过全部离线门禁并保留上一版可回滚归档包后方可封验。
 
-> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2027.1.0`。
+> 架构设计详见 [系统架构图](docs/architecture.svg) 与 [界面结构图](docs/interface-map.svg)。当前版本为 `v2027.1.1`。
 
 ---
 
 ## 📄 开源协议 (License)
 
-[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2027.1.0`
+[MIT License](LICENSE) · Copyright (c) 2026 xiaolv-suite · 当前版本为 `v2027.1.1`

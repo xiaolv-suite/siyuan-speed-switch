@@ -1,5 +1,13 @@
 # 当前状态与开放待办指针
 
+## v2027.1.1 发版准备记录（未发布）
+
+- 源码版本：`2027.1.1`（STOP-BEFORE-MERGE，未打 tag、未发布；基于 `origin/main` `dd60c12`）。
+- 变更范围：v2027.1.0 发布后已合入变更——PR #143 v2027.1.0 Release sidecar/readiness 文档回写；PR #144 包体预算按实测只降收紧（gzip ratchet 基准 388,340→349,301 B，归档预算经 PR #146 按实测调至 1,382,400 B / 1,350 KiB，仍低于 v2027.1.0 发版基线）；PR #145 kit #109 T-W3-13 PR2 投影（host-readonly + bounded-log）；PR #146 `lv-boundary-schema` 兼容读门禁与 7 份真历史快照（`src/compat-read-gate.ts`、`tests/compat-read-gate.test.cjs` 14 项门禁测试，接入 config pack / 文档集 / 悬浮球设置 / 设置分区 / 存储同步与迁移读取路径）。本升版 PR 仅同步版本号与发布文档，不改业务逻辑、用户 Markdown/数据、lv-kit 托管文件本身、pins、预算阈值；tracked `package.zip.sha256` 保持 v2027.1.0 官方 sidecar 不回写。
+- 本地构建快照（2027-01-02，Windows TZ=UTC）：`dist/index.js` 1,205,324 B（gzip 353,263 B）、`dist/index.css` 545,524 B、`plugin.json` 2,565 B（version `2027.1.1`）、`package.zip` 1,377,852 B / SHA-256 `e6b33b8f9bdb393bcc0b80006555101a94f39dd7f99438ce348f3306e49bd214`；候选快照见 `docs/release-readiness.md` 文首 Current 行，未发布、待 tag CI Release 生成正式资产后按实际回写。
+- 验证口径：`pnpm check`、`pnpm build`（UTC）、完整 `pnpm test`、`pnpm check:bundle`、`pnpm check:i18n`、`pnpm repro:audit`、`pnpm run release:check`、`pnpm run current-status:audit`、`pnpm run release:audit`、`pnpm run quality:audit`、`pnpm run integration:audit`、`node scripts/check-redlines.mjs`、`compatibility:probe`、`desktop:acceptance`、bazaar 预检与 UI 回归以实际执行日志与 PR CI 为准。
+- 回写状态：本 PR 为 STOP-BEFORE-MERGE，仅同步版本号与发布文档，不回写 tracked `package.zip.sha256`，不改预算阈值、共享 kit、pins 或 tag。
+
 ## v2027.1.0 发布记录（已发布）
 
 - 源码版本：`2027.1.0`（已发布 GitHub Release id `506662724`）。

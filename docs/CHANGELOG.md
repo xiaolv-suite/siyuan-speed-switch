@@ -4,6 +4,17 @@
 
 ## 更新日志（完整历史）
 
+### v2027.1.1（2027-01-02）
+
+> 承接 `v2027.1.0`。本版为 2027.1.1 收尾版之雷切仓：接入 `lv-boundary-schema` 兼容读门禁与真历史快照（PR #146），同步 kit #109 T-W3-13 PR2 投影（host-readonly + bounded-log，PR #145），包体预算按实测只降收紧（PR #144），并回写 v2027.1.0 Release sidecar 与 readiness 文档（PR #143）；本升版 PR 仅同步版本与发布文档。不改用户功能语义、用户 Markdown 与数据、lv-kit 托管文件本身、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 保持 v2027.1.0 官方 Release sidecar 不回写（STOP-BEFORE-MERGE，待 v2027.1.1 tag 发布后按实际资产回写）。
+
+- **兼容读门禁与真历史快照（PR #146）**：新增 `src/compat-read-gate.ts`（257 行），为悬浮球设置 v0、文档集 v0 提供兼容迁移，config pack 仅接受 v1，未知/未来/非法版本经 kit #99 fail-closed 并透传原文隔离回调；接入 `floating-ball-settings-model` / `document-sets` / `config-pack-model` / `storage-sync` / `storage-migration` / `settings-sections` 加载与导入路径；新增 `tests/fixtures/compat-read/` 7 份来源可追溯的真历史快照及来源 README，新增 `tests/compat-read-gate.test.cjs`（618 行、14 项门禁测试）。
+- **2027.1.1 kit 投影（PR #145）**：kit #109 同步根仓 T-W3-13 PR2 投影（host-readonly + bounded-log），`.lv-kit.lock.json` 同步哈希（不手改托管文件）。
+- **包体预算收紧（PR #144 / #146）**：gzip ratchet 基准 388,340→349,301 B（新 ratchet 356,287 B）；归档预算先按 v2027.1.0 实测下调至 1,376,256 B（1,344 KiB），兼容读门禁接入真实 kit 后按实测调至 1,382,400 B（1,350 KiB），仍严格低于 v2027.1.0 发版基线 1,392,640 B；`hardMaxBytes` 400,000 / `warnAtBytes` 375,000 / `rawBundleBudgetBytes` 2,350,080 不变。本升版 PR 不改预算阈值。
+- **发布文档回写（PR #143）**：tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已按 v2027.1.0 Release 实际资产（release id 506662724，published 2027-01-01T16:27:51Z，`package.zip` 1,374,020 B / SHA-256 `9aa9a2fc73edf8a05b66a3d17f7c4eb3d0f5900658c1ac1ea481436148936c9f`）回写；本轮保持该官方 sidecar 不回写。
+- **发布与验证**：`package.json` / `plugin.json` / `src/constants.ts`、README 双语、ROADMAP、CHANGELOG、readiness 与 CURRENT-STATUS 同步 `2027.1.1`；新增 `docs/releases/release-notes-2027.1.1.md` 与 `docs/v2027.1.1-change-log.md`；本地 UTC 构建快照见 `docs/release-readiness.md`，最终发行资产以 `v2027.1.1` tag CI Release 为准。
+- **本地构建快照（2027-01-02，Windows TZ=UTC）**：`dist/index.js` 1,205,324 B（gzip 353,263 B）、`dist/index.css` 545,524 B、`plugin.json` 2,565 B（version `2027.1.1`）、`package.zip` 1,377,852 B / SHA-256 `e6b33b8f9bdb393bcc0b80006555101a94f39dd7f99438ce348f3306e49bd214`；STOP-BEFORE-MERGE，未打 tag、未发布。
+
 ### v2027.1.0（2027-01-01）
 
 > 承接 `v2026.12.75`。本版为 2027.1.0 统一发版之雷切仓：四原语加固与 B8 bridge fail-closed 投影落地（kit #99/#100、kit #102），`gist-secrets` 与外部命令写入接入 `isHostReadOnly` 只读守卫，诊断/历史/会话/外部命令日志接入 bounded-log 有界裁剪；完成 JS→TS 70/70 迁移与 T-W4-07 PR4 共享内核端点契约接入；同步 2027.1.0 `!important` 基线 6,697/138。不改用户功能语义、用户 Markdown 与数据、lv-kit 托管文件本身、pins、预算阈值与既有英文键语义；tracked `package.zip.sha256` 与 `docs/release-readiness.md` 已按 v2027.1.0 Release 实际资产回写。
