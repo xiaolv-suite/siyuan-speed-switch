@@ -54,10 +54,11 @@ test('dry-run asset list remains bounded and explicit', () => {
     // 此处校验 caller 使用精确白名单、未注入通配符或无界 extra-release-assets，并锁定 78 B sidecar 与包结构口径。
     const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'release.yml'), 'utf8');
     assert.match(workflow, /checksum-mode:\s*sidecar/);
-    // 本仓包内含 asset/pinyin-dict.json（运行时加载），必须关闭模板 reject-^asset/ 布局检查；
-    // preflight 仍做包根必要文件/dot 检查，故此处锁定 false + 说明注释。
-    assert.match(workflow, /verify-archive-layout:\s*false/);
-    assert.match(workflow, /reject-\^asset\/ check must be disabled here/);
+    // 本仓包内含 asset/pinyin-dict.json（运行时加载），模板 O1 方案 A 用 allow-asset-dir: true 放行顶层 asset/；
+    // preflight 仍做包根必要文件/dot 检查，故此处锁定 verify-archive-layout + allow-asset-dir 与说明注释。
+    assert.match(workflow, /verify-archive-layout:\s*true/);
+    assert.doesNotMatch(workflow, /verify-archive-layout:\s*false/);
+    assert.match(workflow, /allow-asset-dir:\s*true/);
     assert.match(workflow, /asset\/pinyin-dict\.json/);
     assert.match(workflow, /^\s*run-provenance:\s*true\s*$/m, 'release must enable run-provenance for .artifacts/release-provenance.json');
     assert.match(workflow, /^\s*extra-release-assets:\s*dist\/index\.js,dist\/index\.css,plugin\.json\s*$/m,
