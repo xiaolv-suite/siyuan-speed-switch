@@ -2129,7 +2129,7 @@ const IMPORT_SECURITY_LIMITS = {
 function inertCode(text) {
     let fence = "`";
     while (text.includes(fence)) fence += "`";
-    return text.startsWith("`") || text.endsWith("`") ? `${fence} ${text} ${fence}` : `${fence}${text}${fence}`;
+    return text.endsWith("`") ? `${fence} ${text} ${fence}` : `${fence}${text}${fence}`;
 }
 
 /** 中和 JS 查询嵌入：`{{//!js ...}}` → 惰性行内代码；合法 SQL 查询保持原样。 */
@@ -2213,14 +2213,14 @@ function exceedsJsonNestingDepth(raw, maxDepth = IMPORT_SECURITY_LIMITS.maxNesti
 function exceedsJsonValueNestingDepth(value, maxDepth = IMPORT_SECURITY_LIMITS.maxNestingDepth) {
     try {
         const raw = JSON.stringify(value);
-        return typeof raw === "string" && exceedsJsonNestingDepth(raw, maxDepth);
+        return !!raw && exceedsJsonNestingDepth(raw, maxDepth);
     } catch {
         return true;
     }
 }
 
 /** 校验导入文本大小与嵌套深度；超限直接抛错（调用方展示错误，不进入解析/写库）。 */
-function assertImportTextWithinLimits(text, label = "import", limits = {}) {
+function assertImportTextWithinLimits(text: string, label = "import", limits: {maxChars?: number; maxDepth?: number} = {}) {
     const maxChars = limits.maxChars ?? IMPORT_SECURITY_LIMITS.maxInputChars;
     const maxDepth = limits.maxDepth ?? IMPORT_SECURITY_LIMITS.maxNestingDepth;
     const input = String(text ?? "");

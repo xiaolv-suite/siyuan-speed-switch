@@ -26,7 +26,7 @@ import {setActivePluginInstance} from "./runtime-notice";
 import {assertBlocksWritableForHost, assertNotebookWritableForHost} from "./capture-journal-host";
 import {rejectRetiredHomeModule} from "../home-module-surface";
 import {resetPlatformSurfaceDialogHold} from "./platform-chrome";
-import {registerDoctorChecks} from "../libs/lv-en-wire";
+
 import {sanitizeImportedMarkdown} from "../util";
 
 declare let __webpack_public_path__: string;
@@ -134,7 +134,8 @@ export class LifecycleCommandsRuntime {
         await this.initPersistentData();
         // EN-wire（EN-01）：注册本仓只读体检项——存储 schema 与文档集规模，
         // 只报计数/状态，不含文档标题与正文，可安全导出。
-        registerDoctorChecks([{
+        void import(/* webpackChunkName: "lv-en-wire" */ "../libs/lv-en-wire").then(({registerDoctorChecks}) => {
+            registerDoctorChecks([{
             id: "speed-switch.storage",
             title: "雷切 · 存储与文档集",
             run: () => {
@@ -153,7 +154,8 @@ export class LifecycleCommandsRuntime {
                     return undefined;
                 }
             },
-        }]);
+            }]);
+        }).catch((err) => { logger.warn("load lv-en-wire chunk fail", err); });
         const policyFile = await this.externalJsonIO.read<Partial<ExternalCommandPolicy>>("/data/storage/petal/siyuan-speed-switch/external-bridge-policy.json").catch((): {kind: "missing"} => ({kind: "missing"}));
         const externalPolicy = policyFile.kind === "present" ? policyFile.value : null;
         this.externalCommandPolicy = {enabled: externalPolicy?.enabled === true, allowNavigation: externalPolicy?.allowNavigation === true, allowWrites: externalPolicy?.allowWrites === true};
