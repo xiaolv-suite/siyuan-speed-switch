@@ -242,6 +242,11 @@ test("T-7821 & T-7822: 第一面板卡片聚焦盲打即搜、引用键记忆化
         scheduleAnimationFrame: (cb) => { rafQueue.push(cb); return rafQueue.length; },
         activateCardByElement: (el) => activatedCards.push(el?.dataset?.tabId),
         activateDocItemByDigit: () => false,
+        updateDigitBadges: () => {
+            document.querySelectorAll(".sw__card").forEach((card, index) => {
+                if (index < 9) card.dataset.swDigit = String(index + 1);
+            });
+        },
         focusCard: () => {},
         scrollIntoView: () => {},
         undoLastClosedTab: () => {},

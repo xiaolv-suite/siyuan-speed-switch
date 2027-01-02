@@ -2373,6 +2373,30 @@ export function buildSettingsFloatingBall(this: SettingsSectionsHost, s: ISwSett
     gestureHint.className = "sw-settings__hint";
     gestureHint.textContent = this.i18n.floatingBallGestureTip;
     gestureSection.appendChild(gestureHint);
+    // T-P1-06a：内联 SVG 手势示意 + 结构化说明（复用现有手势行样式与令牌，零新增 CSS，文案走 i18n）
+    const makeIcon = (body: string): SVGSVGElement => {
+        const markup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${body}</svg>`;
+        return document.createRange().createContextualFragment(markup).firstElementChild as SVGSVGElement;
+    };
+    const guide = document.createElement("div");
+    guide.className = "sw-floating-ball-settings__gesture-grid";
+    const circle = '<circle cx="16" cy="16" r="7" fill="currentColor" fill-opacity=".12" stroke="currentColor"/>';
+    const gestureItems: Array<[string, SVGSVGElement]> = [
+        [this.i18n.floatingBallGestureTap, makeIcon(`${circle}<path d="M25 9l3-3M24 6h4v4"/>`)],
+        [this.i18n.floatingBallGestureDrag, makeIcon(`${circle}<path d="M4 28L12 20M4 22v6h6"/>`)],
+        [this.i18n.floatingBallGestureDouble, makeIcon(`${circle}<path d="M25 8h.01M25 12h.01"/>`)],
+        [this.i18n.floatingBallGestureLong, makeIcon(`${circle}<path d="M16 10v6l4 2"/>`)],
+    ];
+    gestureItems.forEach(([title, svg]) => {
+        const item = document.createElement("div");
+        item.className = "sw-floating-ball-settings__gesture-row";
+        const titleEl = document.createElement("strong");
+        titleEl.className = "sw-settings__item-title";
+        titleEl.textContent = title;
+        item.append(svg, titleEl);
+        guide.appendChild(item);
+    });
+    gestureSection.appendChild(guide);
     const gestureGrid = makeSettingEl("div");
     gestureGrid.className = "sw-floating-ball-settings__gesture-grid";
     gestureSection.appendChild(gestureGrid);

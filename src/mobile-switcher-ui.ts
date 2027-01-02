@@ -88,6 +88,7 @@ export interface MobileSwitcherUiHost {
     sortGroupItems(group: IGroupedTab[], sortBy: SortBy, mru: string[],
         pinned: Set<string>, updatedMap: {[rootId: string]: string}): IGroupedTab[];
     suspendFABForDialog(onDestroy?: () => void): () => void;
+    updateDigitBadges?(scrollElement: HTMLElement): void;
     updateSettings(patch: Partial<ISwSettings>): void;
     fabElement: HTMLElement | null;
     mobileSwitcherDialog: Dialog | null;
@@ -805,6 +806,8 @@ export function renderMobileList(this: MobileSwitcherUiHost, scrollElement: HTML
                 groupEl.classList.toggle("sw__group--collapsed", nextCollapsed);
                 header.setAttribute("aria-expanded", nextCollapsed ? "false" : "true");
                 header.querySelector<SVGUseElement>(".sw__group-chevron use")?.setAttribute("xlink:href", "#" + (nextCollapsed ? "iconRight" : "iconDown"));
+                // 折叠/展开改变可见卡片集合，1-9 角标随之重排（R-雷切-06）
+                this.updateDigitBadges?.(scrollElement);
             });
             groupEl.appendChild(header);
             const groupGrid = this.buildMobileGroupGrid(settings);
@@ -923,6 +926,8 @@ export function renderMobileList(this: MobileSwitcherUiHost, scrollElement: HTML
                 if (card.dataset.tabId === focusCardId) { card.focus({preventScroll: true}); break; }
             }
         }
+        // 滚动现场恢复后同步视口内 1-9 角标
+        this.updateDigitBadges?.(scrollElement);
 
         if (all.length === 0) {
             scrollElement.appendChild(this.buildEmptyState());
