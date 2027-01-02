@@ -18,7 +18,8 @@ test('release workflow remains aligned with preflight intent', () => {
         /pnpm verify:release/,
         /SW_REQUIRE_PACKAGE=1[\s\S]*package-integrity\.test\.cjs[\s\S]*final-package-audit\.test\.cjs/,
         /checksum-mode:\s*sidecar/,
-        /verify-archive-layout:\s*false/,
+        /verify-archive-layout:\s*true/,
+        /allow-asset-dir:\s*true/,
     ]) {
         assert.match(workflow, marker);
     }
