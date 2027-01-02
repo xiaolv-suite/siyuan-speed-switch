@@ -12,6 +12,108 @@ import {applyDynamicOverlayLayer} from "../platform-dom";
 import {classifyClipboardError, copyTextViaExecCommand, resolveClipboardFailureMessage} from "../libs/clipboard";
 import {formatIalLine} from "../libs/core/lv-ial";
 
+// 批量关闭页签守卫：保护含未保存表单改动的插件/自定义页签，避免批关误杀用户输入。
+// 内联于 palette-host.ts 以保持 OPT-09 生产模块图上限 161 不增。
+const DIRTY_TAB_SELECTOR = '[data-dirty="true"], [data-unsaved="true"], [aria-dirty="true"], .is-dirty, .sw--dirty';
+const SEARCH_INPUT_SELECTOR = 'input[type="search"], [role="searchbox"], .sw__search, .b3-text-field--search';
+const NON_VALUE_INPUT_TYPES = new Set(["search", "button", "submit", "reset", "hidden", "image"]);
+
+function isHiddenTabEl(el: any): boolean {
+    let cur = el;
+    while (cur && typeof cur === "object") {
+        if (cur.hidden === true) return true;
+        if (typeof cur.classList?.contains === "function" && cur.classList.contains("fn__none")) return true;
+        cur = cur.parentElement;
+    }
+    return false;
+}
+
+function hasVisibleDirtyMarker(root: any): boolean {
+    if (!root || typeof root !== "object") return false;
+    if (typeof root.matches === "function" && root.matches(DIRTY_TAB_SELECTOR) && !isHiddenTabEl(root)) return true;
+    if (typeof root.querySelectorAll !== "function") return false;
+    for (const node of root.querySelectorAll(DIRTY_TAB_SELECTOR)) {
+        if (!isHiddenTabEl(node)) return true;
+    }
+    return false;
+}
+
+/** 判断页签是否为插件/自定义非文档页签（普通思源文档编辑页签返回 false）。 */
+export function isPluginOrCustomTab(tab: any): boolean {
+    if (!tab || typeof tab !== "object") return false;
+    if (Boolean(tab?.model?.custom)) return true;
+    const panel = tab?.panelElement;
+    if (panel && typeof panel.querySelector === "function") {
+        if (panel.querySelector(".protyle-wysiwyg")) return false;
+        if (panel.querySelector("[data-type='custom'], .sw-snippet-studio-host, .sw-platform-surface, .sw-settings, form, input, textarea, select")) return true;
+    }
+    const rootId = tab?.model?.rootId || tab?.rootId || "";
+    return !rootId && Boolean(panel || tab?.headElement);
+}
+
+function hasModifiedFormControl(panel: any): boolean {
+    if (!panel || typeof panel.querySelectorAll !== "function") return false;
+    for (const el of panel.querySelectorAll('input, textarea, select, [contenteditable="true"]')) {
+        if (!el || isHiddenTabEl(el) || el.disabled === true || el.readOnly === true) continue;
+        if (typeof el.matches === "function" && el.matches(SEARCH_INPUT_SELECTOR)) continue;
+        const tag = String(el.tagName || "").toLowerCase();
+        if (tag === "input") {
+            const inputType = String(el.type || "text").toLowerCase();
+            if (NON_VALUE_INPUT_TYPES.has(inputType)) continue;
+            if (inputType === "checkbox" || inputType === "radio") {
+                if (typeof el.defaultChecked === "boolean" && Boolean(el.checked) !== el.defaultChecked) return true;
+                continue;
+            }
+            if (typeof el.defaultValue === "string" && String(el.value ?? "") !== el.defaultValue) return true;
+            continue;
+        }
+        if (tag === "textarea") {
+            if (typeof el.defaultValue === "string" && String(el.value ?? "") !== el.defaultValue) return true;
+            continue;
+        }
+        if (tag === "select") {
+            const options = Array.from(el.options || []) as any[];
+            if (options.some((opt) => opt && opt.defaultSelected === true)
+                && options.some((opt) => opt && Boolean(opt.selected) !== Boolean(opt.defaultSelected))) {
+                return true;
+            }
+            continue;
+        }
+        if (el.dataset?.dirty === "true" || el.dataset?.unsaved === "true") return true;
+    }
+    return false;
+}
+
+/** 检测插件/自定义页签是否存在未保存表单或显式脏状态。 */
+export function isDirtyPluginTab(tab: any): boolean {
+    if (!isPluginOrCustomTab(tab)) return false;
+    if (
+        tab?.dirty === true
+        || tab?.isDirty === true
+        || tab?.model?.dirty === true
+        || tab?.model?.isDirty === true
+        || tab?.model?.hasUnsavedChanges === true
+    ) {
+        return true;
+    }
+    if (hasVisibleDirtyMarker(tab?.headElement) || hasVisibleDirtyMarker(tab?.panelElement)) return true;
+    return hasModifiedFormControl(tab?.panelElement);
+}
+
+/** 将批量关闭目标切分为可安全关闭集合与需保护的脏表单插件页签集合。 */
+export function partitionTabsForBatchClose<T>(tabs: readonly T[]): {
+    closable: T[];
+    protectedDirty: T[];
+} {
+    const closable: T[] = [];
+    const protectedDirty: T[] = [];
+    for (const tab of Array.isArray(tabs) ? tabs : []) {
+        if (isDirtyPluginTab(tab)) protectedDirty.push(tab);
+        else closable.push(tab);
+    }
+    return {closable, protectedDirty};
+}
+
 export interface PaletteHostRuntime extends Omit<ISpeedSwitchHost, "openCardActionPalette" | "openCardMenu"> {}
 export class PaletteHostRuntime {
     private mountPaletteBackdrop(opts: {
@@ -193,13 +295,26 @@ export class PaletteHostRuntime {
         };
         const batchCloseTabsWithReport = (targets: Tab[], receiptTemplate: string, confirmTitle: string) => {
             if (!Array.isArray(targets) || targets.length === 0) return;
-            const confirmMessage = (this.i18n.closeTabsConfirm || "Close these {n} tabs? You can undo within 8 seconds.")
-                .replace("{n}", String(targets.length));
+            // T-P0-09：批关前保护含未保存表单的插件/自定义页签，避免误杀用户输入
+            const {closable, protectedDirty} = partitionTabsForBatchClose(targets);
+            const skippedDirtyCount = protectedDirty.length;
+            if (closable.length === 0) {
+                const onlyMsg = (this.i18n.skippedDirtyPluginTabsOnly || "Protected and skipped {s} plugin tab(s) with unsaved form changes; no tabs were closed.")
+                    .replace("{s}", String(skippedDirtyCount));
+                showMessage(onlyMsg, MESSAGE_DEFAULT_MS, "info");
+                return;
+            }
+            const confirmMessage = skippedDirtyCount > 0
+                ? (this.i18n.closeTabsConfirmDirtySkipped || "Skipping {s} plugin tab(s) with unsaved form changes. Close the remaining {n} tabs? You can undo them all within 8 seconds.")
+                    .replace("{s}", String(skippedDirtyCount))
+                    .replace("{n}", String(closable.length))
+                : (this.i18n.closeTabsConfirm || "Close these {n} tabs? You can undo within 8 seconds.")
+                    .replace("{n}", String(closable.length));
             confirmWithDialog(confirmMessage, () => {
                 void (async () => {
                     let closedCount = 0;
                     const closedEntries: Array<{rootId: string; title: string}> = [];
-                    for (const target of targets) {
+                    for (const target of closable) {
                         try {
                             if (await this.closeTabQuietly(target)) {
                                 closedCount++;
@@ -212,7 +327,11 @@ export class PaletteHostRuntime {
                     }
                     if (closedCount > 0) {
                         if (closedEntries.length > 1) this.navigation?.markBatchClosedTabs?.(closedEntries);
-                        showMessage(receiptTemplate.replace("{x}", String(closedCount)));
+                        const baseReceipt = receiptTemplate.replace("{x}", String(closedCount));
+                        const finalReceipt = skippedDirtyCount > 0
+                            ? baseReceipt + (this.i18n.closeTabsDirtySkippedSuffix || " (skipped {s} plugin tab(s) with unsaved form changes)").replace("{s}", String(skippedDirtyCount))
+                            : baseReceipt;
+                        showMessage(finalReceipt);
                         if (this.platformSwitcherDialog?.element.isConnected) {
                             const scrollElement = this.platformSwitcherDialog.element.querySelector<HTMLElement>(".sw__scroll");
                             const searchInput = this.platformSwitcherDialog.element.querySelector<HTMLInputElement>(".sw__search");
@@ -301,7 +420,9 @@ export class PaletteHostRuntime {
             if (!rootId) return;
             destroySwitcher();
             if (this.isMobile) void this.mobileOpenDoc(rootId);
-            else void this.bridge.openTab({app: this.app, doc: {id: blockId || rootId, ...(docOpts.mode ? {mode: docOpts.mode} : {})}, ...(docOpts.position ? {position: docOpts.position} : {})});
+            else if (!docOpts.position && !docOpts.mode && blockId && blockId !== rootId && typeof this.activateTabForReuse === "function" && this.activateTabForReuse(rootId)) {
+                void this.bridge.openTab({app: this.app, doc: {id: blockId, action: ["cb-get-scroll"]}, removeCurrentTab: true});
+            } else void this.bridge.openTab({app: this.app, doc: {id: blockId || rootId, ...(docOpts.mode ? {mode: docOpts.mode} : {})}, ...(docOpts.position ? {position: docOpts.position} : {})});
         };
         const openExternalBridgeOrDefault = (
             target: any,

@@ -319,6 +319,9 @@ export class SelectionActionsRuntime {
                         if (typeof onDestroy === "function") onDestroy();
                         if (this.isMobile) {
                             void this.mobileOpenDoc(taskRootId || blockId);
+                        } else if (taskRootId && typeof this.activateTabForReuse === "function" && this.activateTabForReuse(taskRootId)) {
+                            // T-P0-09 / R-雷切-02：同文档 cb-get-scroll 跳转复用既有页签原位滚动，避免重复页签
+                            void this.bridge.openTab({app: this.app, doc: {id: blockId, action: ["cb-get-scroll"]}, removeCurrentTab: true});
                         } else {
                             void this.bridge.openTab({app: this.app, doc: {id: blockId, action: ["cb-get-scroll"]}});
                         }

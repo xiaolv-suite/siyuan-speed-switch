@@ -1500,7 +1500,7 @@ async function loadDocPreview(this: DocSearchUiHost, scrollElement: HTMLElement,
     }
 
 export async function openDocSearchResult(this: DocSearchUiHost, rootId: string, hitId: string | null, position?: "right",
-        options?: {preview?: boolean; newTab?: boolean}): Promise<boolean> {
+        options?: {preview?: boolean; newTab?: boolean; reuseIfOpen?: boolean}): Promise<boolean> {
         const safeHitId = typeof hitId === "string" && BLOCK_ID_RE.test(hitId) && hitId !== rootId ? hitId : null;
         const isElementVisible = (node: HTMLElement | null): boolean => {
             if (!node) return false;
@@ -1560,7 +1560,11 @@ export async function openDocSearchResult(this: DocSearchUiHost, rootId: string,
         // T-6830 打开策略：开启复用且该文档已打开时，聚焦既有页签而非新开（防重复页签）。
         // 若带有命中块 ID（如预览大纲标题跳转），在聚焦既有页签后以 removeCurrentTab 原位跳转到目标块，不新增重复页签。
         // T-6816：preview 选项时跳过复用（用户明确要一个预览页签）；position 指定分栏打开时走分栏。
-        if (!position && !(options?.preview) && !(options?.newTab) && this.reuseOpenTabsEnabled() && this.activateTabForReuse(rootId)) {
+        // T-P0-09 / R-雷切-02：保 right/bottom 分屏与 preview；
+        // cb-get-scroll 子块跳转（safeHitId 存在）与 Shift+Enter（reuseIfOpen）无论 reuseOpenTabs 默认开关如何，均复用同文档既有页签。
+        const shouldDeduplicate = !position && !(options?.preview)
+            && (Boolean(safeHitId) || Boolean(options?.reuseIfOpen) || (!(options?.newTab) && this.reuseOpenTabsEnabled()));
+        if (shouldDeduplicate && this.activateTabForReuse(rootId)) {
             if (safeHitId) {
                 if (this.isMobile) {
                     await focusBlockOnMobile(rootId, safeHitId);

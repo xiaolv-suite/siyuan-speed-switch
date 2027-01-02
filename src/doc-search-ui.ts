@@ -1922,7 +1922,7 @@ export function buildDocResultItem(this: DocSearchUiHost, doc: IDocSearchResult,
 // 行身份取 data-sw-doc-key（rootId），块级锚定取 data-sw-doc-hit（命中块）；
 // T-6802 上次选择置顶记账（该查询 → 选中结果，会话内 FIFO ≤32）内置于此；
 // T-6924：split 选项走 openDocSearchResult 的右侧分屏位。
-export function activateDocResultItem(this: DocSearchUiHost, item: HTMLElement | undefined, onClose: IOverlayClose, options: {query?: string; preview?: boolean; split?: boolean; newTab?: boolean} = {}): void {
+export function activateDocResultItem(this: DocSearchUiHost, item: HTMLElement | undefined, onClose: IOverlayClose, options: {query?: string; preview?: boolean; split?: boolean; newTab?: boolean; reuseIfOpen?: boolean} = {}): void {
     const id = String(item?.dataset.swDocKey || "");
     if (!item || !id) return;
     if (id.startsWith("tag-") || id.startsWith("bookmark-")) {
@@ -2000,7 +2000,7 @@ export function activateDocResultItem(this: DocSearchUiHost, item: HTMLElement |
     // LQ1：手机端打开失败必须保留检索面与当前查询/选中项，用户可原地重试。
     // 桌面端维持原有的「先关浮层再 openTab」顺序（避免关闭时抢回宿主焦点）。
     const startOpen = (): Promise<boolean> => openDocSearchResult.call(this, id, item.dataset.swDocHit || null,
-        options.split ? "right" : undefined, {preview: Boolean(options.preview), newTab: Boolean(options.newTab)});
+        options.split ? "right" : undefined, {preview: Boolean(options.preview), newTab: Boolean(options.newTab), reuseIfOpen: Boolean(options.reuseIfOpen)});
     if (!this.isMobile) {
         onClose();
         void startOpen();
