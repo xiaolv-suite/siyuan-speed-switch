@@ -65,7 +65,8 @@ export class SwitcherKeyboardNavRuntime {
                         activateDocResultItem.call(this, docItem, closeOverlay, {
                             query: String(scrollElement.dataset.swDocSearchQuery || "").trim().toLowerCase(),
                             split: ctrlOrCmd,
-                            newTab: shiftOnly,
+                            newTab: false,
+                            reuseIfOpen: shiftOnly,
                         });
                         return;
                     }
@@ -256,12 +257,15 @@ export class SwitcherKeyboardNavRuntime {
                 }
                 return;
             } else if (key === "Enter" && !event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey) {
-                // Wave1 2026.12.43：Shift+Enter 新页签
+                // T-P0-09 / R-雷切-02：Shift+Enter 优先复用已有页签避免重复打开，未打开时再新建页签
                 event.preventDefault();
                 const targetCard = cards[focusIndex];
                 const targetTab = targetCard ? this.cardTabs.get(targetCard) : undefined;
                 const rootId = targetTab ? this.rootIdOf(targetTab) : "";
                 if (targetTab && rootId && !this.isMobile) {
+                    if (typeof this.activateTabForReuse === "function" && this.activateTabForReuse(rootId, closeOverlay)) {
+                        return;
+                    }
                     void openTab({app: this.app, doc: {id: rootId}});
                     closeOverlay();
                 } else {

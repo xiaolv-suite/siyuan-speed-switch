@@ -127,7 +127,7 @@ function makeNavHost(overrides = {}) {
     return host;
 }
 
-test("W1-SPEED-05: 卡片 Shift+Enter 新页签、Ctrl/Cmd+Enter 右侧分屏；树行方向键对称", async () => {
+test("W1-SPEED-05: 卡片/文档行 Shift+Enter 优先复用已有页签（R-雷切-02），Ctrl/Cmd+Enter 保持右侧分屏；树行方向键对称", async () => {
     const {SwitcherKeyboardNavRuntime} = require(path.join(ROOT, "src/runtime/switcher-keyboard-nav.ts"));
     const {renderDocResults} = require(path.join(ROOT, "src/doc-search-ui.ts"));
     const DOC_A = "20260101000000-aaaa0001";
@@ -143,11 +143,25 @@ test("W1-SPEED-05: 卡片 Shift+Enter 新页签、Ctrl/Cmd+Enter 右侧分屏；
     runtime.cardTabs.set(card, {id: "tab-1", rootId: DOC_A, title: "Tab one"});
     runtime.bindKeydown(scroll, () => { host._calls.close++; });
 
-    // 卡片 Shift+Enter：新页签（不覆盖当前页签）
+    // 卡片 Shift+Enter：已有页签时复用聚焦不新建（R-雷切-02）；未打开时再新建
     openedTabs.length = 0;
+    let cardReused = 0;
+    runtime.activateTabForReuse = (rootId, onClose) => {
+        if (rootId === DOC_A) {
+            cardReused++;
+            if (typeof onClose === "function") onClose();
+            return true;
+        }
+        return false;
+    };
     card.dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "Enter", shiftKey: true, bubbles: true, cancelable: true}));
     await new Promise((r) => setTimeout(r, 0));
-    assert.equal(openedTabs.length, 1, "Shift+Enter 应触发 openTab");
+    assert.equal(cardReused, 1, "Shift+Enter 命中已有页签时应复用聚焦");
+    assert.equal(openedTabs.length, 0, "Shift+Enter 命中已有页签时不得重复调用 openTab");
+    runtime.activateTabForReuse = () => false;
+    card.dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "Enter", shiftKey: true, bubbles: true, cancelable: true}));
+    await new Promise((r) => setTimeout(r, 0));
+    assert.equal(openedTabs.length, 1, "Shift+Enter 未打开页签时应触发 openTab");
     assert.equal(openedTabs[0].doc.id, DOC_A);
     assert.equal(openedTabs[0].position, undefined, "Shift+Enter 新页签不应带分屏 position");
 
@@ -191,9 +205,19 @@ test("W1-SPEED-05: 卡片 Shift+Enter 新页签、Ctrl/Cmd+Enter 右侧分屏；
     assert.equal(openedTabs[0].position, "right", "Cmd+Enter 同样右侧分屏");
 
     openedTabs.length = 0;
-    host2.activateTabForReuse = () => { throw new Error("Shift+Enter 应绕过复用旧页签"); };
+    let docReused = 0;
+    runtime2.reuseOpenTabsEnabled = () => false; // 默认关闭 reuseOpenTabs 时 Shift+Enter 也必须去重
+    runtime2.activateTabForReuse = (rootId) => {
+        if (rootId === DOC_A) { docReused++; return true; }
+        return false;
+    };
     items[0].dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "Enter", shiftKey: true, bubbles: true, cancelable: true}));
     await new Promise((r) => setTimeout(r, 10));
-    assert.equal(openedTabs.length, 1, "Shift+Enter 应调用 openTab 新页签");
+    assert.equal(docReused, 1, "文档结果行 Shift+Enter 命中已有页签时应复用聚焦（R-雷切-02）");
+    assert.equal(openedTabs.length, 0, "文档结果行 Shift+Enter 不得重复开页签");
+    runtime2.activateTabForReuse = () => false;
+    items[0].dispatchEvent(new dom.window.KeyboardEvent("keydown", {key: "Enter", shiftKey: true, bubbles: true, cancelable: true}));
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(openedTabs.length, 1, "文档结果行 Shift+Enter 未打开时应调用 openTab 新页签");
     assert.equal(openedTabs[0].position, undefined, "Shift+Enter 不应带分屏 position");
 });
